@@ -1,6 +1,6 @@
 # Como surgiram os carros — EP.1 (tipografia cinética)
 
-**Formato:** 9:16 (1080x1920), ~67 s, 30 fps · mesmo estilo e mesma voz de `sem-editor-diretor`
+**Formato:** 9:16 (1080x1920), ~67 s, 30 fps · mesmo estilo de `sem-editor-diretor`; voz pt-BR-ThalitaMultilingualNeural (troque com VOZ=... python3 tts.py)
 **Extra:** régua de anos no topo (1769 → 1886 → 1888 → 1900 → 1913 → HOJE) que avança a cada cena
 **CTA:** Comenta "CARRO" que eu faço a parte dois.
 

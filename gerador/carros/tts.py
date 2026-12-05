@@ -3,9 +3,11 @@ import asyncio, json, os, edge_tts
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "audio"); os.makedirs(OUT, exist_ok=True)
 LINES = json.load(open(os.path.join(HERE, "lines.json")))
+VOZ = os.environ.get("VOZ", "pt-BR-ThalitaMultilingualNeural")  # voz mais humana
+RATE = os.environ.get("RATE", "+6%")
 PROXY = os.environ.get("HTTPS_PROXY") or os.environ.get("https_proxy")
 async def one(i, text):
-    c = edge_tts.Communicate(text, "pt-BR-AntonioNeural", rate="+12%", boundary="WordBoundary", proxy=PROXY)
+    c = edge_tts.Communicate(text, VOZ, rate=RATE, boundary="WordBoundary", proxy=PROXY)
     audio = b""; words = []
     async for ch in c.stream():
         if ch["type"] == "audio": audio += ch["data"]
