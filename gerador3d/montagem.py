@@ -1,6 +1,7 @@
 """Junta quadros renderizados + legendas palavra a palavra + sobreposições + áudio -> vídeo final.
 Uso: python3 montagem.py saida.mp4 [quadro_ini quadro_fim]"""
 import os, sys, re, subprocess, math
+import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from tempo import WORDS, LINES, starts, ends, FPS, NFRAMES, wt
@@ -117,12 +118,18 @@ def main():
            '-x264-params', 'aq-mode=3', '-c:a', 'aac', '-b:a', '256k', '-ar', '48000',
            '-af', 'loudnorm=I=-14:TP=-1.2:LRA=11', '-movflags', '+faststart', '-shortest', out]
     p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
-    last = None
+    import cenas  # só para os cortes (motion blur não atravessa corte)
+    cuts = {int(round(t0 * FPS)) for t0, fn, t1 in cenas.shot_table()}
+    last, prev = None, None
     for f in range(a, b):
         path = os.path.join(HERE, 'build', 'quadros', f'{f:05d}.png')
         if os.path.exists(path):
             fr = Image.open(path).convert('RGB').resize((W, H), Image.LANCZOS)
             fr = fr.filter(ImageFilter.UnsharpMask(radius=1.6, percent=55, threshold=2))
+            cur = np.asarray(fr, np.float32)
+            if prev is not None and f not in cuts:  # motion blur leve (mistura com o quadro anterior)
+                fr = Image.fromarray(np.clip(cur * 0.7 + prev * 0.3, 0, 255).astype(np.uint8))
+            prev = cur
             last = fr
         else:
             fr = last if last is not None else Image.new('RGB', (W, H))

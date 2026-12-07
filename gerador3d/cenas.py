@@ -157,9 +157,43 @@ def place_center(ch, center, rot, face=None):
         ch.set_face(face)
 
 
+SHOT = {'t': 0.0, 'dur': 1.0, 'k': 0}
+
+
+def _sm(x):
+    x = max(0.0, min(1.0, x))
+    return x * x * (3 - 2 * x)
+
+
 def cam(loc, tgt, lens=30, roll=0.0, shake=0.0, T=0.0):
+    """Câmera + camada de 'motion' global: entrada deslizando no corte, push-in contínuo,
+    soco de zoom no início e balanço de câmera na mão."""
     c = R['cam']
-    loc = Vector(loc)
+    loc, tgt = Vector(loc), Vector(tgt)
+    t, dur, k = SHOT['t'], SHOT['dur'], SHOT['k']
+    fwd = tgt - loc
+    dist = fwd.length
+    fwd.normalize()
+    side = fwd.cross(Vector((0, 0, 1)))
+    if side.length < 1e-3:
+        side = Vector((1, 0, 0))
+    side.normalize()
+    up = side.cross(fwd)
+    sgn = 1 if k % 2 == 0 else -1
+    # 1) entrada: desliza de lado + leve giro, assentando em ~0.45 s
+    e = 1 - _sm(t / 0.45)
+    loc = loc + side * (sgn * 0.09 * dist * e) + up * (0.03 * dist * e)
+    roll += sgn * 0.06 * e
+    # 2) push-in contínuo durante o plano
+    loc = loc + fwd * (dist * 0.09 * _sm(t / max(dur, 0.5)))
+    # 3) soco de zoom no corte
+    lens = lens * (1.0 + 0.10 * math.exp(-t * 9.0))
+    # 4) câmera na mão (ruído suave)
+    T2 = T + k * 3.1
+    hx = math.sin(T2 * 1.7) * 0.6 + math.sin(T2 * 2.9 + 1) * 0.4
+    hy = math.sin(T2 * 1.3 + 2) * 0.6 + math.sin(T2 * 3.3) * 0.4
+    tgt = tgt + side * (hx * 0.012 * dist) + up * (hy * 0.01 * dist)
+    roll += math.sin(T2 * 1.1) * 0.012
     if shake:
         loc += Vector((math.sin(T * 37) * shake, math.cos(T * 29) * shake * 0.5, math.sin(T * 23 + 1) * shake))
     c.location = loc
@@ -291,14 +325,14 @@ def S_noite_b(t, d, T):
 def S_placa(t, d, T):
     M.sky_mode('manha')
     h = R['hero']
-    put(h, (-1.75, -8.55, 0), -0.4, 'sorri')
+    put(h, (-1.1, -10.4, 0), -0.5, 'sorri')
     h.idle(T)
     h.neck.rotation_euler = (0, 0, 0.5 - ease(t / 1.0) * 0.3)
     h.arms[0].rotation_euler = (-0.2, -0.3, 0)
     for i in range(2):
         prop(R['bikes'][i], (-7.8 + i * 0.6, -7.5 + i * 0.4, 0), (0, 0, 0.3 + i * 0.4))
     f = ease(t / d)
-    cam(lerp((-3.1, -16.0, 2.5), (-3.3, -14.6, 2.6), f), (-3.4, -9, 2.5), 32)
+    cam(lerp((-1.9, -18.6, 2.3), (-2.1, -17.6, 2.4), f), (-2.45, -9, 2.1), 27)
 
 
 def S_relogio(t, d, T):
@@ -879,8 +913,9 @@ def apply(T):
     global TABLE
     if TABLE is None:
         TABLE = shot_table()
-    for t0, fn, t1 in TABLE:
+    for k, (t0, fn, t1) in enumerate(TABLE):
         if t0 <= T < t1 or (t1 == TOTAL and T >= t0):
             reset()
+            SHOT.update(t=T - t0, dur=t1 - t0, k=k)
             fn(T - t0, t1 - t0, T)
             return fn.__name__

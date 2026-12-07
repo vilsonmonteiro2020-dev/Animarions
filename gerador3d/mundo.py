@@ -572,41 +572,40 @@ class Char:
         pm = mat(pants, rough=0.6)
         shm = mat(shirt, rough=0.6)
         self.legs = []
-        for side, x in (('L', -0.225), ('R', 0.225)):
+        for side, x in (('L', -0.23), ('R', 0.23)):
             p = empty(f'{name}_perna{side}', (x, 0, 0), self.hips)
-            box(f'{name}_perna{side}_m', (0.43, 0.45, 0.9), (0, 0, -0.45), pm, p, bevel=0.05)
+            box(f'{name}_perna{side}_m', (0.455, 0.46, 0.9), (0, 0, -0.45), pm, p, bevel=0.025, seg=2)
             if suit:
-                box(f'{name}_sapato{side}', (0.45, 0.5, 0.14), (0, -0.02, -0.84), mat('#0d0d0f', rough=0.3), p, bevel=0.04)
+                box(f'{name}_sapato{side}', (0.46, 0.48, 0.1), (0, -0.01, -0.86), mat('#0d0d0f', rough=0.3), p, bevel=0.02)
             self.legs.append(p)
         self.torso = empty(name + '_torso', (0, 0, 0), self.hips)
-        box(name + '_tronco', (0.92, 0.46, 0.92), (0, 0, 0.46), shm, self.torso, bevel=0.06)
+        box(name + '_tronco', (0.92, 0.46, 0.92), (0, 0, 0.46), shm, self.torso, bevel=0.03, seg=2)
         if suit:
             wm = mat('#f4f4f4', rough=0.5)
             bm = bmesh.new()
-            v = [bm.verts.new(p) for p in [(-0.17, 0, 0.92), (0.17, 0, 0.92), (0, 0, 0.42)]]
+            v = [bm.verts.new(p) for p in [(-0.2, 0, 0.92), (0.2, 0, 0.92), (0, 0, 0.5)]]
             bm.faces.new(v)
-            mesh_from_bm(name + '_camisa', bm, wm, self.torso, (0, -0.236, 0))
-            box(name + '_gravata', (0.07, 0.02, 0.42), (0, -0.245, 0.66), mat('#0d0d0f', rough=0.4), self.torso, bevel=0.01)
+            mesh_from_bm(name + '_camisa', bm, wm, self.torso, (0, -0.233, 0))
+            box(name + '_gravata', (0.075, 0.02, 0.62), (0, -0.242, 0.58), mat('#0d0d0f', rough=0.4), self.torso, bevel=0.01)
+            box(name + '_no', (0.1, 0.03, 0.08), (0, -0.242, 0.88), mat('#0d0d0f', rough=0.4), self.torso, bevel=0.015)
         self.arms = []
         acol = mat(arms_col or shirt, rough=0.6)
-        for side, x in (('L', -0.67), ('R', 0.67)):
+        for side, x in (('L', -0.69), ('R', 0.69)):
             p = empty(f'{name}_braco{side}', (x, 0, 0.82), self.torso)
-            box(f'{name}_braco{side}_m', (0.42, 0.44, 0.7), (0, 0, -0.3), acol, p, bevel=0.05)
-            box(f'{name}_mao{side}', (0.4, 0.42, 0.24), (0, 0, -0.74), sk, p, bevel=0.06)
+            box(f'{name}_braco{side}_m', (0.455, 0.46, 0.69), (0, 0, -0.245), acol, p, bevel=0.025, seg=2)
+            box(f'{name}_mao{side}', (0.45, 0.455, 0.24), (0, 0, -0.705), sk, p, bevel=0.025, seg=2)
             self.arms.append(p)
         self.neck = empty(name + '_pescoco', (0, 0, 0.92), self.torso)
-        self.head = box(name + '_cabeca', (0.66, 0.62, 0.62), (0, 0, 0.33), sk, self.neck, bevel=0.17, seg=4)
+        self.head = box(name + '_cabeca', (0.56, 0.54, 0.56), (0, 0, 0.29), sk, self.neck, bevel=0.07, seg=3)
+        # decorações num grupo escalado (rosto/cabelo/acessórios feitos para cabeça 0.62)
+        self.deco = empty(name + '_deco', (0, 0, 0), self.head)
+        self.deco.scale = (0.87, 0.87, 0.87)
         self.faces = {}
         self._build_face()
         hm = mat(hair_col, rough=0.55)
-        H = self.head
+        H = self.deco
         if hair == 'hero':
-            box(name + '_cab1', (0.78, 0.74, 0.26), (0, 0.03, 0.31), hm, H, bevel=0.11)
-            box(name + '_cab2', (0.82, 0.62, 0.42), (0, 0.12, 0.12), hm, H, bevel=0.13)
-            for i, x in enumerate((-0.24, 0.0, 0.24)):
-                box(name + f'_franja{i}', (0.3, 0.2, 0.22), (x, -0.27, 0.22), hm, H, bevel=0.08, rot=(0.25, 0, 0))
-            box(name + '_cab3', (0.3, 0.36, 0.3), (-0.37, 0.05, 0.03), hm, H, bevel=0.1)
-            box(name + '_cab4', (0.3, 0.36, 0.3), (0.37, 0.05, 0.03), hm, H, bevel=0.1)
+            self._hero_hair(name, hm, H)
         elif hair == 'long':
             box(name + '_cab1', (0.74, 0.7, 0.2), (0, 0.02, 0.33), hm, H, bevel=0.09)
             box(name + '_cab2', (0.76, 0.3, 0.95), (0, 0.24, -0.1), hm, H, bevel=0.1)
@@ -639,11 +638,11 @@ class Char:
         self.set_face('normal')
 
     def _build_face(self):
-        n, H = self.name, self.head
+        n, H = self.name, self.deco
         dk = mat(DARK, rough=0.4, name='olho')
         wh = mat('#ffffff', rough=0.3, name='branco')
         red = mat('#c0392b', rough=0.5, name='lingua')
-        y = -0.312
+        y = -0.322
         f = {}
         # normal: olhos pontos + sorriso
         g = empty(n + '_f_normal', (0, 0, 0), H)
@@ -688,6 +687,23 @@ class Char:
         f['pisca'] = g
         self.faces = f
 
+    def _hero_hair(self, n, hm, H):
+        """cabelo de cachos (salsichas arredondadas) como no original."""
+        hd = mat('#c8551a', rough=0.6, name='cabelo_sombra')
+        box(n + '_cabbase', (0.74, 0.72, 0.2), (0, 0.04, 0.3), hm, H, bevel=0.09, seg=4)
+        for i, (x, z, ln) in enumerate(((-0.27, 0.40, 0.70), (-0.09, 0.44, 0.76), (0.09, 0.45, 0.76), (0.27, 0.41, 0.70))):
+            box(n + f'_cacho{i}', (0.2, ln, 0.19), (x, 0.03, z), hm, H, bevel=0.094, seg=5, rot=(0.06 * (i - 1.5), 0, 0))
+        for i, x in enumerate((-0.27, -0.09, 0.09, 0.27)):  # franja: cachos caindo na testa
+            box(n + f'_franja{i}', (0.19, 0.18, 0.22), (x, -0.33, 0.25 - 0.02 * (i % 2)), hm, H, bevel=0.088, seg=5,
+                rot=(0.35, 0, 0))
+        for sx in (-1, 1):  # laterais descendo até a bochecha
+            for j, (y, z, ln) in enumerate(((-0.17, 0.08, 0.42), (0.04, 0.05, 0.5), (0.24, 0.06, 0.5))):
+                box(n + f'_lado{sx}{j}', (0.17, 0.2, ln), (sx * 0.38, y, z), hm if j != 1 else hd, H, bevel=0.08, seg=5,
+                    rot=(0, sx * 0.08, 0))
+        box(n + '_nuca', (0.74, 0.18, 0.5), (0, 0.34, 0.08), hm, H, bevel=0.08, seg=4)
+        for i, x in enumerate((-0.22, 0.0, 0.22)):
+            box(n + f'_nuca{i}', (0.2, 0.18, 0.24), (x, 0.36, -0.2), hd, H, bevel=0.085, seg=5)
+
     def _arc(self, name, parent, cx, cz, r, a0, a1, m, y):
         pts = []
         for i in range(9):
@@ -721,8 +737,11 @@ class Char:
 
     # ---- poses prontas (rotação X positiva = pra trás; braço Y = abrir lateral)
     def idle(self, t, k=1.0):
-        s = math.sin(t * 2.2) * 0.04 * k
-        self.pose(armL=(0, s, 0), armR=(0, -s, 0), head=(0, 0, math.sin(t * 0.9) * 0.05 * k))
+        s = math.sin(t * 2.2) * 0.09 * k
+        g = math.sin(t * 2.2 + 0.8) * 0.12 * k
+        self.pose(armL=(g, s - 0.05 * k, 0), armR=(-g, -s + 0.05 * k, 0),
+                  head=(math.sin(t * 1.7) * 0.06 * k, math.sin(t * 1.3) * 0.07 * k, math.sin(t * 0.9) * 0.14 * k),
+                  torso=(0, math.sin(t * 1.1) * 0.035 * k, math.sin(t * 0.7) * 0.06 * k))
 
     def walk(self, t, speed=1.0, amp=0.6):
         p = math.sin(t * 7.5 * speed) * amp
@@ -730,8 +749,8 @@ class Char:
         self.hips.location.z = 0.9 + abs(math.cos(t * 7.5 * speed)) * 0.06
 
     def float_pose(self, t, k=1.0, arms_up=0.9):
-        a = math.sin(t * 2.0) * 0.25 * k
-        b = math.sin(t * 2.0 + 1.2) * 0.25 * k
+        a = math.sin(t * 2.4) * 0.38 * k
+        b = math.sin(t * 2.4 + 1.2) * 0.38 * k
         self.pose(legL=0.25 + a * 0.6, legR=-0.15 - b * 0.6,
                   armL=(0, -arms_up - a * 0.4, 0), armR=(0, arms_up + b * 0.4, 0),
                   head=(math.sin(t * 1.3) * 0.08, 0, math.sin(t * 0.8) * 0.12))
@@ -757,7 +776,7 @@ def hand_pos(ch, side=1):
     """posição mundial da mão (para prender objetos)."""
     bpy.context.view_layer.update()
     a = ch.arms[side]
-    return a.matrix_world @ Vector((0, 0, -0.74))
+    return a.matrix_world @ Vector((0, 0, -0.72))
 
 
 def waist_pos(ch):
