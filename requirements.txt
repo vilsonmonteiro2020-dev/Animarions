@@ -1,0 +1,5 @@
+numpy
+# Opcional: transcrever filmes sem legenda (.srt)
+# faster-whisper
+# Opcional: escolher cortes e escrever títulos com o Claude (--ia)
+# anthropic
