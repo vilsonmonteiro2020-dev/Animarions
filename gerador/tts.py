@@ -1,9 +1,9 @@
 import asyncio, json, sys, os, edge_tts
 OUT = sys.argv[1]
-LINES = json.load(open(os.path.join(os.path.dirname(__file__), "lines.json")))
+LINES = json.load(open(os.path.join(os.path.dirname(__file__), f"lines{os.environ.get('PARTE', '')}.json")))
 async def one(i, text):
     c = edge_tts.Communicate(text, "pt-BR-AntonioNeural", rate="+8%", boundary="WordBoundary",
-                             proxy="http://127.0.0.1:40167")
+                             proxy=os.environ.get("HTTPS_PROXY"))
     audio = b""; words = []
     async for ch in c.stream():
         if ch["type"] == "audio": audio += ch["data"]
@@ -14,6 +14,12 @@ async def one(i, text):
 async def main():
     res = []
     for i, l in enumerate(LINES):
-        res.append(await one(i, l["text"]))
+        for tent in range(6):  # o serviço às vezes derruba a conexão
+            try:
+                res.append(await one(i, l["text"])); break
+            except Exception as e:
+                print(i, tent, type(e).__name__)
+                if tent == 5: raise
+                await asyncio.sleep(2 * 2 ** tent)
     json.dump(res, open(f"{OUT}/words.json", "w"), ensure_ascii=False, indent=0)
 asyncio.run(main())

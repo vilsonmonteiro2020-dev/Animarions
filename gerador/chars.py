@@ -65,6 +65,9 @@ def face(p, eyes='dot', mouth='o', blush=False, freckles=False, sweat=False, sho
     elif eyes == 'happy':
         p.arc((208, 214, 244, 248), 200, 340, eye_col, 6)
         p.arc((276, 214, 312, 248), 200, 340, eye_col, 6)
+    elif eyes == 'sleep':
+        p.arc((208, 200, 244, 234), 20, 160, eye_col, 6)
+        p.arc((276, 200, 312, 234), 20, 160, eye_col, 6)
     elif eyes == 'wide':
         for x in (225, 295):
             p.ell((x - 24, 198, x + 24, 252), (255, 255, 255), outline=DARK, width=4)
@@ -186,6 +189,31 @@ def make(kind, eyes='dot', mouth='o', item=None, **kw):
             p.ell((cx - r, cy - r, cx + r, cy + r), hair)
         for i, x in enumerate(range(186, 340, 22)):
             p.ell((x - 9, 88 + abs(i - 3) * 6 - 9, x + 9, 88 + abs(i - 3) * 6 + 9), (255, 255, 255), outline=(210, 210, 220), width=2)
+    elif kind == 'wife':  # noiva de pijama, com tiara de gatinho
+        skin, hair, pj = (248, 222, 205), (176, 64, 44), (158, 128, 214)
+        for cx, cy, r in ((150, 210, 52), (370, 210, 52), (140, 290, 46), (380, 290, 46), (150, 360, 40), (370, 360, 40)):
+            p.ell((cx - r, cy - r, cx + r, cy + r), hair)
+        body_blocky(p, skin, pj, shade(pj, 0.9), shoes=(250, 190, 205))
+        if item == 'hands':  # apaga os braços baixos e levanta as mãos vazias
+            p.d.rectangle(p.s((60, 415, 143, 575)), fill=(0, 0, 0, 0))
+            p.d.rectangle(p.s((377, 415, 460, 575)), fill=(0, 0, 0, 0))
+            for x in (36, 406):
+                p.rect((x, 250, x + 78, 415), pj)
+                p.rect((x + 4, 200, x + 74, 262), skin, r=12, shade_k=0.9)
+        for x, y in ((180, 380), (240, 440), (310, 390), (340, 500), (190, 520)):
+            p.ell((x - 9, y - 9, x + 9, y + 9), (255, 236, 160))
+        head(p, skin)
+        face(p, eyes, mouth, blush=True, freckles=True, **kw)
+        for cx, cy, r in ((190, 140, 44), (240, 124, 44), (290, 124, 44), (335, 142, 42)):
+            p.ell((cx - r, cy - r, cx + r, cy + r), hair)
+        for s in (-1, 1):
+            p.poly([(260 + s * 98, 118), (260 + s * 80, 20), (260 + s * 22, 88)], (30, 28, 36))
+            p.poly([(260 + s * 82, 100), (260 + s * 72, 48), (260 + s * 40, 86)], (230, 140, 160))
+        if item == 'phone':
+            held_item(p, item)
+            p.rect((350, 420, 470, 560), pj, r=16)
+            p.rect((340, 425, 400, 480), skin, r=12, shade_k=0.9)
+        item = None
     elif kind == 'grandma' or kind == 'hood_revealed':
         skin = (240, 199, 162)
         if kind == 'grandma':

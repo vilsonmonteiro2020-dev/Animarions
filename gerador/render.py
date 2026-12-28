@@ -4,7 +4,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from chars import make, hexc
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-FONTS = os.path.join(HERE, '..', 'fnt', 'package', 'files')
+FONTS = os.environ.get('FONTES', os.path.join(HERE, '..', 'fnt', 'package', 'files'))
+PARTE = os.environ.get('PARTE', '')  # '' = parte 2; '3' = parte 3 (render3.py)
 W, H, FPS = 1080, 1920, 30
 
 
@@ -19,12 +20,16 @@ F_BIG = font(900, 190)
 F_SMALL = font(800, 64)
 
 # ---------------------------------------------------------------- timeline
-LINES = json.load(open(os.path.join(HERE, 'lines.json')))
-WORDS = json.load(open(os.path.join(HERE, 'audio', 'words.json')))
+LINES = json.load(open(os.path.join(HERE, f'lines{PARTE}.json')))
+WORDS = json.load(open(os.path.join(HERE, f'audio{PARTE}', 'words.json')))
 PREGAP = {0: 0.15, 1: 0.35, 2: 0.35, 3: 0.4, 4: 0.55, 5: 0.4, 6: 0.35, 7: 0.75, 8: 0.6, 9: 0.75, 10: 0.4, 11: 0.4, 12: 0.5}
 TAIL = 1.8
 KEY = {0: 'internet', 1: 'outra', 2: 'vou', 3: 'vibrou', 4: 'porta', 5: 'contra', 6: 'ela', 7: 'congelei', 8: 'vó',
        9: 'conversar', 10: 'apresentou', 11: 'casei', 12: 'três'}
+
+if PARTE:
+    PREGAP = {i: l['gap'] for i, l in enumerate(LINES)}
+    KEY = {i: l['key'] for i, l in enumerate(LINES)}
 
 starts, ends = [], []
 t = 0.0
