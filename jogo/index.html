@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Vila Maré RP</title>
+<meta name="claude:search" content="Jogo 3D de mundo aberto e roleplay para celular, em português. A pessoa cria um morador, anda e dirige por uma cidade litorânea brasileira, trabalha, conversa com moradores, compra carro e casa e foge da polícia. Controles de toque e teclado. Estilo cidade aberta, vida na cidade, simulador RP.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#06343a">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Rubik:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<canvas id="jogo" aria-label="Cidade de Vila Maré em 3D"></canvas>
+<div id="rotulos" aria-hidden="true"></div>
+<div id="dano"></div>
+
+<div id="hud" hidden>
+  <div id="ce">
+    <button id="mini" aria-label="Abrir mapa"><canvas id="mapa" width="260" height="260"></canvas></button>
+    <div id="vit"><i class="vida"><b></b></i><i class="fome"><b></b></i><i class="sede"><b></b></i></div>
+    <div id="rua"></div>
+  </div>
+  <div id="topo"><div id="obj"></div><div id="avisos" role="status"></div></div>
+  <div id="cd">
+    <div id="hora"></div><div id="grana"></div><div id="estrelas" aria-label="Nível de procurado"></div>
+    <div class="lin"><button class="rd" id="bGesto" aria-label="Gestos"></button><button class="rd" id="bCel" aria-label="Celular"></button></div>
+  </div>
+  <button id="bAcao" hidden></button>
+  <div id="veloc" hidden><b>0</b> km/h<span></span></div>
+  <div id="pe" class="btns">
+    <button data-t="soco" aria-label="Soco"></button><button data-t="pulo" aria-label="Pular"></button><button data-t="corre" class="g" aria-label="Correr"></button><button data-t="entra" id="bEntra" class="c" hidden aria-label="Entrar no veículo"></button>
+  </div>
+  <div id="volante" class="btns" hidden>
+    <button data-t="radio" aria-label="Rádio"></button><button data-t="buzina" aria-label="Buzina"></button><button data-t="entra" class="c" aria-label="Sair do veículo"></button><button data-t="freiomao" aria-label="Freio de mão"></button><button data-t="re" class="g" aria-label="Frear e dar ré"></button><button data-t="gas" class="g v" aria-label="Acelerar"></button>
+  </div>
+  <div id="joy"><i></i></div>
+</div>
+
+<section id="painel" hidden role="dialog" aria-modal="true"><header><div><h2></h2><p></p></div><button id="fecha" aria-label="Fechar"></button></header><div id="corpo"></div></section>
+<section id="pesca" hidden><h2>Fisgue na hora certa</h2><div class="barra"><i></i><b></b></div><button id="fisga">Puxar</button></section>
+<div id="tela-preta"><p></p></div>
+
+<main id="inicio">
+  <div class="cartaz"><h1>Vila Maré<span>RP</span></h1><p>Chegue de ônibus com uma mala e R$ 420. O resto da história é seu.</p>
+  <div class="lin"><button id="bJogar" disabled>Carregando a cidade</button><button id="bNovo" class="sec" hidden>Novo morador</button></div></div>
+</main>
+<section id="criar" hidden>
+  <h2>Quem é você?</h2>
+  <label for="nome">Nome do personagem</label><input id="nome" maxlength="18" autocomplete="off" placeholder="Ex.: Léo Martins">
+  <div id="opcoes"></div><button id="bPronto">Desembarcar</button>
+</section>
+<script src="js/three.min.js"></script>
+<script src="js/base.js"></script>
+<script src="js/mundo.js"></script>
+<script src="js/gente.js"></script>
+<script src="js/veiculos.js"></script>
+<script src="js/som.js"></script>
+<script src="js/interface.js"></script>
+<script src="js/jogo.js"></script>
+</body>
+</html>
