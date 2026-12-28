@@ -143,17 +143,17 @@ function criaTransito() {
 // ---- Polícia ----
 const pol = { nivel: 0, calma: 0, carros: [], guardas: [], prende: 0 };
 function crime(q, motivo, onde) {
-  if (J.preso || (trab && trab.id === 'policial')) return; const antes = pol.nivel; pol.nivel = limita(pol.nivel + q, 0, 5); pol.calma = 0;
+  if (J.preso || (trab && trab.id === 'policial')) return; const antes = pol.nivel; pol.nivel = limita(pol.nivel + q, 0, 5); pol.calma = 0; pol.visto = null;
   if (Math.floor(pol.nivel) > Math.floor(antes)) { aviso('Polícia acionada: ' + motivo, 'mal'); S.rep = Math.max(-100, S.rep - 3); posta(motivo + ' na ' + nomeRua(J.x, J.z) + '. Alguém viu a placa?'); }
 }
-function limpaPolicia() { pol.nivel = 0; pol.carros.forEach(removeCarro); pol.carros = []; pol.guardas.forEach(g => removeGente(g.corpo)); pol.guardas = []; pol.prende = 0; }
+function limpaPolicia() { pol.visto = null; pol.nivel = 0; pol.carros.forEach(removeCarro); pol.carros = []; pol.guardas.forEach(g => removeGente(g.corpo)); pol.guardas = []; pol.prende = 0; }
 function atualizaPolicia(dt) {
   const n = Math.floor(pol.nivel), pisca2 = Math.floor(tempo * 6) % 2; matGiro[0].color.set(pisca2 ? '#ff2020' : '#400'); matGiro[1].color.set(pisca2 ? '#002060' : '#2a7bff');
   const quer = [0, 1, 2, 3, 4, 5][n];
   if (pol.carros.length < quer && Math.random() < dt * .8) { const c = novoCarro('policia', '#f4f4f2', 0, 0, 0, 'policia'); if (poeNaRua(c, 60, 110)) pol.carros.push(c); else removeCarro(c); }
   // Os policiais só sabem onde você está enquanto enxergam; depois vão ao último ponto visto
   let perto = 1e9, visto = false; const ve = o => { const d = dist2(o, J); if (d > 55) return false; for (let k = 2; k < d; k += 1.5) if (dentroDeParede(mistura(o.x, J.x, k / d), J.y + 1.2, mistura(o.z, J.z, k / d))) return false; return true; };
-  if (n) visto = pol.carros.some(ve) || pol.guardas.some(ve); if (visto || !pol.visto || !pol.carros.length) pol.visto = { x: J.x, z: J.z }; const V = pol.visto;
+  if (n) visto = pol.carros.some(ve) || pol.guardas.some(ve); if (visto || !pol.visto) pol.visto = { x: J.x, z: J.z }; const V = pol.visto;
   for (const c of [...pol.carros]) {
     const d = dist2(c, J); perto = Math.min(perto, d);
     if (!n && d > 45 || d > 170) { removeCarro(c); pol.carros.splice(pol.carros.indexOf(c), 1); continue; }
