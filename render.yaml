@@ -1,0 +1,8 @@
+services:
+  - type: web
+    name: costa-neon-rp
+    runtime: node
+    plan: free
+    rootDir: jogo-rp
+    buildCommand: npm ci
+    startCommand: npm start

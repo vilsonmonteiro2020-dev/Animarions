@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Costa Neon RP</title>
+<meta name="claude:search" content="Jogo 3D de mundo aberto em estilo GTA com modo roleplay (RP) para celular e computador. A pessoa cria um personagem, anda e dirige por uma cidade praiana, trabalha de entregador, taxista, policial, paramédico ou mecânico, conversa e interage com outros jogadores online. Low-poly, praia, prédios e neon ao pôr do sol.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#062a31">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;800&family=Yellowtail&display=swap">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<canvas id="tela"></canvas>
+<div id="tags"></div>
+
+<main id="inicio">
+  <header><h1>Costa Neon</h1><p>Mundo aberto, modo RP, online no celular</p></header>
+  <form id="ficha" autocomplete="off">
+    <div class="linha">
+      <label>Nome<input id="f-nome" maxlength="11" placeholder="Rafa" required></label>
+      <label>Sobrenome<input id="f-sobre" maxlength="12" placeholder="Moraes" required></label>
+    </div>
+    <div id="f-look"></div>
+    <label>Cidade <small>use o mesmo nome que seus amigos para cair na mesma cidade</small><input id="f-cidade" maxlength="24" value="principal"></label>
+    <button class="cta" id="f-ir">Carregando…</button>
+    <claude-share></claude-share>
+  </form>
+</main>
+
+<div id="hud" hidden>
+  <div id="topo">
+    <canvas id="mini" width="260" height="260" role="img" aria-label="Minimapa"></canvas>
+    <div id="vitais"><i class="vida"><b></b></i><i class="fome"><b></b></i><i class="sede"><b></b></i></div>
+  </div>
+  <div id="info"><div id="grana"></div><div id="estrelas"></div><div id="onde"></div><div id="rede"></div></div>
+  <div id="missao" hidden></div>
+  <div id="log" aria-live="polite"></div>
+  <div id="avisos" aria-live="polite"></div>
+  <div id="vel" hidden><b>0</b> km/h<div><i></i></div></div>
+  <div id="mira" hidden></div>
+  <div id="tarefa" hidden><span></span><i><b></b></i></div>
+  <div id="nav"><button id="b-cel" aria-label="Celular"></button><button id="b-chat" aria-label="Chat"></button><button id="b-tela" aria-label="Tela cheia"></button></div>
+  <div id="stick"><i></i></div>
+  <div id="botoes">
+    <button id="b-acao" hidden></button>
+    <button id="b-ataque" aria-label="Atacar"></button>
+    <button id="b-arma" aria-label="Trocar arma"></button>
+    <button id="b-pulo" aria-label="Pular"></button>
+    <button id="b-carro" aria-label="Entrar ou sair do veículo" hidden></button>
+    <button id="b-gas" aria-label="Acelerar"></button>
+    <button id="b-re" aria-label="Frear e ré"></button>
+    <button id="b-freio" aria-label="Freio de mão"></button>
+    <button id="b-buz" aria-label="Buzina ou sirene"></button>
+    <button id="b-radio" aria-label="Rádio"></button>
+  </div>
+  <div id="apagado" hidden><h2>Você apagou</h2><p id="ap-txt"></p><button class="cta" id="ap-ir">Acordar no hospital</button></div>
+</div>
+
+<form id="chat" hidden autocomplete="off">
+  <div id="canais"></div>
+  <div class="linha"><input id="c-txt" maxlength="140" placeholder="Fale com quem está perto" aria-label="Mensagem"><button class="cta">Enviar</button></div>
+</form>
+<section id="painel" hidden role="dialog" aria-modal="true"><div id="caixa"><header><button id="p-volta" aria-label="Voltar"></button><h2></h2><button id="p-fecha" aria-label="Fechar"></button></header><div id="corpo"></div></div></section>
+
+<script src="js/three.min.js"></script>
+<script src="js/dados.js"></script>
+<script src="js/mundo.js"></script>
+<script src="js/atores.js"></script>
+<script src="js/rede.js"></script>
+<script src="js/som.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/jogo.js"></script>
+</body>
+</html>
