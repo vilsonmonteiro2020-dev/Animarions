@@ -95,6 +95,19 @@ const Mundo = {
     for (let i = 0; i < T * T; i++) { const x = (i % T) % 64, y = (T - 1 - (i / T | 0)) % 64, vid = x >= 14 && x < 50 && y >= 14 && y < 48, moldura = x >= 11 && x < 53 && y >= 11 && y < 54; h[i] = vid ? (Math.abs(x - 32) < 1.5 ? .5 : 0) : moldura ? 1.5 : 1 + q[i * 4 + 2] / 255 * .22; ru[i] = vid ? 26 : 190 + q[i * 4 + 1] / 255 * 60; }
     return { normalMap: Ruido.normal(h, T, 1.5), roughnessMap: Ruido.tex(T, (x, y, i) => [ru[i], ru[i], ru[i]]) };
   },
+  // interior das vitrines: 4 variações (manequins, prateleiras, café, cortina)
+  texVitrine() {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 96; const g = c.getContext('2d'), r = semente(12);
+    for (let k = 0; k < 4; k++) {
+      g.save(); g.translate(k * 128, 0); const gr = g.createLinearGradient(0, 0, 0, 96); gr.addColorStop(0, '#ffffff'); gr.addColorStop(.35, '#c9c4bd'); gr.addColorStop(1, '#77706a'); g.fillStyle = gr; g.fillRect(0, 0, 128, 96); g.fillStyle = '#2d2a2c';
+      if (k === 0) for (const x of [26, 62, 98]) { g.beginPath(); g.arc(x, 30, 6, 0, 7); g.fill(); g.fillStyle = ['#8a4a52', '#3f5f73', '#5d4a75'][x % 3]; g.fillRect(x - 10, 38, 20, 28); g.fillStyle = '#2d2a2c'; g.fillRect(x - 7, 66, 5, 30); g.fillRect(x + 2, 66, 5, 30); }
+      if (k === 1) for (const y of [34, 62, 90]) { g.fillRect(4, y, 120, 3); for (let x = 7; x < 118;) { const w = 4 + r() * 8, h = 8 + r() * 14; g.fillStyle = ['#7d3f3a', '#3c6f6a', '#8a7440', '#474d63'][r() * 4 | 0]; g.fillRect(x, y - h, w, h); x += w + 2; } g.fillStyle = '#2d2a2c'; }
+      if (k === 2) for (const x of [32, 94]) { g.fillRect(x - 1, 0, 2, 16); g.beginPath(); g.arc(x, 20, 9, Math.PI, 0); g.fill(); g.fillRect(x - 18, 64, 36, 4); g.fillRect(x - 2, 66, 4, 30); g.beginPath(); g.arc(x - 24, 50, 7, 0, 7); g.fill(); g.fillRect(x - 32, 58, 15, 38); }
+      if (k === 3) { g.fillStyle = 'rgba(70,55,60,.55)'; for (let x = 0; x < 128; x += 9) g.fillRect(x, 0, 5, 96); }
+      g.fillStyle = '#1b1e20'; g.fillRect(0, 0, 128, 4); g.fillRect(0, 92, 128, 4); g.fillRect(0, 0, 4, 96); g.fillRect(124, 0, 4, 96); g.fillRect(63, 0, 2, 96); g.restore();
+    }
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+  },
   placa(txt, cor, x, y, z, w, h, ry = 0, fundo = '#0b2b31') {
     const c = document.createElement('canvas'); c.width = 512; c.height = Math.round(512 * h / w); const g = c.getContext('2d');
     g.fillStyle = fundo; g.fillRect(0, 0, 512, c.height); g.strokeStyle = cor; g.lineWidth = 8; g.strokeRect(10, 10, 492, c.height - 20);
@@ -108,7 +121,7 @@ const Mundo = {
 
   criar(cena, alta) {
     this.cena = cena; Ruido.criar(); GEo.tRuido.value = Ruido.base;
-    const P = new Malha(), A = new Malha(), S = new Malha(), B = new Malha(), L = new Malha(), r = semente(77), R = (a, b) => a + r() * (b - a), esc = a => a[r() * a.length | 0];
+    const P = new Malha(), A = new Malha(), S = new Malha(), E = new Malha(), V = new Malha(), uvV = [], plano = new THREE.PlaneGeometry(1, 1), rv = semente(31), B = new Malha(), L = new Malha(), r = semente(77), R = (a, b) => a + r() * (b - a), esc = a => a[r() * a.length | 0];
     const palmeiras = [], arvores = [], postes = [], guarda = [];
     const PASTEL = ['#f7c9b6', '#f6e3b4', '#bfe3d8', '#f4b8c1', '#cfe3ee', '#fff3e2', '#f2a98f', '#a8d5c9'];
     const TORRE = ['#d8dcdc', '#a9b8bd', '#e6d9c4', '#8fa5ad', '#c7b6a2', '#eceae4'];
@@ -167,6 +180,10 @@ const Mundo = {
         P.box('#8b9398', px + w * .18, h + 1.3, pz, w * .3, 2, d * .3);
         P.box(neon ? '#0f4a52' : '#54606a', px, 1.7, pz, w + .3, 2.7, d + .3);
         P.box(neon ? '#fff3e2' : '#ddd6c8', px, 3.2, pz, w + 1.6, .25, d + 1.6);
+        // vitrines acesas no térreo
+        const vit = neon ? ['#ffd9a0', neon, '#ffe9c8', '#8fe8ff'] : ['#ffd9a0', '#ffe9c8', '#bfe9ff', '#ffc27a'];
+        for (const [lar, prof, ry] of [[w, d, 0], [w, d, Math.PI], [d, w, Math.PI / 2], [d, w, -Math.PI / 2]]) for (let k = 0, m = Math.floor(lar / 4.2); k < m; k++) { if (rv() < .38) continue; const t = (k + .5 - m / 2) * 4.2, o = prof / 2 + .19; const vr = rv() * 4 | 0; for (const [a, b] of [[0, 1], [0, 0], [1, 1], [0, 0], [1, 0], [1, 1]]) uvV.push((vr + a) / 4, b); V.add(plano, vit[rv() * 4 | 0], px + Math.sin(ry) * o + Math.cos(ry) * t, 1.55, pz + Math.cos(ry) * o - Math.sin(ry) * t, { sx: 3.3, sy: 1.9, ry }); }
+        if (h > 24) { P.box('#5a646b', px, h + 3.6, pz, .25, 7, .25); E.box('#ff3b30', px, h + 7.3, pz, .6, .6, .6); }
         if (neon) for (const y of [3.45, h * .5, h + .65]) for (const s of [-1, 1]) { L.box(neon, px, y, pz + s * (d / 2 + .28), w + .6, .22, .1); L.box(neon, px + s * (w / 2 + .28), y, pz, .1, .22, d + .6); }
       };
       if (esp) {
@@ -213,6 +230,10 @@ const Mundo = {
     }
 
     const pb = { vertexColors: true, map: this.texJanelas(false), emissiveMap: this.texJanelas(true), emissive: '#ffffff', emissiveIntensity: 0 };
+    // cordão de luz no calçadão e lâmpadas dos postes
+    for (let z = -H; z < H; z += 2.6) E.box(['#ffd9a0', '#ff8fb0', '#5ff0d0'][Math.round((z + H) / 2.6) % 3], PRAIA + 5.1, .42, z, .16, .16, .16); for (let z = -H; z < H; z += 13) P.box('#46525a', PRAIA + 5.1, .2, z, .08, .5, .08);
+    for (const a of postes) E.box('#ffe2a8', a[0] - Math.cos(a[3]) * 1.8, a[1] + 5.84, a[2] + Math.sin(a[3]) * 1.8, .62, .07, .62);
+    this.matE = new THREE.MeshBasicMaterial({ vertexColors: true }); this.matV = new THREE.MeshBasicMaterial({ vertexColors: true, map: this.texVitrine() }); V.u = uvV; cena.add(refletir(new THREE.Mesh(V.geo(), this.matV))); cena.add(refletir(new THREE.Mesh(E.geo(), this.matE)));
     this.matB = GFX.pbr ? new THREE.MeshStandardMaterial({ ...pb, ...this.mapasFachada(), normalScale: new THREE.Vector2(1, 1), envMapIntensity: .75 }) : new THREE.MeshLambertMaterial(pb);
     const ma = new THREE.Mesh(A.geo(3), matSuperficie(Ruido.nAsfalto, .3, .92, true)), ms = new THREE.Mesh(S.geo(6), matSuperficie(Ruido.nAreia, .8, 1)); ma.receiveShadow = ms.receiveShadow = true; cena.add(ma, ms);
     const mp = new THREE.Mesh(P.geo(4), matSuperficie(Ruido.nPiso, .45, .95)), mb = new THREE.Mesh(B.geo(), this.matB);
@@ -329,7 +350,7 @@ const Mundo = {
     const ang = (h - 6) / 13 * Math.PI, el = n > .9 ? .8 : Math.max(Math.sin(ang), .06);
     const v = this.cu.sol.value.set(Math.cos(ang), Math.max(Math.sin(ang), -.1), .35).normalize();
     this.sol.position.set(foco.x + v.x * 90, 90 * el + 14, foco.z + v.z * 90); this.sol.target.position.set(foco.x, 0, foco.z);
-    this.matB.emissiveIntensity = n * (GFX.pos ? 1.25 : .95); this.matL.color.setScalar(.72 + n * (GFX.pos ? 1.5 : .5)); for (const p of this.placas) p.color.setScalar(GFX.pos ? .95 + n * .75 : 1); this.matCone.uniforms.a.value = n * .42; this.cones.visible = n > .05 && this.volume; this.matPoca.opacity = n * .8; this.poca.visible = n > .05;
+    this.matB.emissiveIntensity = n * (GFX.pos ? 1.6 : 1); this.matL.color.setScalar(.75 + n * (GFX.pos ? 2.3 : .5)); this.matV.color.setRGB(.2 + n * (GFX.pos ? 1.15 : .75), .27 + n * (GFX.pos ? 1.08 : .68), .32 + n * (GFX.pos ? 1.03 : .63)); this.matE.color.setScalar(.3 + n * (GFX.pos ? 1.5 : .65)); this.roda.material.color.setScalar(.95 + n * (GFX.pos ? 1.1 : .05)); matLuzes.color.setScalar(GFX.pos ? 1.3 + n * 1.5 : 1); GEo.chv.value = ch; GEo.tg.value = performance.now() / 1000 % 3600; this.bruma = (.0022 + n * .0055 + clamp(1 - Math.abs(h - 6.3) / 1.8, 0, 1) * .017 + ch * .012); for (const p of this.placas) p.color.setScalar(GFX.pos ? 1 + n * 1.2 : 1); this.matCone.uniforms.a.value = n * .42; this.cones.visible = n > .05 && this.volume; this.matPoca.opacity = n * .8; this.poca.visible = n > .05;
     this.mu.t.value = performance.now() / 1000; this.roda.rotation.z = Date.now() / 14000 % (Math.PI * 2);
     this.ceu.position.copy(cam.position);
   },

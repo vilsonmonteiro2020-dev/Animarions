@@ -10,12 +10,12 @@ const nomeEu = () => `${S.nome} ${S.sobre}`.trim();
 
 // ---------- cena ----------
 const alta = (S.qual || (toque ? 'media' : 'alta')) === 'alta', leve = S.qual === 'leve';
-const fx = S.fx = { bloom: 1, reflexo: 1, volume: 1, part: 1, blur: matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 1, filtro: 'praia', ...S.fx }; let corte = 0; // corte: efeitos desligados sozinhos quando o aparelho engasga
+const fx = S.fx = { bloom: 1, reflexo: 1, volume: 1, nevoa: 1, chuva: 1, part: 1, blur: matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 1, filtro: 'praia', ...S.fx }; let corte = 0; // corte: efeitos desligados sozinhos quando o aparelho engasga
 GFX.pbr = GFX.pos = !leve; GFX.refl = leve ? 0 : alta ? 2 : 1;
 const ren = new THREE.WebGLRenderer({ canvas: $('tela'), antialias: false, powerPreference: 'high-performance' });
 let pr = Math.min(devicePixelRatio, leve ? 1.25 : alta ? 2 : 1.5); ren.setPixelRatio(pr); ren.shadowMap.enabled = alta; ren.shadowMap.type = THREE.PCFSoftShadowMap;
 const cena = new THREE.Scene(), cam = new THREE.PerspectiveCamera(62, 1, .25, 1300);
-ren.info.autoReset = false; Mundo.volume = 1; Mundo.criar(cena, alta); Part.criar(cena, leve ? 120 : alta ? 420 : 260); Chuva.criar(cena, leve ? 350 : 900); if (GFX.pos) { Pos.criar(ren, alta); Reflexo.criar(alta); }
+ren.info.autoReset = false; Mundo.volume = 1; Mundo.criar(cena, alta); Part.criar(cena, leve ? 120 : alta ? 420 : 260); Chuva.criar(cena, leve ? 600 : alta ? 4500 : 2400); if (GFX.pos) { Pos.criar(ren, alta); Reflexo.criar(alta); }
 let jogando = false;
 function medir() {
   const w = innerWidth, h = innerHeight, ret = h > w; ren.setSize(w, h, false); { const b = ren.getDrawingBufferSize(new THREE.Vector2()); Pos.tam(b.x, b.y); Reflexo.tam(b.x, b.y); Part.u.esc.value = b.y * .75; } cam.aspect = w / h; cam.fov = ret ? 72 : 60;
@@ -210,7 +210,7 @@ const APPS = [
   ['Moradores', 'gente', '#a5e8ff', c => { if (Rede.modo === 'sala') c.append(el('claude-share')); c.append(el('p', { textContent: `Cidade "${S.cidade}": ${vistas.size + 1} online` }), UI.item(nomeEu(), EMPREGOS[S.job].nome, 'Você')); for (const v of vistas.values()) c.append(UI.item(v.st.n, EMPREGOS[v.st.j].nome, Math.round(dist(v.alvo, eu)) + ' m', () => { gps = { x: v.alvo.x, z: v.alvo.z }; UI.fechar(); })); }],
   ['Ajustes', 'conf', '#cfd8dc', c => { c.append(UI.item('Som', S.mudo ? 'Desligado' : 'Ligado', null, () => { S.mudo = !S.mudo; Som.mudar(S.mudo); salvar(); UI.render(); })); const q = leve ? 'leve' : alta ? 'alta' : 'media'; for (const [k, t, s] of [['leve', 'Gráficos leves', 'Para celulares mais simples'], ['media', 'Gráficos médios', 'Equilíbrio'], ['alta', 'Gráficos altos', 'Sombras em tempo real']]) c.append(UI.item(t, s, null, () => { if (q === k) return; S.qual = k; salvar(); location.reload(); }, q === k)); }],
   ['Efeitos', 'fx', '#ffb3a1', c => { if (leve) return void c.append(el('p', { textContent: 'Os efeitos ficam desligados nos gráficos leves. Mude em Ajustes para médios ou altos.' })); const muda = f => { f(); salvar(); UI.render(); }; if (corte) c.append(UI.item('Religar efeitos', 'Alguns foram desligados sozinhos para o jogo não travar', null, () => muda(() => { corte = 0; lento = 0; })));
-    for (const [k, t, s] of [['bloom', 'Bloom', 'Brilho em volta de neon, faróis e sol'], ['reflexo', 'Reflexos', 'No mar e nas poças. É o que mais pesa'], ['volume', 'Luz volumétrica', 'Raios de sol e feixes de luz à noite'], ['blur', 'Motion blur', 'Borrão ao correr. Desligue se der enjoo'], ['part', 'Partículas', 'Fumaça, faíscas, poeira e respingos']]) c.append(UI.item(t, s, fx[k] ? 'Ligado' : 'Desligado', () => muda(() => { fx[k] = fx[k] ? 0 : 1; }), fx[k]));
+    for (const [k, t, s] of [['bloom', 'Bloom', 'Brilho em volta de neon, faróis e sol'], ['reflexo', 'Reflexos', 'No mar, nas poças e no chão molhado. É o que mais pesa'], ['volume', 'Luz volumétrica', 'Raios de sol e feixes de luz à noite'], ['nevoa', 'Névoa volumétrica', 'Mais forte ao amanhecer, à noite e na chuva'], ['chuva', 'Gotas de chuva', 'O chão continua molhado mesmo desligado'], ['blur', 'Motion blur', 'Borrão ao correr. Desligue se der enjoo'], ['part', 'Partículas', 'Fumaça, faíscas, poeira e respingos']]) c.append(UI.item(t, s, fx[k] ? 'Ligado' : 'Desligado', () => muda(() => { fx[k] = fx[k] ? 0 : 1; }), fx[k]));
     c.append(el('p', { textContent: 'Filtro de cor' })); for (const [k, f] of Object.entries(FILTROS)) c.append(UI.item(f[0], '', null, () => muda(() => { fx.filtro = k; }), fx.filtro === k)); }],
   ['Ajuda', 'aju', '#ffe5b8', c => { for (const t of ['No celular: polegar esquerdo anda e vira, polegar direito gira a câmera.', 'No teclado: WASD anda e dirige, Shift corre, Espaço pula ou freia, E interage, F entra e sai do veículo, clique ataca, Q troca arma, T chat, C celular, H buzina, R rádio.', 'Chat RP: "Falar" só é ouvido de perto. "/me" descreve o que você faz e "/do" descreve a cena. "Global" é fora do personagem.', 'Chegue perto de outro jogador para dar dinheiro, cobrar, mostrar a identidade ou socorrer.', 'Fique de olho em vida, fome e sede embaixo do mapa.', 'Seu personagem fica salvo neste aparelho.']) c.append(el('p', { textContent: t })); }],
 ];
@@ -376,7 +376,7 @@ function particulas(dt) {
 }
 function desenhar(dt) {
   ren.info.reset(); Part.ligado = !!fx.part; Mundo.volume = !leve && fx.volume && corte < 3; Mundo.ambiente(ren); if (!GFX.pos) return ren.render(cena, cam);
-  const rf = fx.reflexo && corte < 1; GEo.temR.value = rf ? 1 : 0; if (rf) Reflexo.desenhar(ren, cena, cam); Pos.desenhar(cena, cam, { ...fx, bloom: fx.bloom && corte < 4, blur: fx.blur && corte < 2 && jogando, volume: Mundo.volume }, eu, dt);
+  const rf = fx.reflexo && corte < 1; GEo.temR.value = rf ? 1 : 0; if (rf) Reflexo.desenhar(ren, cena, cam); Pos.desenhar(cena, cam, { ...fx, bloom: fx.bloom && corte < 4, blur: fx.blur && corte < 2 && jogando, volume: Mundo.volume, nevoa: fx.nevoa && corte < 3 }, eu, dt);
 }
 function passo(dt) { tela += dt; transito(dt); jogador(dt); pedestres(dt); policia(dt); }
 function quadro(t) {
@@ -392,7 +392,7 @@ function quadro(t) {
     let sir = meu?.sirene && eu.dentro ? .6 : 0; for (const o of cops) sir = Math.max(sir, 1 - dist(o.c, eu) / 90); for (const v of vistas.values()) if (v.carro?.sirene) sir = Math.max(sir, 1 - dist(v.carro, eu) / 90); const cr = eu.dentro ? meu : eu.carona ? carroDe(eu.carona) : null; Som.quadro(!!cr, cr ? Math.abs(cr.v) : 0, eu.acel, Math.max(0, sir), clamp((eu.x - PRAIA + 40) / 60, 0, 1));
     // resolução adaptativa
     lento = lerp(lento, Math.min(real, .1), .02); if (tela > 6 && lento > .034 && !window.__semCorte) { lento = .018; if (!leve && corte < 4 && (corte < 1 || pr <= 1)) corte++; else if (pr > .75) { pr = Math.max(.75, pr * .85); ren.setPixelRatio(pr); medir(); } else corte = Math.min(4, corte + 1); }
-    if (tela - tPart > 0) { particulas(dt); tPart = tela; } Chuva.passo(cam); Part.passo(dt);
+    if (tela - tPart > 0) { particulas(dt); tPart = tela; } Chuva.passo(cam, dt, fx.chuva); Part.passo(dt);
   } else { const p = Math.sin(t / 5000) * .12, r = innerHeight > innerWidth; boneco.vestir(S.look, ''); boneco.posar(eu.x, .17, eu.z, eu.h, t % 9000 > 6800 ? 7 : 0, 0, dt); const D = r ? 4.4 : 3.7; cam.position.set(eu.x + Math.sin(1.0 + p) * D, 1.75, eu.z + Math.cos(1.0 + p) * D); cam.lookAt(eu.x, r ? 1.15 : 1.2, eu.z); eu.h = 1.0; }
   Mundo.atualizar(eu, cam); desenhar(dt);
 }
