@@ -24,6 +24,10 @@ Quem abrir `https://seu-endereco/?cidade=amigos` cai direto na cidade "amigos". 
 - Empregos: entregador, taxista, policial, paramédico, mecânico
 - Procurado por estrelas, perseguição, prisão, hospital
 - Chuva em 2 de cada 3 dias do jogo, igual para todos
+- Pessoas com corpo, rosto, cabelo em mechas e roupa, animadas por esqueleto: andar e correr usam curvas de marcha humana, com troca suave entre movimentos
+- Veículos com lataria curva, vidro, interior com motorista, rodas girando e suspensão
+- Estilos no espírito do ReShade (não é o programa): nitidez, vibração, claridade, aberração cromática, antisserrilhado, sombra de contato e foco de cinema
+- Névoa volumétrica, chuva em gotas e chão molhado que reflete
 - Gráficos: ruído procedural, normal map e roughness, céu HDR gerado por código iluminando os materiais, bloom, reflexo planar, partículas, luz volumétrica, motion blur e color grading
 - Entre jogadores: chat por proximidade, `/me`, `/do`, rádio da profissão, carona, dinheiro, cobrança, algemas, reanimação
 
@@ -32,7 +36,9 @@ Quem abrir `https://seu-endereco/?cidade=amigos` cai direto na cidade "amigos". 
 - `dados.js`: preços, carros, empregos e locais
 - `efeitos.js`: texturas de ruído, reflexo, partículas, chuva e pós-processamento
 - `mundo.js`: cidade e céu
-- `atores.js`: pessoas e veículos
+- `gente.js` + pasta `gente/`: pessoas detalhadas (malhas, texturas, movimento)
+- `carros.js`: veículos, gerados por código
+- `atores.js`: pessoa simples, usada enquanto a detalhada carrega
 - `rede.js`: online
 - `som.js`: áudio
 - `ui.js`: painéis
@@ -40,8 +46,12 @@ Quem abrir `https://seu-endereco/?cidade=amigos` cai direto na cidade "amigos". 
 
 ## Desempenho
 
-Três níveis em Ajustes: leve (sem pós-processamento), médio (padrão no celular) e alto (sombras e reflexo completo, padrão no computador). Cada efeito tem chave própria no app Efeitos. Se o aparelho engasgar, o jogo desliga reflexo, motion blur, luz volumétrica e bloom, nessa ordem, e reduz a resolução.
+Três níveis em Ajustes: leve (sem pós-processamento), médio (padrão no celular) e alto (sombras e reflexo completo, padrão no computador). Cada efeito tem chave própria no app Efeitos. Se o aparelho engasgar, o jogo desliga reflexo, depois motion blur e sombra de contato, luz volumétrica e névoa, e por fim bloom e o estilo ReShade, e reduz a resolução.
 
 ## Limites
 
 O personagem é salvo no aparelho e o servidor só retransmite os jogadores. Quem souber mexer no código do navegador consegue trapacear no dinheiro ou no dano. Para um servidor público grande, é preciso criar contas e passar essas regras para o `server.js`.
+
+## Créditos
+
+Corpos, rostos, cabelos e roupas (`public/gente/`) vêm do [MakeHuman](http://www.makehumancommunity.org), liberados em CC0 1.0 (domínio público) por Data Collection AB, Joel Palmius e Jonas Hauquier, e foram convertidos a partir do pacote npm `ara3d-data`. O 3D usa three.js (MIT).

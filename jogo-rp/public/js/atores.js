@@ -1,4 +1,4 @@
-// Pessoas e veículos low-poly montados por código.
+// Peças comuns e a Pessoa simples (usada só enquanto gente.js carrega os personagens detalhados).
 const cacheGeo = {}, cacheMat = {};
 const matCor = c => cacheMat[c] ||= GFX.pbr ? new THREE.MeshStandardMaterial({ color: c, roughness: .24, metalness: .35, envMapIntensity: 1.15 }) : new THREE.MeshPhongMaterial({ color: c, shininess: 70, specular: '#556066' });
 const matPeca = () => cacheMat.peca ||= GFX.pbr ? new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .3, metalness: .2, envMapIntensity: 1 }) : matVC;
@@ -11,8 +11,8 @@ const geoBlob = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
 const blob = (w, d) => { const m = new THREE.Mesh(geoBlob, matBlob()); m.scale.set(w, 1, d); m.position.y = .06; return m; };
 
 // aparência: [pele, corte, corCabelo, camisa, calça, corpo]
-const aparenciaAleatoria = () => [rnd(0, 6) | 0, rnd(0, 5) | 0, rnd(0, 6) | 0, rnd(0, 8) | 0, rnd(0, 6) | 0, rnd(0, 2) | 0];
-const limparAparencia = a => [6, 5, 7, 8, 6, 2].map((m, i) => { const v = Array.isArray(a) ? a[i] | 0 : 0; return v >= 0 && v < m ? v : 0; });
+const aparenciaAleatoria = () => [rnd(0, 6) | 0, pick([0, 0, 1, 2, 3, 4, 5, 5, 6, 7]), rnd(0, 6) | 0, rnd(0, 8) | 0, rnd(0, 6) | 0, rnd(0, 2) | 0];
+const limparAparencia = a => [6, CORTES.length, 7, 8, 6, 2].map((m, i) => { const v = Array.isArray(a) ? a[i] | 0 : 0; return v >= 0 && v < m ? v : 0; });
 
 function geosPessoa(a, uni) {
   const key = a.join() + (uni || ''); if (cacheGeo[key]) return cacheGeo[key];
@@ -50,11 +50,13 @@ class Pessoa {
     this.vestir(look, uni); if (GFX.refl === 2) this.r.traverse(refletir);
   }
   vestir(look, uni) {
-    const k = look.join() + uni; if (k === this.k) return; this.k = k; const G = geosPessoa(look, uni);
+    this.look = look; this.uni = uni; if (this.hum) return this.hum.vestir(look, uni); const k = look.join() + uni; if (k === this.k) return; this.k = k; const G = geosPessoa(look, uni);
     this.corpo.geometry = G.corpo; for (const [b, a] of this.b) { b.geometry = G.braco; a.geometry = G.ante; } for (const [c, d] of this.p) { c.geometry = G.coxa; d.geometry = G.canela; }
   }
   // anim: 0 andar, 1 pular, 2 soco, 3 mirar, 4 caído, 5 mãos ao alto, 6 dançar, 7 acenar, 8 sentar, 9 pilotar, 10 algemado
   posar(x, y, z, h, anim, v, dt) {
+    if (!this.hum && Gente.ok) { this.hum = new Humano(this); this.hum.vestir(this.look, this.uni); this.g.remove(this.r); }
+    if (this.hum) return this.hum.posar(x, y, z, h, anim, v, dt);
     this.g.position.set(x, y, z); this.g.rotation.y = h; this.fase += dt * (anim === 6 ? 7 : 2 + v * 1.75);
     const f = this.fase, s = Math.sin(f), am = clamp(v / 5, 0, 1), cor = clamp((v - 3) / 4, 0, 1), T = [];
     // alvo: braçoE, anteE, braçoD, anteD, coxaE, canelaE, coxaD, canelaD, inclina, altura, bracoZ, giro
@@ -75,73 +77,6 @@ class Pessoa {
     pE[0].rotation.x = q[4]; pE[1].rotation.x = q[5]; pD[0].rotation.x = q[6]; pD[1].rotation.x = q[7];
     this.r.rotation.set(q[8], q[11], 0); this.r.position.y = q[9] + (anim === 4 ? .16 : 0);
   }
-  remover() { this.cena.remove(this.g); }
+  remover() { this.cena.remove(this.g); this.hum?.esq.dispose(); }
 }
 
-const matLuzes = new THREE.MeshBasicMaterial({ vertexColors: true }), matFreio = new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color(5, 5, 5) });
-function geosCarro(m) {
-  if (cacheGeo['c' + m]) return cacheGeo['c' + m];
-  const { L, W } = CARROS[m], P = new Malha(), D = new Malha(), l = L / 2, roda = new THREE.CylinderGeometry(.36, .36, .24, 14).rotateZ(Math.PI / 2), aro = new THREE.CylinderGeometry(.2, .2, .26, 8).rotateZ(Math.PI / 2);
-  const E = new Malha(), rodaG = new Malha().add(roda, '#16181b').add(aro, '#c4cbd0').geo();
-  const ext = (malha, cor, pts, w, bis = .07) => {
-    const s = new THREE.Shape(pts.map(p => new THREE.Vector2(p[0], p[1])));
-    const g = new THREE.ExtrudeGeometry(s, { depth: w - bis * 2, bevelEnabled: true, bevelSize: bis, bevelThickness: bis, bevelSegments: 2 }); g.rotateY(-Math.PI / 2); g.translate(w / 2 - bis, 0, 0); malha.add(g, cor);
-  };
-  if (m === 'moto') {
-    const r2 = new THREE.CylinderGeometry(.33, .33, .13, 16).rotateZ(Math.PI / 2);
-    ext(P, '#fff', [[-.75, .72], [-.35, .66], [-.1, .8], [.3, .86], [.42, .7], [.1, .52], [-.4, .55]], .3, .05);
-    D.add(r2, '#17191c', 0, .33, -.68).box('#1c1f23', 0, .78, -.42, .3, .1, .75).box('#50585e', 0, .42, 0, .26, .32, .5).box('#c4cbd0', .17, .36, -.45, .08, .1, .8);
-    D.box('#aab2b8', 0, .72, .62, .22, .85, .06, { rx: -.42 }).box('#1c1f23', 0, 1.12, .44, .7, .05, .05).box('#fff6d8', 0, .92, .66, .2, .18, .08).box('#ff2f2f', 0, .74, -.86, .18, .07, .05).box('#17191c', 0, .7, .75, .14, .04, .5);
-    E.box('#fff1c8', 0, .92, .7, .19, .17, .04).box('#ff1a1a', 0, .74, -.885, .18, .07, .03);
-    return cacheGeo['c' + m] = { E: E.geo(), P: P.geo(), D: D.geo(), R: new Malha().add(r2, '#17191c').geo(), eixo: .72, rx: 0, ry: .33 };
-  }
-  const alto = { sertao: .14, van: .05, ambulancia: .05 }[m] || 0, e = l * .64, c = .5 + alto, caixa = m === 'van' || m === 'ambulancia';
-  const arco = (x, s) => [[x - .44 * s, .28 + alto], [x - .34 * s, .62 + alto], [x, .76 + alto], [x + .34 * s, .62 + alto], [x + .44 * s, .28 + alto]];
-  let topo, vidro, teto;
-  if (caixa) { topo = [[l, .95], [l - .5, 1.1], [-l, 1.1]]; vidro = [[l - .62, 1.05], [l - 1.25, 1.95], [-l + .06, 1.95], [-l + .06, 1.05]]; teto = [[l - 1.1, 1.93], [-l, 1.93], [-l, 2.12], [l - 1.3, 2.12]]; }
-  else if (m === 'sertao') { topo = [[l, 1.02], [l - 1.25, 1.14], [-l, 1.12]]; vidro = [[l - 1.2, 1.1], [l - 1.9, 1.72], [-.25, 1.74], [-.5, 1.1]]; teto = [[l - 1.82, 1.7], [-.2, 1.72], [-.3, 1.82], [l - 1.95, 1.8]]; }
-  else if (m === 'furia') { topo = [[l, .62], [l - 1.3, .82], [-l + .4, .92], [-l, .88]]; vidro = [[l - 1.35, .8], [.1, 1.2], [-.7, 1.2], [-l + .6, .9]]; teto = [[.12, 1.17], [-.72, 1.17], [-.7, 1.25], [.05, 1.25]]; }
-  else { topo = [[l, .8], [l - 1.1, .94], [-l, .95]]; vidro = [[l - 1.05, .92], [l - 1.8, 1.42], [-l + 1.05, 1.42], [-l + .45, .93]]; teto = [[l - 1.72, 1.4], [-l + 1.1, 1.4], [-l + 1.2, 1.5], [l - 1.85, 1.5]]; }
-  ext(P, '#fff', [[-l, .32 + alto], ...arco(-e, 1), ...arco(e, 1), [l, .32 + alto], ...topo], W);
-  ext(D, '#1d2f36', vidro, W - .22, .05); ext(P, '#fff', teto, W - .26, .04);
-  if (caixa) for (const s of [-1, 1]) P.box('#fff', s * (W / 2 - .1), 1.5, -l * .32, .06, .95, L * .58);
-  if (m === 'sertao') D.box('#23272b', 0, 1.135, -l * .55, W - .4, .02, L * .36);
-  if (m === 'furia') { P.box('#fff', 0, 1.16, -l + .2, W - .1, .06, .36); for (const s of [-1, 1]) D.box('#16181b', s * .7, 1.02, -l + .22, .06, .24, .2); }
-  for (const s of [-1, 1]) {
-    D.add(roda, '#16181b', s * (W / 2 - .13), .36, -e).add(aro, '#c4cbd0', s * (W / 2 - .13), .36, -e);
-    E.box('#fff1c8', s * (W / 2 - .3), .66 + alto, l + .075, .38, .13, .03).box('#ff1a1a', s * (W / 2 - .28), .76 + alto, -l - .075, .4, .12, .03);
-    D.box('#fff6d8', s * (W / 2 - .3), .66 + alto, l + .03, .38, .13, .1).box('#e02a2a', s * (W / 2 - .28), .76 + alto, -l - .03, .4, .12, .1).box('#23272b', s * (W / 2 + .1), 1.0 + alto, l - 1.5, .2, .14, .12);
-  }
-  D.box('#23272b', 0, .4 + alto, l + .02, W - .3, .16, .16).box('#23272b', 0, .4 + alto, -l - .02, W - .3, .16, .16).box('#e9ecec', 0, .56 + alto, -l - .09, .46, .14, .03).box('#15181b', 0, .36 + alto, 0, W - .3, .2, L - .5);
-  if (m === 'taxi') { D.box('#ffffff', 0, 1.62, -.1, .6, .2, .25); for (const s of [-1, 1]) for (let k = -3; k < 4; k++) D.box(k % 2 ? '#111' : '#fff', s * (W / 2 + .005), .8, k * .3, .02, .1, .3); }
-  if (m === 'viatura') { for (const s of [-1, 1]) D.box('#1f4f8f', s * (W / 2 + .005), .72, 0, .02, .22, L * .42); D.box('#22282d', 0, 1.53, -.15, 1.1, .06, .3); }
-  if (m === 'ambulancia') { for (const s of [-1, 1]) D.box('#e0433c', s * (W / 2 + .005), .92, 0, .02, .16, L * .9).box('#e0433c', s * (W / 2 - .06), 1.52, -.9, .02, .5, .16).box('#e0433c', s * (W / 2 - .06), 1.52, -.9, .02, .16, .5); D.box('#22282d', 0, 2.15, .7, 1.2, .06, .3); }
-  if (m === 'van') for (const s of [-1, 1]) D.box('#ff5a4e', s * (W / 2 - .06), 1.5, -.8, .02, .34, 1.7);
-  return cacheGeo['c' + m] = { E: E.geo(), P: P.geo(), D: D.geo(), R: rodaG, eixo: e, rx: W / 2 - .13, ry: .36, sir: m === 'viatura' ? [1.6, -.15] : m === 'ambulancia' ? [2.24, .7] : 0 };
-}
-
-const geoSir = new THREE.BoxGeometry(.5, .13, .28), sirA = new THREE.MeshBasicMaterial({ color: new THREE.Color('#ff2b2b').multiplyScalar(3) }), sirB = new THREE.MeshBasicMaterial({ color: new THREE.Color('#2b6bff').multiplyScalar(3) });
-class Carro {
-  constructor(cena, o) {
-    Object.assign(this, { x: 0, z: 0, y: 0, h: 0, vx: 0, vz: 0, v: 0, hp: 100, m: 'brisa', c: 0, giro: 0 }, o); this.cena = cena;
-    if (!CARROS[this.m]) this.m = 'brisa'; this.d = CARROS[this.m]; const G = geosCarro(this.m); this.G = G;
-    this.g = new THREE.Group(); this.r = new THREE.Group(); this.g.add(this.r, blob(this.d.W * 1.5, this.d.L * 1.25));
-    this.pint = new THREE.Mesh(G.P, matCor(this.d.cor || CORES_CARRO[this.c] || '#fff')); this.pint.castShadow = true;
-    const D = new THREE.Mesh(G.D, matPeca()); D.castShadow = true; this.luzes = refletir(new THREE.Mesh(G.E, matLuzes)); this.luzes.visible = false; this.r.add(this.pint, D, this.luzes); this.rodas = [];
-    for (const s of G.rx ? [-1, 1] : [0]) { const r = new THREE.Mesh(G.R, matVC); r.position.set(s * G.rx, G.ry, G.eixo); this.r.add(r); this.rodas.push(r); }
-    if (G.sir) for (const s of [-1, 1]) { const b = new THREE.Mesh(geoSir, s < 0 ? sirA : sirB); b.position.set(s * .27, G.sir[0], G.sir[1]); this.r.add(b); (this.luz ||= []).push(b); }
-    this.farol = new THREE.Mesh(geoBlob, Mundo.matFarol); this.farol.scale.set(5.5, 1, 11); this.farol.position.set(0, .24, this.d.L / 2 + 5); this.farol.visible = false; this.g.add(this.farol);
-    this.cone = new THREE.Mesh(Mundo.geoCone, Mundo.matCone); this.cone.rotation.x = -Math.PI / 2; this.cone.scale.set(.62, 1.35, .3); this.cone.position.set(0, .8, this.d.L / 2 + 3.9); this.cone.visible = false; this.g.add(this.cone); if (GFX.refl === 2) this.g.traverse(o => o !== this.farol && refletir(o));
-    cena.add(this.g); this.pos();
-  }
-  pintar(c) { this.c = c; this.pint.material = matCor(this.d.cor || CORES_CARRO[c]); }
-  pos(dt = 0) {
-    this.g.position.set(this.x, this.y, this.z); this.g.rotation.y = this.h;
-    for (const r of this.rodas) { r.rotation.order = 'YXZ'; r.rotation.y = this.giro * .5; r.rotation.x += this.v * dt * 2.6; }
-    if (this.m === 'moto') this.r.rotation.z = lerp(this.r.rotation.z, -this.giro * clamp(this.v / 25, 0, 1) * .5, .15);
-    const freia = Math.abs(this.v) < Math.abs(this.va || 0) - .05; this.va = this.v; this.frT = freia ? .18 : (this.frT || 0) - dt; this.luzes.material = this.frT > 0 ? matFreio : matLuzes; this.luzes.visible = Math.abs(this.v) > .2 && (Mundo.noite > .15 || Mundo.chuva > .2 || this.frT > 0);
-    this.farol.visible = Mundo.noite > .3 && Math.abs(this.v) > .2; this.cone.visible = this.farol.visible && Mundo.volume;
-    if (this.luz) { const k = performance.now() / 130 | 0; this.luz.forEach((l, i) => l.visible = !this.sirene || (k + i) % 2 === 0); }
-  }
-  remover() { this.cena.remove(this.g); this.fora = true; }
-}

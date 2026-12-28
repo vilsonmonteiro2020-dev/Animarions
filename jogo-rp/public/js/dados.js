@@ -5,7 +5,7 @@ const LIM = { x0: -H - 17, x1: PRAIA + 58, z0: -H - 17, z1: H + 17 };
 
 const PELES = ['#f3cfb0', '#e0ac82', '#c68a5d', '#a06a42', '#74482c', '#4b2e1e'];
 const CABELOS = ['#1c1512', '#4a2c1a', '#8a5a2b', '#d9b25f', '#b5402a', '#e9e6e0', '#2f9e8f'];
-const CORTES = ['Curto', 'Longo', 'Black power', 'Boné', 'Careca'];
+const CORTES = ['Curto', 'Longo', 'Black power', 'Boné', 'Careca', 'Social', 'Rabo de cavalo', 'Chanel'];
 const CAMISAS = ['#ff5a4e', '#ffffff', '#18a999', '#ffd166', '#23395b', '#f58fb0', '#1d1f24', '#7bbf4a'];
 const CALCAS = ['#24344d', '#1d1f24', '#c9b48a', '#6e7682', '#7c3f2c', '#eae6dc'];
 

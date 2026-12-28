@@ -4,19 +4,23 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { randomBytes } from 'node:crypto';
+import { gzip } from 'node:zlib';
+import { promisify } from 'node:util';
 import { WebSocketServer } from 'ws';
 
 const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), 'public');
 const PORTA = process.env.PORT || 3000, MAX = +process.env.MAX_JOGADORES || 40;
-const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8' };
+const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.jpg': 'image/jpeg', '.webp': 'image/webp' };
+const compacta = promisify(gzip), prontos = new Map(); // textos grandes vão compactados (os personagens caem de 4,4 MB para menos da metade)
 
 const srv = http.createServer(async (q, r) => {
   try {
     const p = decodeURIComponent(new URL(q.url, 'http://x').pathname);
     const arq = path.normalize(path.join(RAIZ, p === '/' ? 'index.html' : p));
     if (!arq.startsWith(RAIZ + path.sep)) throw 0;
-    const b = await readFile(arq);
-    r.writeHead(200, { 'content-type': TIPOS[path.extname(arq)] || 'application/octet-stream', 'cache-control': 'no-cache' }); r.end(b);
+    let b = await readFile(arq); const ext = path.extname(arq), c = { 'content-type': TIPOS[ext] || 'application/octet-stream', 'cache-control': /\/gente\//.test(p) ? 'max-age=86400' : 'no-cache', vary: 'accept-encoding' };
+    if (/\.(js|json|css|html)$/.test(ext) && /gzip/.test(q.headers['accept-encoding'] || '')) { let z = prontos.get(arq); if (!z || !z.de.equals(b)) prontos.set(arq, z = { de: b, gz: await compacta(b) }); b = z.gz; c['content-encoding'] = 'gzip'; }
+    r.writeHead(200, c); r.end(b);
   } catch { r.writeHead(404); r.end('404'); }
 });
 

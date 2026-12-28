@@ -10,7 +10,7 @@ const nomeEu = () => `${S.nome} ${S.sobre}`.trim();
 
 // ---------- cena ----------
 const alta = (S.qual || (toque ? 'media' : 'alta')) === 'alta', leve = S.qual === 'leve';
-const fx = S.fx = { bloom: 1, reflexo: 1, volume: 1, nevoa: 1, chuva: 1, part: 1, blur: matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 1, filtro: 'praia', ...S.fx }; let corte = 0; // corte: efeitos desligados sozinhos quando o aparelho engasga
+const fx = S.fx = { bloom: 1, reflexo: 1, volume: 1, nevoa: 1, chuva: 1, part: 1, blur: matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 1, filtro: 'praia', shade: 'realista', ao: 1, suave: 1, foco: 0, ...S.fx }; let corte = 0; // corte: efeitos desligados sozinhos quando o aparelho engasga
 GFX.pbr = GFX.pos = !leve; GFX.refl = leve ? 0 : alta ? 2 : 1;
 const ren = new THREE.WebGLRenderer({ canvas: $('tela'), antialias: false, powerPreference: 'high-performance' });
 let pr = Math.min(devicePixelRatio, leve ? 1.25 : alta ? 2 : 1.5); ren.setPixelRatio(pr); ren.shadowMap.enabled = alta; ren.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -100,7 +100,7 @@ function rodar(c, vmax, dt, alvo) {
 }
 function naRua(dmin, dmax) { for (let t = 0; t < 30; t++) { const [di, dj] = pick(DIR), a = rnd(0, N + 1) | 0, b = rnd(0, N + 1) | 0; if (!cabe(a + di, b + dj)) continue; const r = { a, b, di, dj, fim: true }, q = rnd(12, CELL - 14), p = ponto(r); p.x += di * (q - 11); p.z += dj * (q - 11); const d = dist(eu, p); if (d > dmin && d < dmax && livre(p.x, p.z)) return { ...p, h: Math.atan2(di, dj), rota: r }; } return null; }
 function transito(dt) {
-  const qtd = leve ? 7 : 14; if (trafego.length < qtd) { const p = naRua(tela < 4 ? 25 : 80, 170); if (p) trafego.push(new Carro(cena, { ...p, m: pick(['brisa', 'brisa', 'sertao', 'taxi', 'van', 'furia', 'brisa']), c: rnd(0, 8) | 0 })); }
+  const qtd = leve ? 7 : 14; if (trafego.length < qtd) { const p = naRua(tela < 4 ? 25 : 80, 170); if (p) trafego.push(new Carro(cena, { ...p, npc: 1, m: pick(['brisa', 'brisa', 'sertao', 'taxi', 'van', 'furia', 'brisa']), c: rnd(0, 8) | 0 })); }
   for (let k = trafego.length; k--;) { const c = trafego[k]; if (dist(c, eu) > 195) { c.remover(); trafego.splice(k, 1); continue; }
     const [fx, fz] = eixos(c), frente = (o, w) => { const dx = o.x - c.x, dz = o.z - c.z, f = dx * fx + dz * fz; return f > 0 && f < 6 + c.v * .7 && Math.abs(dx * fz - dz * fx) < w; };
     c.pare = (!eu.dentro && !eu.carona && frente(eu, 1.6)) || (meu && frente(meu, 2.1)) || trafego.some(o => o !== c && Math.abs(angDif(o.h, c.h)) < .9 && frente(o, 1.9)) || peds.some(p => frente(p, 1.2)) || [...vistas.values()].some(v => frente(v.alvo, 1.8));
@@ -129,7 +129,7 @@ let proxCop = 0;
 function tirarCop(c) { c.c.remover(); if (c.ped) c.ped.corpo.remover(); }
 function policia(dt) {
   let vendo = false; const alvoP = eu.dentro ? meu : eu, vj = eu.dentro ? Math.abs(meu.v) : eu.v;
-  if (eu.w && !eu.caido && !eu.preso && cops.length < Math.min(eu.w, leve ? 2 : 4) && tela > proxCop) { const p = naRua(70, 140); if (p) { const c = new Carro(cena, { ...p, m: 'viatura', sirene: 1 }); cops.push({ c }); proxCop = tela + 5; } }
+  if (eu.w && !eu.caido && !eu.preso && cops.length < Math.min(eu.w, leve ? 2 : 4) && tela > proxCop) { const p = naRua(70, 140); if (p) { const c = new Carro(cena, { ...p, m: 'viatura', sirene: 1, npc: 1 }); cops.push({ c }); proxCop = tela + 5; } }
   for (let k = cops.length; k--;) { const o = cops[k], c = o.c, pos = o.ped || c, d = dist(pos, alvoP);
     if (d < 55) vendo = true; if (d > 210 || o.ped?.caiu < tela || (!eu.w && !eu.caido)) { tirarCop(o); cops.splice(k, 1); continue; }
     if (o.ped) { const p = o.ped; let v = 0, an = 0;
@@ -139,7 +139,7 @@ function policia(dt) {
       if (o.ped) p.corpo.posar(p.x, Mundo.chao(p.x, p.z), p.z, p.h, an, v, dt); c.v *= .9; }
     else { if (d < 34 && Mundo.visivel(c, alvoP)) { const a = Math.atan2(alvoP.x - c.x, alvoP.z - c.z), ad = angDif(c.h, a); dirigir(c, d < 9 && !eu.dentro ? -1 : 1 * (Math.abs(ad) > 1.2 ? .4 : 1), clamp(ad * 2, -1, 1), 0, dt); c.solta = 1; if (d < 15 && vj < 7 && Math.abs(c.v) < 9) { const l = lado(c, 1.8); o.ped = { ...l, h: c.h, hp: 60, cop: 1, corpo: new Pessoa(cena, aparenciaAleatoria(), 'policia') }; o.ped.corpo.arma.visible = true; c.vx = c.vz = 0; } }
       else { if (c.solta) { c.solta = 0; let m = 1e9; for (let a = 0; a <= N; a++) for (let b = 0; b <= N; b++) for (const [i, j] of DIR) if (cabe(a + i, b + j)) { const r = { a, b, di: i, dj: j, fim: false }, q = dist(ponto(r), c); if (q < m) { m = q; c.rota = r; } } } rodar(c, 19 + eu.w * 2.5, dt, alvoP); Mundo.colide(c, 1); } }
-    c.pos(dt); }
+    c.npc = !o.ped; c.pos(dt); }
   if (vendo) eu.vistoEm = tela; if (vj >= 2.5) eu.rend = 0;
   if (eu.w && tela - eu.vistoEm > 14) { eu.w--; eu.vistoEm = tela; if (!eu.w) UI.aviso('Você despistou a polícia', 'bom'); }
 }
@@ -210,7 +210,8 @@ const APPS = [
   ['Moradores', 'gente', '#a5e8ff', c => { if (Rede.modo === 'sala') c.append(el('claude-share')); c.append(el('p', { textContent: `Cidade "${S.cidade}": ${vistas.size + 1} online` }), UI.item(nomeEu(), EMPREGOS[S.job].nome, 'Você')); for (const v of vistas.values()) c.append(UI.item(v.st.n, EMPREGOS[v.st.j].nome, Math.round(dist(v.alvo, eu)) + ' m', () => { gps = { x: v.alvo.x, z: v.alvo.z }; UI.fechar(); })); }],
   ['Ajustes', 'conf', '#cfd8dc', c => { c.append(UI.item('Som', S.mudo ? 'Desligado' : 'Ligado', null, () => { S.mudo = !S.mudo; Som.mudar(S.mudo); salvar(); UI.render(); })); const q = leve ? 'leve' : alta ? 'alta' : 'media'; for (const [k, t, s] of [['leve', 'Gráficos leves', 'Para celulares mais simples'], ['media', 'Gráficos médios', 'Equilíbrio'], ['alta', 'Gráficos altos', 'Sombras em tempo real']]) c.append(UI.item(t, s, null, () => { if (q === k) return; S.qual = k; salvar(); location.reload(); }, q === k)); }],
   ['Efeitos', 'fx', '#ffb3a1', c => { if (leve) return void c.append(el('p', { textContent: 'Os efeitos ficam desligados nos gráficos leves. Mude em Ajustes para médios ou altos.' })); const muda = f => { f(); salvar(); UI.render(); }; if (corte) c.append(UI.item('Religar efeitos', 'Alguns foram desligados sozinhos para o jogo não travar', null, () => muda(() => { corte = 0; lento = 0; })));
-    for (const [k, t, s] of [['bloom', 'Bloom', 'Brilho em volta de neon, faróis e sol'], ['reflexo', 'Reflexos', 'No mar, nas poças e no chão molhado. É o que mais pesa'], ['volume', 'Luz volumétrica', 'Raios de sol e feixes de luz à noite'], ['nevoa', 'Névoa volumétrica', 'Mais forte ao amanhecer, à noite e na chuva'], ['chuva', 'Gotas de chuva', 'O chão continua molhado mesmo desligado'], ['blur', 'Motion blur', 'Borrão ao correr. Desligue se der enjoo'], ['part', 'Partículas', 'Fumaça, faíscas, poeira e respingos']]) c.append(UI.item(t, s, fx[k] ? 'Ligado' : 'Desligado', () => muda(() => { fx[k] = fx[k] ? 0 : 1; }), fx[k]));
+    c.append(el('p', { textContent: 'Estilo ReShade' })); for (const [k, f] of Object.entries(RESHADE)) c.append(UI.item(f[0], f[1], null, () => muda(() => { fx.shade = k; }), fx.shade === k)); c.append(el('p', { textContent: 'Efeitos' }));
+    for (const [k, t, s] of [['ao', 'Sombra de contato', 'Escurece cantos, pés e embaixo dos carros'], ['suave', 'Antisserrilhado', 'Bordas mais lisas'], ['foco', 'Foco de cinema', 'Desfoca o fundo, como câmera de filme'], ['bloom', 'Bloom', 'Brilho em volta de neon, faróis e sol'], ['reflexo', 'Reflexos', 'No mar, nas poças e no chão molhado. É o que mais pesa'], ['volume', 'Luz volumétrica', 'Raios de sol e feixes de luz à noite'], ['nevoa', 'Névoa volumétrica', 'Mais forte ao amanhecer, à noite e na chuva'], ['chuva', 'Gotas de chuva', 'O chão continua molhado mesmo desligado'], ['blur', 'Motion blur', 'Borrão ao correr. Desligue se der enjoo'], ['part', 'Partículas', 'Fumaça, faíscas, poeira e respingos']]) c.append(UI.item(t, s, fx[k] ? 'Ligado' : 'Desligado', () => muda(() => { fx[k] = fx[k] ? 0 : 1; }), fx[k]));
     c.append(el('p', { textContent: 'Filtro de cor' })); for (const [k, f] of Object.entries(FILTROS)) c.append(UI.item(f[0], '', null, () => muda(() => { fx.filtro = k; }), fx.filtro === k)); }],
   ['Ajuda', 'aju', '#ffe5b8', c => { for (const t of ['No celular: polegar esquerdo anda e vira, polegar direito gira a câmera.', 'No teclado: WASD anda e dirige, Shift corre, Espaço pula ou freia, E interage, F entra e sai do veículo, clique ataca, Q troca arma, T chat, C celular, H buzina, R rádio.', 'Chat RP: "Falar" só é ouvido de perto. "/me" descreve o que você faz e "/do" descreve a cena. "Global" é fora do personagem.', 'Chegue perto de outro jogador para dar dinheiro, cobrar, mostrar a identidade ou socorrer.', 'Fique de olho em vida, fome e sede embaixo do mapa.', 'Seu personagem fica salvo neste aparelho.']) c.append(el('p', { textContent: t })); }],
 ];
@@ -265,8 +266,8 @@ function outros(dt) {
     if (c) { if (!v.carro) v.carro = new Carro(cena, { x: c[0], z: c[1], h: c[2], m: c[3], c: c[4], tipo: 'par', par: v }); const k = v.carro; if (k.c !== c[4]) k.pintar(c[4]); k.src = c[5]; k.sirene = c[8]; if (s.i) { k.x = a.x; k.z = a.z; k.h = a.h; k.v = c[6]; k.vx = Math.sin(a.h) * c[6]; k.vz = Math.cos(a.h) * c[6]; } else { k.x = c[0]; k.z = c[1]; k.h = c[2]; k.v = k.vx = k.vz = 0; } k.y = Mundo.chao(k.x, k.z); k.pos(dt); }
   }
   for (const v of vistas.values()) { const s = v.st, a = v.alvo; let mostra = true, an = s.a, y = a.y, vel = s.v; const carona = s.pas ? (s.pas === Rede.id ? meu : carroDe(s.pas)) : null, c = carona || (s.i && v.carro);
-    if (c) { if (carona) { a.x = c.x; a.z = c.z; a.h = c.h; } mostra = c.m === 'moto'; an = 9; y = c.y + .27; vel = 0; }
-    v.corpo.vestir(s.k, uniforme(s.j, s.ds)); v.corpo.arma.visible = !!s.ar; v.corpo.g.visible = mostra && dist(a, eu) < 150; const tr = carona && c.m === 'moto' ? .55 : 0; if (v.corpo.g.visible) v.corpo.posar(a.x - Math.sin(a.h) * tr, y, a.z - Math.cos(a.h) * tr, a.h, an, vel, dt);
+    if (c) { if (carona) { a.x = c.x; a.z = c.z; a.h = c.h; } mostra = c.m === 'moto' || Gente.ok; an = 9; y = c.y + .27; vel = 0; }
+    v.corpo.vestir(s.k, uniforme(s.j, s.ds)); v.corpo.arma.visible = !!s.ar; v.corpo.g.visible = mostra && dist(a, eu) < 150; const tr = carona && c.m === 'moto' ? .55 : 0; if (v.corpo.g.visible && c && c.m !== 'moto') noBanco(v.corpo, c, carona ? -1 : 1, dt); else if (v.corpo.g.visible) { v.corpo.sombra.visible = true; v.corpo.posar(a.x - Math.sin(a.h) * tr, y, a.z - Math.cos(a.h) * tr, a.h, an, vel, dt); }
     const alt = c ? (c.m === 'moto' ? 2.2 : 2.3) : an === 4 ? .9 : 2.05; UI.tag(v.id, s.n + (s.ds ? ` · ${EMPREGOS[s.j].nome}` : '') + (s.w ? ' ' + '★'.repeat(s.w) : ''), s.ds ? EMPREGOS[s.j].cor : '#fff', (tv ||= new THREE.Vector3()).set(a.x, (c ? c.y : y) + alt + (carona ? .35 : 0), a.z), cam, dist(a, eu), v.bolha); }
   const usados = new Set([...vistas.values()].map(v => v.st.c?.[5]).filter(x => x >= 0)); for (const c of estac) { c.oculto = usados.has(c.src); c.g.visible = !c.oculto && dist(c, eu) < 170; }
 }
@@ -328,12 +329,15 @@ function jogador(dt) {
     if (I.atacar && !par) { atacar(); if (!eu.armado && !toque) I.atacar = 0; }
   }
   if (meu && !eu.dentro) { dirigir(meu, 0, 0, 1, dt); meu.pos(dt); }
-  boneco.vestir(S.look, uniforme(S.job, S.servico)); boneco.arma.visible = eu.armado; const cr = eu.dentro ? meu : eu.carona ? carroDe(eu.carona) : null; boneco.g.visible = !cr || cr.m === 'moto'; const at = eu.carona ? .55 : 0;
-  if (boneco.g.visible) boneco.posar(eu.x - (cr ? Math.sin(eu.h) * at : 0), cr ? cr.y + .27 : eu.y, eu.z - (cr ? Math.cos(eu.h) * at : 0), eu.h, eu.anim, cr ? 0 : eu.v, dt); if (cr?.m === 'moto') boneco.g.rotation.z = cr.r.rotation.z; else boneco.g.rotation.z = 0;
+  boneco.vestir(S.look, uniforme(S.job, S.servico)); boneco.arma.visible = eu.armado; const cr = eu.dentro ? meu : eu.carona ? carroDe(eu.carona) : null; boneco.g.visible = !cr || cr.m === 'moto' || Gente.ok; const at = eu.carona ? .55 : 0;
+  if (cr && cr.m !== 'moto') { if (boneco.g.visible) noBanco(boneco, cr, eu.dentro ? 1 : -1, dt); }
+  else if (boneco.g.visible) boneco.posar(eu.x - (cr ? Math.sin(eu.h) * at : 0), cr ? cr.y + .27 : eu.y, eu.z - (cr ? Math.cos(eu.h) * at : 0), eu.h, eu.anim, cr ? 0 : eu.v, dt); if (cr?.m === 'moto') boneco.g.rotation.z = cr.r.rotation.z; else { boneco.g.rotation.z = 0; boneco.sombra.visible = true; }
   if (tarefa) { tarefa.t += dt; if (Math.hypot(tarefa.x - eu.x, tarefa.z - eu.z) > 2.5 || eu.caido) { largaTarefa(); UI.aviso('Cancelado', 'ruim'); } else { $('tarefa').lastChild.firstChild.style.width = tarefa.t / tarefa.s * 100 + '%'; if (tarefa.t >= tarefa.s) { const f = tarefa.fn; largaTarefa(); f(); } } }
   if (eu.preso && tela > eu.preso) { eu.preso = 0; const d = local('delegacia'); ir(d.x + 2, d.z + 3); UI.aviso('Você está livre. Juízo!', 'bom'); }
   if (!eu.caido) { S.fome = Math.max(0, S.fome - dt / 13); S.sede = Math.max(0, S.sede - dt / 10); if (!S.fome || !S.sede) dano(dt * .5, 'Fome e sede derrubaram você'); else if (S.hp < 100 && S.fome > 40 && S.sede > 40 && tela - (eu.dorEm || 0) > 8) S.hp = Math.min(100, S.hp + dt * .8); }
 }
+const vb = new THREE.Vector3();
+function noBanco(p, c, lado, dt) { c.assento(lado, vb); if (p.hum) p.hum.vol = lado > 0 ? c.giro : 0; p.posar(vb.x, vb.y, vb.z, c.h, lado > 0 ? 11 : 12, 0, dt); p.g.rotation.set(0, c.h, 0); p.sombra.visible = false; }
 function camera(dt) {
   const c = eu.dentro ? meu : eu.carona ? carroDe(eu.carona) : null; if (c && tela - arrasto > 1.3) { yaw += angDif(yaw, c.h + (c.v < -2 ? Math.PI : 0)) * Math.min(1, dt * 2.6); pitch += (.2 - pitch) * Math.min(1, dt * 2); }
   const alvo = (c ? 7.2 + Math.abs(c.v) * .05 : eu.armado ? 3 : 4.7) * zoom, lat = eu.armado && !c ? .55 : 0, cp = Math.cos(pitch), sy = Math.sin(yaw), cy = Math.cos(yaw), ax = eu.x - cy * lat, az = eu.z + sy * lat, ay = eu.y + (c ? 1.6 : eu.caido ? .8 : 1.62); let d = alvo;
@@ -375,8 +379,8 @@ function particulas(dt) {
   if (Math.random() < dt * 5) Part.solta(eu.x + rnd(-14, 14), rnd(.6, 4), eu.z + rnd(-14, 14), { vx: rnd(-.3, .5), vy: rnd(-.1, .15), vz: rnd(-.3, .3), vida: 4, tam: .05, cresce: 0, cor: '#ffe0a0', alfa: .55, luz: .9 }); // poeira na luz
 }
 function desenhar(dt) {
-  ren.info.reset(); Part.ligado = !!fx.part; Mundo.volume = !leve && fx.volume && corte < 3; Mundo.ambiente(ren); if (!GFX.pos) return ren.render(cena, cam);
-  const rf = fx.reflexo && corte < 1; GEo.temR.value = rf ? 1 : 0; if (rf) Reflexo.desenhar(ren, cena, cam); Pos.desenhar(cena, cam, { ...fx, bloom: fx.bloom && corte < 4, blur: fx.blur && corte < 2 && jogando, volume: Mundo.volume, nevoa: fx.nevoa && corte < 3 }, eu, dt);
+  Humano.cam = cam.position; Gente.vento.value = performance.now() / 1000 % 3600; ren.info.reset(); Part.ligado = !!fx.part; Mundo.volume = !leve && fx.volume && corte < 3; Mundo.ambiente(ren); if (!GFX.pos) return ren.render(cena, cam);
+  const rf = fx.reflexo && corte < 1; GEo.temR.value = rf ? 1 : 0; if (rf) Reflexo.desenhar(ren, cena, cam); Pos.desenhar(cena, cam, { ...fx, bloom: fx.bloom && corte < 4, blur: fx.blur && corte < 2 && jogando, volume: Mundo.volume, nevoa: fx.nevoa && corte < 3, ao: fx.ao && corte < 2, foco: jogando ? fx.foco && corte < 3 ? .8 : 0 : 1, passeFinal: corte < 4 }, eu, dt);
 }
 function passo(dt) { tela += dt; transito(dt); jogador(dt); pedestres(dt); policia(dt); }
 function quadro(t) {
@@ -401,7 +405,7 @@ function quadro(t) {
 {
   $('f-nome').value = S.nome; $('f-sobre').value = S.sobre; $('f-cidade').value = S.cidade; const url = (() => { try { return new URLSearchParams(location.search).get('cidade'); } catch {} })(); if (url) $('f-cidade').value = url;
   const alt = $('f-look'), op = (rot, i, lista, cor) => { const d = el('div'); lista.forEach((v, k) => { const b = el('button', { type: 'button', className: cor ? 'cor' : 'fic', onclick: () => { S.look = S.look.map((q, n) => n === i ? k : q); marca(); } }); b.setAttribute('aria-label', `${rot} ${cor ? k + 1 : v}`); if (cor) { b.append(el('i')); b.firstChild.style.background = v; } else b.textContent = v; d.append(b); }); const marca = () => [...d.children].forEach((b, k) => b.setAttribute('aria-pressed', S.look[i] === k)); marca(); alt.append(el('div', { className: 'op' }, el('span', { textContent: rot }), d)); };
-  op('Pele', 0, PELES, 1); op('Cabelo', 1, CORTES); op('Cor', 2, CABELOS, 1); op('Camisa', 3, CAMISAS, 1); op('Calça', 4, CALCAS, 1); op('Corpo', 5, ['Largo', 'Esguio']);
+  op('Pele', 0, PELES, 1); op('Cabelo', 1, CORTES); op('Cor', 2, CABELOS, 1); op('Camisa', 3, CAMISAS, 1); op('Calça', 4, CALCAS, 1); op('Corpo', 5, ['Masculino', 'Feminino']);
   $('ficha').onsubmit = e => {
     e.preventDefault(); S.nome = txt($('f-nome').value, 11).trim(); S.sobre = txt($('f-sobre').value, 12).trim(); if (!S.nome || !S.sobre) return; S.cidade = $('f-cidade').value.toLowerCase().normalize('NFD').replace(/[^a-z0-9-]/g, '').replace(/^-+/, '').slice(0, 24) || 'principal'; if (S.hp <= 0) S.hp = 100; salvar();
     document.activeElement?.blur(); $('inicio').remove(); $('hud').hidden = false; jogando = true; Mundo.fixa = undefined; Som.mudo = S.mudo; Som.ligar(); const p = local('prefeitura'); ir(p.x + rnd(-5, 5), p.z + rnd(6, 11)); eu.h = yaw = Math.PI; medir(); modoHud(); Rede.conectar(S.cidade); UI.aviso(`Bem-vindo à Costa Neon, ${S.nome}!`, 'bom'); setTimeout(() => UI.aviso('Aperte o celular no canto pra ver tudo'), 4200);
