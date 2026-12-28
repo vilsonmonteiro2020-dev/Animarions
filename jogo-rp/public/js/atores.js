@@ -1,6 +1,7 @@
 // Pessoas e veículos low-poly montados por código.
 const cacheGeo = {}, cacheMat = {};
-const matCor = c => cacheMat[c] ||= new THREE.MeshPhongMaterial({ color: c, shininess: 70, specular: '#556066' });
+const matCor = c => cacheMat[c] ||= GFX.pbr ? new THREE.MeshStandardMaterial({ color: c, roughness: .24, metalness: .35, envMapIntensity: 1.15 }) : new THREE.MeshPhongMaterial({ color: c, shininess: 70, specular: '#556066' });
+const matPeca = () => cacheMat.peca ||= GFX.pbr ? new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .3, metalness: .2, envMapIntensity: 1 }) : matVC;
 const matBlob = () => cacheMat.blob ||= (() => {
   const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 6, 32, 32, 32);
   r.addColorStop(0, 'rgba(0,0,0,.5)'); r.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64);
@@ -46,7 +47,7 @@ class Pessoa {
       const c = this.mk(this.r); c.position.set(s * .1, .94, 0); const k = this.mk(c); k.position.y = -.44; this.p.push([c, k]);
     }
     this.arma = new THREE.Mesh(cacheGeo.arma ||= new Malha().box('#20252a', 0, -.34, .06, .04, .16, .06).box('#30383f', 0, -.42, .02, .04, .05, .06).geo(), matVC); this.arma.visible = false; this.b[0][1].add(this.arma);
-    this.vestir(look, uni);
+    this.vestir(look, uni); if (GFX.refl === 2) this.r.traverse(refletir);
   }
   vestir(look, uni) {
     const k = look.join() + uni; if (k === this.k) return; this.k = k; const G = geosPessoa(look, uni);
@@ -123,10 +124,11 @@ class Carro {
     if (!CARROS[this.m]) this.m = 'brisa'; this.d = CARROS[this.m]; const G = geosCarro(this.m); this.G = G;
     this.g = new THREE.Group(); this.r = new THREE.Group(); this.g.add(this.r, blob(this.d.W * 1.5, this.d.L * 1.25));
     this.pint = new THREE.Mesh(G.P, matCor(this.d.cor || CORES_CARRO[this.c] || '#fff')); this.pint.castShadow = true;
-    const D = new THREE.Mesh(G.D, matVC); D.castShadow = true; this.r.add(this.pint, D); this.rodas = [];
+    const D = new THREE.Mesh(G.D, matPeca()); D.castShadow = true; this.r.add(this.pint, D); this.rodas = [];
     for (const s of G.rx ? [-1, 1] : [0]) { const r = new THREE.Mesh(G.R, matVC); r.position.set(s * G.rx, G.ry, G.eixo); this.r.add(r); this.rodas.push(r); }
     if (G.sir) for (const s of [-1, 1]) { const b = new THREE.Mesh(geoSir, s < 0 ? sirA : sirB); b.position.set(s * .27, G.sir[0], G.sir[1]); this.r.add(b); (this.luz ||= []).push(b); }
     this.farol = new THREE.Mesh(geoBlob, Mundo.matFarol); this.farol.scale.set(5.5, 1, 11); this.farol.position.set(0, .24, this.d.L / 2 + 5); this.farol.visible = false; this.g.add(this.farol);
+    this.cone = new THREE.Mesh(Mundo.geoCone, Mundo.matCone); this.cone.rotation.x = -Math.PI / 2; this.cone.scale.set(.62, 1.35, .3); this.cone.position.set(0, .8, this.d.L / 2 + 3.9); this.cone.visible = false; this.g.add(this.cone); if (GFX.refl === 2) this.g.traverse(o => o !== this.farol && refletir(o));
     cena.add(this.g); this.pos();
   }
   pintar(c) { this.c = c; this.pint.material = matCor(this.d.cor || CORES_CARRO[c]); }
@@ -134,7 +136,7 @@ class Carro {
     this.g.position.set(this.x, this.y, this.z); this.g.rotation.y = this.h;
     for (const r of this.rodas) { r.rotation.order = 'YXZ'; r.rotation.y = this.giro * .5; r.rotation.x += this.v * dt * 2.6; }
     if (this.m === 'moto') this.r.rotation.z = lerp(this.r.rotation.z, -this.giro * clamp(this.v / 25, 0, 1) * .5, .15);
-    this.farol.visible = Mundo.noite > .3 && Math.abs(this.v) > .2;
+    this.farol.visible = Mundo.noite > .3 && Math.abs(this.v) > .2; this.cone.visible = this.farol.visible && Mundo.volume;
     if (this.luz) { const k = performance.now() / 130 | 0; this.luz.forEach((l, i) => l.visible = !this.sirene || (k + i) % 2 === 0); }
   }
   remover() { this.cena.remove(this.g); this.fora = true; }

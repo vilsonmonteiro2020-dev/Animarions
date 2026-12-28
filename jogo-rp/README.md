@@ -23,17 +23,24 @@ Quem abrir `https://seu-endereco/?cidade=amigos` cai direto na cidade "amigos". 
 - Carros, moto, trânsito, pedestres, rádio, dia e noite iguais para todos
 - Empregos: entregador, taxista, policial, paramédico, mecânico
 - Procurado por estrelas, perseguição, prisão, hospital
+- Chuva em 2 de cada 3 dias do jogo, igual para todos
+- Gráficos: ruído procedural, normal map e roughness, céu HDR gerado por código iluminando os materiais, bloom, reflexo planar, partículas, luz volumétrica, motion blur e color grading
 - Entre jogadores: chat por proximidade, `/me`, `/do`, rádio da profissão, carona, dinheiro, cobrança, algemas, reanimação
 
 ## Arquivos (`public/js`)
 
 - `dados.js`: preços, carros, empregos e locais
+- `efeitos.js`: texturas de ruído, reflexo, partículas, chuva e pós-processamento
 - `mundo.js`: cidade e céu
 - `atores.js`: pessoas e veículos
 - `rede.js`: online
 - `som.js`: áudio
 - `ui.js`: painéis
 - `jogo.js`: regras
+
+## Desempenho
+
+Três níveis em Ajustes: leve (sem pós-processamento), médio (padrão no celular) e alto (sombras e reflexo completo, padrão no computador). Cada efeito tem chave própria no app Efeitos. Se o aparelho engasgar, o jogo desliga reflexo, motion blur, luz volumétrica e bloom, nessa ordem, e reduz a resolução.
 
 ## Limites
 

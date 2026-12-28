@@ -16,7 +16,8 @@ class Malha {
     g.dispose(); return this;
   }
   box(cor, x, y, z, w, h, d, o) { return this.add(Malha.cubo, cor, x, y, z, { ...o, sx: w, sy: h, sz: d }); }
-  geo() {
+  geo(esc) { // esc: refaz o UV em metros do mundo, para texturas de superfície
+    if (esc) for (let i = 0; i < this.p.length / 3; i++) { const [x, y, z] = this.p.slice(i * 3, i * 3 + 3), top = Math.abs(this.n[i * 3 + 1]) > .5; this.u[i * 2] = (top || Math.abs(this.n[i * 3]) <= .5 ? x : z) / esc; this.u[i * 2 + 1] = (top ? z : y) / esc; }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3));
     g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3));
@@ -75,7 +76,7 @@ const Mundo = {
   },
 
   texJanelas(luz) {
-    const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), r = semente(9);
+    const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), r = semente(9); g.scale(2, 2);
     g.fillStyle = luz ? '#000' : '#fff'; g.fillRect(0, 0, 128, 128);
     for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) {
       const v = r();
@@ -83,7 +84,16 @@ const Mundo = {
       g.fillRect(x * 32 + 7, y * 32 + 7, 18, 17);
       if (!luz) { g.fillStyle = 'rgba(255,255,255,.28)'; g.fillRect(x * 32 + 7, y * 32 + 7, 18, 5); g.fillStyle = '#d9d5cc'; g.fillRect(x * 32 + 5, y * 32 + 25, 22, 2); }
     }
+    if (!luz) { // reboco com grão
+      const im = g.getImageData(0, 0, 256, 256), q = Ruido.base.image.data; for (let i = 0; i < 65536; i++) { const k = .86 + (q[i * 4 + 1] * .6 + q[i * 4 + 2] * .4) / 255 * .16; for (let j = 0; j < 3; j++) im.data[i * 4 + j] *= k; } g.putImageData(im, 0, 0);
+    }
     const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+  },
+  // relevo e rugosidade da fachada: vidro recuado e liso, reboco áspero, peitoril saliente
+  mapasFachada() {
+    const T = 256, h = new Float32Array(T * T), ru = new Float32Array(T * T), q = Ruido.base.image.data;
+    for (let i = 0; i < T * T; i++) { const x = (i % T) % 64, y = (T - 1 - (i / T | 0)) % 64, vid = x >= 14 && x < 50 && y >= 14 && y < 48, moldura = x >= 11 && x < 53 && y >= 11 && y < 54; h[i] = vid ? (Math.abs(x - 32) < 1.5 ? .5 : 0) : moldura ? 1.5 : 1 + q[i * 4 + 2] / 255 * .22; ru[i] = vid ? 26 : 190 + q[i * 4 + 1] / 255 * 60; }
+    return { normalMap: Ruido.normal(h, T, 1.5), roughnessMap: Ruido.tex(T, (x, y, i) => [ru[i], ru[i], ru[i]]) };
   },
   placa(txt, cor, x, y, z, w, h, ry = 0, fundo = '#0b2b31') {
     const c = document.createElement('canvas'); c.width = 512; c.height = Math.round(512 * h / w); const g = c.getContext('2d');
@@ -93,18 +103,18 @@ const Mundo = {
     g.fillStyle = cor; g.textAlign = 'center'; g.textBaseline = 'middle'; g.shadowColor = cor; g.shadowBlur = 14; g.fillText(txt, 256, c.height / 2 + 4);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, side: THREE.DoubleSide }));
-    m.position.set(x, y, z); m.rotation.y = ry; this.cena.add(m);
+    m.position.set(x, y, z); m.rotation.y = ry; this.cena.add(refletir(m)); (this.placas ||= []).push(m.material);
   },
 
   criar(cena, alta) {
-    this.cena = cena;
-    const P = new Malha(), B = new Malha(), L = new Malha(), r = semente(77), R = (a, b) => a + r() * (b - a), esc = a => a[r() * a.length | 0];
+    this.cena = cena; Ruido.criar(); GEo.tRuido.value = Ruido.base;
+    const P = new Malha(), A = new Malha(), S = new Malha(), B = new Malha(), L = new Malha(), r = semente(77), R = (a, b) => a + r() * (b - a), esc = a => a[r() * a.length | 0];
     const palmeiras = [], arvores = [], postes = [], guarda = [];
     const PASTEL = ['#f7c9b6', '#f6e3b4', '#bfe3d8', '#f4b8c1', '#cfe3ee', '#fff3e2', '#f2a98f', '#a8d5c9'];
     const TORRE = ['#d8dcdc', '#a9b8bd', '#e6d9c4', '#8fa5ad', '#c7b6a2', '#eceae4'];
 
     // terreno e ruas
-    P.box('#3b4145', 0, -1, 0, H * 2 + 18, 2, H * 2 + 18);
+    A.box('#3b4145', 0, -1, 0, H * 2 + 18, 2, H * 2 + 18);
     for (const [x, z, w, d] of [[-H - 13, 0, 8, H * 2 + 34], [0, -H - 13, H * 2 + 18, 8], [0, H + 13, H * 2 + 18, 8]]) {
       P.box('#c9bfae', x, -1, z, w, 2.3, d);
     }
@@ -122,7 +132,7 @@ const Mundo = {
     // praia
     const areia = new THREE.PlaneGeometry(90, H * 2 + 60, 30, 1).toNonIndexed(); areia.rotateX(-Math.PI / 2); areia.translate(PRAIA + 45, 0, 0);
     { const a = areia.attributes.position; for (let i = 0; i < a.count; i++) a.setY(i, this.chao(Math.max(a.getX(i), PRAIA + .1), 0)); areia.computeVertexNormals(); }
-    P.add(areia, '#f3dcae');
+    S.add(areia, '#f3dcae');
     P.box('#e8b9a0', PRAIA + 2.5, .06, 0, 5, .2, H * 2 + 18);
     for (let z = -H; z < H; z += 4) P.box('#fbf4e6', PRAIA + 2.5, .165, z, 4.6, .01, 1.1);
     for (let k = 0; k < 46; k++) guarda.push([PRAIA + R(10, 24), .12, R(-H, H), R(0, 6), 1]);
@@ -136,7 +146,7 @@ const Mundo = {
     const roda = new Malha();
     roda.add(new THREE.TorusGeometry(15, .35, 6, 36), '#ff5a4e').add(new THREE.TorusGeometry(12.5, .18, 6, 36), '#ffe08a');
     for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2; roda.box('#fff3e2', Math.cos(a) * 7.5, Math.sin(a) * 7.5, 0, 15, .16, .16, { rz: a }); roda.add(new THREE.SphereGeometry(1.25, 8, 6), ['#5ff0d0', '#ffd166', '#f58fb0'][k % 3], Math.cos(a) * 15, Math.sin(a) * 15, 0); }
-    this.roda = new THREE.Mesh(roda.geo(), new THREE.MeshBasicMaterial({ vertexColors: true })); this.roda.position.set(PRAIA + 72, 18.5, -200); cena.add(this.roda);
+    this.roda = new THREE.Mesh(roda.geo(), new THREE.MeshBasicMaterial({ vertexColors: true })); this.roda.position.set(PRAIA + 72, 18.5, -200); cena.add(refletir(this.roda));
     for (const s of [-1, 1]) for (const t of [-1, 1]) P.box('#e9ecec', PRAIA + 72 + s * 4.4, 9.5, -200 + t * 1.8, .7, 20, .7, { rz: s * .45 });
 
     // quadras
@@ -202,17 +212,19 @@ const Mundo = {
       }
     }
 
-    this.matB = new THREE.MeshLambertMaterial({ vertexColors: true, map: this.texJanelas(false), emissiveMap: this.texJanelas(true), emissive: '#ffffff', emissiveIntensity: 0 });
-    const mp = new THREE.Mesh(P.geo(), matVC), mb = new THREE.Mesh(B.geo(), this.matB);
+    const pb = { vertexColors: true, map: this.texJanelas(false), emissiveMap: this.texJanelas(true), emissive: '#ffffff', emissiveIntensity: 0 };
+    this.matB = GFX.pbr ? new THREE.MeshStandardMaterial({ ...pb, ...this.mapasFachada(), normalScale: new THREE.Vector2(1, 1), envMapIntensity: .75 }) : new THREE.MeshLambertMaterial(pb);
+    const ma = new THREE.Mesh(A.geo(3), matSuperficie(Ruido.nAsfalto, .3, .92, true)), ms = new THREE.Mesh(S.geo(6), matSuperficie(Ruido.nAreia, .8, 1)); ma.receiveShadow = ms.receiveShadow = true; cena.add(ma, ms);
+    const mp = new THREE.Mesh(P.geo(4), matSuperficie(Ruido.nPiso, .45, .95)), mb = new THREE.Mesh(B.geo(), this.matB);
     this.matL = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide });
     mp.receiveShadow = mb.castShadow = mb.receiveShadow = true;
-    cena.add(mp, mb, new THREE.Mesh(L.geo(), this.matL));
+    cena.add(refletir(mp), refletir(mb), refletir(new THREE.Mesh(L.geo(), this.matL)));
 
     // vegetação e mobiliário instanciados
     const inst = (malha, arr, mat = matVC) => {
       const m = new THREE.InstancedMesh(malha.geo(), mat, arr.length), d = new THREE.Object3D();
       arr.forEach((a, k) => { d.position.set(a[0], a[1], a[2]); d.rotation.set(0, a[3], 0); d.scale.setScalar(a[4]); d.updateMatrix(); m.setMatrixAt(k, d.matrix); });
-      m.castShadow = alta; m.frustumCulled = false; cena.add(m); return m;
+      m.castShadow = alta; m.frustumCulled = false; cena.add(refletir(m)); return m;
     };
     const pal = new Malha();
     for (let k = 0; k < 5; k++) pal.add(cil(.15 - k * .008, .19 - k * .008, 1.55, 6), k % 2 ? '#94714b' : '#a5825a', Math.sin(k * .5) * .25, k * 1.45 + .7, 0, { rz: -.09 });
@@ -239,30 +251,43 @@ const Mundo = {
     const poca = new THREE.InstancedMesh(new THREE.PlaneGeometry(13, 13).rotateX(-Math.PI / 2), this.matPoca, postes.length), d = new THREE.Object3D();
     postes.forEach((a, k) => { d.position.set(a[0] - Math.cos(a[3]) * 2.5, .22, a[2] + Math.sin(a[3]) * 2.5); d.updateMatrix(); poca.setMatrixAt(k, d.matrix); });
     poca.frustumCulled = false; cena.add(poca); this.poca = poca;
+    // luz volumétrica: cones de ar iluminado sob os postes e à frente dos faróis
+    this.matCone = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { a: { value: 0 } },
+      vertexShader: 'varying float k;varying vec3 n,v;void main(){k=uv.y;vec4 p=vec4(position,1.);vec3 q=normal;\n#ifdef USE_INSTANCING\np=instanceMatrix*p;q=mat3(instanceMatrix)*q;\n#endif\np=modelViewMatrix*p;v=-p.xyz;n=normalMatrix*q;gl_Position=projectionMatrix*p;}',
+      fragmentShader: 'uniform float a;varying float k;varying vec3 n,v;void main(){float f=abs(dot(normalize(n),normalize(v)));float d=length(v);gl_FragColor=vec4(vec3(1.,.8,.5)*a*pow(k,1.3)*f*smoothstep(1.,6.,d)*(1.-smoothstep(70.,150.,d)),1.);}' });
+    this.geoCone = new THREE.CylinderGeometry(.22, 3.4, 5.8, 18, 1, true);
+    this.cones = new THREE.InstancedMesh(this.geoCone, this.matCone, postes.length); postes.forEach((a, k) => { d.position.set(a[0] - Math.cos(a[3]) * 1.8, 3.1, a[2] + Math.sin(a[3]) * 1.8); d.updateMatrix(); this.cones.setMatrixAt(k, d.matrix); });
+    this.cones.frustumCulled = false; this.cones.visible = false; cena.add(this.cones);
 
     this.criarCeu(cena, alta);
   },
 
   criarCeu(cena, alta) {
-    this.cu = { topo: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, sol: { value: new THREE.Vector3(0, 1, 0) }, noite: { value: 0 } };
+    this.cu = { topo: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, sol: { value: new THREE.Vector3(0, 1, 0) }, noite: { value: 0 }, luz: { value: new THREE.Color() }, chu: { value: 0 }, t: { value: 0 }, hdr: { value: GFX.pos ? 5 : 1.6 }, tRuido: GEo.tRuido };
     this.ceu = new THREE.Mesh(new THREE.SphereGeometry(600, 24, 16), new THREE.ShaderMaterial({
       side: THREE.BackSide, depthWrite: false, uniforms: this.cu,
       vertexShader: 'varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-      fragmentShader: `uniform vec3 topo,hor,sol;uniform float noite;varying vec3 d;
+      fragmentShader: `uniform vec3 topo,hor,sol,luz;uniform float noite,chu,t,hdr;uniform sampler2D tRuido;varying vec3 d;
         float h(vec3 p){return fract(sin(dot(p,vec3(12.98,78.23,37.7)))*43758.5);}
         void main(){vec3 v=normalize(d);float e=clamp(v.y,0.,1.);vec3 c=mix(hor,topo,pow(e,.55));
-        float s=max(dot(v,sol),0.);c+=vec3(1.,.72,.42)*(smoothstep(.9985,.9993,s)*1.6+pow(s,24.)*.35)*(1.-noite);
+        float s=max(dot(v,sol),0.);c+=vec3(1.,.72,.42)*(smoothstep(.9985,.9993,s)*hdr+pow(s,24.)*.35)*(1.-noite)*(1.-chu);
         vec3 k=floor(v*170.);c+=step(.9978,h(k))*noite*e*vec3(.9,.95,1.);
         float l=dot(v,normalize(vec3(.6,.45,-.5)));c+=noite*vec3(.95,.95,.85)*smoothstep(.9988,.9992,l);
+        // nuvens de ruído procedural
+        vec2 q=v.xz/(max(v.y,0.)+.16)*.075;float n1=texture2D(tRuido,q+vec2(t,t*.4)).r,n2=texture2D(tRuido,q*2.7-vec2(t*1.7,0.)).g,n=n1*.68+n2*.32;
+        float nu=smoothstep(.5-chu*.4,.74-chu*.2,n)*smoothstep(.015,.2,v.y);
+        vec3 cn=mix(hor*.78+luz*.1,luz*.72+hor*.36,smoothstep(.45,.95,n+pow(s,6.)*.3));cn=mix(cn,hor*1.25+.012,noite);cn=mix(cn,hor*.8,chu);
+        c=mix(c,cn,nu*(.86-noite*.3));if(v.y<0.)c=mix(c,hor*.42,smoothstep(0.,-.25,v.y));
         gl_FragColor=vec4(c,1.);
         #include <colorspace_fragment>
         }` }));
-    this.ceu.frustumCulled = false; cena.add(this.ceu);
+    this.ceu.frustumCulled = false; cena.add(refletir(this.ceu));
+    if (GFX.pbr) { this.envCena = new THREE.Scene(); this.envCena.add(new THREE.Mesh(this.ceu.geometry, this.ceu.material)); }
     cena.fog = new THREE.Fog('#fff', 90, 430);
-    this.mu = { t: { value: 0 }, fundo: { value: new THREE.Color() }, hor: this.cu.hor };
+    this.mu = { t: { value: 0 }, fundo: { value: new THREE.Color() }, hor: this.cu.hor, ...GEo };
     const mar = new THREE.Mesh(new THREE.PlaneGeometry(2600, 2600).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({
-      uniforms: this.mu, vertexShader: 'varying vec3 w;void main(){w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',
-      fragmentShader: `uniform float t;uniform vec3 fundo,hor;varying vec3 w;void main(){
+      uniforms: this.mu, vertexShader: 'varying vec3 w;varying vec4 vR;uniform mat4 matR;void main(){w=(modelMatrix*vec4(position,1.)).xyz;vR=matR*vec4(w,1.);gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',
+      fragmentShader: `uniform float t,temR;uniform vec3 fundo,hor;uniform sampler2D tRefl,tRuido;varying vec3 w;varying vec4 vR;void main(){
         float q=length(w-cameraPosition);vec2 p=w.xz;
         float o=sin(p.x*.32+t*1.1+sin(p.y*.13+t*.5)*2.)*sin(p.y*.27-t*.8+sin(p.x*.19)*1.7);
         float b=smoothstep(.72,1.,o)*(1.-smoothstep(40.,190.,q));
@@ -270,11 +295,13 @@ const Mundo = {
         float praia=w.x-${(PRAIA + 26).toFixed(1)}+sin(p.y*.09+t*.6)*1.6+sin(t*.7)*1.8;
         float raso=1.-smoothstep(0.,34.,praia);c=mix(c,fundo*1.9+vec3(.01,.09,.08)*(hor.g+.15),raso*step(0.,w.x)*.8);
         c+=step(0.,w.x)*(smoothstep(0.,.8,praia)*(1.-smoothstep(.8,3.2,praia)))*.55*(hor+.15);
-        gl_FragColor=vec4(mix(c,hor,smoothstep(120.,560.,q)),1.);
+        if(temR>.5){vec2 m=(texture2D(tRuido,p/19.+t*.018).gb+texture2D(tRuido,p/7.-t*.03).bg-1.)*.5;
+          vec3 v=normalize(cameraPosition-w);float f=.06+.8*pow(1.-clamp(v.y,0.,1.),3.);c=mix(c,texture2D(tRefl,vR.xy/vR.w+m*vec2(.05,.14)).rgb,f*(1.-smoothstep(300.,700.,q)));}
+        gl_FragColor=vec4(mix(c,hor,smoothstep(120.,560.,q)*(1.-temR*.45)),1.);
         #include <colorspace_fragment>
         }` }));
     mar.position.y = -.28; cena.add(mar);
-    this.sol = new THREE.DirectionalLight('#fff', 2); this.hemi = new THREE.HemisphereLight('#fff', '#8a7d6a', 1.5); cena.add(this.sol, this.sol.target, this.hemi);
+    this.sol = new THREE.DirectionalLight('#fff', 2); this.hemi = new THREE.HemisphereLight('#fff', '#8a7d6a', 1.5); cena.add(refletir(this.sol), this.sol.target, refletir(this.hemi));
     if (alta) { const s = this.sol.shadow; this.sol.castShadow = true; s.mapSize.set(1536, 1536); Object.assign(s.camera, { left: -65, right: 65, top: 65, bottom: -65, near: 1, far: 260 }); s.bias = -.0008; s.normalBias = .06; }
   },
 
@@ -285,16 +312,24 @@ const Mundo = {
     [6.4, '#3b7fa0', '#ffb58a', '#ffc79a', 1.6, 1.4, '#17616f', .1], [9, '#2f97cf', '#bfe6ee', '#fff3dc', 2.7, 1.7, '#0f7f95', 0],
     [16, '#2f8fc6', '#cdeaea', '#fff0d2', 2.6, 1.7, '#0f7f95', 0], [18, '#2f6d8f', '#ff9a66', '#ffb070', 2.2, 1.5, '#1a5f70', 0],
     [19.2, '#173a55', '#e8604f', '#ff9a78', 1, 1.3, '#123f50', .5], [20.6, '#071a2c', '#15394a', '#8fb6d8', .5, 1.15, '#06222e', 1], [24, '#071a2c', '#15394a', '#8fb6d8', .5, 1.15, '#06222e', 1]],
+  // clima sincronizado: em 2 de cada 3 dias do jogo cai uma chuva
+  clima() { if (this.chuvaFixa != null) return [this.chuvaFixa, this.chuvaFixa]; const h = this.hora(), d = Math.floor(Date.now() / 1440000) % 3, i = [99, 12.5, 20.5][d]; const c = clamp((h - i) * 2, 0, 1) * clamp((i + 3 - h) * 2, 0, 1); return [c, h > i ? clamp((h - i) * 2, 0, 1) * clamp((i + 5.5 - h) / 2.5, 0, 1) : 0]; },
+  ambiente(ren) { // céu HDR do momento vira a iluminação e o reflexo dos materiais
+    if (!this.envCena) return; const t = performance.now(); if (this.envT && t - this.envT < 15000 && this.envH === (this.fixa ?? 0) + this.chuva) return; if (this.envT && t - this.envT < 1500) return; this.envT = t; this.envH = (this.fixa ?? 0) + this.chuva;
+    this.pm ||= new THREE.PMREMGenerator(ren); const n = this.pm.fromScene(this.envCena, 0, 1, 1300); this.cena.environment = n.texture; this.envRT?.dispose(); this.envRT = n;
+  },
   atualizar(foco, cam) {
     const h = this.hora(), F = this.FASES; let k = 0; while (F[k + 1][0] <= h && k < F.length - 2) k++;
     const a = F[k], b = F[k + 1], t = (h - a[0]) / (b[0] - a[0]), mix = (alvo, n) => alvo.set(a[n]).lerp(Mundo._c.set(b[n]), t);
     const n = lerp(a[7], b[7], t); this.noite = n;
     mix(this.cu.topo.value, 1); mix(this.cu.hor.value, 2); mix(this.sol.color, 3); mix(this.mu.fundo.value, 6); this.cena.fog.color.copy(this.cu.hor.value);
     this.sol.intensity = lerp(a[4], b[4], t); this.hemi.intensity = lerp(a[5], b[5], t); this.cu.noite.value = n;
+    const [ch, mo] = this.clima(); this.chuva = ch; GEo.molh.value = .1 + mo * .9; this.cu.chu.value = ch; this.cu.t.value = Date.now() / 1000 % 86400 / 900; this.cu.luz.value.copy(this.sol.color);
+    const cinza = this._c.set(n > .5 ? '#1d2c35' : '#8c9ca3'); for (const q of [this.cu.topo.value, this.cu.hor.value]) q.lerp(cinza, ch * .75); this.cena.fog.color.copy(this.cu.hor.value); this.cena.fog.far = 430 - ch * 170; this.sol.intensity *= 1 - ch * .65; if (GFX.pbr) this.hemi.intensity *= .82;
     const ang = (h - 6) / 13 * Math.PI, el = n > .9 ? .8 : Math.max(Math.sin(ang), .06);
     const v = this.cu.sol.value.set(Math.cos(ang), Math.max(Math.sin(ang), -.1), .35).normalize();
     this.sol.position.set(foco.x + v.x * 90, 90 * el + 14, foco.z + v.z * 90); this.sol.target.position.set(foco.x, 0, foco.z);
-    this.matB.emissiveIntensity = n * .95; this.matL.color.setScalar(.72 + n * .5); this.matPoca.opacity = n * .8; this.poca.visible = n > .05;
+    this.matB.emissiveIntensity = n * (GFX.pos ? 1.25 : .95); this.matL.color.setScalar(.72 + n * (GFX.pos ? 1.5 : .5)); for (const p of this.placas) p.color.setScalar(GFX.pos ? .95 + n * .75 : 1); this.matCone.uniforms.a.value = n * .42; this.cones.visible = n > .05 && this.volume; this.matPoca.opacity = n * .8; this.poca.visible = n > .05;
     this.mu.t.value = performance.now() / 1000; this.roda.rotation.z = Date.now() / 14000 % (Math.PI * 2);
     this.ceu.position.copy(cam.position);
   },
