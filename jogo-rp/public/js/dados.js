@@ -49,7 +49,7 @@ for (const l of LOCAIS) {
 }
 const local = id => LOCAIS.find(l => l.id === id);
 
-const EMOTES = { acenar: 7, dancar: 6, maos: 5, sentar: 8, deitar: 4 };
+const EMOTES = { acenar: 7, dancar: 6, maos: 5, sentar: 8, deitar: 4, breque: 13, luta: 14, rir: 15, chorar: 16 };
 const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = a => a[Math.random() * a.length | 0];
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;

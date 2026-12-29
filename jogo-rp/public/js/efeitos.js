@@ -27,25 +27,27 @@ const Ruido = {
   criar() {
     const T = this.T, grande = this.campo(4, 5, 3), fino = this.campo(64, 2, 5), medio = this.campo(16, 4, 8);
     this.base = this.tex(T, (x, y, i) => [grande[i] * 255, medio[i] * 255, fino[i] * 255]);
-    this.albedo = this.tex(T, (x, y, i) => { const v = 205 + (medio[i] * .55 + fino[i] * .45) * 50; return [v, v, v]; }, true);
-    this.rug = this.tex(T, (x, y, i) => { const v = 170 + (medio[i] * .6 + fino[i] * .4) * 85; return [v, v, v]; });
-    this.nAsfalto = this.normal(fino.map((v, i) => v * .8 + medio[i] * .4), T, 3.2);
-    this.nPiso = this.normal(medio.map((v, i) => v * .7 + fino[i] * .3), T, 1.6);
-    this.nAreia = this.normal(medio.map((v, i) => Math.sin((i % T) / T * Math.PI * 24 + grande[i] * 9) * .22 + v * .9), T, 2.4);
+    this.gr = grande; this.me = medio; this.fi = fino;
   },
 };
 
 // ---------- material PBR para superfícies em coordenadas de mundo ----------
 const GEo = { matR: { value: new THREE.Matrix4() }, tRefl: { value: null }, temR: { value: 0 }, molh: { value: .1 }, chv: { value: 0 }, tg: { value: 0 }, tRuido: { value: null } };
-function matSuperficie(normalMap, forca, rug, asfalto) {
-  if (!GFX.pbr) return matVC;
-  const m = new THREE.MeshStandardMaterial({ vertexColors: true, map: Ruido.albedo, normalMap, normalScale: new THREE.Vector2(forca, forca), roughnessMap: Ruido.rug, roughness: rug, metalness: 0, envMapIntensity: .35 });
+function matSuperficie(asfalto) {
+  if (!GFX.pbr) { const m = new THREE.MeshLambertMaterial({ vertexColors: true }); m.onBeforeCompile = s => { s.uniforms.tCor = Texturas.cor; s.vertexShader = Texturas.VERT(s.vertexShader); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>' + Texturas.GLSL).replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb*=texture(tCor,camUV()).rgb*1.35;'); }; return m; }
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0, envMapIntensity: .32 });
   m.onBeforeCompile = s => {
+    s.uniforms.tCor = Texturas.cor; s.uniforms.tRel = Texturas.rel; s.vertexShader = Texturas.VERT(s.vertexShader);
     Object.assign(s.uniforms, GEo);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;varying vec4 vR;uniform mat4 matR;').replace('#include <project_vertex>', '#include <project_vertex>\nvec4 mw=modelMatrix*vec4(transformed,1.);vW=mw.xyz;vR=matR*mw;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vW;varying vec4 vR;uniform sampler2D tRefl,tRuido;uniform float temR,molh,chv,tg;
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>${Texturas.GLSL}
+varying vec3 vW;varying vec4 vR;uniform sampler2D tRefl,tRuido;uniform float temR,molh,chv,tg;
         vec2 onda(vec2 p,float s){vec2 c=floor(p),f=fract(p)-.5;float r=fract(sin(dot(c,vec2(12.98,78.23))+s)*43758.5),k=fract(tg*1.5+r);vec2 o=f-(vec2(r,fract(r*57.))-.5)*.5;float d=length(o);return o/max(d,.01)*sin((d-k*.45)*42.)*smoothstep(.09,0.,abs(d-k*.45))*(1.-k);}`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+        vec3 cu=camUV();vec4 tr=texture(tRel,cu);roughnessFactor=tr.b;vec3 tc=texture(tCor,cu).rgb;
+        tc*=mix(1.,.72+.56*texture2D(tRuido,vOb.xz/31.+vOb.y/40.).g,.7);diffuseColor.rgb*=tc*1.42; // manchas grandes quebram a repetição
+        ${asfalto ? `{vec2 f=abs(mod(vW.xz+${(H + CELL / 2).toFixed(1)},${CELL.toFixed(1)})-${(CELL / 2).toFixed(1)});float r=min(f.x,f.y),t=abs(abs(r-4.4)-.85); // marcas de pneu, óleo no meio da faixa e sujeira na sarjeta
+          float sj=texture2D(tRuido,vW.xz/7.).g;diffuseColor.rgb*=1.-.2*smoothstep(.42,.08,t)*(.5+sj*.5)-.22*smoothstep(.5,.0,abs(r-4.4))*smoothstep(.45,.8,sj)-.25*smoothstep(8.2,9.,r)*step(r,9.2);}` : ''}
         float cima=smoothstep(.7,.95,normalize(vNormal*mat3(viewMatrix)).y);
         float gr=texture2D(tRuido,vW.xz/43.).r*.75+texture2D(tRuido,vW.xz/11.).g*.25;
         float poca=${asfalto ? 'cima*smoothstep(.66-molh*.4,.74-molh*.28,gr)' : '0.'};
@@ -54,9 +56,9 @@ function matSuperficie(normalMap, forca, rug, asfalto) {
         float umi=baixo*clamp((molh-.1)*${asfalto ? '1.15' : '.95'}*(.62+.6*texture2D(tRuido,vW.xz/19.).g),0.,1.);
         ${asfalto ? '' : 'poca=baixo*smoothstep(1.02-molh*.42,1.1-molh*.38,gr+.25);'}
         vec2 rip=chv>.05&&dist_<34.?(onda(vW.xz*1.7,0.)+onda(vW.xz*2.6+9.,3.))*chv*(1.-dist_/34.):vec2(0.);
-        diffuseColor.rgb*=(.86+.28*texture2D(tRuido,vW.xz/27.).g)*(1.-.42*max(poca,umi));
+        diffuseColor.rgb*=1.-.42*max(poca,umi);
         roughnessFactor=mix(mix(roughnessFactor,.42,umi),.12,poca);`)
-      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal=normalize(mix(normal,normalize(vNormal),max(poca*.93,umi*.5)));normal=normalize(normal+mat3(viewMatrix)*vec3(rip.x,0.,rip.y)*.35*max(poca,umi*.4));');
+      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal=normalize((viewMatrix*vec4(camNor(tr.xyz*2.-1.),0.)).xyz);normal=normalize(mix(normal,normalize(vNormal),max(poca*.93,umi*.5)));normal=normalize(normal+mat3(viewMatrix)*vec3(rip.x,0.,rip.y)*.35*max(poca,umi*.4));');
     s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `
         vec3 vd=normalize(cameraPosition-vW);float fr=.16+.84*pow(1.-clamp(vd.y,0.,1.),3.);
         vec2 ru=vR.xy/vR.w+(texture2D(tRuido,vW.xz/9.).rg-.5)*vec2(.02,.035);
@@ -167,20 +169,20 @@ const Pos = {
     this.cena = new THREE.WebGLRenderTarget(8, 8, { type: H, samples: alta ? 4 : 2 }); this.cena.depthTexture = new THREE.DepthTexture(8, 8, THREE.UnsignedIntType); this.ldr = new THREE.WebGLRenderTarget(8, 8, { depthBuffer: false }); this.ao = [0, 1].map(() => new THREE.WebGLRenderTarget(8, 8, { depthBuffer: false }));
     this.b = [rt(), rt(), rt(), rt()]; this.raios = rt(); this.tela = new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3))); this.tela.frustumCulled = false; this.sc = new THREE.Scene(); this.sc.add(this.tela); this.cam = new THREE.Camera();
     const mat = (u, f) => { const m = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: Object.fromEntries(Object.entries(u).map(([k, v]) => [k, { value: v }])), vertexShader: 'varying vec2 u;void main(){u=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: 'precision highp float;varying vec2 u;' + f }); return m; }, V2 = () => new THREE.Vector2(), T = this.cena.texture, D = this.cena.depthTexture;
-    this.mClaro = mat({ t: T, px: V2() }, `uniform sampler2D t;uniform vec2 px;void main(){vec3 c=vec3(0.);for(int i=0;i<4;i++){vec2 o=vec2(i<2?-1.:1.,(i==0||i==2)?-1.:1.);c+=min(texture2D(t,u+o*px).rgb,vec3(6.));}c*=.25;float l=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c*smoothstep(.82,1.5,l),1.);}`);
+    this.mClaro = mat({ t: T, px: V2() }, `uniform sampler2D t;uniform vec2 px;void main(){vec3 c=vec3(0.);for(int i=0;i<4;i++){vec2 o=vec2(i<2?-1.:1.,(i==0||i==2)?-1.:1.);c+=min(texture2D(t,u+o*px).rgb,vec3(6.));}c*=.25;float l=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c*smoothstep(1.,1.8,l),1.);}`);
     this.mBlur = mat({ t: null, d: V2() }, 'uniform sampler2D t;uniform vec2 d;void main(){vec4 c=texture2D(t,u)*.2268;c+=(texture2D(t,u+d*1.385)+texture2D(t,u-d*1.385))*.3162;c+=(texture2D(t,u+d*3.231)+texture2D(t,u-d*3.231))*.0704;gl_FragColor=c;}');
     this.mRaios = mat({ z: D, sol: V2(), asp: 1 }, `uniform sampler2D z;uniform vec2 sol;uniform float asp;void main(){vec2 d=(sol-u)/22.;vec2 p=u+d*fract(sin(dot(gl_FragCoord.xy,vec2(12.98,78.23)))*43758.5);float a=0.,k=1.;
       for(int i=0;i<22;i++){vec2 q=(p-sol)*vec2(asp,1.);if(p.x>0.&&p.x<1.&&p.y>0.&&p.y<1.)a+=step(.99999,texture2D(z,p).x)*exp(-dot(q,q)*9.)*k;k*=.95;p+=d;}gl_FragColor=vec4(vec3(a/15.),1.);}`);
     // névoa volumétrica: caminha pelo ar somando densidade (ruído + altura) e a luz que chega em cada ponto
     this.nev = [rt(), rt()]; const PS = alta ? 16 : 9;
-    this.mNevoa = mat({ z: D, tRuido: Ruido.base, inv: new THREE.Matrix4(), cam: new THREE.Vector3(), sol: new THREE.Vector3(), hor: new THREE.Color(), corSol: new THREE.Color(), den: 0, noite: 0, tg: 0 }, `uniform sampler2D z,tRuido;uniform mat4 inv;uniform vec3 cam,sol,hor,corSol;uniform float den,noite,tg;${GLSL_POSTES}
+    this.mNevoa = mat({ z: D, tRuido: Ruido.base, inv: new THREE.Matrix4(), cam: new THREE.Vector3(), sol: new THREE.Vector3(), hor: new THREE.Color(), corSol: new THREE.Color(), den: 0, noite: 0, tg: 0, lz: 1 }, `uniform float lz;uniform sampler2D z,tRuido;uniform mat4 inv;uniform vec3 cam,sol,hor,corSol;uniform float den,noite,tg;${GLSL_POSTES}
       void main(){vec4 w=inv*vec4(vec3(u,texture2D(z,u).x)*2.-1.,1.);vec3 r=w.xyz/w.w-cam;float D=length(r);r/=D;D=min(D,150.);
       float j=fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00583)))),T=1.,ant=0.;vec3 L=vec3(0.);
       float s=max(dot(r,sol),0.);vec3 amb=hor*(.55-noite*.1)+corSol*(pow(s,6.)*.5+.06)*(1.-noite);
       for(int i=0;i<${PS};i++){float k=(float(i)+j)/${PS}.;float d=D*k*k;float dx=max(d-ant,0.);ant=d;vec3 p=cam+r*d;
         float n=texture2D(tRuido,p.xz/74.+vec2(tg*.012,tg*.005)+p.y*.013).r*.7+texture2D(tRuido,p.xz/23.-tg*.02+p.y*.03).g*.3;
         float q=den*exp(-max(p.y,0.)*.17)*smoothstep(.22,.85,n)*2.1;float a=exp(-q*dx);
-        L+=T*(1.-a)*amb;L+=T*vec3(1.,.72,.4)*postes(p)*noite*min(dx,5.)*(.028+q*1.6);T*=a;}
+        L+=T*(1.-a)*amb;L+=T*vec3(1.,.72,.4)*postes(p)*noite*lz*min(dx,5.)*(.028+q*1.6);T*=a;}
       gl_FragColor=vec4(L,T);}`);
     // oclusão ambiente: escurece cantos e contatos (pé no chão, embaixo dos carros) medindo a profundidade em volta de cada ponto
     this.mAO = mat({ z: D, pi: new THREE.Matrix4(), esc: V2(), nf: V2() }, `uniform sampler2D z;uniform mat4 pi;uniform vec2 esc,nf;
@@ -220,13 +222,13 @@ const Pos = {
   borrar(a, b, src) { const u = this.mBlur.uniforms; u.t.value = src; u.d.value.set(1 / a.width, 0); this.passe(this.mBlur, b); u.t.value = b.texture; u.d.value.set(0, 1 / a.height); this.passe(this.mBlur, a); },
   desenhar(cena, cam, fx, foco, dt) {
     const R = this.ren, U = this.mFim.uniforms; R.setRenderTarget(this.cena); R.clear(); R.render(cena, cam); this.info = { ...R.info.render };
-    U.bloom.value = fx.bloom ? 1 : 0; if (fx.bloom) { this.mClaro.uniforms.px.value.set(1 / this.w, 1 / this.h); this.passe(this.mClaro, this.b[0]); this.borrar(this.b[0], this.b[1], this.b[0].texture); this.borrar(this.b[2], this.b[3], this.b[0].texture); }
+    const Kl = Mundo.luzes ?? .35; U.bloom.value = fx.bloom ? .2 + .8 * Kl : 0; if (fx.bloom) { this.mClaro.uniforms.px.value.set(1 / this.w, 1 / this.h); this.passe(this.mClaro, this.b[0]); this.borrar(this.b[0], this.b[1], this.b[0].texture); this.borrar(this.b[2], this.b[3], this.b[0].texture); }
     this.vp.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); U.inv.value.copy(this.vp).invert();
     U.temA.value = fx.ao ? 1 : 0; if (fx.ao) { const n = this.mAO.uniforms, e = cam.projectionMatrix.elements; n.pi.value.copy(cam.projectionMatrixInverse); n.esc.value.set(e[0] * .5, e[5] * .5); this.passe(this.mAO, this.ao[0]); this.borrar(this.ao[0], this.ao[1], this.ao[0].texture); }
-    U.temN.value = fx.nevoa ? 1 : 0; if (fx.nevoa) { const n = this.mNevoa.uniforms; n.inv.value.copy(U.inv.value); n.cam.value.copy(cam.position); n.sol.value.copy(Mundo.cu.sol.value); n.hor.value.copy(Mundo.cu.hor.value); n.corSol.value.copy(Mundo.sol.color); n.den.value = Mundo.bruma; n.noite.value = Mundo.noite; n.tg.value = GEo.tg.value; this.passe(this.mNevoa, this.nev[0]); this.borrar(this.nev[0], this.nev[1], this.nev[0].texture); }
+    U.temN.value = fx.nevoa ? 1 : 0; if (fx.nevoa) { const n = this.mNevoa.uniforms; n.inv.value.copy(U.inv.value); n.cam.value.copy(cam.position); n.sol.value.copy(Mundo.cu.sol.value); n.hor.value.copy(Mundo.cu.hor.value); n.corSol.value.copy(Mundo.sol.color); n.den.value = Mundo.bruma; n.noite.value = Mundo.noite; n.lz.value = .15 + .85 * Kl; n.tg.value = GEo.tg.value; this.passe(this.mNevoa, this.nev[0]); this.borrar(this.nev[0], this.nev[1], this.nev[0].texture); }
     // raios de sol
     const s = (this._s ||= new THREE.Vector3()).copy(Mundo.cu.sol.value).multiplyScalar(500).add(cam.position).project(cam), d = cam.getWorldDirection(this._d ||= new THREE.Vector3()).dot(Mundo.cu.sol.value); let f = fx.volume ? clamp((d - .15) * 2.4, 0, 1) * (1 - Mundo.noite) * (1 - Mundo.chuva * .9) * (Mundo.cu.sol.value.y > -.05 ? 1 : 0) : 0;
-    U.fr.value = f * .34; if (f > .01) { const r = this.mRaios.uniforms; r.sol.value.set(s.x * .5 + .5, s.y * .5 + .5); r.asp.value = this.w / this.h; this.passe(this.mRaios, this.raios); } U.corSol.value.copy(Mundo.sol.color);
+    U.fr.value = f * (.08 + .26 * Kl); if (f > .01) { const r = this.mRaios.uniforms; r.sol.value.set(s.x * .5 + .5, s.y * .5 + .5); r.asp.value = this.w / this.h; this.passe(this.mRaios, this.raios); } U.corSol.value.copy(Mundo.sol.color);
     if (this.novo) { U.ant.value.copy(this.vp); this.novo = false; } U.blur.value = fx.blur ? clamp(.011 / Math.max(dt, .004), .15, 1) : 0; U.foco.value.set(foco.x, foco.y + 1, foco.z);
     const F = FILTROS[fx.filtro] || FILTROS.praia; U.som.value.fromArray(F[1]); U.mei.value.fromArray(F[2]); U.luz.value.fromArray(F[3]); U.sat.value = F[4]; U.con.value = F[5]; U.tempo.value = performance.now() % 977; const Q = RESHADE[fx.shade] || RESHADE.realista, usa = fx.passeFinal !== false && (fx.suave || fx.foco || Q[2]); this.passe(this.mFim, usa ? this.ldr : null);
     if (usa) { const q = this.mShade.uniforms; q.px.value.set(1 / this.w, 1 / this.h); q.nit.value = Q[2]; q.vib.value = Q[3]; q.cla.value = Q[4]; q.cro.value = Q[5]; q.bar.value = Q[6] * (this.w > this.h ? 1 : .4); q.aa.value = fx.suave ? 1 : 0; q.foc.value = fx.foco || 0; q.nf.value.set(cam.near, cam.far); q.asp.value = this.w / this.h; q.dist.value = Math.max(2, cam.position.distanceTo(U.foco.value)); this.passe(this.mShade, null); } U.ant.value.copy(this.vp);

@@ -77,7 +77,7 @@ function limparEstado(s) {
   if (!s || typeof s !== 'object' || !Array.isArray(s.p)) return null;
   const c = Array.isArray(s.c) && Object.hasOwn(CARROS, s.c[3]) ? [num(s.c[0], -400, 400), num(s.c[1], -400, 400), num(s.c[2], -1e4, 1e4), s.c[3], num(s.c[4], 0, 7) | 0, num(s.c[5], -1, 999, -1) | 0, num(s.c[6], -20, 70), s.c[7] ? 1 : 0, s.c[8] ? 1 : 0] : null;
   return {
-    p: [num(s.p[0], -400, 400), num(s.p[1], -5, 60), num(s.p[2], -400, 400), num(s.p[3], -1e4, 1e4)], a: num(s.a, 0, 10) | 0, v: num(s.v, 0, 70),
+    p: [num(s.p[0], -400, 400), num(s.p[1], -5, 60), num(s.p[2], -400, 400), num(s.p[3], -1e4, 1e4)], a: num(s.a, 0, 16) | 0, v: num(s.v, 0, 70),
     n: txt(s.n, 24) || 'Sem nome', k: limparAparencia(s.k), j: Object.hasOwn(EMPREGOS, s.j) ? s.j : 'civil', w: num(s.w, 0, 5) | 0, hp: num(s.hp, 0, 100, 100), rg: num(s.rg, 0, 99999) | 0,
     i: s.i ? 1 : 0, pas: typeof s.pas === 'string' ? s.pas.slice(0, 40) : 0, ar: s.ar ? 1 : 0, ds: s.ds ? 1 : 0, c,
   };

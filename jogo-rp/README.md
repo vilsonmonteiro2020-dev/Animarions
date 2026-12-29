@@ -24,7 +24,8 @@ Quem abrir `https://seu-endereco/?cidade=amigos` cai direto na cidade "amigos". 
 - Empregos: entregador, taxista, policial, paramédico, mecânico
 - Procurado por estrelas, perseguição, prisão, hospital
 - Chuva em 2 de cada 3 dias do jogo, igual para todos
-- Pessoas com corpo, rosto, cabelo em mechas e roupa, animadas por esqueleto: andar e correr usam curvas de marcha humana, com troca suave entre movimentos
+- Pessoas com corpo, rosto, cabelo em mechas e roupa, animadas por captura de movimento de pessoas reais: andar, correr, pular, socar, dançar, break, artes marciais, rir e chorar (os demais gestos são feitos à mão)
+- Texturas com relevo em toda a cidade (tijolo, reboco, asfalto, pedra portuguesa, grama, telha, madeira, metal) e luzes com três forças em Efeitos
 - Veículos com lataria curva, vidro, interior com motorista, rodas girando e suspensão
 - Estilos no espírito do ReShade (não é o programa): nitidez, vibração, claridade, aberração cromática, antisserrilhado, sombra de contato e foco de cinema
 - Névoa volumétrica, chuva em gotas e chão molhado que reflete
@@ -36,6 +37,7 @@ Quem abrir `https://seu-endereco/?cidade=amigos` cai direto na cidade "amigos". 
 - `dados.js`: preços, carros, empregos e locais
 - `efeitos.js`: texturas de ruído, reflexo, partículas, chuva e pós-processamento
 - `mundo.js`: cidade e céu
+- `texturas.js`: materiais desenhados por código (cor, relevo e aspereza) e folhagem
 - `gente.js` + pasta `gente/`: pessoas detalhadas (malhas, texturas, movimento)
 - `carros.js`: veículos, gerados por código
 - `atores.js`: pessoa simples, usada enquanto a detalhada carrega
@@ -55,3 +57,5 @@ O personagem é salvo no aparelho e o servidor só retransmite os jogadores. Que
 ## Créditos
 
 Corpos, rostos, cabelos e roupas (`public/gente/`) vêm do [MakeHuman](http://www.makehumancommunity.org), liberados em CC0 1.0 (domínio público) por Data Collection AB, Joel Palmius e Jonas Hauquier, e foram convertidos a partir do pacote npm `ara3d-data`. O 3D usa three.js (MIT).
+
+Movimentos (`public/gente/mov.json`): gravações do [CMU Graphics Lab Motion Capture Database](http://mocap.cs.cmu.edu), criado com apoio da NSF (EIA-0196217), de uso livre. Foram adaptadas ao esqueleto do jogo a partir dos pacotes npm `ara3d` (MIT) e `jp.keijiro.cmu-mocap`.
