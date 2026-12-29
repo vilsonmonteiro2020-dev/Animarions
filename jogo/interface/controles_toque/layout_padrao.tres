@@ -1,0 +1,109 @@
+[gd_resource type="Resource" script_class="LayoutToque" format=3]
+
+[ext_resource type="Script" path="res://interface/controles_toque/layout_toque.gd" id="layout"]
+[ext_resource type="Script" path="res://interface/controles_toque/dados_botao_toque.gd" id="botao"]
+[ext_resource type="Texture2D" path="res://interface/icones/atacar.svg" id="atacar"]
+[ext_resource type="Texture2D" path="res://interface/icones/mirar.svg" id="mirar"]
+[ext_resource type="Texture2D" path="res://interface/icones/pular.svg" id="pular"]
+[ext_resource type="Texture2D" path="res://interface/icones/recarregar.svg" id="recarregar"]
+[ext_resource type="Texture2D" path="res://interface/icones/agachar.svg" id="agachar"]
+[ext_resource type="Texture2D" path="res://interface/icones/correr.svg" id="correr"]
+[ext_resource type="Texture2D" path="res://interface/icones/interagir.svg" id="interagir"]
+[ext_resource type="Texture2D" path="res://interface/icones/trocar_camera.svg" id="trocar_camera"]
+[ext_resource type="Texture2D" path="res://interface/icones/pausar.svg" id="pausar"]
+
+[sub_resource type="Resource" id="d_analogico"]
+script = ExtResource("botao")
+id = &"analogico"
+ancora = Vector2(0, 1)
+deslocamento = Vector2(155, -165)
+raio = 80.0
+gira_camera = false
+
+[sub_resource type="Resource" id="d_atacar"]
+script = ExtResource("botao")
+id = &"atacar"
+acao = &"atacar"
+icone = ExtResource("atacar")
+ancora = Vector2(1, 1)
+deslocamento = Vector2(-150, -150)
+raio = 62.0
+
+[sub_resource type="Resource" id="d_mirar"]
+script = ExtResource("botao")
+id = &"mirar"
+acao = &"mirar"
+icone = ExtResource("mirar")
+ancora = Vector2(1, 1)
+deslocamento = Vector2(-285, -95)
+raio = 44.0
+
+[sub_resource type="Resource" id="d_pular"]
+script = ExtResource("botao")
+id = &"pular"
+acao = &"pular"
+icone = ExtResource("pular")
+ancora = Vector2(1, 1)
+deslocamento = Vector2(-60, -262)
+raio = 40.0
+
+[sub_resource type="Resource" id="d_recarregar"]
+script = ExtResource("botao")
+id = &"recarregar"
+acao = &"recarregar"
+icone = ExtResource("recarregar")
+ancora = Vector2(1, 1)
+deslocamento = Vector2(-172, -275)
+raio = 36.0
+
+[sub_resource type="Resource" id="d_agachar"]
+script = ExtResource("botao")
+id = &"agachar"
+acao = &"agachar"
+icone = ExtResource("agachar")
+ancora = Vector2(1, 1)
+deslocamento = Vector2(-390, -62)
+raio = 38.0
+
+[sub_resource type="Resource" id="d_correr"]
+script = ExtResource("botao")
+id = &"correr"
+acao = &"correr"
+icone = ExtResource("correr")
+ancora = Vector2(0, 1)
+deslocamento = Vector2(300, -70)
+raio = 40.0
+
+[sub_resource type="Resource" id="d_interagir"]
+script = ExtResource("botao")
+id = &"interagir"
+acao = &"interagir"
+icone = ExtResource("interagir")
+ancora = Vector2(1, 1)
+deslocamento = Vector2(-290, -205)
+raio = 40.0
+
+[sub_resource type="Resource" id="d_trocar_camera"]
+script = ExtResource("botao")
+id = &"trocar_camera"
+acao = &"trocar_camera"
+icone = ExtResource("trocar_camera")
+ancora = Vector2(1, 0)
+deslocamento = Vector2(-130, 46)
+raio = 32.0
+gira_camera = false
+
+[sub_resource type="Resource" id="d_pausar"]
+script = ExtResource("botao")
+id = &"pausar"
+acao = &"pausar"
+icone = ExtResource("pausar")
+ancora = Vector2(1, 0)
+deslocamento = Vector2(-46, 46)
+raio = 32.0
+gira_camera = false
+
+[resource]
+script = ExtResource("layout")
+analogico = SubResource("d_analogico")
+botoes = Array[ExtResource("botao")]([SubResource("d_atacar"), SubResource("d_mirar"), SubResource("d_pular"), SubResource("d_recarregar"), SubResource("d_agachar"), SubResource("d_correr"), SubResource("d_interagir"), SubResource("d_trocar_camera"), SubResource("d_pausar")])

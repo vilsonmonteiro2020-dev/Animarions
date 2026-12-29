@@ -1,0 +1,136 @@
+msgid ""
+msgstr ""
+"Language: pt_BR\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "HUD_FPS"
+msgstr "%d FPS"
+
+msgid "AVISO_SEM_ARMA"
+msgstr "Você está sem arma"
+
+msgid "AVISO_NADA_RECARREGAR"
+msgstr "Nenhuma arma para recarregar"
+
+msgid "AVISO_NADA_INTERAGIR"
+msgstr "Nada para usar aqui"
+
+msgid "AVISO_SEM_ESPACO"
+msgstr "Sem espaço para levantar"
+
+msgid "AJUDA_TOQUE"
+msgstr "Lado esquerdo: andar (empurre até o fim para correr). Lado direito: olhar."
+
+msgid "AJUDA_TECLADO"
+msgstr "WASD andar · Shift correr · C agachar · Espaço pular · V trocar câmera · botão direito mirar · Esc pausar · F2 testar controles de toque"
+
+msgid "AJUDA_CONTROLE"
+msgstr "Alavancas: andar e olhar · A pular · B agachar · L3 correr · LT mirar · seta para cima: trocar câmera · Start: pausar"
+
+msgid "MENU_PAUSADO"
+msgstr "Pausado"
+
+msgid "MENU_CONTINUAR"
+msgstr "Continuar"
+
+msgid "MENU_OPCOES"
+msgstr "Opções"
+
+msgid "MENU_EDITAR_BOTOES"
+msgstr "Editar botões"
+
+msgid "MENU_VOLTAR_INICIO"
+msgstr "Voltar ao ponto inicial"
+
+msgid "MENU_SAIR"
+msgstr "Sair do jogo"
+
+msgid "MENU_RESTAURAR"
+msgstr "Restaurar padrão"
+
+msgid "MENU_VOLTAR"
+msgstr "Voltar"
+
+msgid "OPCAO_SENSIBILIDADE_TOQUE"
+msgstr "Sensibilidade do toque"
+
+msgid "OPCAO_SENSIBILIDADE_MOUSE"
+msgstr "Sensibilidade do mouse"
+
+msgid "OPCAO_SENSIBILIDADE_CONTROLE"
+msgstr "Sensibilidade do controle"
+
+msgid "OPCAO_INVERTER_VERTICAL"
+msgstr "Inverter câmera na vertical"
+
+msgid "OPCAO_VIBRACAO"
+msgstr "Vibração"
+
+msgid "OPCAO_BALANCO_CAMERA"
+msgstr "Balanço da câmera ao andar"
+
+msgid "OPCAO_CORRER_AO_EMPURRAR"
+msgstr "Correr ao empurrar o analógico até o fim"
+
+msgid "OPCAO_MOSTRAR_FPS"
+msgstr "Mostrar FPS"
+
+msgid "OPCAO_LIMITE_FPS"
+msgstr "Limite de FPS"
+
+msgid "OPCAO_SEM_LIMITE"
+msgstr "Sem limite"
+
+msgid "EDITOR_DICA"
+msgstr "Arraste um botão para mudar de lugar"
+
+msgid "EDITOR_TAMANHO"
+msgstr "Tamanho"
+
+msgid "EDITOR_OPACIDADE"
+msgstr "Opacidade de todos"
+
+msgid "EDITOR_CONCLUIR"
+msgstr "Concluir"
+
+msgid "BOTAO_ANALOGICO"
+msgstr "Analógico"
+
+msgid "BOTAO_ATACAR"
+msgstr "Atacar"
+
+msgid "BOTAO_MIRAR"
+msgstr "Mirar"
+
+msgid "BOTAO_PULAR"
+msgstr "Pular"
+
+msgid "BOTAO_RECARREGAR"
+msgstr "Recarregar"
+
+msgid "BOTAO_AGACHAR"
+msgstr "Agachar"
+
+msgid "BOTAO_CORRER"
+msgstr "Correr"
+
+msgid "BOTAO_INTERAGIR"
+msgstr "Interagir"
+
+msgid "BOTAO_TROCAR_CAMERA"
+msgstr "Trocar câmera"
+
+msgid "BOTAO_PAUSAR"
+msgstr "Pausar"
+
+msgid "PLACA_CORREDOR"
+msgstr "Corredor: teste as câmeras"
+
+msgid "PLACA_PASSAGEM"
+msgstr "Passagem baixa: agache"
+
+msgid "PLACA_ESCADA"
+msgstr "Escada"
+
+msgid "PLACA_PULO"
+msgstr "Caixotes: pule"

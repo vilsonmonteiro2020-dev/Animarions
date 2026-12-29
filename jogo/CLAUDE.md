@@ -1,0 +1,53 @@
+# Padrões do projeto
+
+Jogo de sobrevivência 3D para Android, em Godot 4.8. Leia `GDD.md` (o que fazer) e `PLAN.md` (em que ordem). A raiz do projeto Godot é esta pasta, `jogo/`; o resto do repositório é outro projeto e não deve ser alterado.
+
+## Com quem você fala
+O dono do projeto não é programador experiente. Responda em português simples, diga como testar e diga claramente o que falta. Só comece uma fase depois da aprovação da anterior.
+
+## Comandos (rodar dentro de `jogo/`)
+```
+godot --headless --import                                   # primeira vez, ou após criar class_name/arquivos novos
+godot --headless --fixed-fps 60 res://testes/teste_fase1.tscn   # testes; sai com código 0 se tudo passou
+godot                                                       # abre o jogo
+godot --headless --export-debug "Android" saida/jogo.apk # APK de teste
+```
+`-- --sem-toque` esconde e `-- --toque` mostra os controles de toque no PC.
+
+## Pastas
+Um sistema por pasta. Cada pasta guarda cenas, scripts e dados (`.tres`) daquele sistema.
+- `nucleo/`: autoloads. `Configuracoes` (opções salvas) e `Entrada` (toque, mouse, controle)
+- `jogador/`: movimento, corpo provisório, dados de movimento
+- `camera/`: câmera única que faz 1ª e 3ª pessoa
+- `interface/`: controles de toque, HUD, menus
+- `mundo/`: peças de construção (`Bloco`, `Escada`) e cenários
+- `textos/`: traduções
+- `testes/`: uma cena de teste por fase
+
+## Código
+- GDScript **tipado** sempre: variáveis, parâmetros e retornos. Avisos de tipo estão ligados como erro.
+- Nomes em português sem acento: `snake_case` para funções e arquivos, `PascalCase` para classes.
+- Comentário explica o porquê, não o óbvio.
+- Sistemas conversam por sinais ou por classes; nada de `get_node("../../..")`.
+- Sem função vazia. O que não existe ainda fica no `PLAN.md`, e a interface avisa o jogador.
+- Números de balanceamento ficam em `Resource` (`.tres`), nunca soltos no código.
+
+## Regras técnicas
+- Movimento em `_physics_process`; câmera em `_process`, usando `get_global_transform_interpolated()` (interpolação de física ligada).
+- Todo controle vira uma **ação** do InputMap. O jogador nunca lê toque, tecla ou botão direto.
+- Botões do mouse são tratados em `Entrada`, e não no InputMap: no celular, cada toque também gera um clique emulado, que dispararia ataques.
+- Escada tem colisão de **rampa**: use a peça `Escada`.
+- Camadas de física: 1 mundo, 2 jogador, 3 zumbis, 4 humanos, 5 veículos, 6 itens, 7 projéteis.
+- Frente do personagem e da câmera: -Z.
+
+## Textos
+Nada de texto fixo na tela. Use chaves (`MENU_CONTINUAR`) com `tr()` e registre em `textos/pt_BR.po`.
+
+## Assets
+Só licença livre, CC0 de preferência, registrados em `CREDITS.md`. Provisórios vão em `ASSETS_NEEDED.md`. Nada copiado de outros jogos.
+
+## Fim de fase
+1. Importar e rodar os testes de **todas** as fases, sem erro nem aviso.
+2. Olhar uma captura de tela do jogo rodando.
+3. Atualizar `PLAN.md`, `CREDITS.md` e `ASSETS_NEEDED.md`.
+4. Commit, instruções de teste e espera pela aprovação.

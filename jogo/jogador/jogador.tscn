@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://jogador/jogador.gd" id="1"]
+[ext_resource type="Resource" path="res://jogador/movimento_padrao.tres" id="2"]
+[ext_resource type="Script" path="res://jogador/corpo_provisorio.gd" id="3"]
+[ext_resource type="Script" path="res://camera/camera_jogador.gd" id="4"]
+[ext_resource type="Resource" path="res://camera/camera_padrao.tres" id="5"]
+[ext_resource type="Script" path="res://camera/maos_primeira_pessoa.gd" id="6"]
+
+[sub_resource type="CapsuleShape3D" id="capsula"]
+resource_local_to_scene = true
+radius = 0.3
+height = 1.8
+
+[node name="Jogador" type="CharacterBody3D" groups=["jogador"]]
+collision_layer = 2
+collision_mask = 29
+floor_max_angle = 0.837758
+floor_snap_length = 0.3
+script = ExtResource("1")
+dados = ExtResource("2")
+
+[node name="Colisao" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("capsula")
+
+[node name="Corpo" type="Node3D" parent="."]
+script = ExtResource("3")
+
+[node name="CameraJogador" type="Node3D" parent="."]
+script = ExtResource("4")
+dados = ExtResource("5")
+
+[node name="Lente" type="Camera3D" parent="CameraJogador"]
+fov = 62.0
+near = 0.05
+far = 300.0
+
+[node name="Maos" type="Node3D" parent="CameraJogador/Lente"]
+script = ExtResource("6")

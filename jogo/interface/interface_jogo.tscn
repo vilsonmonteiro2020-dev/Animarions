@@ -1,0 +1,275 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://interface/interface_jogo.gd" id="s"]
+[ext_resource type="Script" path="res://interface/margem_segura.gd" id="m"]
+[ext_resource type="Script" path="res://interface/controles_toque/controles_toque.gd" id="c"]
+[ext_resource type="Script" path="res://interface/hud/hud.gd" id="h"]
+[ext_resource type="Script" path="res://interface/hud/ponto_mira.gd" id="p"]
+[ext_resource type="Script" path="res://interface/menu_pausa/menu_pausa.gd" id="mp"]
+[ext_resource type="Script" path="res://interface/menu_pausa/painel_opcoes.gd" id="po"]
+[ext_resource type="Resource" path="res://interface/controles_toque/layout_padrao.tres" id="l"]
+
+[node name="InterfaceJogo" type="CanvasLayer"]
+script = ExtResource("s")
+
+[node name="PontoMira" type="Control" parent="."]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("p")
+
+[node name="Margem" type="MarginContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("m")
+
+[node name="Hud" type="Control" parent="Margem"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("h")
+
+[node name="Fps" type="Label" parent="Margem/Hud"]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 10.0
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 6
+
+[node name="Aviso" type="Label" parent="Margem/Hud"]
+layout_mode = 1
+anchors_preset = -1
+anchor_top = 0.64
+anchor_right = 1.0
+anchor_bottom = 0.64
+horizontal_alignment = 1
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 6
+
+[node name="Ajuda" type="Label" parent="Margem/Hud"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 160.0
+offset_top = 14.0
+offset_right = -190.0
+theme_override_font_sizes/font_size = 17
+horizontal_alignment = 1
+autowrap_mode = 3
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 6
+
+[node name="ControlesToque" type="Control" parent="Margem"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("c")
+layout = ExtResource("l")
+
+[node name="MenuPausa" type="Control" parent="."]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("mp")
+
+[node name="Fundo" type="ColorRect" parent="MenuPausa"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0, 0, 0, 0.6)
+
+[node name="Margem" type="MarginContainer" parent="MenuPausa"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("m")
+
+[node name="Area" type="Control" parent="MenuPausa/Margem"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Pausa" type="PanelContainer" parent="MenuPausa/Margem/Area"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+custom_minimum_size = Vector2(380, 0)
+
+[node name="Lista" type="VBoxContainer" parent="MenuPausa/Margem/Area/Pausa"]
+layout_mode = 2
+
+[node name="Titulo" type="Label" parent="MenuPausa/Margem/Area/Pausa/Lista"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "MENU_PAUSADO"
+horizontal_alignment = 1
+
+[node name="Continuar" type="Button" parent="MenuPausa/Margem/Area/Pausa/Lista"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+text = "MENU_CONTINUAR"
+
+[node name="BotaoOpcoes" type="Button" parent="MenuPausa/Margem/Area/Pausa/Lista"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+text = "MENU_OPCOES"
+
+[node name="EditarBotoes" type="Button" parent="MenuPausa/Margem/Area/Pausa/Lista"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+text = "MENU_EDITAR_BOTOES"
+
+[node name="Reiniciar" type="Button" parent="MenuPausa/Margem/Area/Pausa/Lista"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+text = "MENU_VOLTAR_INICIO"
+
+[node name="Sair" type="Button" parent="MenuPausa/Margem/Area/Pausa/Lista"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+text = "MENU_SAIR"
+
+[node name="Opcoes" type="PanelContainer" parent="MenuPausa/Margem/Area"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+custom_minimum_size = Vector2(760, 0)
+script = ExtResource("po")
+
+[node name="Lista" type="VBoxContainer" parent="MenuPausa/Margem/Area/Opcoes"]
+layout_mode = 2
+
+[node name="Titulo" type="Label" parent="MenuPausa/Margem/Area/Opcoes/Lista"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "MENU_OPCOES"
+horizontal_alignment = 1
+
+[node name="Linhas" type="VBoxContainer" parent="MenuPausa/Margem/Area/Opcoes/Lista"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="Rodape" type="HBoxContainer" parent="MenuPausa/Margem/Area/Opcoes/Lista"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="RestaurarOpcoes" type="Button" parent="MenuPausa/Margem/Area/Opcoes/Lista/Rodape"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "MENU_RESTAURAR"
+
+[node name="Voltar" type="Button" parent="MenuPausa/Margem/Area/Opcoes/Lista/Rodape"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "MENU_VOLTAR"
+
+[node name="Editor" type="Control" parent="MenuPausa/Margem/Area"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="PainelEditor" type="PanelContainer" parent="MenuPausa/Margem/Area/Editor"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(560, 0)
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+grow_horizontal = 2
+
+[node name="Lista" type="VBoxContainer" parent="MenuPausa/Margem/Area/Editor/PainelEditor"]
+layout_mode = 2
+
+[node name="Selecao" type="Label" parent="MenuPausa/Margem/Area/Editor/PainelEditor/Lista"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "EDITOR_DICA"
+horizontal_alignment = 1
+
+[node name="LinhaTamanho" type="HBoxContainer" parent="MenuPausa/Margem/Area/Editor/PainelEditor/Lista"]
+layout_mode = 2
+
+[node name="Nome" type="Label" parent="MenuPausa/Margem/Area/Editor/PainelEditor/Lista/LinhaTamanho"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "EDITOR_TAMANHO"
+
+[node name="Tamanho" type="HSlider" parent="MenuPausa/Margem/Area/Editor/PainelEditor/Lista/LinhaTamanho"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 44)
+layout_mode = 2
+step = 0.05
+value = 1.0
+editable = false
+
+[node name="LinhaOpacidade" type="HBoxContainer" parent="MenuPausa/Margem/Area/Editor/PainelEditor/Lista"]
+layout_mode = 2
+
+[node name="Nome" type="Label" parent="MenuPausa/Margem/Area/Editor/PainelEditor/Lista/LinhaOpacidade"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "EDITOR_OPACIDADE"
+
+[node name="Opacidade" type="HSlider" parent="MenuPausa/Margem/Area/Editor/PainelEditor/Lista/LinhaOpacidade"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 44)
+layout_mode = 2
+min_value = 0.15
+max_value = 1.0
+step = 0.05
+value = 0.6
+
+[node name="Rodape" type="HBoxContainer" parent="MenuPausa/Margem/Area/Editor/PainelEditor/Lista"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="RestaurarBotoes" type="Button" parent="MenuPausa/Margem/Area/Editor/PainelEditor/Lista/Rodape"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "MENU_RESTAURAR"
+
+[node name="ConcluirBotoes" type="Button" parent="MenuPausa/Margem/Area/Editor/PainelEditor/Lista/Rodape"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "EDITOR_CONCLUIR"

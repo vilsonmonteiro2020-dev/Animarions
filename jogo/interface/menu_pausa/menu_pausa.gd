@@ -1,0 +1,145 @@
+class_name MenuPausa
+extends Control
+## Pausa, opções e editor de botões. Funciona por toque, mouse, teclado e controle.
+
+signal voltar_ao_inicio_pedido
+
+enum Tela { FECHADO, PAUSA, OPCOES, EDITOR }
+
+var controles: ControlesToque
+
+var _tela: Tela = Tela.FECHADO
+var _simulava_toque: bool = false
+
+@onready var _fundo: ColorRect = $Fundo
+@onready var _pausa: Control = $Margem/Area/Pausa
+@onready var _opcoes: PainelOpcoes = $Margem/Area/Opcoes
+@onready var _editor: Control = $Margem/Area/Editor
+@onready var _continuar: Button = %Continuar
+@onready var _tamanho: HSlider = %Tamanho
+@onready var _opacidade: HSlider = %Opacidade
+@onready var _selecao: Label = %Selecao
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_continuar.pressed.connect(_abrir.bind(Tela.FECHADO))
+	(%BotaoOpcoes as Button).pressed.connect(_abrir.bind(Tela.OPCOES))
+	(%EditarBotoes as Button).pressed.connect(_abrir.bind(Tela.EDITOR))
+	(%Reiniciar as Button).pressed.connect(_reiniciar)
+	(%Sair as Button).pressed.connect(_sair)
+	(%RestaurarBotoes as Button).pressed.connect(_restaurar_botoes)
+	(%ConcluirBotoes as Button).pressed.connect(_abrir.bind(Tela.PAUSA))
+	_opcoes.voltar.connect(_abrir.bind(Tela.PAUSA))
+	_tamanho.min_value = ControlesToque.ESCALA_MINIMA
+	_tamanho.max_value = ControlesToque.ESCALA_MAXIMA
+	_tamanho.value_changed.connect(_ao_mudar_tamanho)
+	_opacidade.value_changed.connect(_ao_mudar_opacidade)
+	_mostrar_tela()
+
+
+func iniciar(controles_toque: ControlesToque) -> void:
+	controles = controles_toque
+	controles.botao_selecionado.connect(_ao_selecionar_botao)
+
+
+func _notification(what: int) -> void:
+	# Botão "voltar" do Android e saída do aplicativo.
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		_recuar()
+	elif what == NOTIFICATION_APPLICATION_PAUSED and _tela == Tela.FECHADO and is_node_ready():
+		_abrir(Tela.PAUSA)
+
+
+func _process(_delta: float) -> void:
+	if Input.is_action_just_pressed(&"pausar"):
+		_recuar()
+	elif _tela != Tela.FECHADO and Input.is_action_just_pressed(&"ui_cancel"):
+		_recuar()
+
+
+func tela_atual() -> Tela:
+	return _tela
+
+
+func _recuar() -> void:
+	match _tela:
+		Tela.FECHADO, Tela.OPCOES, Tela.EDITOR:
+			_abrir(Tela.PAUSA)
+		Tela.PAUSA:
+			_abrir(Tela.FECHADO)
+
+
+func _abrir(nova: Tela) -> void:
+	if nova == _tela:
+		return
+	if _tela == Tela.OPCOES or _tela == Tela.EDITOR:
+		Configuracoes.salvar()
+	if _tela == Tela.EDITOR:
+		controles.editando = false
+		Input.emulate_touch_from_mouse = _simulava_toque
+	_tela = nova
+	Entrada.soltar_tudo()
+	get_tree().paused = nova != Tela.FECHADO
+	if nova == Tela.EDITOR:
+		# Permite arrastar os botões com o mouse no computador.
+		_simulava_toque = Input.emulate_touch_from_mouse
+		Input.emulate_touch_from_mouse = true
+		controles.editando = true
+		_opacidade.set_value_no_signal(Configuracoes.obter_float(&"opacidade_botoes"))
+	_mostrar_tela()
+	Entrada.atualizar_mouse()
+
+
+func _mostrar_tela() -> void:
+	visible = _tela != Tela.FECHADO
+	_fundo.visible = _tela != Tela.EDITOR
+	_pausa.visible = _tela == Tela.PAUSA
+	_opcoes.visible = _tela == Tela.OPCOES
+	_editor.visible = _tela == Tela.EDITOR
+	match _tela:
+		Tela.PAUSA:
+			_continuar.grab_focus()
+		Tela.OPCOES:
+			_opcoes.abrir()
+		Tela.EDITOR:
+			_bloquear_area.call_deferred()
+
+
+func _bloquear_area() -> void:
+	# Espera o painel calcular o próprio tamanho.
+	await get_tree().process_frame
+	var painel: Control = %PainelEditor
+	controles.area_bloqueada = Rect2(
+		painel.global_position - controles.global_position, painel.size)
+
+
+func _ao_selecionar_botao(botao: BotaoToque) -> void:
+	_tamanho.editable = botao != null
+	if botao == null:
+		_selecao.text = &"EDITOR_DICA"
+		return
+	_selecao.text = "BOTAO_" + String(botao.dados.id).to_upper()
+	_tamanho.set_value_no_signal(controles.escala_de(botao))
+
+
+func _ao_mudar_tamanho(valor: float) -> void:
+	controles.definir_escala_selecionado(valor)
+
+
+func _ao_mudar_opacidade(valor: float) -> void:
+	Configuracoes.definir(&"opacidade_botoes", valor)
+
+
+func _restaurar_botoes() -> void:
+	controles.restaurar_layout()
+
+
+func _reiniciar() -> void:
+	voltar_ao_inicio_pedido.emit()
+	_abrir(Tela.FECHADO)
+
+
+func _sair() -> void:
+	Configuracoes.salvar()
+	get_tree().quit()
