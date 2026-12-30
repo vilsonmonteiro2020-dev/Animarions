@@ -9,6 +9,8 @@
 | Textos da história | `textos/pt_BR.po` | este projeto | obra própria |
 | Ícones dos botões | `interface/icones/` | este projeto | obra própria |
 | Ícone do aplicativo | `icone.svg` | este projeto | obra própria |
-| Personagem e mãos provisórios | montados por código | este projeto | obra própria |
+| Aparência do protagonista (rosto e roupa) | `ferramentas/referencias/protagonista.png`, projetada no modelo | imagem enviada pelo dono do projeto | **a confirmar**: origem e direito de uso comercial |
+| Corpo, esqueleto, cabelo, roupa-base, botas-base, olhos e pele | `jogador/personagem/`, montados por `ferramentas/gerar_personagem.py` | MakeHuman: Data Collection AB, Joel Palmius, Jonas Hauquier | CC0 1.0 |
+| Barba, bolsa, bolsos, relógio e animações do protagonista | mesmo script e `jogador/corpo_personagem.gd` | este projeto | obra própria |
 
-Nenhum modelo, som ou imagem de terceiros foi usado até agora. A licença da Godot precisa aparecer numa tela de créditos dentro do jogo; isso entra na Fase 8, com o menu inicial.
+Os dados do MakeHuman vieram do pacote `ara3d-data` 1.4.0 (npm, CC0). Só os arquivos de dados foram usados; as animações de captura de movimento citadas na licença dele não entraram no jogo. A licença da Godot precisa aparecer numa tela de créditos dentro do jogo; isso entra na Fase 8, com o menu inicial.

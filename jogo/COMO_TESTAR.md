@@ -28,6 +28,7 @@ Precisa de Android com processador de 64 bits (quase todos desde 2017) e suporte
 | F2 | mostrar os controles de toque e usar o mouse como dedo |
 
 ## O que conferir na Fase 2
+- [ ] O personagem em terceira pessoa (botão da câmera): rosto, andar, correr, agachar
 - [ ] A abertura: ela prende? Está longa? (dá para pular)
 - [ ] Ler a ficha sobre a mesa do quarto e seguir os objetivos sem ajuda
 - [ ] Abrir gavetas e armários, beber, comer e sentir o personagem ficar mais rápido

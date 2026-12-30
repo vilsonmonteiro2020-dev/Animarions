@@ -27,6 +27,7 @@ Um sistema por pasta. Cada pasta guarda cenas, scripts e dados (`.tres`) daquele
 - `interface/`: controles de toque, HUD, menus, telas (`TelaModal`) e efeitos de visão
 - `mundo/`: peças de construção (`Bloco`, `Escada`) e cenários
 - `textos/`: traduções
+- `jogador/personagem/`: modelo e texturas **gerados** por `ferramentas/gerar_personagem.py`; não edite à mão. `EsqueletoHumano` põe os ossos em pose; `CorpoPersonagem` anima
 - `ferramentas/`: scripts Python que geram texturas, sons e o hospital. Rodar `gerar_hospital.py` **apaga** mudanças feitas à mão em `hospital.tscn`
 - `testes/`: cenas de teste (`teste_*.tscn`, base em `TesteBase`) e de fotos (`capturas*.tscn`)
 

@@ -141,6 +141,11 @@ func _testar_cameras() -> void:
 	_checar(not _jogador.camera.em_primeira_pessoa(), "o botão troca a câmera")
 	_quase(_distancia_camera(), 2.35, 0.2, "distância da terceira pessoa")
 	_checar(not _jogador.camera.maos.visible, "as mãos somem em terceira pessoa")
+	var ossos: Skeleton3D = _jogador.corpo.find_children("*", "Skeleton3D", true, false)[0]
+	for pe: String in ["dedos_L", "dedos_R"]:
+		var altura: float = (ossos.global_transform * ossos.get_bone_global_pose(ossos.find_bone(pe))).origin.y \
+			- _jogador.global_position.y
+		_checar(altura > 0.0 and altura < 0.3, "o pé do personagem fica perto do chão (%s)" % pe)
 	await _segurar(&"mover_direita", 50)
 	_checar(absf(angle_difference(_jogador.corpo.rotation.y, -PI * 0.5)) < 0.3,
 		"em terceira pessoa o corpo vira para onde anda")

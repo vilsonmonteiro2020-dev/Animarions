@@ -31,7 +31,7 @@ var _tempo_pulo_pedido: float = INF
 var _ponto_inicial: Vector3
 
 @onready var camera: CameraJogador = $CameraJogador
-@onready var corpo: CorpoProvisorio = $Corpo
+@onready var corpo: CorpoPersonagem = $Corpo
 @onready var sobrevivencia: Sobrevivencia = $Sobrevivencia
 @onready var detector: DetectorInteracao = $Detector
 @onready var _colisao: CollisionShape3D = $Colisao

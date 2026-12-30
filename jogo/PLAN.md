@@ -20,7 +20,7 @@ Legenda: `[x]` pronto e testado · `[~]` parcial, com o que falta descrito · `[
 - [~] Mirar: aproxima a câmera e levanta as mãos. Mira pela arma chega na Fase 4
 - [~] Controle Bluetooth, vibração e notch: programados e testados só por simulação; falta um aparelho real
 - [~] Desempenho: ainda não medido em celular
-- [~] Personagem e mãos são provisórios, feitos de formas simples (veja `ASSETS_NEEDED.md`)
+- [x] Protagonista realista, feito a partir da imagem escolhida: modelo com esqueleto, mãos com dedos, piscar, andar, correr, agachar e guarda
 
 ## Fase 2: hospital, interação, inventário e sobrevivência
 - [x] Hospital com as oito áreas, mais um segundo quarto e o lado de fora da entrada
@@ -33,13 +33,14 @@ Legenda: `[x]` pronto e testado · `[~]` parcial, com o que falta descrito · `[
 - [x] Fraqueza do coma: anda a 60% e melhora ao comer, beber e se tratar
 - [x] Onze documentos: bilhetes, prontuários e gravações
 - [x] Sete objetivos, do quarto até a saída; morte com "tentar de novo"
-- [x] 139 verificações automáticas novas, incluindo uma partida completa andando pelo hospital
+- [x] 141 verificações automáticas novas, incluindo uma partida completa andando pelo hospital
 - [~] Primeira arma: a faca e o cano podem ser pegos, mas os golpes chegam na Fase 3
 - [~] Mordida: funciona por inteiro, mas só o menu de testes provoca. Quem morde chega na Fase 3
 - [~] Se esconder e fugir: o hospital ainda não tem inimigos (Fase 3)
 - [~] Gravações: aparecem como texto com chiado de fita. Não há vozes gravadas
 - [~] Calor e mochila militar: existem, mas nada no hospital usa ainda (Fase 5)
-- [~] Desempenho: ainda não medido em celular. A garagem passa um pouco do orçamento (224 desenhos por quadro, para um limite de 200)
+- [~] Desempenho: ainda não medido em celular. O corredor passa muito do orçamento (cerca de 490 desenhos por quadro, para um limite de 200) e a garagem passa um pouco (214). O protagonista tem 45 mil triângulos de perto, acima dos 15 mil planejados; de longe a Godot usa versões mais leves
+- [~] Costas e lados do protagonista foram completados por cálculo, porque a imagem só mostra a frente
 - [~] Móveis, itens e sons são provisórios (veja `ASSETS_NEEDED.md`)
 
 ## Fase 3: zumbis, som, furtividade e combate

@@ -1,0 +1,10 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://jogador/personagem/botas.png" id="1"]
+[ext_resource type="Texture2D" path="res://jogador/personagem/botas_normal.png" id="2"]
+
+[resource]
+albedo_texture = ExtResource("1")
+roughness = 0.72
+normal_enabled = true
+normal_texture = ExtResource("2")
