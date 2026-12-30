@@ -18,6 +18,16 @@ enum Movimento {SOCO, PANCADA, CORTE}
 @export_range(0.0, 1.0) var atordoa: float = 0.35
 ## Chance de derrubar, de 0 a 1.
 @export_range(0.0, 1.0) var derruba: float = 0.0
+## Chance a mais quando acerta a perna.
+@export_range(0.0, 1.0) var derruba_na_perna: float = 0.35
+## Multiplica o dano na cabeça.
+@export var na_cabeca: float = 2.0
+## Multiplica o dano pelas costas de quem não percebeu.
+@export var furtivo: float = 2.0
+## Até onde se ouve a pancada (m).
+@export var barulho: float = 4.0
+## Quanto da arma se gasta por acerto, de 100.
+@export var desgaste: float = 0.0
 
 @export_group("Na mão")
 ## Ponto do modelo que fica dentro da mão, em metros ao longo dele.

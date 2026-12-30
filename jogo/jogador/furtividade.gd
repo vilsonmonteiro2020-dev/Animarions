@@ -1,0 +1,58 @@
+class_name Furtividade
+extends Node
+## Quanto o jogador aparece: luz no lugar, postura e movimento. Também resume quem já desconfia.
+
+const INTERVALO: float = 0.2
+const LUZ_MINIMA: float = 0.12
+const FATOR_AGACHADO: float = 0.55
+
+## 0 = breu, 1 = bem iluminado.
+var luz: float = 1.0
+## Maior desconfiança entre os zumbis por perto, de 0 a 1.
+var suspeita: float = 0.0
+var cacado: bool = false
+
+var _espera: float = 0.0
+
+@onready var _jogador: Jogador = get_parent()
+
+
+func _physics_process(delta: float) -> void:
+	_espera -= delta
+	if _espera > 0.0:
+		return
+	_espera = INTERVALO
+	luz = _medir_luz()
+	suspeita = 0.0
+	cacado = false
+	for no: Node in get_tree().get_nodes_in_group(&"zumbi"):
+		var zumbi: Zumbi = no
+		if zumbi.can_process() and not zumbi.morto():
+			suspeita = maxf(suspeita, zumbi.suspeita)
+			cacado = cacado or zumbi.cacando()
+
+
+## Multiplica o alcance da visão de quem procura. 1 = de pé e na claridade.
+func visibilidade() -> float:
+	var valor: float = lerpf(0.35, 1.0, luz)
+	if _jogador.agachado:
+		valor *= FATOR_AGACHADO
+	return valor * (1.15 if _jogador.correndo else 1.0)
+
+
+func _medir_luz() -> float:
+	var ponto: Vector3 = _jogador.global_position + Vector3.UP * 1.0
+	var total: float = LUZ_MINIMA
+	var clima: Clima = get_tree().get_first_node_in_group(&"clima") as Clima
+	if clima == null:
+		return 1.0
+	total += clima.fora * (0.15 if TempoJogo.noite() else 0.6)
+	var espaco: PhysicsDirectSpaceState3D = _jogador.get_world_3d().direct_space_state
+	for no: Node in get_tree().get_nodes_in_group(&"lampadas"):
+		var clareia: float = (no as Lampada).clareia(ponto)
+		if clareia < 0.03 or total >= 1.0:
+			continue
+		var de: Vector3 = (no as Lampada).global_position + Vector3.DOWN * 0.3
+		if espaco.intersect_ray(PhysicsRayQueryParameters3D.create(de, ponto, 1)).is_empty():
+			total += clareia
+	return clampf(total, 0.0, 1.0)

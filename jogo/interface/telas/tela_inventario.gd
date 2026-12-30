@@ -115,6 +115,8 @@ func _coluna_itens(titulo: StringName, origem: Inventario) -> Control:
 	if origem == jogador.inventario:
 		for lugar: DadosItem.Lugar in origem.equipados:
 			var texto: String = tr(&"INV_EM_USO") % tr(origem.equipados[lugar].nome())
+			if lugar == DadosItem.Lugar.MAO:
+				texto += " " + tr(&"INV_DURABILIDADE") % ceili(origem.durabilidade_na_mao)
 			lista.add_child(_linha(texto, false, _tirar.bind(lugar)))
 	for pilha: PilhaItem in origem.pilhas:
 		lista.add_child(_linha(_descrever(pilha), pilha == _selecionada, _selecionar.bind(pilha)))
@@ -156,6 +158,8 @@ func _descrever(pilha: PilhaItem) -> String:
 	var texto: String = tr(pilha.item.nome())
 	if pilha.quantidade > 1:
 		texto += " ×%d" % pilha.quantidade
+	if pilha.item.arma != null:
+		texto += " " + tr(&"INV_DURABILIDADE") % ceili(pilha.durabilidade)
 	match pilha.estado():
 		PilhaItem.Estado.PASSADO:
 			texto += " " + tr(&"INV_PASSADO")

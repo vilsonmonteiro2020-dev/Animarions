@@ -29,7 +29,8 @@ func texto_acao(_jogador: Jogador) -> StringName:
 
 
 func interagir(jogador: Jogador) -> void:
-	Sons.tocar_em(&"gaveta" if tipo == Tipo.GAVETA else &"porta", ponto_foco(), -6.0)
+	Sons.tocar_em(&"gaveta" if tipo == Tipo.GAVETA else &"porta", ponto_foco(), -18.0 if jogador.agachado else -6.0)
+	Barulho.fazer(global_position, 1.0 if jogador.agachado else 4.0, jogador)
 	animar(true)
 	jogador.recipiente_aberto.emit(self)
 

@@ -1,6 +1,6 @@
 class_name Floresta
 extends Node3D
-## Estrada de lama na floresta, na tempestade: zumbis à solta e o jipe velho dando voltas.
+## Estrada de lama na floresta, na tempestade: zumbis à solta, veículos largados e o jipe velho dando voltas.
 ##
 ## Área à parte, aberta pelo menu de pausa. Não faz parte da história do hospital.
 
@@ -16,7 +16,11 @@ func _ready() -> void:
 	TempoJogo.reiniciar()
 	($Terreno as Terreno).montar()
 	mata.montar()
-	horda.montar($Terreno as Terreno, jogador, jipe)
+	for no: Node in get_children():
+		if no is Veiculo:
+			var onde: Vector3 = (no as Veiculo).position
+			(no as Veiculo).position.y = ($Terreno as Terreno).altura(Vector2(onde.x, onde.z))
+	horda.montar(jogador, $Terreno as Terreno, jipe)
 	(%Graficos as Graficos).qualidade_reduzida.connect(
 		interface.hud.mostrar_aviso.bind(&"AVISO_QUALIDADE"))
 	interface.hud.mostrar_aviso(&"FLORESTA_DICA")

@@ -34,6 +34,13 @@
 [ext_resource type="Shader" path="res://mundo/floresta/lataria.gdshader" id="lataria"]
 
 [ext_resource type="Script" path="res://zumbis/horda.gd" id="horda"]
+[ext_resource type="Script" path="res://zumbis/dados_zumbi.gd" id="dz"]
+[ext_resource type="Script" path="res://veiculos/veiculo.gd" id="veiculo"]
+[ext_resource type="Resource" path="res://zumbis/lento.tres" id="z_lento"]
+[ext_resource type="Resource" path="res://zumbis/corredor.tres" id="z_corredor"]
+[ext_resource type="Resource" path="res://zumbis/rastejante.tres" id="z_rastejante"]
+[ext_resource type="Resource" path="res://zumbis/blindado.tres" id="z_blindado"]
+[ext_resource type="Resource" path="res://zumbis/gritador.tres" id="z_gritador"]
 
 [sub_resource type="ShaderMaterial" id="pintura"]
 shader = ExtResource("lataria")
@@ -159,7 +166,7 @@ sky_mode = 1
 collision_mask = 0
 script = ExtResource("r16")
 material = SubResource("chao")
-planos = Array[Vector3]([Vector3(-15.36, 32.11, 7), Vector3(8.236, 20.43, 4)])
+planos = Array[Vector3]([Vector3(-15.36, 32.11, 7), Vector3(8.236, 20.43, 4), Vector3(11.36, 18.15, 3.6), Vector3(-32.02, 26.81, 3.6), Vector3(-41.63, 7.22, 3.6), Vector3(-38.47, -21.48, 3.6), Vector3(13.09, -20.27, 3.6), Vector3(40.50, -15.36, 3.6)])
 
 [node name="Mata" type="Node3D" parent="." node_paths=PackedStringArray("terreno")]
 script = ExtResource("r17")
@@ -173,7 +180,7 @@ foto_copa = ExtResource("r21")
 foto_samambaia = ExtResource("r22")
 foto_arbusto = ExtResource("r23")
 manchas = ExtResource("r12")
-clareiras = Array[Vector3]([Vector3(-15.36, 32.11, 6.5), Vector3(8.236, 20.43, 3.2)])
+clareiras = Array[Vector3]([Vector3(-15.36, 32.11, 6.5), Vector3(8.236, 20.43, 3.2), Vector3(11.36, 18.15, 3.6), Vector3(-32.02, 26.81, 3.6), Vector3(-41.63, 7.22, 3.6), Vector3(-38.47, -21.48, 3.6), Vector3(13.09, -20.27, 3.6), Vector3(40.50, -15.36, 3.6)])
 
 [node name="Jipe" type="AnimatableBody3D" parent="." node_paths=PackedStringArray("jogador")]
 unique_name_in_owner = true
@@ -213,10 +220,62 @@ material_override = SubResource("chassi")
 position = Vector3(0, 1.35, 0)
 shape = SubResource("c_jipe")
 
+[node name="Veiculo_carro_popular" type="Node3D" parent="."]
+position = Vector3(11.36, 0, 18.15)
+rotation = Vector3(0, 1.52, 0)
+script = ExtResource("veiculo")
+modelo = &"carro_popular"
+tem_alarme = true
+luzes = 3
+barro = 0.9
+
+[node name="Veiculo_moto_viagem" type="Node3D" parent="."]
+position = Vector3(-32.02, 0, 26.81)
+rotation = Vector3(0, 1.50, 0)
+script = ExtResource("veiculo")
+modelo = &"moto_viagem"
+luzes = 1
+barro = 1
+
+[node name="Veiculo_picape_velha" type="Node3D" parent="."]
+position = Vector3(-41.63, 0, 7.22)
+rotation = Vector3(0, -0.71, 0)
+script = ExtResource("veiculo")
+modelo = &"picape_velha"
+luzes = 1
+barro = 1
+
+[node name="Veiculo_viatura" type="Node3D" parent="."]
+position = Vector3(-38.47, 0, -21.48)
+rotation = Vector3(0, -0.30, 0)
+script = ExtResource("veiculo")
+modelo = &"viatura"
+tem_alarme = true
+luzes = 2
+barro = 0.8
+
+[node name="Veiculo_moto_custom" type="Node3D" parent="."]
+position = Vector3(13.09, 0, -20.27)
+rotation = Vector3(0, -2.13, 0)
+script = ExtResource("veiculo")
+modelo = &"moto_custom"
+luzes = 0
+barro = 1
+
+[node name="Veiculo_carro_enferrujado" type="Node3D" parent="."]
+position = Vector3(40.50, 0, -15.36)
+rotation = Vector3(0, -2.18, 0)
+script = ExtResource("veiculo")
+modelo = &"carro_enferrujado"
+luzes = 0
+barro = 1
+
 [node name="Horda" type="Node3D" parent="."]
 unique_name_in_owner = true
 script = ExtResource("horda")
-lugares = Array[Vector2]([Vector2(-11.96, 25.97), Vector2(-16.90, 33.40), Vector2(23.72, 20.48), Vector2(-13.20, 34.60), Vector2(-21.88, 22.25), Vector2(-33.45, 22.00), Vector2(33.11, 17.23), Vector2(-43.78, 13.75), Vector2(47.66, 14.05), Vector2(-39.79, -2.01), Vector2(-36.32, -15.35), Vector2(-15.29, -26.46), Vector2(19.86, -25.35), Vector2(36.74, -9.66)])
+lugares = Array[Vector2]([Vector2(-11.96, 25.97), Vector2(-16.90, 33.40), Vector2(23.72, 20.48), Vector2(-13.20, 34.60), Vector2(-21.88, 22.25), Vector2(-33.45, 22.00), Vector2(33.11, 17.23), Vector2(-43.78, 13.75), Vector2(47.66, 14.05), Vector2(-39.79, -2.01), Vector2(-36.32, -15.35), Vector2(-15.29, -26.46), Vector2(19.86, -25.35), Vector2(36.74, -9.66), Vector2(8, -34), Vector2(-26, -33), Vector2(44, 30), Vector2(-46, 34), Vector2(30, -36), Vector2(52, -14), Vector2(-52, -24), Vector2(2, 44), Vector2(-4, -8), Vector2(14, 4), Vector2(-20, 4)])
+tipos = Array[ExtResource("dz")]([ExtResource("z_lento"), ExtResource("z_corredor"), ExtResource("z_lento"), ExtResource("z_rastejante"), ExtResource("z_lento"), ExtResource("z_blindado"), ExtResource("z_lento"), ExtResource("z_gritador"), ExtResource("z_lento")])
+repor = true
 
 [node name="Clima" type="Node3D" parent="." node_paths=PackedStringArray("ambiente", "sol", "raio")]
 unique_name_in_owner = true

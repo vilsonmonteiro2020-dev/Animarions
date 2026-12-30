@@ -1,15 +1,33 @@
 class_name Zumbi
 extends CharacterBody3D
-## Morto-vivo lento: vaga, percebe o jogador pela visão e pelo barulho, persegue e ataca.
+## Morto-vivo: vaga, come, desconfia, investiga, persegue e ataca.
+##
+## Percebe pela visão (cone, luz e postura da presa), pelo barulho e pelo cheiro de sangue.
+## Os números de cada tipo ficam em DadosZumbi.
 
 signal acertou(mordeu: bool)
 signal morreu
 
-enum Estado {PARADO, VAGANDO, PERSEGUINDO, ATACANDO, CAIDO, ATORDOADO, MORTO}
+enum Estado {PARADO, VAGANDO, PERSEGUINDO, ATACANDO, CAIDO, ATORDOADO, MORTO, INVESTIGANDO, COMENDO,
+	AGARRANDO, GRITANDO}
+enum Parte {CABECA, TRONCO, PERNAS}
 
-const APARENCIAS: Array[StringName] = [&"faminto", &"mulher", &"operario", &"colete"]
 const GRAVIDADE: float = 18.0
 const INTERVALO_SENTIDOS: float = 0.25
+const CALMOS: Array[Estado] = [Estado.PARADO, Estado.VAGANDO, Estado.COMENDO, Estado.INVESTIGANDO]
+const OCUPADOS: Array[Estado] = [Estado.CAIDO, Estado.ATACANDO, Estado.ATORDOADO, Estado.AGARRANDO, Estado.GRITANDO]
+const DESCONFIA: float = 0.4
+## Alguém de pé bem atrás: o tempo que leva para sentir a presença.
+const TEMPO_PELAS_COSTAS: float = 0.9
+const TEMPO_PROCURANDO: float = 3.5
+const TEMPO_GRITO: float = 1.7
+## À noite enxergam menos, ouvem mais longe e correm mais.
+const NOITE_VISAO: float = 0.65
+const NOITE_OUVIDO: float = 1.35
+const NOITE_RAPIDEZ: float = 1.15
+## Camadas do mapa de navegação: 1 = livre, 2 = porta fechada que dá para arrombar.
+const CAMINHO_LIVRE: int = 1
+const CAMINHO_COM_PORTAS: int = 3
 
 @export var dados: DadosZumbi
 @export var aparencia: StringName = &"faminto"
@@ -18,6 +36,8 @@ var jogador: Jogador
 var jipe: Jipe
 var estado: Estado = Estado.PARADO
 var vida: float = 100.0
+## 0 = nem imagina, 1 = tem certeza de que há gente.
+var suspeita: float = 0.0
 
 var _casa: Vector3
 var _destino: Vector3
@@ -25,8 +45,17 @@ var _tempo: float = 0.0
 var _sentidos: float = 0.0
 var _sem_ver: float = 0.0
 var _golpeou: bool = false
+var _procurando: float = 0.0
+var _viu_esconder: bool = false
+var _descanso_grito: float = 0.0
 var _desvio: float = 0.0
 var _tempo_desvio: float = 0.0
+var _preso: float = 0.0
+var _batida: float = 0.0
+var _rota: PackedVector3Array = []
+var _passo: int = 0
+var _tempo_rota: float = 0.0
+var _fim_da_rota: Vector3 = Vector3.INF
 var _proximo_gemido: float = 0.0
 var _voz: AudioStreamPlayer3D
 var _corpo: CorpoZumbi
@@ -36,11 +65,6 @@ var _corpo: CorpoZumbi
 
 func _ready() -> void:
 	add_to_group(&"zumbi")
-	vida = dados.vida
-	_casa = global_position
-	_tempo = randf_range(1.0, 5.0)
-	_sentidos = randf() * INTERVALO_SENTIDOS
-	_proximo_gemido = randf_range(1.0, 9.0)
 	_corpo = CorpoZumbi.new()
 	add_child(_corpo)
 	_corpo.iniciar(self, aparencia)
@@ -49,12 +73,44 @@ func _ready() -> void:
 	_voz.max_distance = 32.0
 	_voz.unit_size = 3.5
 	_voz.position.y = 1.55
-	_voz.pitch_scale = randf_range(0.88, 1.08) * (1.22 if aparencia == &"mulher" else 1.0)
 	add_child(_voz)
+	Barulho.aconteceu.connect(ouvir)
+	renascer(dados, global_position, Estado.PARADO)
+
+
+## Começa do zero em outro lugar. O mesmo corpo serve a vários zumbis ao longo da partida.
+func renascer(novos: DadosZumbi, lugar: Vector3, como: Estado) -> void:
+	dados = novos
+	vida = dados.vida
+	global_position = lugar
+	reset_physics_interpolation()
+	velocity = Vector3.ZERO
+	estado = como
+	suspeita = 0.0
+	_casa = lugar
+	_destino = lugar
+	_tempo = randf_range(1.0, 5.0)
+	_sentidos = randf() * INTERVALO_SENTIDOS
+	_proximo_gemido = randf_range(1.0, 9.0)
+	_rota = []
+	_viu_esconder = false
+	_descanso_grito = 0.0
+	_voz.pitch_scale = randf_range(0.92, 1.06) * dados.tom_da_voz * (1.2 if aparencia == &"mulher" else 1.0)
+	var capsula: CapsuleShape3D = CapsuleShape3D.new()
+	capsula.radius = 0.28
+	capsula.height = 0.62 if dados.rasteja else 1.7
+	_colisao.shape = capsula
+	_colisao.position.y = capsula.height * 0.5
+	_colisao.disabled = como == Estado.MORTO
+	_corpo.vestir(dados)
+	if como == Estado.MORTO:
+		_tempo = -1.9
+	set_physics_process(true)
 
 
 func _physics_process(delta: float) -> void:
 	_tempo -= delta
+	_descanso_grito -= delta
 	if estado == Estado.MORTO:
 		# Depois de cair, o corpo só fica ali.
 		set_physics_process(_tempo > -2.0)
@@ -67,25 +123,23 @@ func _physics_process(delta: float) -> void:
 	match estado:
 		Estado.PARADO:
 			if _tempo <= 0.0:
-				var passeio: Vector2 = Vector2.from_angle(randf() * TAU) * randf() * dados.raio_do_passeio
-				_ir_para(_casa + Vector3(passeio.x, 0.0, passeio.y))
+				_passear()
 		Estado.VAGANDO:
 			rapidez = dados.rapidez_vagando
 			if _tempo <= 0.0 or _falta(_destino) < 0.6:
 				estado = Estado.PARADO
 				_tempo = randf_range(2.0, 7.0)
+		Estado.INVESTIGANDO:
+			rapidez = _investigando(delta)
 		Estado.PERSEGUINDO:
-			rapidez = dados.rapidez_perseguindo
-			if _sem_ver <= 0.0:
-				_destino = jogador.global_position
-				if _falta(_destino) < dados.alcance:
-					_atacar()
-			elif _sem_ver > dados.memoria or _falta(_destino) < 0.6:
-				estado = Estado.PARADO
-				_tempo = randf_range(1.0, 3.0)
+			rapidez = _perseguindo()
 		Estado.ATACANDO:
 			_golpear()
-		Estado.ATORDOADO:
+		Estado.AGARRANDO:
+			_destino = jogador.global_position
+			if jogador.agarrao.zumbi != self:
+				estado = Estado.PERSEGUINDO
+		Estado.GRITANDO, Estado.ATORDOADO:
 			if _tempo <= 0.0:
 				estado = Estado.PERSEGUINDO
 				_sem_ver = 0.01
@@ -101,27 +155,64 @@ func morto() -> bool:
 	return estado == Estado.MORTO
 
 
-func levar_golpe(dano: float, arma: DadosArma, de_onde: Vector3) -> void:
+## Já sabe do jogador e está atrás dele.
+func cacando() -> bool:
+	return estado in [Estado.PERSEGUINDO, Estado.ATACANDO, Estado.AGARRANDO, Estado.GRITANDO]
+
+
+# --- Apanhar ---------------------------------------------------------------
+
+func levar_golpe(dano: float, arma: DadosArma, de_onde: Vector3, parte: Parte = Parte.TRONCO) -> void:
 	if morto():
 		return
+	match parte:
+		Parte.CABECA:
+			dano *= dados.dano_na_cabeca
+		Parte.TRONCO:
+			dano *= dados.dano_no_tronco
 	vida -= dano
+	var derruba: float = arma.derruba + (arma.derruba_na_perna if parte == Parte.PERNAS else 0.0)
 	if vida <= 0.0:
 		_morrer(de_onde)
 	elif estado == Estado.CAIDO:
 		return
-	elif randf() < arma.derruba:
+	elif randf() < derruba:
 		derrubar(de_onde)
-	elif randf() < arma.atordoa:
-		estado = Estado.ATORDOADO
-		_tempo = dados.tempo_atordoado
-		var longe: Vector3 = (global_position - de_onde).normalized() * 1.6
-		velocity.x = longe.x
-		velocity.z = longe.z
+	elif randf() < arma.atordoa or estado == Estado.AGARRANDO:
+		_atordoar(de_onde)
 	elif estado != Estado.ATACANDO:
 		# Quem apanha descobre de onde veio.
-		estado = Estado.PERSEGUINDO
+		_cacar()
 		_sem_ver = 0.01
 		_destino = de_onde
+
+
+## De costas e sem desconfiar: dá para acabar com ele em silêncio.
+func desprevenido(de_onde: Vector3) -> bool:
+	var ate: Vector3 = de_onde - global_position
+	ate.y = 0.0
+	return estado in CALMOS and (-global_basis.z).angle_to(ate) > 1.75
+
+
+## Fim do agarrão: o jogador o empurrou, ou ele mordeu e recuou.
+func ser_empurrado(de_onde: Vector3, forte: bool = true) -> void:
+	if morto():
+		return
+	if forte and not dados.rasteja and randf() < 0.6:
+		derrubar(de_onde)
+	else:
+		_atordoar(de_onde)
+		_tempo = dados.tempo_atordoado * 1.8
+
+
+func _atordoar(de_onde: Vector3) -> void:
+	estado = Estado.ATORDOADO
+	_tempo = dados.tempo_atordoado
+	suspeita = 1.0
+	_destino = de_onde
+	var longe: Vector3 = (global_position - de_onde).normalized() * 1.6
+	velocity.x = longe.x
+	velocity.z = longe.z
 
 
 func _morrer(de_onde: Vector3) -> void:
@@ -132,6 +223,7 @@ func _morrer(de_onde: Vector3) -> void:
 		# Já estava no chão: continua deitado, sem cair outra vez.
 		_tempo = -1.0
 	estado = Estado.MORTO
+	suspeita = 0.0
 	velocity = Vector3.ZERO
 	morreu.emit()
 
@@ -165,6 +257,8 @@ func quanto_caido() -> float:
 
 ## 0 fora do ataque; cresce até 1 no momento do golpe e volta.
 func bote() -> float:
+	if estado == Estado.AGARRANDO:
+		return 0.8
 	if estado != Estado.ATACANDO:
 		return 0.0
 	var passou: float = dados.duracao - _tempo
@@ -176,45 +270,165 @@ func abalo() -> float:
 	return smoothstep(0.0, dados.tempo_atordoado, _tempo) if estado == Estado.ATORDOADO else 0.0
 
 
+func ponto_da_cabeca() -> Vector3:
+	return _corpo.ponto_da_cabeca()
+
+
+# --- Perceber --------------------------------------------------------------
+
 func ve_o_jogador() -> bool:
-	if jogador == null or jogador.sobrevivencia.morto():
+	if jogador == null or jogador.sobrevivencia.morto() or jogador.escondido != null:
 		return false
 	var ate: Vector3 = jogador.global_position - global_position
 	var distancia: float = ate.length()
-	if distancia < _alcance_do_ouvido():
+	# Encostado, sente a presença. Agachado e devagar ainda dá para chegar pelas costas.
+	if distancia < 1.4 and not jogador.agachado and estado != Estado.COMENDO:
 		return true
-	if distancia > dados.visao * (0.55 if jogador.agachado else 1.0):
+	var alcance: float = dados.visao * jogador.furtividade.visibilidade() * (NOITE_VISAO if TempoJogo.noite() else 1.0)
+	# Quem já está caçando não perde a presa por ela se abaixar.
+	if cacando():
+		alcance = dados.visao
+	if distancia > alcance:
 		return false
-	# Quem já está caçando vira junto com a presa; o cone só vale para descobrir.
-	if estado != Estado.PERSEGUINDO and (-global_basis.z).angle_to(ate) > deg_to_rad(dados.cone):
+	# Quem caça vira junto com a presa; o cone só vale para descobrir. Comendo, olha para o chão.
+	var cone: float = dados.cone * (0.6 if estado == Estado.COMENDO else 1.0)
+	if not cacando() and (-global_basis.z).angle_to(ate) > deg_to_rad(cone):
 		return false
 	var raio: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
-		global_position + Vector3.UP * 1.55,
+		global_position + Vector3.UP * _altura_dos_olhos(),
 		jogador.global_position + Vector3.UP * jogador.altura_dos_olhos(), 1)
 	return get_world_3d().direct_space_state.intersect_ray(raio).is_empty()
 
 
-func _alcance_do_ouvido() -> float:
-	if jogador.velocidade_no_chao() < 0.3:
-		return 0.0
-	if jogador.correndo:
-		return dados.ouve_correr
-	return dados.ouve_agachado if jogador.agachado else dados.ouve_andar
+func ouvir(origem: Vector3, alcance: float, de: Node) -> void:
+	if de == self or not can_process() or cacando() or estado in OCUPADOS or morto():
+		return
+	var distancia: float = origem.distance_to(global_position)
+	alcance *= dados.ouvido * (NOITE_OUVIDO if TempoJogo.noite() else 1.0)
+	if estado == Estado.COMENDO:
+		alcance *= 0.55
+	if distancia > alcance:
+		return
+	var raio: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
+		origem + Vector3.UP * 1.2, global_position + Vector3.UP * _altura_dos_olhos(), 1)
+	if (distancia > alcance * Barulho.ABAFA_PAREDE
+			and not get_world_3d().direct_space_state.intersect_ray(raio).is_empty()):
+		return
+	suspeita = minf(suspeita + 0.2 + 0.4 * (1.0 - distancia / alcance), 0.95)
+	_investigar(origem)
+
+
+func _altura_dos_olhos() -> float:
+	return 0.45 if dados.rasteja else 1.55
 
 
 func _perceber(delta: float) -> void:
 	_sentidos -= delta
 	if estado == Estado.PERSEGUINDO:
 		_sem_ver += delta
-	if _sentidos > 0.0 or estado in [Estado.CAIDO, Estado.ATACANDO, Estado.ATORDOADO]:
+	elif not cacando():
+		suspeita = move_toward(suspeita, 0.0, delta * 0.07)
+	if _sentidos > 0.0 or estado in OCUPADOS:
 		return
 	_sentidos = INTERVALO_SENTIDOS
 	if ve_o_jogador():
-		if estado != Estado.PERSEGUINDO:
-			estado = Estado.PERSEGUINDO
-			_proximo_gemido = minf(_proximo_gemido, 0.3)
-		# Vale até a próxima olhada.
-		_sem_ver = -INTERVALO_SENTIDOS * 1.5
+		if estado == Estado.PERSEGUINDO:
+			# Vale até a próxima olhada.
+			_sem_ver = -INTERVALO_SENTIDOS * 1.5
+			return
+		var perto: float = clampf(global_position.distance_to(jogador.global_position) / dados.visao, 0.12, 1.0)
+		var demora: float = dados.tempo_para_notar * perto
+		if desprevenido(jogador.global_position):
+			demora = maxf(demora, TEMPO_PELAS_COSTAS)
+		suspeita += INTERVALO_SENTIDOS / demora
+		if suspeita >= 1.0:
+			_cacar()
+		elif suspeita > DESCONFIA:
+			_investigar(jogador.global_position)
+	elif _sente_sangue():
+		suspeita = maxf(suspeita, 0.5)
+		_investigar(jogador.global_position)
+
+
+func _sente_sangue() -> bool:
+	if jogador == null or not jogador.sobrevivencia.sangrando or jogador.sobrevivencia.morto():
+		return false
+	# A chuva lava o cheiro.
+	return global_position.distance_to(jogador.global_position) < dados.faro * lerpf(1.0, 0.5, jogador.molhado)
+
+
+func _cacar() -> void:
+	if cacando():
+		return
+	suspeita = 1.0
+	_proximo_gemido = minf(_proximo_gemido, 0.3)
+	_sem_ver = -INTERVALO_SENTIDOS * 1.5
+	_destino = jogador.global_position
+	estado = Estado.PERSEGUINDO
+	if dados.grito > 0.0 and _descanso_grito <= 0.0:
+		_descanso_grito = 25.0
+		estado = Estado.GRITANDO
+		_tempo = TEMPO_GRITO
+		_voz.stream = Sons.obter(&"grito")
+		_voz.play()
+		_proximo_gemido = 5.0
+		Barulho.fazer(global_position, dados.grito, self)
+
+
+## Alguém entrou num esconderijo. Quem estava vendo vai até lá e tira a pessoa de dentro.
+func viu_esconder() -> void:
+	if cacando() and _sem_ver <= 0.4:
+		_viu_esconder = true
+
+
+# --- Agir ------------------------------------------------------------------
+
+func _passear() -> void:
+	var passeio: Vector2 = Vector2.from_angle(randf() * TAU) * randf() * dados.raio_do_passeio
+	_destino = _casa + Vector3(passeio.x, 0.0, passeio.y)
+	estado = Estado.VAGANDO
+	_tempo = 14.0
+
+
+func _investigar(lugar: Vector3) -> void:
+	if estado not in CALMOS:
+		return
+	estado = Estado.INVESTIGANDO
+	_destino = lugar
+	_tempo = 30.0
+	_procurando = 0.0
+
+
+func _investigando(delta: float) -> float:
+	if _procurando <= 0.0 and _falta(_destino) > 1.0 and _tempo > TEMPO_PROCURANDO and not _sem_saida():
+		return dados.rapidez_investigando
+	# Chegou: para e olha em volta.
+	_procurando += delta
+	rotation.y += sin(_procurando * 1.9) * 1.1 * delta
+	if _procurando > TEMPO_PROCURANDO:
+		_destino = _casa
+		estado = Estado.VAGANDO
+		_tempo = 14.0
+	return 0.0
+
+
+func _perseguindo() -> float:
+	if _sem_ver <= 0.0:
+		_destino = jogador.global_position
+		if _falta(_destino) < dados.alcance and absf(_destino.y - global_position.y) < 1.2:
+			_atacar()
+	elif _viu_esconder and jogador.escondido != null:
+		_destino = jogador.global_position
+		if _falta(_destino) < dados.alcance + 0.4:
+			_viu_esconder = false
+			jogador.escondido.arrancar(self)
+	elif _sem_ver > dados.memoria or _falta(_destino) < 0.6 or _sem_saida():
+		# Perdeu de vista: procura em volta do último lugar.
+		estado = Estado.PARADO
+		suspeita = 0.7
+		_viu_esconder = false
+		_investigar(_destino)
+	return dados.rapidez_perseguindo * (NOITE_RAPIDEZ if TempoJogo.noite() else 1.0)
 
 
 func _atacar() -> void:
@@ -231,6 +445,11 @@ func _golpear() -> void:
 	if not _golpeou and _tempo <= dados.duracao - dados.preparo:
 		_golpeou = true
 		if _falta(_destino) < dados.alcance_do_golpe and not jogador.sobrevivencia.morto():
+			if randf() < dados.chance_de_agarrar and agarrar():
+				return
+			if jogador.agarrao.ativo():
+				# Um de cada vez: quem está de fora não bate em quem já está preso.
+				return
 			var mordeu: bool = randf() < dados.chance_de_morder
 			if mordeu:
 				jogador.sobrevivencia.levar_mordida()
@@ -244,40 +463,100 @@ func _golpear() -> void:
 		_sem_ver = 0.01
 
 
-func _ir_para(lugar: Vector3) -> void:
-	_destino = lugar
-	estado = Estado.VAGANDO
-	_tempo = 14.0
+func agarrar() -> bool:
+	if not jogador.agarrao.comecar(self):
+		return false
+	estado = Estado.AGARRANDO
+	suspeita = 1.0
+	return true
 
+
+# --- Andar -----------------------------------------------------------------
 
 func _falta(lugar: Vector3) -> float:
 	return Vector2(lugar.x - global_position.x, lugar.z - global_position.z).length()
 
 
+## O caminho acabou antes do destino: porta trancada ou lugar fora do mapa.
+func _sem_saida() -> bool:
+	return not _rota.is_empty() and _passo >= _rota.size() and _rota[-1].distance_to(_destino) > 1.3
+
+
+## Próximo ponto do caminho até o destino, contornando paredes quando há mapa de navegação.
+func _proximo_ponto(delta: float) -> Vector3:
+	_tempo_rota -= delta
+	if _tempo_rota <= 0.0 or _fim_da_rota.distance_to(_destino) > 0.8:
+		_tempo_rota = randf_range(0.6, 1.0)
+		_fim_da_rota = _destino
+		_rota = NavigationServer3D.map_get_path(get_world_3d().navigation_map, global_position, _destino, true,
+			CAMINHO_LIVRE if estado == Estado.VAGANDO else CAMINHO_COM_PORTAS)
+		_passo = 1
+		# Quem já está no vão da porta não volta para o começo dela.
+		while _passo + 1 < _rota.size() and _falta(_rota[_passo + 1]) < _rota[_passo].distance_to(_rota[_passo + 1]):
+			_passo += 1
+	while _passo < _rota.size() and _falta(_rota[_passo]) < 0.35:
+		_passo += 1
+	if _rota.is_empty():
+		return _destino
+	if _passo < _rota.size():
+		return _rota[_passo]
+	return global_position if _sem_saida() else _destino
+
+
 func _mover(rapidez: float, delta: float) -> void:
 	if estado == Estado.CAIDO:
 		return
-	var rumo: Vector3 = _destino - global_position
-	if estado != Estado.PARADO and estado != Estado.ATORDOADO and _falta(_destino) > 0.05:
+	var vira: bool = estado in [Estado.VAGANDO, Estado.PERSEGUINDO, Estado.ATACANDO, Estado.AGARRANDO] or (
+		estado == Estado.INVESTIGANDO and _procurando <= 0.0)
+	if vira and _falta(_destino) > 0.05:
+		var ponto: Vector3 = _proximo_ponto(delta) if rapidez > 0.0 else _destino
+		var rumo: Vector3 = ponto - global_position
 		_tempo_desvio -= delta
-		var alvo: float = atan2(-rumo.x, -rumo.z) + (_desvio if _tempo_desvio > 0.0 else 0.0)
-		rotation.y = rotate_toward(rotation.y, alvo, dados.giro * delta)
+		if Vector2(rumo.x, rumo.z).length() > 0.05:
+			var alvo: float = atan2(-rumo.x, -rumo.z) + (_desvio if _tempo_desvio > 0.0 else 0.0)
+			rotation.y = rotate_toward(rotation.y, alvo, dados.giro * delta)
+			# Em curva fechada diminui, para não raspar na quina.
+			rapidez *= lerpf(1.0, 0.35, clampf(absf(angle_difference(rotation.y, alvo)) - 0.4, 0.0, 1.0))
+		else:
+			rapidez = 0.0
 	var frente: Vector3 = -global_basis.z * rapidez
-	velocity.x = move_toward(velocity.x, frente.x, 3.0 * delta)
-	velocity.z = move_toward(velocity.z, frente.z, 3.0 * delta)
+	var arranque: float = maxf(3.0, dados.rapidez_perseguindo * 2.0)
+	velocity.x = move_toward(velocity.x, frente.x, arranque * delta)
+	velocity.z = move_toward(velocity.z, frente.z, arranque * delta)
 	velocity.y = -0.5 if is_on_floor() else velocity.y - GRAVIDADE * delta
 	move_and_slide()
-	# Bateu em uma árvore: contorna por um lado durante um instante.
-	if rapidez > 0.0 and is_on_wall() and _tempo_desvio <= 0.0:
+	if rapidez > 0.0 and is_on_wall():
+		_esbarrar(delta)
+
+
+func _esbarrar(delta: float) -> void:
+	_preso += delta
+	if estado != Estado.VAGANDO and _bater_na_porta(delta):
+		return
+	# Bateu em uma árvore, ou emperrou numa quina: contorna por um lado durante um instante.
+	if _tempo_desvio <= 0.0 and (_rota.is_empty() or _preso > 0.8):
+		_preso = 0.0
 		_desvio = signf((-global_basis.z).cross(get_wall_normal()).y) * -1.2
 		if _desvio == 0.0:
 			_desvio = 1.2
-		_tempo_desvio = 1.1
+		_tempo_desvio = 1.1 if _rota.is_empty() else 0.5
+
+
+func _bater_na_porta(delta: float) -> bool:
+	for no: Node in get_tree().get_nodes_in_group(&"portas"):
+		var porta: Porta = no
+		if porta.fechada() and porta.ponto_foco().distance_to(global_position + Vector3.UP) < 1.5:
+			_batida -= delta
+			if _batida <= 0.0:
+				_batida = randf_range(0.7, 1.1)
+				porta.levar_batida(self)
+			return true
+	return false
 
 
 func _gemer(delta: float) -> void:
 	_proximo_gemido -= delta
 	if _proximo_gemido <= 0.0 and estado != Estado.CAIDO:
-		_proximo_gemido = randf_range(3.0, 6.0) if estado == Estado.PERSEGUINDO else randf_range(6.0, 15.0)
+		_proximo_gemido = randf_range(3.0, 6.0) if cacando() else randf_range(6.0, 15.0)
 		_voz.stream = Sons.obter([&"gemido1", &"gemido2"].pick_random() as StringName)
 		_voz.play()

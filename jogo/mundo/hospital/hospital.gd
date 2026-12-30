@@ -25,6 +25,7 @@ func _ready() -> void:
 	(%Graficos as Graficos).qualidade_reduzida.connect(
 		interface.hud.mostrar_aviso.bind(&"AVISO_QUALIDADE"))
 	abertura.terminou.connect(interface.hud.mostrar_objetivo)
+	(%Horda as Horda).montar(jogador)
 	abertura.iniciar()
 
 

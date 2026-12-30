@@ -187,41 +187,21 @@ def placa(c, chave, pos, giro=0, tam=0.005):
        "outline_size = 6", "shaded = true", "modulate = Color(0.85, 0.88, 0.85, 1)")
 
 
-def arco(z, raio, n=7):
-    """Caixa de roda: meia volta aberta para baixo, de trás para a frente."""
-    return [(z + raio * cos(pi * i / n), .3 + raio * sin(pi * i / n)) for i in range(n + 1)]
+def veiculo(c, modelo, x, z, giro=0, luzes=0, alarme=False, barro=.6, coberto=False):
+    """Carro ou moto de verdade. giro 0 = frente para -z. luzes: 1 faróis, 2 giroflex, 3 pisca-alerta."""
+    no("Veiculo_" + modelo, "Node3D", c, lugar((x, 0, z), giro), f"script = {script('veiculos/veiculo')}", f'modelo = &"{modelo}"',
+       "tem_alarme = true" if alarme else "", f"luzes = {luzes}" if luzes else "", f"barro = {f(barro)}", "coberto = true" if coberto else "")
 
 
-def roda(c, x, z, raio=.32):
-    lado = 1 if x > c[1] else -1
-    bloco(c[0], "Roda", (x, 0, z), (0.21, raio * 2, raio * 2), "borracha", eixo=X)
-    enfeite(c[0], "Calota", (x + lado * .02, raio * .42, z), (0.2, raio * 1.16, raio * 1.16), "metal", eixo=X)
-    enfeite(c[0], "Cubo", (x + lado * .03, raio * .8, z), (0.2, raio * .4, raio * .4), "metal_escuro", eixo=X)
+def esconderijo(c, x, z, giro=0, sob_a_cama=False):
+    no("SobACama" if sob_a_cama else "ArmarioVestiario", "Node3D", c, lugar((x, 0, z), giro),
+       f"script = {script('interacao/esconderijo')}", "tipo = 1" if sob_a_cama else "")
 
 
-def carro(c, x, z, cor, s=1):
-    """Sedã abandonado, com a frente para -z (s=1) ou +z (s=-1)."""
-    def p(pts): return [(a * s, b) for a, b in pts]
-    corpo = [(-2.12, .3), (-2.16, .52), (-2.06, .68), (-1.6, .80), (-.85, .90), (1.5, .94), (2.02, .90), (2.12, .62), (2.08, .3),
-             *arco(1.28, .37), *arco(-1.32, .37)]
-    bloco(c, "Carro", (x, 0, z), (1.76, .92, 4.25), cor, perfil=p(corpo), afina=.07)
-    bloco(c, "CarroVidro", (x, 0, z), (1.6, 1.38, 2.2), "vidro_escuro", perfil=p([(-.92, .88), (-.18, 1.36), (.95, 1.38), (1.62, .92)]), afina=.2)
-    enfeite(c, "CarroTeto", (x, 0, z), (1.34, 1.4, 1.2), cor, perfil=p([(-.24, 1.34), (-.1, 1.40), (.9, 1.42), (1.06, 1.35)]), afina=.03)
-    for lado in (-1, 1):
-        for a, b, inc in ((.38, .9, 0), (-.55, .86, .98), (1.3, .88, -.95)):  # colunas do teto
-            enfeite(c, "Coluna", (x + lado * .7, b, z + a * s), (.06, .52 if inc == 0 else .72, .07), cor, chanfro=.01, rot=(inc * s * .9, 0, lado * .2))
-        enfeite(c, "Farol", (x + lado * .62, .56, z - 2.12 * s), (.36, .13, .09), "lente_farol", chanfro=.03)
-        enfeite(c, "Lanterna", (x + lado * .64, .66, z + 2.06 * s), (.34, .14, .09), "lente_vermelha", chanfro=.02)
-        enfeite(c, "Retrovisor", (x + lado * .93, .92, z - .62 * s), (.18, .12, .09), cor, chanfro=.03)
-        for a in (-.42, .52):
-            enfeite(c, "Fresta", (x + lado * .872, .32, z + a * s), (.012, .55, .012), "borracha", chanfro=0)
-            enfeite(c, "Macaneta", (x + lado * .87, .78, z + (a + .25) * s), (.03, .03, .16), "cromado", chanfro=.008)
-        for dz in (-1.32, 1.28):
-            roda((c, x), x + lado * .76, z + dz * s)
-    enfeite(c, "Grade", (x, .50, z - 2.13 * s), (.8, .15, .05), "borracha")
-    for a in (-2.14, 2.1):
-        enfeite(c, "Parachoque", (x, .3, z + a * s), (1.72, .17, .16), "metal_escuro", chanfro=.05)
-    enfeite(c, "PlacaCarro", (x, .42, z + 2.19 * s), (.4, .12, .02), "plastico", chanfro=.004)
+def zumbi(x, z, tipo="lento", aparencia="", estado=0, giro=0):
+    """estado: 0 parado, 1 vagando, 8 comendo. Olha para -z quando giro = 0."""
+    no("Nascimento", "Marker3D", "Horda", lugar((x, .05, z), giro), f"script = {script('zumbis/nascimento')}",
+       f'tipo = {recurso(f"res://zumbis/{tipo}.tres", "Resource")}', f'aparencia = &"{aparencia}"' if aparencia else "", f"estado = {estado}" if estado else "")
 
 
 def poste(c, x, z, lado):
@@ -294,6 +274,7 @@ bloco(c, "Cadeira", (31, 0, 2.6), (0.5, 0.45, 0.5), "plastico", chanfro=.05)
 bloco(c, "Cadeira", (31.7, 0, 2.6), (0.5, 0.45, 0.5), "plastico", chanfro=.05)
 doc(c, "corredor", 0, (10.0, 0.672, 2.4), 0.3)
 solto(c, "barra_cereal", (31.0, 0.452, 2.6), 0.4)
+esconderijo(c, 2.0, 2.52, pi)
 
 # --------------------------------------------------------------- quarto
 c = comodo("Quarto", (0, -7, 6, 7))
@@ -331,6 +312,7 @@ piso_teto(c, 6, 12, -7, 0)
 parede_z(c, "Leste", 12, -7, -0.1)
 cama(c, 10.8, -5.4, cabeca=1)
 cama(c, 10.8, -2.4, dormir=False, cabeca=1)
+esconderijo(c, 10.8, -2.4, sob_a_cama=True)
 bloco(c, "Lencol", (10.7, 0.61, -2.4), (1.6, 0.22, 0.6), "lencol", chanfro=.1)
 cortina(c, 9.55, -6.6, -4.9)
 bloco(c, "Mancha", (10.2, 0.83, -2.4), (0.5, 0.005, 0.4), "sangue_seco")
@@ -348,6 +330,7 @@ parede_z(c, "Leste", 24, -7, -0.1)
 for x in (13.3, 22.7):
     for z in (-5.9, -3.9, -1.9):
         cama(c, x, z, dormir=False, cabeca=-1 if x < 18 else 1)
+        esconderijo(c, x, z, sob_a_cama=True)
 bloco(c, "Balcao", (18, 0, -4.4), (3.0, 0.96, 0.6), "tinta_porta")
 bloco(c, "BalcaoTampo", (18, 0.96, -4.4), (3.1, 0.04, 0.6), "plastico")
 for x in (14.45, 21.55):
@@ -458,6 +441,7 @@ lampada(c, 3, 7, circuito="necroterio")
 lampada(c, 7, 7, circuito="necroterio")
 lampada(c, 9.85, 6.5, 1, energia=0.88, alcance=7, y=2.35)
 interruptor(c, 5.9, 3.12, "necroterio")
+esconderijo(c, 1.2, 3.6)
 frio = sub("BoxShape3D", f"size = {v3(9.6, 2.6, 7.6)}")
 z = no("Frio", "Area3D", c, lugar((5, 1.3, 7.1)), f"script = {script('sobrevivencia/zona_temperatura')}", "graus = 3.0")
 no("Forma", "CollisionShape3D", z, f"shape = {frio}")
@@ -471,23 +455,10 @@ parede_x(c, "Fundo", 13.1, 12, 28, m="concreto")
 bloco(c, "PortaoEmperrado", (24, 0, 12.96), (3.6, 2.4, 0.08), "metal_escuro")
 for i in range(11):
     enfeite(c, "PortaoNervura", (24, .12 + i * .21, 12.91), (3.56, .1, .04), "metal", chanfro=.018)
-# Ambulância depenada, só cenário.
-for px in (14.02, 15.78):
-    for pz in (7.75, 11.3):
-        roda((c, 14.9), px, pz, .36)
-bloco(c, "Ambulancia", (14.9, 0.42, 10.55), (1.98, 1.95, 3.5), "lataria_branca", chanfro=.07)
-bloco(c, "AmbulanciaCabine", (14.9, 0, 7.8), (1.9, 1.1, 2.1), "lataria_branca", perfil=[(-1.12, .4), (-1.16, .72), (-.95, .98), (-.45, 1.1), (1.05, 1.12), (1.05, .4), *[(z - 7.8 + 7.75, y) for z, y in arco(0, .4)]], afina=.05)
-bloco(c, "AmbulanciaVidro", (14.9, 0, 7.8), (1.78, 1.95, 1.5), "vidro_escuro", perfil=[(-.5, 1.08), (.1, 1.84), (1.02, 1.9), (1.02, 1.08)], afina=.12)
-enfeite(c, "AmbulanciaTeto", (14.9, 0, 7.8), (1.6, 1.95, 1), "lataria_branca", perfil=[(.05, 1.82), (.2, 1.92), (1.04, 1.95), (1.04, 1.85)], afina=.03)
-enfeite(c, "AmbulanciaSirene", (14.9, 1.94, 8.5), (1.2, .12, .22), "lente_vermelha", chanfro=.04)
-for lado in (-1, 1):
-    enfeite(c, "AmbulanciaFaixa", (14.9 + lado * .99, 1.2, 10.55), (.012, .2, 3.36), "lataria", chanfro=0)
-    enfeite(c, "Farol", (14.9 + lado * .66, .66, 6.7), (.34, .18, .1), "lente_farol", chanfro=.03)
-    enfeite(c, "PortaTraseira", (14.9 + lado * .47, .6, 12.3), (.9, 1.6, .03), "lataria_branca")
-    enfeite(c, "JanelaTraseira", (14.9 + lado * .47, 1.5, 12.32), (.5, .42, .02), "vidro_escuro")
-    enfeite(c, "Lanterna", (14.9 + lado * .85, .5, 12.31), (.14, .3, .03), "lente_vermelha")
-    enfeite(c, "Coluna", (14.9 + lado * .84, 1.08, 8.6), (.06, .8, .12), "lataria_branca", rot=(0, 0, lado * .12))
-enfeite(c, "Parachoque", (14.9, .34, 6.62), (1.9, .2, .18), "metal_escuro", chanfro=.05)
+veiculo(c, "ambulancia", 14.9, 9.7, luzes=2, barro=.35, coberto=True)
+veiculo(c, "moto_custom", 15.6, 4.1, -pi / 2 + .12, barro=.25, coberto=True)
+veiculo(c, "moto_viagem", 25.0, 10.6, .5, barro=.7, coberto=True)
+esconderijo(c, 24.4, 3.6)
 for x in (16, 20, 24):  # vigas e canaleta da garagem
     enfeite(c, "Viga", (x + 2, 2.58, 8), (.24, .22, 9.8), "metal_escuro")
 enfeite(c, "Duto", (20, 2.3, 4.0), (15.8, .34, .34), "metal", eixo=X)
@@ -537,6 +508,7 @@ recip(c, "Maquina", 0, (43.6, 0, 4.4), -pi / 2, (1.0, 1.9, 0.75), "lataria", [("
 doc(c, "recepcao", 0, (32.6, 1.102, 6.4), 1.2)
 bloco(c, "Mancha", (37.5, 0.001, 10.6), (2.2, 0.006, 1.2), "sangue_seco")
 no("Portao", "Node3D", c, lugar((37, 0, 13.0)), f"script = {script('interacao/portao_eletrico')}", f"tamanho = {v3(3.0, 2.15, 0.08)}", f"material = {mat('metal')}")
+esconderijo(c, 43.5, 11.8, -pi / 2)
 lampada(c, 34, 8, energia=1.75, alcance=7)
 lampada(c, 40, 8, energia=1.75, alcance=7)
 lampada(c, 37, 12.85, 1, energia=1.05, alcance=6.5, y=2.45)
@@ -564,9 +536,14 @@ for i, (x, z, l, a, p) in enumerate([(14, 52, 13, 17, 10), (30, 60, 15, 28, 12),
     enfeite(c, "PredioLonge", (x, -2, z), (l, a, p), "predio_longe", chanfro=.2)
     enfeite(c, "PredioCaixa", (x + l * .2, a - 2, z), (l * .3, 2.4, p * .3), "concreto")
     enfeite(c, "Antena", (x - l * .3, a - 2, z), (.12, 4.5, .12), "metal_escuro", eixo=Y)
-carro(c, 29.4, 20.5, "lataria")
-carro(c, 45, 25.5, "lataria_azul", -1)
-carro(c, 51.2, 19.5, "lataria_branca")
+# Carros e motos largados na fuga. A picape ficou de farol aceso, virada para a entrada.
+veiculo(c, "seda", 29.4, 20.5, .1)
+veiculo(c, "carro_popular", 45, 25.5, pi - .25, alarme=True, barro=.45)
+veiculo(c, "viatura", 51.2, 19.8, .15, luzes=2, barro=.4)
+veiculo(c, "picape_velha", 33.4, 28.2, -.28, luzes=1, barro=.9)
+veiculo(c, "carro_enferrujado", 22.4, 23.6, pi / 2 + .2, barro=.9)
+veiculo(c, "moto_policia", 47.6, 17.6, .7, luzes=2, barro=.3)
+veiculo(c, "moto_popular", 26.2, 16.8, -.6, barro=.5)
 for x, lado in ((23, 1), (51.5, -1)):
     poste(c, x, 27, lado)
 bloco(c, "Cacamba", (20.2, .12, 17.2), (2.3, 1.1, 1.3), "tinta_porta", chanfro=.04)
@@ -590,7 +567,28 @@ saida = sub("BoxShape3D", f"size = {v3(8, 3, 2)}")
 z = no("Saida", "Area3D", c, lugar((37, 1.5, 18)), "collision_layer = 0", "collision_mask = 2", unico=True)
 no("Forma", "CollisionShape3D", z, f"shape = {saida}")
 
+# ---------------------------------------------------------------- zumbis
+no("Horda", "Node3D", ".", f"script = {script('zumbis/horda')}", unico=True)
+zumbi(12.9, 2.2, "lento", "mulher", 8, -pi / 2)          # comendo no corredor, de costas para quem vem do quarto
+zumbi(21.2, 1.2, "lento", "operario", 1, pi / 2)
+zumbi(20.6, -1.6, "lento", "faminto", 0, .6)             # enfermaria
+zumbi(8.4, 9.0, "rastejante", "", 0, 2.2)                # necrotério
+zumbi(39.4, -4.6, "lento", "colete", 0, 2.6)             # cozinha
+zumbi(23.4, 7.6, "lento", "operario", 1, 1.2)            # garagem
+zumbi(39.4, 6.2, "blindado", "", 1, 2.8)                 # recepção
+zumbi(34.6, 10.8, "lento", "faminto", 0, 3.6)
+zumbi(37.4, 10.4, "lento", "mulher", 8, .4)
+zumbi(42.6, 1.4, "lento", "colete", 1, pi / 2)
+zumbi(31.4, 23.6, "lento", "operario", 0, .5)            # pátio
+zumbi(43.2, 21.4, "corredor", "", 1, 1.0)
+zumbi(49.4, 23.6, "gritador", "", 0, 2.4)
+zumbi(26.6, 20.6, "lento", "faminto", 8, 1.6)
+zumbi(39.6, 28.6, "rastejante", "", 0, .2)
+zumbi(24.6, 28.4, "corredor", "", 0, 2.0)
+zumbi(52.6, 27.4, "blindado", "", 1, 1.8)
+
 # ---------------------------------------------------------------- sistemas
+no("Caminhos", "NavigationRegion3D", ".", f'navigation_mesh = {recurso("res://mundo/hospital/caminhos.tres", "NavigationMesh")}')
 nos.append(f'''[node name="Visibilidade" type="Node" parent="." node_paths=PackedStringArray("portao", "exterior")]
 script = {script("mundo/construcao/visibilidade")}
 portao = NodePath("../Recepcao/Portao")

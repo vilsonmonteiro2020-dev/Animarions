@@ -56,6 +56,9 @@ var _com_arma: Pose = Pose.new(Vector3(0.215, -0.205, -0.40), Vector2(0.30, -0.1
 var _na_parede: Pose = Pose.new(Vector3(0.200, -0.230, -0.24), Vector2(0.75, -0.30), 0.35, Vector2(0.55, 0.0), 0.10, 0.05)
 var _susto: Pose = Pose.new(Vector3(0.120, -0.075, -0.30), Vector2(0.85, -0.45), 0.35, Vector2(0.45, 0.0), 0.18, 0.05)
 
+## Braços esticados segurando quem agarrou.
+var _empurrando: Pose = Pose.new(Vector3(0.150, -0.140, -0.50), Vector2(0.35, -0.12), 0.25, Vector2(0.75, 0.0), 0.30, 0.10)
+var _empurra: float = 0.0
 var _guarda: float = 0.0
 var _corrida: float = 0.0
 var _baixo: float = 0.0
@@ -169,6 +172,7 @@ func _atualizar_estado(delta: float) -> void:
 	var suave: float = 1.0 - exp(-9.0 * delta)
 	_guarda = lerpf(_guarda, 1.0 if _jogador.mirando else 0.0, suave)
 	_corrida = lerpf(_corrida, 1.0 if _jogador.correndo else 0.0, suave * 0.8)
+	_empurra = lerpf(_empurra, 1.0 if _jogador.agarrao.ativo() else 0.0, suave)
 	_baixo = lerpf(_baixo, 1.0 if _jogador.agachado else 0.0, suave * 0.7)
 	_armado = lerpf(_armado, 1.0 if item != null else 0.0, suave)
 	_parede = lerpf(_parede, _perto_da_parede(), suave)
@@ -230,6 +234,14 @@ func _pose(lado: int, fase: float, forca: float) -> Pose:
 		# Correndo ou com susto, a mão não larga o cabo.
 		pose.dedos = EsqueletoHumano.FECHO_CABO
 		pose.polegar = 1.0
+	if _empurra > 0.01:
+		var esforco: Pose = _empurrando.rumo_a(_empurrando, 0.0)
+		# Vai e volta conforme a disputa, com os braços tremendo.
+		esforco.punho.z += 0.13 * (0.6 - _jogador.agarrao.progresso) + 0.008 * sin(Time.get_ticks_msec() * 0.045 + lado * 1.3)
+		if lado == 1 and _armado > 0.5:
+			esforco.dedos = EsqueletoHumano.FECHO_CABO
+			esforco.polegar = 1.0
+		pose = pose.rumo_a(esforco, _empurra)
 	pose = _aplicar_golpe(lado, pose)
 	pose = _aplicar_gesto(lado, pose)
 	pose = pose.rumo_a(_susto, smoothstep(0.0, 0.7, _dor) * (0.3 if lado == 1 and _armado > 0.5 else 0.8))

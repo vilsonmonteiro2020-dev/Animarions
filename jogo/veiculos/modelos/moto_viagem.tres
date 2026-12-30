@@ -1,0 +1,19 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://veiculos/veiculo.gdshader" id="0"]
+[ext_resource type="Texture2D" path="res://veiculos/modelos/moto_viagem.png" id="1"]
+[ext_resource type="Texture2D" path="res://veiculos/modelos/moto_viagem_normal.png" id="2"]
+[ext_resource type="Texture2D" path="res://veiculos/modelos/moto_viagem_orm.png" id="3"]
+[ext_resource type="Texture2D" path="res://mundo/materiais/manchas_clima.png" id="4"]
+[ext_resource type="Texture2D" path="res://veiculos/modelos/gotas.png" id="5"]
+
+[resource]
+shader = ExtResource("0")
+shader_parameter/cor = ExtResource("1")
+shader_parameter/relevo = ExtResource("2")
+shader_parameter/orm = ExtResource("3")
+shader_parameter/manchas = ExtResource("4")
+shader_parameter/gotas = ExtResource("5")
+shader_parameter/farol = Vector4(0.05, 1.2, -0.82, 0.11)
+shader_parameter/lanterna = Vector4(0, 0, 0, 0)
+shader_parameter/giroflex = Vector4(0, 0, 0, 0)

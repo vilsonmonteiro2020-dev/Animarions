@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://zumbis/armadura.gdshader" id="0"]
+[ext_resource type="Texture2D" path="res://zumbis/modelos/capacete.png" id="1"]
+[ext_resource type="Texture2D" path="res://zumbis/modelos/capacete_normal.png" id="2"]
+[ext_resource type="Texture2D" path="res://zumbis/modelos/capacete_orm.png" id="3"]
+[ext_resource type="Texture2D" path="res://mundo/materiais/manchas_clima.png" id="4"]
+
+[resource]
+shader = ExtResource("0")
+shader_parameter/cor = ExtResource("1")
+shader_parameter/relevo = ExtResource("2")
+shader_parameter/orm = ExtResource("3")
+shader_parameter/manchas = ExtResource("4")

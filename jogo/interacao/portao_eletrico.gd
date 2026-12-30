@@ -11,6 +11,7 @@ const DURACAO: float = 3.0
 
 var aberto: bool = false
 var _folha: Bloco
+var _passagem: NavigationLink3D
 
 
 func _ready() -> void:
@@ -19,6 +20,11 @@ func _ready() -> void:
 	_folha.tamanho = tamanho
 	_folha.material = material
 	add_child(_folha)
+	_passagem = NavigationLink3D.new()
+	_passagem.start_position = Vector3(0.0, 0.0, -0.8)
+	_passagem.end_position = Vector3(0.0, 0.0, 0.8)
+	_passagem.enabled = false
+	add_child(_passagem)
 
 
 func texto_acao(_jogador: Jogador) -> StringName:
@@ -33,11 +39,14 @@ func interagir(jogador: Jogador) -> void:
 		jogador.aviso.emit(&"AVISO_PORTAO_SEM_ENERGIA")
 		return
 	aberto = true
+	Barulho.fazer(global_position, 24.0, self)
 	Sons.tocar_em(&"portao", ponto_foco(), 3.0)
 	var animacao: Tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	# Achata para cima, como se enrolasse, em vez de atravessar o teto.
 	animacao.tween_method(_enrolar, 0.0, 1.0, DURACAO)
-	animacao.tween_callback(abriu.emit)
+	animacao.tween_callback(func() -> void:
+		_passagem.enabled = true
+		abriu.emit())
 
 
 func _enrolar(parte: float) -> void:

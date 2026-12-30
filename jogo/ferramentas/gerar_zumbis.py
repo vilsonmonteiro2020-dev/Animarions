@@ -49,6 +49,16 @@ ZUMBIS = {
     "colete": dict(sexo="male", idade={"young": .8, "old": .2}, musculo={"averagemuscle": 1.0}, peso={"minweight": .5, "averageweight": .5},
                    roupa="outfit_male_casualsuit05", cabelo="hair_short04", fios=.38, sapato="shoes_shoes04", pele="skin_young_asian_male_bare",
                    tecido=(.70, .64, .54), morto=(.52, .50, .37), semente=51, pano=None),
+    "corredora": dict(sexo="female", idade={"young": 1.0}, musculo={"averagemuscle": 1.0}, peso={"minweight": .7, "averageweight": .3},
+                      roupa="outfit_female_sportsuit01", cabelo="hair_ponytail01", fios=.40, sapato="shoes_shoes05", pele="skin_young_african_female_bare",
+                      tecido=(.66, .62, .60), morto=(.40, .37, .33), semente=67, pano=None),
+    # Capacete e colete vão por cima, presos aos ossos (zumbis/armadura.gd).
+    "guarda": dict(sexo="male", idade={"young": .5, "old": .5}, musculo={"maxmuscle": .5, "averagemuscle": .5}, peso={"averageweight": 1.0},
+                   roupa="outfit_male_worksuit01", cabelo=None, fios=0, sapato="shoes_shoes03", pele="skin_middleage_caucasian_male_bare",
+                   tecido=(.30, .33, .42), cinza=1.0, morto=(.50, .49, .42), semente=83, pano=None),
+    "gritadora": dict(sexo="female", idade={"young": .3, "old": .7}, musculo={"minmuscle": 1.0}, peso={"minweight": 1.0},
+                      roupa="outfit_female_elegantsuit01", cabelo="hair_long01", fios=.62, sapato=None, pele="skin_old_caucasian_female_bare",
+                      tecido=(.70, .70, .66), morto=(.60, .60, .55), semente=95, pano=None),
 }
 
 

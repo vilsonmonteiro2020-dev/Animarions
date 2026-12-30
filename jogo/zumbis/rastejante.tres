@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="DadosZumbi" format=3]
+
+[ext_resource type="Script" path="res://zumbis/dados_zumbi.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+vida = 60.0
+aparencias = Array[StringName]([&"operario", &"faminto"])
+rasteja = true
+rapidez_vagando = 0.25
+rapidez_investigando = 0.6
+rapidez_perseguindo = 0.95
+raio_do_passeio = 3.0
+visao = 9.0
+alcance = 1.0
+alcance_do_golpe = 1.3
+dano = 8.0
+chance_de_agarrar = 0.6
+forca = 0.85
+tempo_caido = 1.0
+tom_da_voz = 0.9

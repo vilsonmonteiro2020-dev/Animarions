@@ -11,11 +11,19 @@ const PUNHOS: DadosArma = preload("res://combate/punhos.tres")
 ## Sem fôlego o golpe ainda sai, só que lento e fraco.
 const CANSADO_DANO: float = 0.5
 const CANSADO_TEMPO: float = 1.45
+const RAIO_DA_CABECA: float = 0.14
+const AJUDA_DA_MIRA: float = 0.08
+const ALTURA_DAS_PERNAS: float = 0.75
 
 var arma: DadosArma = PUNHOS
 ## Mão que bate: 0 esquerda, 1 direita. Os socos se alternam.
 var lado: int = 1
 
+## O que aconteceu no último acerto.
+var ultima_parte: Zumbi.Parte = Zumbi.Parte.TRONCO
+var ultimo_furtivo: bool = false
+
+var _sangue: CPUParticles3D
 var _passou: float = 0.0
 var _dura: float = 0.0
 var _batendo: bool = false
@@ -24,6 +32,11 @@ var _fator: float = 1.0
 var _outro: bool = false
 
 @onready var _jogador: Jogador = get_parent()
+
+
+func _ready() -> void:
+	_sangue = _criar_sangue()
+	add_child(_sangue)
 
 
 func atacar() -> bool:
@@ -86,11 +99,79 @@ func _acertar() -> void:
 	var alvo: Zumbi = _alvo()
 	if alvo == null:
 		return
-	alvo.levar_golpe(arma.dano * _fator, arma, _jogador.global_position)
-	Sons.tocar_em(&"golpe_corte" if arma.movimento == DadosArma.Movimento.CORTE else &"golpe_corpo",
-		alvo.global_position + Vector3.UP * 1.3)
-	Entrada.vibrar(45, 0.6)
+	var parte: Zumbi.Parte = parte_mirada(alvo)
+	var dano: float = arma.dano * _fator
+	var barulho: float = arma.barulho
+	ultimo_furtivo = alvo.desprevenido(_jogador.global_position)
+	if ultimo_furtivo:
+		# Pelas costas o golpe vai no ponto fraco: a proteção não ajuda.
+		dano *= arma.furtivo / minf(alvo.dados.dano_no_tronco, 1.0)
+		parte = Zumbi.Parte.TRONCO
+		barulho *= 0.5
+	elif parte == Zumbi.Parte.CABECA:
+		dano *= arma.na_cabeca
+	elif parte == Zumbi.Parte.PERNAS:
+		dano *= 0.7
+	ultima_parte = parte
+	alvo.levar_golpe(dano, arma, _jogador.global_position, parte)
+	var ponto: Vector3 = alvo.ponto_da_cabeca() if parte == Zumbi.Parte.CABECA else (
+		alvo.global_position + Vector3.UP * (0.5 if parte == Zumbi.Parte.PERNAS or alvo.dados.rasteja else 1.2))
+	Sons.tocar_em(&"golpe_corte" if arma.movimento == DadosArma.Movimento.CORTE else &"golpe_corpo", ponto)
+	Barulho.fazer(_jogador.global_position, barulho, _jogador)
+	_respingar(ponto)
+	Entrada.vibrar(70 if parte == Zumbi.Parte.CABECA else 45, 0.6)
+	if ultimo_furtivo and alvo.morto():
+		_jogador.aviso.emit(&"AVISO_GOLPE_FURTIVO")
+	_jogador.inventario.gastar_arma(arma.desgaste)
 	acertou.emit(alvo)
+
+
+## Cabeça só quando a mira passa nela; abaixo do joelho, pernas; o resto é tronco.
+func parte_mirada(alvo: Zumbi) -> Zumbi.Parte:
+	var olhos: Vector3 = _jogador.global_position + Vector3.UP * _jogador.altura_dos_olhos()
+	var rumo: Vector3 = Basis.from_euler(Vector3(_jogador.camera.inclinacao, _jogador.camera.guinada, 0.0)) * Vector3.FORWARD
+	var folga: float = RAIO_DA_CABECA
+	# A ajuda aumenta a cabeça, mas nunca mexe na câmera.
+	if Configuracoes.obter_bool(&"assistencia_mira"):
+		folga += AJUDA_DA_MIRA
+	if (alvo.ponto_da_cabeca() - olhos).cross(rumo).length() < folga:
+		return Zumbi.Parte.CABECA
+	if alvo.dados.rasteja or alvo.estado == Zumbi.Estado.CAIDO:
+		return Zumbi.Parte.TRONCO
+	var ate: Vector2 = Vector2(alvo.global_position.x - olhos.x, alvo.global_position.z - olhos.z)
+	var altura: float = olhos.y + tan(_jogador.camera.inclinacao) * ate.length() - alvo.global_position.y
+	return Zumbi.Parte.PERNAS if altura < ALTURA_DAS_PERNAS else Zumbi.Parte.TRONCO
+
+
+func _respingar(ponto: Vector3) -> void:
+	_sangue.global_position = ponto
+	var volta: Vector3 = (_jogador.global_position - ponto) * Vector3(1.0, 0.0, 1.0)
+	_sangue.direction = (volta.normalized() + Vector3.UP * 0.6).normalized()
+	_sangue.restart()
+
+
+func _criar_sangue() -> CPUParticles3D:
+	var gota: QuadMesh = QuadMesh.new()
+	gota.size = Vector2.ONE * 0.035
+	var tinta: StandardMaterial3D = StandardMaterial3D.new()
+	tinta.albedo_color = Color(0.16, 0.015, 0.01)
+	tinta.roughness = 0.3
+	tinta.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	gota.material = tinta
+	var sangue: CPUParticles3D = CPUParticles3D.new()
+	sangue.mesh = gota
+	sangue.amount = 14
+	sangue.lifetime = 0.55
+	sangue.one_shot = true
+	sangue.explosiveness = 1.0
+	sangue.emitting = false
+	sangue.spread = 38.0
+	sangue.initial_velocity_min = 0.8
+	sangue.initial_velocity_max = 2.4
+	sangue.scale_amount_min = 0.4
+	sangue.scale_amount_max = 1.3
+	sangue.top_level = true
+	return sangue
 
 
 ## O zumbi mais próximo do centro da visão, ao alcance e sem parede no meio.
@@ -117,5 +198,5 @@ func _alvo() -> Zumbi:
 func _livre(zumbi: Zumbi) -> bool:
 	var raio: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
 		_jogador.global_position + Vector3.UP * _jogador.altura_dos_olhos(),
-		zumbi.global_position + Vector3.UP * (0.3 if zumbi.estado == Zumbi.Estado.CAIDO else 1.3), 1)
+		zumbi.global_position + Vector3.UP * (0.3 if zumbi.estado == Zumbi.Estado.CAIDO or zumbi.dados.rasteja else 1.3), 1)
 	return _jogador.get_world_3d().direct_space_state.intersect_ray(raio).is_empty()

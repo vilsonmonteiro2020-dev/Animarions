@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="DadosZumbi" format=3]
+
+[ext_resource type="Script" path="res://zumbis/dados_zumbi.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+vida = 130.0
+aparencias = Array[StringName]([&"guarda"])
+veste_armadura = true
+dano_na_cabeca = 0.45
+dano_no_tronco = 0.25
+rapidez_perseguindo = 1.15
+dano = 14.0
+forca = 1.25
+tempo_caido = 6.5
+tom_da_voz = 0.82

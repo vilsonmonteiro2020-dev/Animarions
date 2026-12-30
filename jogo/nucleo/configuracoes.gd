@@ -15,6 +15,7 @@ const PADROES: Dictionary[StringName, Variant] = {
 	&"vibracao": true,
 	&"balanco_camera": true,
 	&"correr_ao_empurrar": true,
+	&"assistencia_mira": true,
 	&"opacidade_botoes": 0.6,
 	&"limite_fps": 60,
 	&"mostrar_fps": true,

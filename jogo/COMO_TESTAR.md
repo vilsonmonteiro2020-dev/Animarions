@@ -38,7 +38,7 @@ python3 ferramentas/montar_html.py saida/web/index.html saida/ultimo-despertar.h
 O terceiro caminho é opcional: uma pasta pronta para publicar em um site.
 
 ## Se o jogo não instalar ou não abrir
-Use `ultimo-despertar-leve-0.2.6.apk` (32 e 64 bits, modo gráfico OpenGL). Precisa de Android 7 ou mais novo. APK não funciona em iPhone.
+Use `ultimo-despertar-leve-0.3.0.apk` (32 e 64 bits, modo gráfico OpenGL). Precisa de Android 7 ou mais novo. APK não funciona em iPhone.
 
 1. Desinstale versões antigas e apague os APKs antigos dos Downloads.
 2. Instale pelo app **Meus Arquivos** do Samsung.
@@ -51,11 +51,22 @@ A versão 0.2.3 não tem o menu **Testes** da pausa, que só existe nos APKs de 
 Para gerar, é preciso a chave de assinatura, que fica fora do repositório:
 ```
 godot --headless --export-release "Android leve" /tmp/bruto.apk
-CHAVE_APK=... SENHA_APK=... python3 ferramentas/finalizar_apk.py /tmp/bruto.apk saida/ultimo-despertar-leve-0.2.6.apk
+CHAVE_APK=... SENHA_APK=... python3 ferramentas/finalizar_apk.py /tmp/bruto.apk saida/ultimo-despertar-leve-0.3.0.apk
 ```
 O `--export-release` lê a chave das variáveis `GODOT_ANDROID_KEYSTORE_RELEASE_PATH`, `_USER` e `_PASSWORD`.
 
-## O que conferir na floresta (0.2.6)
+## O que conferir na Fase 3 (0.3.0)
+1. Saia do quarto agachado. Há uma zumbi comendo no corredor, de costas. O **olho** no alto mostra a desconfiança: enche, fica laranja e depois vermelho.
+2. Chegue por trás, agachado, e bata: é o golpe furtivo. Com a faca, mata de uma vez.
+3. Mire na cabeça para mais dano; nas pernas para derrubar.
+4. Deixe um agarrar você e toque rápido no punho.
+5. Corra de um zumbi, perca-o de vista e use **Esconder-se** no armário do fim do corredor ou embaixo de uma cama.
+6. Feche a porta com um deles atrás de você: ele a derruba em poucos segundos.
+7. No pátio, encoste no carro vermelho e use **Disparar o alarme**; depois saia de perto.
+8. Pausa > Opções: experimente desligar **Ajuda de mira nos golpes**.
+9. Anote o FPS no pátio e na floresta, em cada qualidade.
+
+## O que conferir na floresta
 1. Pausa > **Ir para a floresta**. A partida do hospital recomeça quando você voltar.
 2. Ande pela estrada. Há zumbis logo à frente e em volta dela.
 3. Agache para chegar mais perto sem ser notado. Correr chama atenção de longe.

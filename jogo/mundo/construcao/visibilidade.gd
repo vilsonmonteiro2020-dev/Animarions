@@ -36,6 +36,22 @@ func atualizar(camera: Camera3D) -> void:
 			comodo.mostrar(ve_corredor and (comodo != exterior or _ve_patio(onde)))
 		else:
 			comodo.mostrar(comodo == atual or (ve_corredor and comodo.alguma_porta_aberta()))
+	_esconder_zumbis()
+
+
+## Zumbi em cômodo escondido também não é desenhado.
+func _esconder_zumbis() -> void:
+	for no: Node in get_tree().get_nodes_in_group(&"zumbi"):
+		var zumbi: Zumbi = no
+		if not zumbi.can_process():
+			continue
+		var mostra: bool = true
+		for comodo: Comodo in _comodos:
+			if not comodo.portas.is_empty() and comodo.contem(zumbi.global_position):
+				mostra = comodo.mostrando()
+		if zumbi.global_position.z > portao.global_position.z:
+			mostra = exterior.mostrando()
+		zumbi.visible = mostra
 
 
 func _ve_patio(onde: Vector3) -> bool:

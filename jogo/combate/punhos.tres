@@ -5,3 +5,7 @@
 [resource]
 script = ExtResource("1")
 movimento = 0
+na_cabeca = 2.0
+furtivo = 2.0
+barulho = 3.0
+derruba_na_perna = 0.15

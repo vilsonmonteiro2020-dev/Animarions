@@ -6,7 +6,22 @@ signal ligou
 
 const COMBUSTIVEL: StringName = &"galao_gasolina"
 
+## O motor ligado é ouvido do prédio inteiro (m).
+const BARULHO: float = 26.0
+
 var ligando: bool = false
+var _espera: float = 0.0
+
+
+func _ready() -> void:
+	set_physics_process(false)
+
+
+func _physics_process(delta: float) -> void:
+	_espera -= delta
+	if _espera <= 0.0:
+		_espera = 4.0
+		Barulho.fazer(global_position, BARULHO, self)
 
 
 func texto_acao(jogador: Jogador) -> StringName:
@@ -34,5 +49,6 @@ func interagir(jogador: Jogador) -> void:
 	add_child(motor)
 	motor.play()
 	RedeEletrica.de(self).ligada = true
+	set_physics_process(true)
 	jogador.aviso.emit(&"AVISO_ENERGIA_VOLTOU")
 	ligou.emit()

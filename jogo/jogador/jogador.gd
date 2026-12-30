@@ -27,6 +27,8 @@ var mirando: bool = false
 var bloqueado: bool = false
 ## 0 seco, 1 encharcado. Só muda a aparência.
 var molhado: float = 0.0
+## Onde está escondido, ou null.
+var escondido: Esconderijo
 var inventario: Inventario = Inventario.new()
 var documentos: Array[DadosDocumento] = []
 
@@ -40,11 +42,15 @@ var _ponto_inicial: Vector3
 @onready var sobrevivencia: Sobrevivencia = $Sobrevivencia
 @onready var detector: DetectorInteracao = $Detector
 @onready var combate: Combate = $Combate
+@onready var agarrao: Agarrao = $Agarrao
+@onready var furtividade: Furtividade = $Furtividade
+@onready var passos: Passos = $Passos
 @onready var _colisao: CollisionShape3D = $Colisao
 @onready var _capsula: CapsuleShape3D = _colisao.shape
 
 
 func _ready() -> void:
+	add_to_group(&"jogador")
 	_ponto_inicial = global_position
 	_ajustar_capsula(dados.altura_em_pe)
 	# O corpo começa virado para onde o cenário mandou; a câmera assume esse ângulo.
@@ -54,11 +60,16 @@ func _ready() -> void:
 	sobrevivencia.aviso.connect(aviso.emit)
 	inventario.mudou.connect(_ao_mudar_inventario)
 	inventario.item_recebido.connect(_ao_receber_item)
+	inventario.arma_quebrou.connect(_ao_quebrar_arma)
+	inventario.arma_gasta.connect(aviso.emit.bind(&"AVISO_ARMA_GASTA"))
 
 
 func _physics_process(delta: float) -> void:
-	var entrada: Vector2 = Vector2.ZERO if bloqueado else Entrada.mover()
-	if bloqueado:
+	var preso: bool = bloqueado or agarrao.ativo()
+	var entrada: Vector2 = Vector2.ZERO if preso else Entrada.mover()
+	if escondido != null and Input.is_action_just_pressed(&"interagir"):
+		escondido.sair()
+	elif preso:
 		_parar_acoes()
 	else:
 		_atualizar_estados(entrada)
@@ -72,13 +83,25 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	if estava_no_ar and is_on_floor() and queda > 4.0:
 		camera.impacto_queda(queda)
+		passos.cair(queda)
 		Entrada.vibrar(40, 0.5)
 		_machucar_queda(queda)
 	if global_position.y < LIMITE_QUEDA:
 		voltar_ao_inicio()
 
 
+## Entra num esconderijo, ou sai dele com null. Escondido, ninguém o vê nem esbarra nele.
+func esconder(onde: Esconderijo) -> void:
+	escondido = onde
+	bloqueado = onde != null
+	collision_layer = 0 if onde != null else 2
+	velocity = Vector3.ZERO
+	detector.procurar()
+
+
 func voltar_ao_inicio() -> void:
+	if escondido != null:
+		escondido.sair()
 	global_position = _ponto_inicial
 	velocity = Vector3.ZERO
 	reset_physics_interpolation()
@@ -113,6 +136,7 @@ func usar(pilha: PilhaItem) -> void:
 func largar(pilha: PilhaItem) -> void:
 	var solta: PilhaItem = PilhaItem.new(pilha.item, pilha.quantidade)
 	solta.criado_em = pilha.criado_em
+	solta.durabilidade = pilha.durabilidade
 	inventario.retirar(pilha, pilha.quantidade)
 	var frente: Vector3 = Basis(Vector3.UP, camera.guinada) * Vector3(randf_range(-0.2, 0.2), 0.0, -0.45)
 	# Contra a parede, o item cai nos pés, para não ir parar do outro lado.
@@ -225,6 +249,16 @@ func _ao_receber_item(item: DadosItem, _quantidade: int) -> void:
 				return
 
 
+func _ao_quebrar_arma(_item: DadosItem) -> void:
+	aviso.emit(&"AVISO_ARMA_QUEBROU")
+	Sons.tocar(&"porta_trancada", -2.0)
+	# Puxa a próxima arma da mochila, se houver.
+	for pilha: PilhaItem in inventario.pilhas:
+		if pilha.item.arma != null:
+			inventario.equipar.call_deferred(pilha)
+			return
+
+
 func _ler_botao(acao: StringName, valor_atual: bool) -> bool:
 	if not Entrada.usa_alternancia():
 		return Input.is_action_pressed(acao)
@@ -276,7 +310,7 @@ func _pular(delta: float) -> void:
 		velocity.y -= dados.gravidade * delta
 
 	_tempo_pulo_pedido += delta
-	if Input.is_action_just_pressed(&"pular") and not bloqueado:
+	if Input.is_action_just_pressed(&"pular") and not bloqueado and not agarrao.ativo():
 		# Agachado, o botão de pulo só levanta, como a maioria dos jogadores espera.
 		if agachado:
 			_levantar()

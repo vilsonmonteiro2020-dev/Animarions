@@ -42,6 +42,13 @@ func altura(lugar: Vector2) -> float:
 		lerpf(_em(canto.x, canto.y + 1), _em(canto.x + 1, canto.y + 1), parte.x), parte.y)
 
 
+## No leito de lama da estrada, e não no mato.
+func perto_da_estrada(ponto: Vector3) -> bool:
+	var casa: Vector2i = Vector2i(((Vector2(ponto.x, ponto.z) + Vector2.ONE * LADO * 0.5) / CELULA).round())
+	casa = casa.clampi(0, _colunas - 1)
+	return _longe[casa.y * _colunas + casa.x] < 3.2
+
+
 func _lugar(coluna: int, linha: int) -> Vector2:
 	return Vector2(coluna, linha) * CELULA - Vector2.ONE * LADO * 0.5
 

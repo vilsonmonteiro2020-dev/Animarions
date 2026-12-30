@@ -10,6 +10,8 @@ func _ready() -> void:
 	await _preparar(HOSPITAL)
 	_hospital = _area as Hospital
 	Entrada.dispositivo = Entrada.Dispositivo.TECLADO_MOUSE
+	# O percurso confere o cenário; os zumbis têm teste próprio.
+	(_hospital.get_node(^"%Horda") as Node3D).free()
 	await _testar_abertura()
 	await _testar_oeste()
 	await _testar_leste()

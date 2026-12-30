@@ -44,6 +44,7 @@ func _process(delta: float) -> void:
 
 func iniciar(jogador: Jogador) -> void:
 	_indicadores.corpo = jogador.sobrevivencia
+	($Olho as OlhoFurtivo).jogador = jogador
 
 
 func acompanhar_objetivos(objetivos: Objetivos) -> void:

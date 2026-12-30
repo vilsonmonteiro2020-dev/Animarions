@@ -35,23 +35,36 @@ Legenda: `[x]` pronto e testado · `[~]` parcial, com o que falta descrito · `[
 - [x] Sete objetivos, do quarto até a saída; morte com "tentar de novo"
 - [x] 141 verificações automáticas novas, incluindo uma partida completa andando pelo hospital
 - [x] Primeira arma: a faca e o cano vão direto para a mão e batem
-- [~] Mordida: funciona por inteiro, mas só o menu de testes provoca. No hospital ainda não há quem morda; na floresta, os zumbis mordem
-- [~] Se esconder e fugir: o hospital ainda não tem inimigos (Fase 3)
 - [~] Gravações: aparecem como texto com chiado de fita. Não há vozes gravadas
 - [~] Calor e mochila militar: existem, mas nada no hospital usa ainda (Fase 5)
 - [~] Desempenho: ainda não medido em celular. O corredor passa muito do orçamento (cerca de 490 desenhos por quadro, para um limite de 200) e a garagem passa um pouco (214). O protagonista tem 45 mil triângulos de perto, acima dos 15 mil planejados; de longe a Godot usa versões mais leves
 - [~] Costas e lados do protagonista foram completados por cálculo, porque a imagem só mostra a frente
 - [~] Móveis, itens e sons são provisórios (veja `ASSETS_NEEDED.md`)
 
-## Fase 3: zumbis, som, furtividade e combate
-- [ ] Sistema de barulho e passos conforme o piso
-- [ ] Visão, audição e cheiro; seis estados de comportamento
-- [ ] Navegação nos cenários
-- [ ] Cinco tipos de zumbi em `.tres`
-- [ ] Dano por parte do corpo, agarrão, esconderijos
-- [~] Corpo a corpo: soco, cano e faca funcionam (adiantado na 0.2.6). Falta desgaste, dano por parte do corpo e golpe furtivo
-- [ ] Reaproveitamento (pooling) e limite de 25 zumbis
-- [ ] Assistência de mira opcional
+## Fase 3: zumbis, som, furtividade e combate (0.3.0, aguarda aprovação)
+- [x] Barulho: cada ação tem um alcance; parede e chuva abafam. Passos com som próprio em azulejo, concreto, lama, mato e água; vidro estala
+- [x] Visão (cone, luz, postura), audição e cheiro de sangue; desconfiança que cresce antes da certeza
+- [x] Seis estados: parado, vagando, investigando, perseguindo, atacando, comendo. Mais agarrando, gritando, tonto e caído
+- [x] À noite veem menos, ouvem mais longe e correm mais (o relógio anda, mas a luz da cena ainda não muda: Fase 5)
+- [x] Navegação no hospital com mapa pronto; arrombam porta destrancada em cinco pancadas
+- [~] Na floresta não há mapa de navegação: contornam árvores por tentativa
+- [x] Cinco tipos em `.tres`: lento, corredor, rastejante, blindado, gritador
+- [x] Dano por parte: cabeça, tronco, pernas; capacete e colete protegem
+- [~] Nenhum membro se solta e o ferimento não aparece no corpo
+- [x] Agarrão com disputa de toques; perder é ser mordido
+- [x] Esconderijos: quatro armários e embaixo de sete camas; quem viu entrar tira você de lá
+- [x] Golpe furtivo pelas costas; desgaste e quebra de arma. Conserto é da Fase 4
+- [x] Reserva de corpos e limite de 9, 16 ou 25 zumbis, conforme a qualidade
+- [x] Ajuda de mira opcional: aumenta o alvo e nunca mexe na câmera
+- [x] 17 zumbis no hospital e 25 na floresta; o primeiro quarto é seguro
+- [ ] Atirar objetos para distrair: Fase 4. O alarme dos carros já distrai
+- [ ] Desempenho: não medido em celular. Na média, a floresta passa de 300 desenhos por quadro, acima do orçamento
+
+## Veículos no cenário (0.3.0, pedido do usuário)
+- [x] Seis carros e quatro motos realistas, sem marca: 10 no hospital e 6 na floresta
+- [x] Pintura com verniz, reflexo, gotas de chuva, barro e poeira; faróis, giroflex e pisca-alerta acesos
+- [x] Dois carros com alarme, que atrai zumbis
+- [ ] Entrar, dirigir e pilotar: Fase 6. Hoje são cenário
 
 ## Fase 4: armas, melhorias, bancada e traje
 - [ ] Armas de fogo, munição, recuo, recarga, emperrar
@@ -114,9 +127,7 @@ Legenda: `[x]` pronto e testado · `[~]` parcial, com o que falta descrito · `[
 - [x] Estrada de lama, mata, tempestade, poças com reflexo, bruma e jipe com faróis e borrifo
 - [x] Quatro aparências de zumbi; a principal vem da imagem enviada pelo usuário
 - [x] Zumbi lento: vaga, vê, ouve passos, persegue, contorna árvores, ataca, pode morder; o jipe derruba
-- [x] De 7 a 14 zumbis, conforme a qualidade
 - [x] Soco, cano e faca machucam, atordoam, derrubam e matam
-- [ ] Navegação de verdade, cheiro, reação a barulho do cenário e os outros quatro tipos: Fase 3
 - [ ] Dirigir o jipe (Fase 6): hoje ele anda sozinho
 - [ ] Desempenho: na média, cerca de 330 desenhos e até 346 mil triângulos por quadro, acima do orçamento
 

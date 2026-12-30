@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="DadosZumbi" format=3]
+
+[ext_resource type="Script" path="res://zumbis/dados_zumbi.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+vida = 45.0
+aparencias = Array[StringName]([&"gritadora"])
+rapidez_perseguindo = 1.05
+visao = 20.0
+cone = 85.0
+dano = 6.0
+chance_de_agarrar = 0.15
+grito = 34.0
+tom_da_voz = 1.35

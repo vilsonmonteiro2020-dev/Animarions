@@ -71,6 +71,12 @@ func alternar_circuito(ligado: bool) -> void:
 	_atualizar()
 
 
+## Quanto esta lâmpada ilumina um ponto, sem contar paredes.
+func clareia(ponto: Vector3) -> float:
+	var parte: float = 1.0 - _luz.global_position.distance_to(ponto) / alcance
+	return maxf(parte, 0.0) * _luz.light_energy * 0.6
+
+
 func acesa() -> bool:
 	return _luz.light_energy > 0.1
 

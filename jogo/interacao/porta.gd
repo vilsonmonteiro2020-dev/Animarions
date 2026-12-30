@@ -3,6 +3,10 @@ extends Interagivel
 ## Porta de dobradiça. A origem é o canto da dobradiça; a folha se estende em +X.
 
 const DURACAO: float = 0.55
+const BATIDAS: int = 5
+## Até onde se ouve abrir de pé e agachado (m).
+const BARULHO: float = 6.0
+const BARULHO_AGACHADO: float = 1.5
 const ABERTURA: float = 1.65
 const VIDRO: Material = preload("res://mundo/materiais/vidro_escuro.tres")
 
@@ -13,13 +17,17 @@ const VIDRO: Material = preload("res://mundo/materiais/vidro_escuro.tres")
 @export var chave: StringName = &""
 
 var aberta: bool = false
+## Batidas que ainda aguenta antes de ceder.
+var resiste: int = BATIDAS
 var _movendo: bool = false
 
 var _folha: AnimatableBody3D
 var _colisao: CollisionShape3D
+var _passagem: NavigationLink3D
 
 
 func _ready() -> void:
+	add_to_group(&"portas")
 	foco = Vector3(largura * 0.8, 1.05, 0.0)
 	_folha = AnimatableBody3D.new()
 	_folha.sync_to_physics = false
@@ -50,6 +58,12 @@ func _ready() -> void:
 	malha.material_override = macaneta
 	_folha.add_child(malha)
 	_acrescentar(Vector3(0.15, 0.57, 0.06), Vector3(largura - 0.24, 1.55, 0.0), VIDRO)
+	# Liga os dois lados no mapa por onde os zumbis andam.
+	_passagem = NavigationLink3D.new()
+	_passagem.start_position = Vector3(largura * 0.5, 0.0, -0.75)
+	_passagem.end_position = Vector3(largura * 0.5, 0.0, 0.75)
+	add_child(_passagem)
+	_atualizar_passagem()
 
 
 ## Fechada e parada: nada do outro lado pode ser visto.
@@ -75,31 +89,65 @@ func interagir(jogador: Jogador) -> void:
 			return
 		jogador.inventario.gastar(chave)
 		chave = &""
+		_atualizar_passagem()
 		Sons.tocar_em(&"interruptor", ponto_foco())
 		jogador.aviso.emit(&"AVISO_DESTRANCOU")
-	_mover(jogador)
+	_mover(jogador, BARULHO_AGACHADO if jogador.agachado else BARULHO)
 
 
-func _mover(jogador: Jogador) -> void:
+## Um zumbi do outro lado esmurra a porta até ela ceder. Trancada, aguenta.
+func levar_batida(quem: Node3D) -> void:
+	if not fechada():
+		return
+	Sons.tocar_em(&"batida_porta", ponto_foco())
+	Barulho.fazer(ponto_foco() + Vector3.DOWN, 9.0, quem)
+	var treme: Tween = create_tween()
+	treme.tween_property(_folha, ^"rotation:y", 0.035, 0.04)
+	treme.tween_property(_folha, ^"rotation:y", 0.0, 0.1)
+	if chave != &"":
+		return
+	resiste -= 1
+	if resiste <= 0:
+		resiste = BATIDAS
+		treme.kill()
+		_mover(quem, 12.0)
+
+
+func _atualizar_passagem() -> void:
+	_passagem.enabled = chave == &""
+	_passagem.navigation_layers = Zumbi.CAMINHO_LIVRE if aberta else 2
+
+
+func _mover(quem: Node3D, barulho: float) -> void:
 	_movendo = true
 	aberta = not aberta
-	Sons.tocar_em(&"porta", ponto_foco())
+	_atualizar_passagem()
+	Sons.tocar_em(&"porta", ponto_foco(), -14.0 if barulho < 3.0 else 0.0)
+	Barulho.fazer(ponto_foco() + Vector3.DOWN, barulho, quem)
 	# Abre sempre para longe de quem empurra.
-	var lado: float = 1.0 if to_local(jogador.global_position).z > 0.0 else -1.0
+	var lado: float = 1.0 if to_local(quem.global_position).z > 0.0 else -1.0
 	# Sem colisão durante o giro, para a folha não prender nem empurrar ninguém.
 	_colisao.disabled = true
 	var animacao: Tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	animacao.tween_property(_folha, ^"rotation:y", ABERTURA * lado if aberta else 0.0, DURACAO) \
 		.set_trans(Tween.TRANS_SINE)
 	await animacao.finished
-	while _alguem_no_caminho(jogador):
+	while _alguem_no_caminho():
 		await get_tree().physics_frame
 	_colisao.disabled = false
 	_movendo = false
 
 
-func _alguem_no_caminho(jogador: Jogador) -> bool:
-	var local: Vector3 = _folha.to_local(jogador.global_position)
+func _alguem_no_caminho() -> bool:
+	for grupo: StringName in [&"jogador", &"zumbi"]:
+		for no: Node in get_tree().get_nodes_in_group(grupo):
+			if _no_caminho((no as Node3D).global_position):
+				return true
+	return false
+
+
+func _no_caminho(ponto: Vector3) -> bool:
+	var local: Vector3 = _folha.to_local(ponto)
 	return (local.x > -0.35 and local.x < largura + 0.35 and absf(local.z) < 0.36
 		and absf(local.y) < altura)
 

@@ -25,6 +25,11 @@ func dia() -> int:
 	return floori(minutos / 1440.0) + 1
 
 
+func noite() -> bool:
+	var hora: int = floori(minutos / 60.0) % 24
+	return hora < 6 or hora >= 19
+
+
 func hora_texto() -> String:
 	var do_dia: int = floori(minutos) % 1440
 	return "%02d:%02d" % [floori(do_dia / 60.0), do_dia % 60]

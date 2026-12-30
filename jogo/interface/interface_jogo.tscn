@@ -9,6 +9,8 @@
 [ext_resource type="Script" path="res://interface/menu_pausa/painel_opcoes.gd" id="po"]
 [ext_resource type="Script" path="res://interface/efeitos/efeitos_visao.gd" id="ev"]
 [ext_resource type="Script" path="res://interface/hud/indicadores_corpo.gd" id="ic"]
+[ext_resource type="Script" path="res://interface/hud/olho_furtivo.gd" id="of"]
+[ext_resource type="Script" path="res://interface/hud/tela_agarrao.gd" id="ta"]
 [ext_resource type="Script" path="res://interface/telas/tela_inventario.gd" id="ti"]
 [ext_resource type="Script" path="res://interface/telas/tela_documento.gd" id="td"]
 [ext_resource type="Script" path="res://interface/telas/tela_mensagem.gd" id="tm"]
@@ -26,6 +28,16 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("ev")
+
+[node name="Agarrao" type="Control" parent="."]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("ta")
 
 [node name="PontoMira" type="Control" parent="."]
 unique_name_in_owner = true
@@ -111,6 +123,16 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("ic")
+
+[node name="Olho" type="Control" parent="Margem/Hud"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("of")
 
 [node name="ControlesToque" type="Control" parent="Margem"]
 unique_name_in_owner = true

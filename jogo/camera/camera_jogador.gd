@@ -14,6 +14,8 @@ var inclinacao: float = 0.0
 ## Posição imposta por uma cena, como o jogador deitado. Vale conforme peso_cena.
 var pose_cena: Transform3D = Transform3D.IDENTITY
 var peso_cena: float = 0.0
+## De dentro do esconderijo dá para espiar um pouco para os lados.
+var _espiada: Vector2 = Vector2.ZERO
 
 var _jogador: Jogador
 var _primeira: bool = true
@@ -64,7 +66,8 @@ func _process(delta: float) -> void:
 	var longe: Vector3 = _posicao_terceira(olhos, giro, delta) if peso > 0.0 else perto
 	global_transform = Transform3D(giro, perto.lerp(longe, peso))
 	if peso_cena > 0.0:
-		global_transform = global_transform.interpolate_with(pose_cena, peso_cena)
+		global_transform = global_transform.interpolate_with(
+			pose_cena * Transform3D(Basis.from_euler(Vector3(_espiada.y, _espiada.x, 0.0)), Vector3.ZERO), peso_cena)
 
 	_tranco = _tranco.lerp(Vector2.ZERO, 1.0 - exp(-11.0 * delta))
 	lente.rotation = Vector3(_tranco.x, 0.0, _tranco.y)
@@ -104,7 +107,14 @@ func tranco(forca: Vector2) -> void:
 
 func _girar(delta: float) -> void:
 	var olhar: Vector2 = Entrada.consumir_olhar(delta)
+	if _jogador.escondido != null:
+		_espiada = (_espiada - Vector2(olhar.x, olhar.y)).clamp(Vector2(-0.6, -0.25), Vector2(0.6, 0.25))
+	else:
+		_espiada = Vector2.ZERO if peso_cena <= 0.0 else _espiada
 	if _jogador.bloqueado:
+		return
+	if _jogador.agarrao.ativo():
+		_encarar(_jogador.agarrao.zumbi, delta)
 		return
 	if _jogador.mirando:
 		olhar *= dados.fator_sensibilidade_mira
@@ -112,6 +122,14 @@ func _girar(delta: float) -> void:
 	guinada = wrapf(guinada - olhar.x, -PI, PI)
 	var limite: float = deg_to_rad(dados.limite_vertical)
 	inclinacao = clampf(inclinacao - olhar.y, -limite, limite)
+
+
+## Agarrado, o jogador é virado para quem o segura. Só nessa hora a câmera gira sozinha.
+func _encarar(quem: Zumbi, delta: float) -> void:
+	var ate: Vector3 = quem.ponto_da_cabeca() - (_jogador.global_position + Vector3.UP * _altura_olhos)
+	var suave: float = 1.0 - exp(-9.0 * delta)
+	guinada = lerp_angle(guinada, atan2(-ate.x, -ate.z), suave)
+	inclinacao = lerpf(inclinacao, clampf(atan2(ate.y, Vector2(ate.x, ate.z).length()), -0.9, 0.3), suave)
 
 
 func _calcular_balanco(delta: float) -> Vector3:

@@ -14,6 +14,7 @@ var _cortou: bool = false
 
 
 func _ready() -> void:
+	add_to_group(&"vidro")
 	collision_layer = 0
 	collision_mask = 2
 	var colisao: CollisionShape3D = CollisionShape3D.new()
@@ -26,6 +27,11 @@ func _ready() -> void:
 	body_exited.connect(_ao_sair)
 
 
+func cobre(ponto: Vector3) -> bool:
+	var local: Vector3 = to_local(ponto)
+	return absf(local.x) < tamanho.x * 0.5 and absf(local.z) < tamanho.y * 0.5 and absf(local.y) < 0.5
+
+
 func _physics_process(delta: float) -> void:
 	if _jogador == null or _cortou or _jogador.agachado:
 		return
@@ -33,6 +39,7 @@ func _physics_process(delta: float) -> void:
 	if _andado >= DISTANCIA_PARA_CORTAR:
 		_cortou = true
 		Sons.tocar_em(&"vidro", global_position)
+		Barulho.fazer(global_position, 12.0, _jogador)
 		Entrada.vibrar(60, 0.6)
 		_jogador.sobrevivencia.ferir(DANO, &"MORTE_SANGUE")
 		_jogador.sobrevivencia.sangrar()

@@ -29,7 +29,9 @@ Um sistema por pasta. Cada pasta guarda cenas, scripts e dados (`.tres`) daquele
 - `interface/`: controles de toque, HUD, menus, telas (`TelaModal`) e efeitos de visão
 - `mundo/`: peças de construção (`Bloco`, `Escada`) e cenários
 - `mundo/floresta/`: estrada na floresta com zumbis e jipe, à parte da história; abre pelo menu de pausa
-- `zumbis/`: `Zumbi` (comportamento), `CorpoZumbi` (animação), `Horda` (distribuição) e um `.tres` por tipo. `zumbis/modelos/` é **gerado** por `ferramentas/gerar_zumbis.py`
+- `veiculos/`: `Veiculo` (parado, com luzes e alarme). `veiculos/modelos/` é **gerado** por `ferramentas/gerar_veiculos.py`
+- `nucleo/barulho.gd`: tudo que faz barulho chama `Barulho.fazer(lugar, alcance, quem)`; som sem isso não é ouvido por zumbi
+- `zumbis/`: `Zumbi` (sentidos e comportamento), `CorpoZumbi` (animação), `Horda` (fichas, reserva de corpos e limite), `Nascimento` (lugar de cada um) e um `.tres` por tipo. `zumbis/modelos/` é **gerado** por `ferramentas/gerar_zumbis.py`
 - `textos/`: traduções
 - `jogador/personagem/`: modelo e texturas **gerados** por `ferramentas/gerar_personagem.py`; não edite à mão. `EsqueletoHumano` põe os ossos em pose; `CorpoPersonagem` anima
 - `ferramentas/`: scripts Python que geram texturas, sons e o hospital. Rodar `gerar_hospital.py` **apaga** mudanças feitas à mão em `hospital.tscn`
@@ -54,6 +56,8 @@ Um sistema por pasta. Cada pasta guarda cenas, scripts e dados (`.tres`) daquele
 - Chuva e respingos são uma malha só, movida pelo shader (`mundo/clima/`). Não trocar por partículas sem medir.
 - Cômodo fechado por porta declara `area` e `portas`; `Visibilidade` esconde o resto.
 - Efeito novo que pesa ou pisca precisa de chave em `Configuracoes` e linha em `painel_opcoes.gd`.
+- Mudou parede, porta ou móvel do hospital? Rode `godot --headless -s ferramentas/assar_caminhos.gd` depois do gerador, ou os zumbis andam pelo mapa antigo.
+- Zumbi é reaproveitado: todo estado novo precisa voltar ao zero em `Zumbi.renascer()`.
 - `hospital.tscn` é gerado: mude `ferramentas/gerar_hospital.py`, nunca a cena.
 
 - Modelos e fotos da floresta saem de `ferramentas/preparar_floresta.py`; `floresta.tscn` se edita à mão.

@@ -14,6 +14,7 @@ rng = np.random.default_rng(3)
 
 def eixo(s): return np.arange(int(T * s)) / T
 def cai(t, v): return np.exp(-t * v)
+def suave_(x): return np.clip(x, 0, 1) ** 2 * (3 - 2 * np.clip(x, 0, 1))
 
 
 def ruido(s, baixo=20.0, alto=9000.0):
@@ -115,3 +116,28 @@ t = eixo(0.3)
 pancada = np.sin(2 * np.pi * (95 - 130 * t) * t) * cai(t, 16) + 0.6 * ruido(0.3, 80, 900) * cai(t, 34)
 salvar("golpe_corpo", pancada + 0.25 * ruido(0.3, 900, 4500) * cai(t, 60), 0.8)
 t = eixo(0.28); salvar("golpe_corte", 0.7 * ruido(0.28, 1200, 7000) * cai(t, 30) + ruido(0.28, 120, 900) * cai(t, 20) * 0.7, 0.7)
+
+# Passos conforme o piso: calcanhar surdo e raspada da sola.
+def passo(nome, baque, grave, agudo, raspa, dura=0.2):
+    t = eixo(dura)
+    som = np.sin(2 * np.pi * baque * t) * cai(t, 34) + raspa * ruido(dura, grave, agudo) * cai(t, 26)
+    salvar(nome, som + 0.4 * raspa * juntar(dura, (0.07, ruido(0.1, grave, agudo) * cai(eixo(0.1), 40))), 0.6)
+
+
+passo("passo_azulejo", 110, 900, 5200, 0.55, 0.17)
+passo("passo_concreto", 85, 350, 2600, 0.6, 0.18)
+passo("passo_lama", 62, 120, 1100, 1.1, 0.27)
+passo("passo_mato", 70, 1300, 7500, 1.0, 0.26)
+t = eixo(0.32); salvar("passo_agua", ruido(0.32, 500, 5200) * np.sin(np.pi * t / 0.32) ** 0.7 * cai(t, 7) + 0.6 * np.sin(2 * np.pi * (320 + 900 * t) * t) * cai(t, 22), 0.6)
+t = eixo(0.45); salvar("batida_porta", np.sin(2 * np.pi * 72 * t) * cai(t, 15) + 0.5 * ruido(0.45, 90, 1300) * cai(t, 22) + 0.2 * ruido(0.45, 1500, 5000) * cai(t, 45), 0.85)
+# Grito: a garganta sobe rasgada e segura o agudo.
+t = eixo(1.7)
+tom = 340 + 420 * suave_(t / 0.35) - 160 * suave_((t - 1.1) / 0.6) + 30 * ruido(1.7, 3, 22)
+fase = 2 * np.pi * np.cumsum(tom) / T
+grito = np.sin(fase) + 0.7 * np.sin(2 * fase + 1.5 * ruido(1.7, 20, 160)) + 0.45 * np.sin(3 * fase) + 0.55 * ruido(1.7, 900, 4800)
+salvar("grito", np.tanh(1.6 * grito * (0.7 + 0.5 * ruido(1.7, 25, 90))) * np.minimum(1, t * 16) * np.minimum(1, (1.7 - t) * 3), 0.85)
+# Alarme de carro: duas notas alternadas; o laço tem períodos inteiros.
+t = eixo(0.8)
+nota = np.where(t < 0.4, 2 * np.pi * 880 * t, 2 * np.pi * 660 * t)
+salvar("alarme", np.tanh(2.5 * np.sin(nota)) + 0.3 * np.sin(2 * nota), 0.6, True)
+t = eixo(0.5); salvar("mordida", juntar(0.5, (0, ruido(0.2, 300, 3800) * cai(eixo(0.2), 18)), (0.12, np.sin(2 * np.pi * 80 * eixo(0.3)) * cai(eixo(0.3), 14)), (0.16, ruido(0.3, 150, 1500) * cai(eixo(0.3), 12))), 0.8)

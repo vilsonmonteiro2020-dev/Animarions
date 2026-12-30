@@ -24,7 +24,9 @@ func _physics_process(_delta: float) -> void:
 
 
 func procurar() -> void:
-	var novo: Interagivel = null if _jogador.bloqueado else _melhor()
+	var novo: Interagivel = _jogador.escondido
+	if novo == null and not _jogador.bloqueado and not _jogador.agarrao.ativo():
+		novo = _melhor()
 	var novo_texto: StringName = novo.texto_acao(_jogador) if novo != null else &""
 	if novo != alvo or novo_texto != texto:
 		alvo = novo

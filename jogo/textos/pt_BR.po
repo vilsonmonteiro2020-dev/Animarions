@@ -784,4 +784,40 @@ msgid "MENU_IR_HOSPITAL"
 msgstr "Ir para o hospital (recomeça)"
 
 msgid "FLORESTA_DICA"
-msgstr "Eles são lentos, mas ouvem quem corre. Não deixe chegarem perto"
+msgstr "Eles ouvem quem corre, e alguns correm também. Agache para não ser notado"
+
+msgid "OPCAO_ASSISTENCIA_MIRA"
+msgstr "Ajuda de mira nos golpes"
+
+msgid "ACAO_ESCONDER"
+msgstr "Esconder-se"
+
+msgid "ACAO_SAIR_ESCONDERIJO"
+msgstr "Sair do esconderijo"
+
+msgid "ACAO_ALARME"
+msgstr "Disparar o alarme"
+
+msgid "AVISO_ALARME"
+msgstr "O alarme vai atrair todos por perto. Corra!"
+
+msgid "AVISO_ACHADO"
+msgstr "Ele viu você entrar!"
+
+msgid "AVISO_ARMA_GASTA"
+msgstr "A arma está quase quebrando"
+
+msgid "AVISO_ARMA_QUEBROU"
+msgstr "A arma quebrou"
+
+msgid "AVISO_GOLPE_FURTIVO"
+msgstr "Golpe furtivo"
+
+msgid "INV_DURABILIDADE"
+msgstr "(%d%%)"
+
+msgid "AGARRAO_TOQUE"
+msgstr "Toque rápido no punho!"
+
+msgid "AGARRAO_TECLA"
+msgstr "Aperte o ataque rápido!"

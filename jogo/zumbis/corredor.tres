@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="DadosZumbi" format=3]
+
+[ext_resource type="Script" path="res://zumbis/dados_zumbi.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+vida = 55.0
+aparencias = Array[StringName]([&"corredora"])
+rapidez_vagando = 0.7
+rapidez_investigando = 1.8
+rapidez_perseguindo = 3.7
+giro = 4.5
+visao = 19.0
+tempo_para_notar = 1.2
+preparo = 0.4
+duracao = 1.1
+dano = 8.0
+chance_de_agarrar = 0.25
+forca = 0.8
+tom_da_voz = 1.25

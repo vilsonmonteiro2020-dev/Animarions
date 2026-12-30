@@ -22,6 +22,7 @@ var _em_cena: bool = false
 func _ready() -> void:
 	visao.corpo = jogador.sobrevivencia
 	hud.iniciar(jogador)
+	(%Agarrao as TelaAgarrao).jogador = jogador
 	inventario.iniciar(jogador)
 	menu.iniciar(controles, jogador)
 	menu.voltar_ao_inicio_pedido.connect(jogador.voltar_ao_inicio)
