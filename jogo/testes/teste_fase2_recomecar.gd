@@ -1,5 +1,5 @@
 extends Node
-## Morrer antes de sair do hospital: "Tentar de novo" recomeça na cama, do zero.
+## Morrer sem ter dormido: "Tentar de novo" devolve ao acampamento, com o que se tinha ao acordar.
 
 var _falhas: int = 0
 
@@ -19,7 +19,7 @@ func _continuar() -> void:
 	get_tree().change_scene_to_file("res://mundo/cidade/cidade.tscn")
 	await _quadros(30)
 	var antiga: Cidade = get_tree().current_scene as Cidade
-	antiga.hospital.abertura.pular()
+	antiga.acampamento.abertura.pular()
 	await _quadros(5)
 	antiga.jogador.inventario.adicionar(PilhaItem.new(load("res://itens/dados/cano.tres") as DadosItem))
 	antiga.jogador.sobrevivencia.ferir(999.0, &"MORTE_FOME")
@@ -31,8 +31,7 @@ func _continuar() -> void:
 	_checar(nova != null and not get_tree().paused, "tentar de novo recarrega o mundo")
 	_checar(not nova.jogador.sobrevivencia.morto() and nova.jogador.inventario.pilhas.is_empty(),
 		"o jogador volta vivo e sem itens")
-	_checar(nova.hospital.abertura.acontecendo() and TempoJogo.minutos < TempoJogo.INICIO + 5.0, "acordando na cama, na hora do começo")
-	nova.hospital.abertura.pular()
+	_checar(not nova.acampamento.abertura.acontecendo() and nova.jogador.global_position.distance_to(nova.acampamento.global_position) < 4.0 and TempoJogo.minutos < TempoJogo.INICIO + 5.0, "de pé no acampamento, na hora do começo, sem repetir a abertura")
 	await _quadros(10)
 	_checar(not nova.jogador.bloqueado, "dá para jogar de novo")
 	nova.queue_free()

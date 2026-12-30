@@ -17,6 +17,14 @@ uniform vec4 tetos[8];
 uniform float alturas[8];
 // Parte dos pingos que cai: garoa ou temporal.
 uniform float quanto = 1.0;
+// No mundo aberto o chão sobe e desce: um ponto do relevo a cada 4 m.
+uniform bool no_vale = false;
+uniform sampler2D relevo : repeat_disable, filter_linear;
+
+float chao_em(vec2 p) {
+	if (!no_vale) return 0.0;
+	return textureLod(relevo, ((p - vec2(-896.0, -768.0)) / 4.0 + 0.5) / vec2(textureSize(relevo, 0)), 0.0).r;
+}
 varying float some;
 
 void vertex() {
@@ -35,7 +43,7 @@ void vertex() {
 		coberto = coberto || (ponto.x > tetos[i].x && ponto.z > tetos[i].y && ponto.x < tetos[i].z && ponto.z < tetos[i].w && ponto.y < alturas[i]);
 	}
 	coberto = coberto || fract(sorte * 37.0) > quanto;
-	some = (ponto.z < inicio_z || coberto || ponto.y < 0.0) ? 0.0 : 1.0;
+	some = (ponto.z < inicio_z || coberto || ponto.y < chao_em(ponto.xz)) ? 0.0 : 1.0;
 	some *= smoothstep(0.5, 1.6, longe) * (1.0 - smoothstep(area.x * 0.36, area.x * 0.5, longe));
 	ponto += lado * (UV.x - 0.5) * (0.005 + 0.0015 * longe) * step(0.001, some);
 	ponto += direcao * (UV.y - 0.5) * mix(0.45, 1.0, sorte) * step(0.001, some);

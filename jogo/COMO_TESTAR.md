@@ -67,21 +67,27 @@ O `--export-release` lê a chave das variáveis `GODOT_ANDROID_KEYSTORE_RELEASE_
 ## O que conferir na 0.5.2 (mundo aberto, interiores e efeitos)
 1. Saia do hospital a pé, dê uma volta na rua e entre de novo. Não há tela de viagem.
 2. Pare em um lugar que você reconheça, feche o jogo de verdade e abra. Você tem que estar no mesmo lugar.
-3. Olhe para dentro das vitrines, entre em vários prédios e procure saque. Um em cada dez ainda é fechado.
-4. Chegue perto das árvores do **Bryant Park** e veja se ainda parecem papel.
+3. Olhe para dentro das vitrines, entre em vários prédios e procure saque. 
+4. Chegue perto das árvores da praça e veja se ainda parecem papel.
 5. Pausa > **Opções**: desligue e ligue cada efeito para ver a diferença. Na qualidade **baixa**, névoa com volume, borrão e sombras não aparecem; use média ou alta.
 6. Feche os olhos perto de um zumbi: dá para saber de que lado ele está? E atrás da parede, o som fica abafado?
 7. Se travar, desligue primeiro **Sombras**, depois **Névoa com volume** e **Borrão de movimento**, e me diga o FPS.
 
-## O que conferir na Fase 5 (Manhattan)
-Saia do hospital a pé: a cidade está do lado de fora.
-1. Abra o **mapa** (botão com a folha dobrada, no alto, ou tecla M). A seta é você, e o texto diz em que esquina está. Compare com um mapa de Nova York: as ruas são as mesmas. Vá até a **Times Square** (7ª Avenida com a rua 45) e ao **Bryant Park** (6ª Avenida com a rua 42). Suba a escadaria vermelha.
-2. Ande até o supermercado, o posto e a oficina. Entre, abra os móveis, saia para longe e volte: o que você pegou continua pego.
-3. Entre numa moradia e **durma**. Se morrer depois, você volta para essa cama com o que tinha na hora de dormir.
-4. Fique até anoitecer. Veja se ainda dá para enxergar o caminho no seu celular; o brilho fica em Opções.
-5. Espere o tempo mudar. Na chuva os zumbis ouvem menos; na neblina enxergam menos.
-6. Dê um tiro na rua e espere: quem está longe vem. A cada quatro a sete minutos acontece um evento.
-7. Corra em linha reta pelas ruas e anote se há travadinhas. Anote também o FPS na Times Square.
+## O que conferir na 0.6.0 (mapa novo)
+Escolha **Novo jogo** para ver o começo. Quem tinha partida salva continua com a mochila, mas acorda no acampamento novo.
+1. Você acorda debaixo de uma lona, na **Mata das Corujas**. A pistola está de um lado do catre e a munição do outro. Leia o bilhete e abra as duas malas.
+2. Abra o **mapa** (folha dobrada no alto, ou tecla M). Arraste com um dedo, aproxime com dois. **Onde estou** volta para você.
+3. Siga a trilha até a **Fazenda Boa Vista**. Entre na casa, no celeiro, no galpão e no galinheiro. Entre no **milharal** abaixado: os zumbis custam mais a ver você.
+4. Vá pela Rodovia do Vale até **Santa Aurora**. O hospital fica na Avenida Central, na entrada da cidade, e está aberto: entre e saia à vontade.
+5. Suba e desça morros, calçadas e soleiras. Diga se em algum ponto você emperra ou afunda no chão.
+6. Durma em qualquer cama. Antes disso, quem morre volta ao acampamento.
+7. Anote o FPS em três lugares: na mata, na fazenda e no meio da cidade.
+
+## O que conferir na Fase 5 (noite, tempo e eventos)
+1. Ande até o supermercado, o posto e a oficina. Entre, abra os móveis, saia para longe e volte: o que você pegou continua pego.
+2. Fique até anoitecer. Veja se ainda dá para enxergar o caminho no seu celular; o brilho fica em Opções.
+3. Espere o tempo mudar. Na chuva os zumbis ouvem menos; na neblina enxergam menos.
+4. Dê um tiro e espere: quem está longe vem. A cada quatro a sete minutos acontece um evento.
 
 ## O que conferir na 0.4.2
 1. Comece uma história nova. Ao levantar, há uma pistola no criado-mudo ao lado da cama e munição no do outro lado, perto da cortina.

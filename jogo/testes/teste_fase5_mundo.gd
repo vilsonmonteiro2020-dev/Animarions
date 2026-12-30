@@ -8,7 +8,7 @@ var _cidade: Cidade
 
 func _ready() -> void:
 	await _preparar(CENA)
-	(_area as Cidade).hospital.abertura.pular()
+	(_area as Cidade).acampamento.abertura.pular()
 	await _levar(Vector3(3.0, 0.2, 30.0), 0.0)
 	(_area as Cidade).carregador.montar_agora()
 	await _fisica(90)
@@ -105,7 +105,7 @@ func _testar_horda() -> void:
 	await _levar(Vector3(0.0, 0.1, 0.0), 0.0)
 	_cidade.carregador.montar_agora()
 	horda.atualizar()
-	_checar(horda.fichas.size() > 250, "%d mortos na cidade" % horda.fichas.size())
+	_checar(horda.fichas.size() > 250, "%d mortos no vale" % horda.fichas.size())
 	_checar(horda.ativos() > 3 and horda.ativos() <= Horda.LIMITE[2], "só %d têm corpo" % horda.ativos())
 	var tipos: Dictionary[DadosZumbi, int] = {}
 	for ficha: Horda.Ficha in horda.fichas:
@@ -124,12 +124,12 @@ func _testar_bando() -> void:
 	print("Bandos")
 	var horda: HordaCidade = _cidade.horda
 	horda.marchas.clear()
-	var rota: PackedVector3Array = PlantaCidade.rota(Vector3(-190.0, 0.0, 5.5), Vector3(273.0, 0.0, 130.0))
+	var rota: PackedVector3Array = PlantaCidade.rota(Vector3(-190.0, 0.0, 0.0), Vector3(196.0, 0.0, 120.0))
 	var nas_ruas: bool = true
 	for ponto: Vector3 in rota:
-		nas_ruas = nas_ruas and PlantaCidade.solo_em(ponto) == 1
+		nas_ruas = nas_ruas and PlantaCidade.solo_em(ponto) in [1, 5]
 	_checar(rota.size() >= 3 and nas_ruas, "o caminho segue as ruas")
-	var bando: Array[Horda.Ficha] = horda.juntar_bando(Vector3(-190.0, 0.0, 5.5), Vector3(190.0, 0.0, 5.5))
+	var bando: Array[Horda.Ficha] = horda.juntar_bando(Vector3(-190.0, 0.0, 0.0), Vector3(190.0, 0.0, 0.0))
 	_checar(bando.size() >= 8, "um bando de %d se junta" % bando.size())
 	var antes: float = bando[0].lugar.x
 	for vez: int in 60:
@@ -174,7 +174,7 @@ func _testar_eventos() -> void:
 	_checar(caixa.inventario.pilhas.size() > 1, "com %d tipos de coisa dentro" % caixa.inventario.pilhas.size())
 	for vez: int in 160:
 		eventos._physics_process(0.1)
-	_checar(is_zero_approx(caixa.global_position.y) and eventos._caindo == null, "e pousa no chão")
+	_checar(is_equal_approx(caixa.global_position.y, PlantaCidade.altura(caixa.global_position)) and eventos._caindo == null, "e pousa no chão")
 	_checar(eventos.marcas.size() == 1, "o mapa mostra onde caiu")
 	eventos.acontecer(&"tiroteio")
 	_checar(eventos.marcas.size() == 2, "um tiroteio ao longe também")

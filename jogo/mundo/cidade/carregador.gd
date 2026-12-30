@@ -48,11 +48,11 @@ func iniciar(quem: Jogador) -> void:
 	chao.set_meta(&"piso", Passos.Piso.CONCRETO)
 	var meio: Vector2 = PlantaCidade.AREA.get_center()
 	var tudo: Vector2 = PlantaCidade.AREA.size
-	_bloquear(chao, Vector3(meio.x, -1.0, meio.y), Vector3(tudo.x + 40.0, 2.0, tudo.y + 40.0))
+	_bloquear(chao, Vector3(meio.x, -1.1, meio.y), Vector3(tudo.x + 40.0, 2.0, tudo.y + 40.0))
 	# Paredes invisíveis no fim do mapa.
 	for lado: float in [-0.5, 0.5]:
-		_bloquear(chao, Vector3(meio.x + lado * (tudo.x - FIM * 2.0), 10.0, meio.y), Vector3(2.0, 20.0, tudo.y))
-		_bloquear(chao, Vector3(meio.x, 10.0, meio.y + lado * (tudo.y - FIM * 2.0)), Vector3(tudo.x, 20.0, 2.0))
+		_bloquear(chao, Vector3(meio.x + lado * (tudo.x - FIM * 2.0), 20.0, meio.y), Vector3(2.0, 60.0, tudo.y))
+		_bloquear(chao, Vector3(meio.x, 20.0, meio.y + lado * (tudo.y - FIM * 2.0)), Vector3(tudo.x, 60.0, 2.0))
 	add_child(chao)
 	add_child(VistaCidade.new())
 	Configuracoes.mudou.connect(_arrumar)
@@ -181,7 +181,7 @@ func telhados_perto(ponto: Vector3, raio: float) -> Array[Array]:
 					var no_chao: Rect2 = PlantaCidade.sombra_de(area, onde)
 					var distancia: float = aqui.distance_to(aqui.clamp(no_chao.position, no_chao.end))
 					if distancia < raio:
-						lista.append([no_chao, dados.teto + PlantaCidade.PISO, distancia])
+						lista.append([no_chao, dados.teto + onde.origin.y, distancia])
 	lista.sort_custom(func(a: Array, b: Array) -> bool: return a[2] < b[2])
 	return lista
 
@@ -212,7 +212,6 @@ func _procurar_pecas() -> void:
 	var aqui: Vector3 = jogador.global_position
 	_fila = []
 	for casa: Vector2i in blocos:
-		blocos[casa].espiar(aqui)
 		if not blocos[casa].perto or blocos[casa].pendente():
 			continue
 		for peca: Peca in _pecas_de(casa):
@@ -293,6 +292,11 @@ func _criar_peca(peca: Peca) -> void:
 			var cama: Cama = Cama.new()
 			cama.foco = Vector3(0.0, 0.1, 0.0)
 			no = cama
+		&"documento":
+			var papel: Documento = Documento.new()
+			papel.dados = DadosDocumento.new()
+			papel.dados.id = StringName(d["id"] as String)
+			no = papel
 		&"pia":
 			no = Pia.new()
 		&"esconderijo":

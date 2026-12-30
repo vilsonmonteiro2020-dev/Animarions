@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="DadosVeiculo" format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados_veiculo.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"jipe_trilha"
+moto = false
+tamanho = Vector3(2.1, 1.99, 4.45)
+rodas = Array[Vector3]([Vector3(-0.8, 0.47, -1.23), Vector3(0.8, 0.47, -1.23), Vector3(-0.8, 0.47, 1.23), Vector3(0.8, 0.47, 1.23)])
+raio = 0.47
+meia_roda = 0.17
+motor = 5.0
+maxima = 31.0
+massa = 1800.0
+tanque = 80.0
+gasta = 0.18
+porta_malas = 190.0
+casco = 200.0
+na_terra = 1.0
+sirene = false
+assento = Vector3(-0.365, 1.03, 0.4)
+olhos = Vector3(-0.365, 1.605, 0.25)
+volante = Vector3(-0.365, 1.195, -0.08)
+direcao = "volante"
+interior = ""
+cabine = Vector3(-0.55, 1.7, 0.7)
+janelas_do_lado = Array[PackedVector2Array]([PackedVector2Array(0.445, 1.335, -0.395, 1.335, -0.33, 1.45, -0.145, 1.8, 0.445, 1.8), PackedVector2Array(1.5, 1.345, 0.64, 1.345, 0.64, 1.795, 1.455, 1.795)])
+janelas_da_frente = Array[PackedVector2Array]([PackedVector2Array(0.63, 1.804, 0.688, 1.354, -0.688, 1.354, -0.63, 1.804)])

@@ -4,7 +4,6 @@ extends TesteBase
 
 func _ready() -> void:
 	await _preparar_hospital()
-	_hospital.abertura.pular()
 	await _fisica(60)
 	await _testar_clima()
 	await _testar_comodos()
@@ -16,7 +15,8 @@ func _testar_clima() -> void:
 	print("Clima")
 	var clima: ClimaCidade = (_area as Cidade).clima
 	var ceu: Environment = clima.ambiente.environment
-	_checar(clima.chovendo(), "chove desde o começo")
+	clima.definir(clima.tempos[-1], true)
+	_checar(clima.chovendo(), "a tempestade traz chuva")
 	_quase(clima.fora, 0.0, 0.01, "dentro do quarto não é lado de fora")
 	_checar(clima.no_fundo > 0.95, "no fundo do hospital é penumbra")
 	await _levar(Vector3(37, 0.05, 17), PI)

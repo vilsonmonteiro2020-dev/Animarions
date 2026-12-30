@@ -1,28 +1,32 @@
 class_name PlantaCidade
 extends RefCounted
-## O mapa da cidade: Manhattan da 5ª à 9ª Avenida e da rua 40 à 52, com ruas e prédios nos lugares reais.
+## O mapa do jogo: o Vale de Santa Aurora, com mata, fazendas, estradas e uma cidadezinha. Lugar inventado.
 ##
-## O mundo é plano. x cresce para o leste, z para o sul, e o zero é a 7ª Avenida com a rua 45.
-## Os dados vêm prontos de mundo/cidade/manhattan.res, dividido em quadras de 64 m.
+## x cresce para o leste, z para o sul, e o zero é a Avenida Santa Aurora com a Avenida Central.
+## O chão sobe e desce: use altura(). Os dados vêm prontos de mundo/cidade/vale.res, em quadras de 64 m.
 
 const LADO: float = 64.0
-const COLUNAS: int = 20
-const LINHAS: int = 16
-const AREA: Rect2 = Rect2(-640.0, -576.0, 1280.0, 1024.0)
+const COLUNAS: int = 28
+const LINHAS: int = 24
+const AREA: Rect2 = Rect2(-896.0, -768.0, 1792.0, 1536.0)
+## O relevo tem um ponto a cada tantos metros.
+const PASSO: float = 4.0
 ## Altura da calçada e do piso dos prédios.
 const DEGRAU: float = 0.06
 const PISO: float = 0.1
-const DADOS: String = "res://mundo/cidade/manhattan.res"
+const DADOS: String = "res://mundo/cidade/vale.res"
 ## Perto disto de um lugar especial, é o nome dele que aparece (m).
 const VIZINHO: float = 30.0
 
-## Bairros: t Times Square, b Bryant Park, h Hell's Kitchen, d teatros, r Rockefeller, n centro.
-## Lugares: l hospital, m mercado, g posto, p delegacia, o oficina, s escola.
+## Terras do vale e, por letra, os lugares especiais.
 const NOMES: Dictionary[String, StringName] = {
-	"t": &"LUGAR_TIMES_SQUARE", "b": &"LUGAR_BRYANT_PARK", "h": &"LUGAR_HELLS_KITCHEN", "d": &"LUGAR_TEATROS",
-	"r": &"LUGAR_ROCKEFELLER", "n": &"LUGAR_MIDTOWN", "l": &"LUGAR_HOSPITAL", "m": &"LUGAR_MERCADO", "g": &"LUGAR_POSTO",
-	"p": &"LUGAR_DELEGACIA", "o": &"LUGAR_OFICINA", "s": &"LUGAR_ESCOLA",
+	"centro": &"LUGAR_CENTRO", "corujas": &"LUGAR_CORUJAS", "gaviao": &"LUGAR_GAVIAO", "capao": &"LUGAR_CAPAO", "ipes": &"LUGAR_IPES",
+	"boa_vista": &"LUGAR_BOA_VISTA", "santa_rita": &"LUGAR_SANTA_RITA", "tres_irmaos": &"LUGAR_TRES_IRMAOS", "corvo": &"LUGAR_CORVO",
+	"rancho": &"LUGAR_RANCHO", "granja": &"LUGAR_GRANJA", "laranjeiras": &"LUGAR_LARANJEIRAS", "campo": &"LUGAR_CAMPO",
+	"l": &"LUGAR_HOSPITAL", "m": &"LUGAR_MERCADO", "g": &"LUGAR_POSTO", "p": &"LUGAR_DELEGACIA", "o": &"LUGAR_OFICINA",
+	"s": &"LUGAR_ESCOLA", "i": &"LUGAR_IGREJA", "a": &"LUGAR_ACAMPAMENTO", "c": &"LUGAR_CABANA",
 }
+const FAZENDAS: Array[String] = ["boa_vista", "santa_rita", "tres_irmaos", "corvo", "rancho", "granja", "laranjeiras"]
 ## Chance de haver um morto em cada cômodo marcado, por construção.
 const NA_TOCA: Dictionary[String, float] = {"moradia": 0.4, "mercado": 0.7, "posto": 0.5, "delegacia": 0.8, "oficina": 0.6, "escola": 0.75}
 
@@ -39,7 +43,10 @@ class Quarteirao:
 	## x, tamanho e z.
 	var arvores: PackedVector3Array = []
 	var moitas: PackedVector3Array = []
-	## Placas de esquina: [Transform3D, avenida, rua].
+	var pedras: PackedVector3Array = []
+	## Milho e trigo: x, tamanho e z de cada touceira.
+	var lavouras: Dictionary[String, PackedVector3Array] = {}
+	## Placas de esquina: [Transform3D, um nome, outro nome].
 	var placas: Array[Array] = []
 	var zumbis: PackedVector3Array = []
 
@@ -87,7 +94,7 @@ static func ate_a_borda(ponto: Vector3) -> float:
 
 
 static func zona(casa: Vector2i) -> String:
-	return montar(casa).zona if dentro(casa) else "n"
+	return montar(casa).zona if dentro(casa) else "campo"
 
 
 static func nome_do_lugar(ponto: Vector3) -> StringName:
@@ -124,24 +131,57 @@ static func montar(casa: Vector2i) -> Quarteirao:
 	var canto: Vector3 = origem(casa)
 	q.zona = ficha["zona"]
 	for predio: Array in ficha["predios"]:
-		q.predios.append([predio[0], Transform3D(Basis(Vector3.UP, predio[3]), Vector3(predio[1], PISO, predio[2]) - canto)])
+		q.predios.append([predio[0], Transform3D(Basis(Vector3.UP, predio[3]), Vector3(predio[1], float(predio[4]) + PISO, predio[2]) - canto)])
 	for nome: String in ficha["enfeites"]:
 		var lugares: Array = []
 		for v: Array in ficha["enfeites"][nome]:
 			lugares.append(Transform3D(Basis(Vector3.UP, v[3]), Vector3(v[0], v[1], v[2]) - canto))
 		q.enfeites[nome] = lugares
 	for v: Array in ficha["veiculos"]:
-		q.veiculos.append([StringName(v[0]), Transform3D(Basis(Vector3.UP, v[4]), Vector3(v[1], v[2], v[3]) - canto), v[5], int(v[6])])
-	for v: Array in ficha["arvores"]:
-		q.arvores.append(Vector3(v[0] - canto.x, v[1], v[2] - canto.z))
-	for v: Array in ficha["moitas"]:
-		q.moitas.append(Vector3(v[0] - canto.x, v[1], v[2] - canto.z))
-	for v: Array in ficha["zumbis"]:
-		q.zumbis.append(Vector3(v[0], v[1], v[2]) - canto)
+		var onde: Vector3 = Vector3(v[1], v[2], v[3])
+		q.veiculos.append([StringName(v[0]), Transform3D(_deitar(onde, v[4]), onde - canto), v[5], int(v[6])])
+	q.arvores = _daqui(ficha["arvores"], canto)
+	q.moitas = _daqui(ficha["moitas"], canto)
+	q.pedras = _daqui(ficha["pedras"], canto)
+	q.zumbis = _daqui(ficha["zumbis"], canto)
+	for tipo: String in ficha["lavouras"]:
+		q.lavouras[tipo] = _daqui(ficha["lavouras"][tipo], canto)
 	for v: Array in ficha["placas"]:
-		q.placas.append([Transform3D(Basis(Vector3.UP, v[2]), Vector3(v[0], 0.0, v[1]) - canto), v[3], v[4]])
+		q.placas.append([Transform3D(Basis(Vector3.UP, v[2]), Vector3(v[0], v[3], v[1]) - canto), v[4], v[5]])
 	_prontos[casa] = q
 	return q
+
+
+static func _daqui(pontos: PackedVector3Array, canto: Vector3) -> PackedVector3Array:
+	var lista: PackedVector3Array = pontos.duplicate()
+	for vez: int in lista.size():
+		lista[vez] -= canto
+	return lista
+
+
+## Encosta na ladeira quem fica virado para giro.
+static func _deitar(onde: Vector3, giro: float) -> Basis:
+	var frente: Vector3 = Vector3.FORWARD.rotated(Vector3.UP, giro) * 1.4
+	var lado: Vector3 = Vector3.RIGHT.rotated(Vector3.UP, giro) * 0.8
+	frente.y = (altura(onde + frente) - altura(onde - frente)) * 0.5
+	lado.y = (altura(onde + lado) - altura(onde - lado)) * 0.5
+	return Basis.looking_at(frente, lado.cross(frente))
+
+
+## A que altura fica o chão ali, sem contar ruas e pisos.
+static func altura(ponto: Vector3) -> float:
+	var altos: PackedFloat32Array = dados().alturas
+	var larga: int = int(AREA.size.x / PASSO) + 1
+	var x: float = clampf((ponto.x - AREA.position.x) / PASSO, 0.0, larga - 1.001)
+	var z: float = clampf((ponto.z - AREA.position.y) / PASSO, 0.0, AREA.size.y / PASSO - 0.001)
+	var aqui: int = int(z) * larga + int(x)
+	var u: float = x - int(x)
+	var v: float = z - int(z)
+	# Os mesmos dois triângulos da malha do chão.
+	if u + v <= 1.0:
+		return altos[aqui] + (altos[aqui + 1] - altos[aqui]) * u + (altos[aqui + larga] - altos[aqui]) * v
+	var oposto: float = altos[aqui + larga + 1]
+	return oposto + (altos[aqui + larga] - oposto) * (1.0 - u) + (altos[aqui + 1] - oposto) * (1.0 - v)
 
 
 ## Retângulo de um prédio, no mundo, em x e z.
@@ -151,7 +191,7 @@ static func sombra_de(retangulo: Rect2, onde: Transform3D) -> Rect2:
 	return Rect2(Vector2(minf(a.x, b.x), minf(a.z, b.z)), Vector2(absf(a.x - b.x), absf(a.z - b.z)))
 
 
-## 0 parede, 1 rua, 2 calçada, 3 grama, 4 dentro de prédio.
+## 0 fora do mapa, 1 asfalto, 2 calçada, 3 mato, 4 dentro de construção, 5 terra batida.
 static func solo_em(ponto: Vector3) -> int:
 	var x: int = floori(ponto.x - AREA.position.x)
 	var z: int = floori(ponto.z - AREA.position.y)
@@ -160,31 +200,35 @@ static func solo_em(ponto: Vector3) -> int:
 	return dados().pisos[z * int(AREA.size.x) + x]
 
 
-## Dentro do vão de um prédio, onde ninguém deveria estar: nada de chão num raio de mais de um metro e meio.
-static func no_oco(ponto: Vector3) -> bool:
-	for vez: int in 9:
-		var passo: Vector3 = Vector3.ZERO if vez == 0 else Vector3.RIGHT.rotated(Vector3.UP, vez * TAU / 8.0) * 1.6
-		if solo_em(ponto + passo) != 0:
-			return false
-	return true
-
-
-## A calçada ou rua mais próxima, com folga para não nascer dentro da parede.
+## O chão livre mais próximo, com folga para não nascer dentro da parede.
 static func chao_mais_perto(ponto: Vector3) -> Vector3:
 	for raio: int in range(1, 90):
 		for vez: int in 24:
 			var ali: Vector3 = ponto + Vector3.RIGHT.rotated(Vector3.UP, vez * TAU / 24.0) * raio
 			var livre: bool = true
 			for lado: Vector3 in [Vector3.ZERO, Vector3.RIGHT, Vector3.LEFT, Vector3.BACK, Vector3.FORWARD]:
-				livre = livre and solo_em(ali + lado) in [1, 2, 3]
+				livre = livre and solo_em(ali + lado) in [1, 2, 3, 5]
 			if livre:
-				return Vector3(ali.x, PISO + 0.1, ali.z)
+				return Vector3(ali.x, altura(ali) + 0.2, ali.z)
 	return ponto
+
+
+## No meio do milho alto quase ninguém é visto. De 0 a 1.
+static func escondido_no_milho(ponto: Vector3) -> float:
+	var casa: Vector2i = casa_de(ponto)
+	if not dentro(casa):
+		return 0.0
+	var aqui: Vector3 = ponto - origem(casa)
+	var pes: int = 0
+	for pe: Vector3 in montar(casa).lavouras.get("milho", PackedVector3Array()):
+		if absf(pe.x - aqui.x) < 2.2 and absf(pe.z - aqui.z) < 2.2:
+			pes += 1
+	return clampf(pes / 6.0, 0.0, 1.0)
 
 
 ## O que se pisa ali, fora dos prédios.
 static func piso_em(ponto: Vector3) -> Passos.Piso:
-	return Passos.Piso.MATO if solo_em(ponto) == 3 else Passos.Piso.CONCRETO
+	return Passos.Piso.CONCRETO if solo_em(ponto) in [1, 2] else Passos.Piso.MATO
 
 
 # --- Ruas --------------------------------------------------------------------
@@ -215,9 +259,12 @@ static func _trecho_perto(ponto: Vector3) -> Array:
 	return melhor
 
 
+static func _no_chao(ponto: Vector2) -> Vector3:
+	return Vector3(ponto.x, altura(Vector3(ponto.x, 0.0, ponto.y)), ponto.y)
+
+
 static func na_rua_mais_perto(ponto: Vector3) -> Vector3:
-	var perto: Vector2 = _trecho_perto(ponto)[2]
-	return Vector3(perto.x, 0.0, perto.y)
+	return _no_chao(_trecho_perto(ponto)[2])
 
 
 ## Para onde corre a rua mais perto.
@@ -227,11 +274,11 @@ static func rumo_da_rua(ponto: Vector3) -> Vector3:
 	return Vector3(rumo.x, 0.0, rumo.y)
 
 
-## Caminho a pé pelo meio das ruas, de um ponto a outro.
+## Caminho a pé pelo meio das vias, de um ponto a outro.
 static func rota(de: Vector3, ate: Vector3) -> PackedVector3Array:
 	var a: Array = _trecho_perto(de)
 	var b: Array = _trecho_perto(ate)
-	var caminho: PackedVector3Array = [Vector3((a[2] as Vector2).x, 0.0, (a[2] as Vector2).y)]
+	var caminho: PackedVector3Array = [_no_chao(a[2])]
 	var mesmo: bool = a[0] == b[0] and a[1] == b[1]
 	if not mesmo:
 		var melhor: PackedVector2Array = []
@@ -248,28 +295,25 @@ static func rota(de: Vector3, ate: Vector3) -> PackedVector3Array:
 					menor = soma
 					melhor = trilha
 		for ponto: Vector2 in melhor:
-			caminho.append(Vector3(ponto.x, 0.0, ponto.y))
-	caminho.append(Vector3((b[2] as Vector2).x, 0.0, (b[2] as Vector2).y))
+			caminho.append(_no_chao(ponto))
+	caminho.append(_no_chao(b[2]))
 	return caminho
 
 
-## Um cruzamento qualquer da cidade.
+## Um cruzamento qualquer do vale.
 static func esquina(sorte: RandomNumberGenerator) -> Vector3:
-	var no: Vector2 = dados().nos[sorte.randi() % dados().nos.size()]
-	return Vector3(no.x, 0.0, no.y)
+	return _no_chao(dados().nos[sorte.randi() % dados().nos.size()])
 
 
-## A avenida e a rua mais próximas, como um nova-iorquino diria: ["7th Avenue", "W 45th Street"].
+## As duas vias mais próximas: ["Avenida Central", "Rua do Comércio"].
 static func endereco(ponto: Vector3) -> PackedStringArray:
 	var aqui: Vector2 = Vector2(ponto.x, ponto.z)
-	var perto: PackedStringArray = ["", ""]
-	var menor: PackedFloat32Array = [INF, INF]
+	var lista: Array[Array] = []
 	for qual: int in dados().nomes.size():
 		var linha: PackedVector2Array = dados().linhas[qual]
-		var tipo: int = int(dados().nomes[qual].begins_with("W "))
+		var menor: float = INF
 		for passo: int in range(1, linha.size()):
-			var longe: float = Geometry2D.get_closest_point_to_segment(aqui, linha[passo - 1], linha[passo]).distance_to(aqui)
-			if longe < menor[tipo]:
-				menor[tipo] = longe
-				perto[tipo] = dados().nomes[qual]
-	return perto
+			menor = minf(menor, Geometry2D.get_closest_point_to_segment(aqui, linha[passo - 1], linha[passo]).distance_to(aqui))
+		lista.append([menor, dados().nomes[qual]])
+	lista.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+	return [lista[0][1], lista[1][1]]

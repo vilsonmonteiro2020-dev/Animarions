@@ -36,7 +36,6 @@ func _ready() -> void:
 	if _quer("01"):
 		_hospital.abertura._animacao.custom_step(8.6)
 		await _salvar("01_abertura")
-	_hospital.abertura.pular()
 	await _foto("02_quarto", Vector2(4.9, -1.2), 0.75)
 	_interface.visao.desfoque = 0.0
 	await _foto("03_corredor", Vector2(1.5, 1.5), -PI * 0.5)

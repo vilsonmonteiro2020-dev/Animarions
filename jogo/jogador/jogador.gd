@@ -84,7 +84,9 @@ func _physics_process(delta: float) -> void:
 		sobrevivencia.gastar_correndo(delta)
 	var queda: float = -velocity.y
 	var estava_no_ar: bool = not is_on_floor()
+	var rumo: Vector3 = velocity
 	move_and_slide()
+	Degrau.subir(self, rumo)
 	if estava_no_ar and is_on_floor() and queda > 4.0:
 		camera.impacto_queda(queda)
 		passos.cair(queda)

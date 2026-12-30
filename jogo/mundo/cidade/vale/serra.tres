@@ -1,0 +1,23 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://mundo/cidade/vale/chao_vale.gdshader" id="s"]
+[ext_resource type="Texture2D" path="res://mundo/cidade/vale/cobertura.png" id="0"]
+[ext_resource type="Texture2D" path="res://mundo/cidade/materiais/grama.png" id="1"]
+[ext_resource type="Texture2D" path="res://mundo/cidade/materiais/grama_normal.png" id="2"]
+[ext_resource type="Texture2D" path="res://mundo/floresta/fotos/folhas_cor.png" id="3"]
+[ext_resource type="Texture2D" path="res://mundo/floresta/fotos/folhas_normal.png" id="4"]
+[ext_resource type="Texture2D" path="res://mundo/floresta/fotos/lama_cor.png" id="5"]
+[ext_resource type="Texture2D" path="res://mundo/floresta/fotos/lama_normal.png" id="6"]
+[ext_resource type="Texture2D" path="res://mundo/materiais/manchas_clima.png" id="7"]
+
+[resource]
+shader = ExtResource("s")
+shader_parameter/cobertura = ExtResource("0")
+shader_parameter/mato_cor = ExtResource("1")
+shader_parameter/mato_normal = ExtResource("2")
+shader_parameter/folhas_cor = ExtResource("3")
+shader_parameter/folhas_normal = ExtResource("4")
+shader_parameter/lama_cor = ExtResource("5")
+shader_parameter/lama_normal = ExtResource("6")
+shader_parameter/manchas = ExtResource("7")
+shader_parameter/longe = 2

@@ -48,7 +48,7 @@ TINTAS = {
     "telha": ("clay_roof_tiles_02", 3.0, 1024, .85, .9, .85), "telha_velha": ("roof_07", 3.0, 1024, 1, 1, .9),
     "calcada": ("concrete_pavement", 2.4, 1024, .68, .8, .9), "pedra": ("pavement_02", 3.0, 1024, .66, .7, .85),
     "grama": ("leafy_grass", 3.5, 1024, .85, 1, .95), "grama_seca": ("withered_grass", 3.5, 1024, .7, .85, .95),
-    "grama_rala": ("sparse_grass", 3.0, 1024, 1.15, .85, .95), "folhas": ("forest_floor", 3.5, 1024, .62, .75, .95),
+    
     "porta_de_aco": ("painted_metal_shutter", 2.0, 512, 1, 1, .5), "chapa": ("rusty_painted_metal", 2.0, 512, 1, 1, .6),
     "tabuas": ("weathered_plank_siding", 2.4, 1024, 1.35, 1, .85), "assoalho": ("wood_floor_worn", 2.2, 1024, .85, .95, .55),
     "linoleo": ("old_linoleum_flooring_01", 1.6, 1024, .85, .9, .45),

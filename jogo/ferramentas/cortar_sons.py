@@ -31,6 +31,18 @@ SONS = {
     "tampa_metal_abre": (-18, [("467205", 0.5, 1.15), ("386698", 0.45, 0.95)]),
     "roupa": (-21, [("cloth1", 0, 0.59), ("cloth3", 0, 0.46)]),
     "pegar_arma": (-17, [("817926", 0.05, 0.9)]),
+    "motor_partida": (-15, [("401558", 0.25, 2.3)]),
+    "motor_falha": (-18, [("520773", 0.15, 2.9)]),
+    "porta_carro_abre": (-19, [("433585", 0.3, 0.75)]),
+    "porta_carro_fecha": (-16, [("173009", 0.3, 0.72)]),
+    "buzina": (-10, [("349922", 2.52, 3.16)]),
+    "batida_carro": (-10, [("592388", 0, 2.1), ("332058", 0, 0.85)]),
+    "freada": (-15, [("76805", 2.85, 4.4)]),
+}
+# Tocam sem parar: o fim é misturado com o começo, para não se ouvir a emenda.
+CONTINUOS = {
+    "motor_carro": (-15, "386792", 0.2, 7.9),
+    "radio_carro": (-19, "110980", 0.2, 9.9),
 }
 # Fechar: a batida fica sempre no mesmo instante, para casar com o movimento na tela.
 # nome: (volume, instante da batida no arquivo pronto, [(gravação, instante da batida nela, fim)])
@@ -69,6 +81,14 @@ def salvar(nome, x, alvo):
     print(f"{nome:26s} {len(x) / T:.2f}s  pico {np.abs(x).max():.2f} (antes {pico:.2f})")
 
 
+def continuo(nome, x, alvo):
+    x = np.clip(x * 10 ** (alvo / 20) / np.sqrt((x ** 2).mean()), -.95, .95)
+    with wave.open(str(SAIDA / f"{nome}.wav"), "wb") as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(T)
+        w.writeframes((x * 32767).astype("<i2").tobytes())
+    print(f"{nome:26s} {len(x) / T:.2f}s  sem emenda")
+
+
 def numerar(nome, lista):
     return [(nome + (str(i + 1) if len(lista) > 1 else ""), c) for i, c in enumerate(lista)]
 
@@ -98,3 +118,7 @@ for nome, (alvo, quem, ini, fim, mistura) in AMBIENTES.items():
     with wave.open(str(SAIDA / f"{nome}.wav"), "wb") as w:
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(T)
         w.writeframes((np.clip(x, -.95, .95) * 32767).astype("<i2").tobytes())
+for nome, (alvo, quem, ini, fim) in CONTINUOS.items():
+    x = ler(quem, ini, fim); n = int(.35 * T); s = np.linspace(0, 1, n)
+    x[:n] = x[:n] * np.sqrt(s) + x[-n:] * np.sqrt(1 - s)
+    continuo(nome, x[:-n], alvo)

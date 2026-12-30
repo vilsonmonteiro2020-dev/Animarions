@@ -448,22 +448,19 @@ msgid "PLACA_RECEPCAO"
 msgstr "Recepção"
 
 msgid "OBJ_BILHETE"
-msgstr "Descubra onde você está. Há papéis no quarto"
+msgstr "Leia o bilhete deixado em cima do catre"
 
 msgid "OBJ_REMEDIOS"
-msgstr "Encontre remédios na enfermaria"
+msgstr "Encontre remédios. O hospital e a farmácia são bons lugares"
 
 msgid "OBJ_COMIDA"
-msgstr "Encontre algo para comer ou beber"
+msgstr "Procure água e comida nas malas do acampamento"
 
 msgid "OBJ_ARMA"
-msgstr "Ache algo que sirva de arma. A cozinha é um bom começo"
+msgstr "Pegue a pistola e a munição, uma de cada lado do catre"
 
 msgid "OBJ_GERADOR"
 msgstr "Ligue a luz do hospital: o gerador fica na garagem, e a chave no necrotério"
-
-msgid "OBJ_ESCAPAR"
-msgstr "Saia pela recepção quando quiser. Dá para voltar ao hospital"
 
 msgid "MORTE_TITULO"
 msgstr "Você morreu"
@@ -1189,10 +1186,10 @@ msgid "BOTAO_MAPA"
 msgstr "Mapa"
 
 msgid "MAPA_TITULO"
-msgstr "Manhattan, Nova York"
+msgstr "Vale de Santa Aurora"
 
 msgid "MAPA_LEGENDA"
-msgstr "Você está em: %s\nEsquina da %s com a %s\n\nDia %d, %s\nTempo: %s\n\nA seta é você. As partes claras são por onde já passou."
+msgstr "%s com %s\nDia %d, %s  •  %s"
 
 msgid "MAPA_SUPRIMENTOS"
 msgstr "Suprimentos"
@@ -1347,27 +1344,6 @@ msgstr "Caixa de suprimentos"
 msgid "RECIPIENTE_RASTRO"
 msgstr "Mochila largada"
 
-msgid "LUGAR_TIMES_SQUARE"
-msgstr "Times Square"
-
-msgid "LUGAR_BRYANT_PARK"
-msgstr "Bryant Park"
-
-msgid "LUGAR_HELLS_KITCHEN"
-msgstr "Hell's Kitchen"
-
-msgid "LUGAR_TEATROS"
-msgstr "Bairro dos teatros"
-
-msgid "LUGAR_ROCKEFELLER"
-msgstr "Rockefeller Center"
-
-msgid "LUGAR_MIDTOWN"
-msgstr "Midtown"
-
-msgid "MAPA_CREDITO"
-msgstr "Ruas e prédios: © colaboradores do OpenStreetMap e Overture Maps (licença ODbL)"
-
 msgid "ACAO_FECHAR_PORTAO"
 msgstr "Baixar portão"
 
@@ -1409,3 +1385,96 @@ msgstr "Campo de visão que reage (corrida e tiro)"
 
 msgid "OPCAO_BORRAO_MOVIMENTO"
 msgstr "Borrão de movimento"
+
+msgid "MAPA_ONDE_ESTOU"
+msgstr "Onde estou"
+
+msgid "MAPA_PERIGO_BAIXO"
+msgstr "Poucos mortos"
+
+msgid "MAPA_PERIGO_MEDIO"
+msgstr "Alguns mortos"
+
+msgid "MAPA_PERIGO_ALTO"
+msgstr "Muitos mortos"
+
+msgid "LUGAR_CENTRO"
+msgstr "Santa Aurora"
+
+msgid "LUGAR_CORUJAS"
+msgstr "Mata das Corujas"
+
+msgid "LUGAR_GAVIAO"
+msgstr "Serra do Gavião"
+
+msgid "LUGAR_CAPAO"
+msgstr "Capão"
+
+msgid "LUGAR_IPES"
+msgstr "Mata dos Ipês"
+
+msgid "LUGAR_BOA_VISTA"
+msgstr "Fazenda Boa Vista"
+
+msgid "LUGAR_SANTA_RITA"
+msgstr "Fazenda Santa Rita"
+
+msgid "LUGAR_TRES_IRMAOS"
+msgstr "Fazenda Três Irmãos"
+
+msgid "LUGAR_CORVO"
+msgstr "Sítio do Corvo"
+
+msgid "LUGAR_RANCHO"
+msgstr "Rancho Velho"
+
+msgid "LUGAR_GRANJA"
+msgstr "Granja São Bento"
+
+msgid "LUGAR_LARANJEIRAS"
+msgstr "Sítio das Laranjeiras"
+
+msgid "LUGAR_CAMPO"
+msgstr "Campo aberto"
+
+msgid "LUGAR_IGREJA"
+msgstr "Capela"
+
+msgid "LUGAR_ACAMPAMENTO"
+msgstr "Acampamento"
+
+msgid "LUGAR_CABANA"
+msgstr "Cabana"
+
+msgid "OBJ_MATA"
+msgstr "Siga a estrada de terra e saia da mata"
+
+msgid "OBJ_FAZENDA"
+msgstr "Chegue a uma fazenda. A Boa Vista é a mais perto"
+
+msgid "OBJ_CIDADE"
+msgstr "Vá até a cidade de Santa Aurora. O mapa mostra o caminho"
+
+msgid "DOC_ACAMPAMENTO"
+msgstr "Bilhete no catre"
+
+msgid "DOC_ACAMPAMENTO_TEXTO"
+msgstr "Você dormia no leito 11 do Hospital Santa Aurora, ligado num aparelho a bateria. Todo mundo dizia que era bobagem ficar ali. Eu tirei você pela garagem e carreguei até aqui, longe da cidade.\n\nA pistola está de um lado do catre, a munição do outro. Só atire se precisar: eles ouvem.\n\nA estrada de terra passa logo adiante. Para o sul fica a Fazenda Boa Vista. A cidade é mais longe, e está cheia deles.\n\nFui procurar comida. Volto antes de escurecer.\n\nNo verso, a mesma letra, tremida: se já escureceu duas vezes, não me espere."
+
+msgid "ITEM_GALAO_VAZIO"
+msgstr "Galão vazio"
+
+msgid "ITEM_GALAO_VAZIO_DESC"
+msgstr "Falta a gasolina. Dá para encher num posto ou no tanque de um carro."
+
+msgid "ITEM_BATERIA_CARRO"
+msgstr "Bateria de carro"
+
+msgid "ITEM_BATERIA_CARRO_DESC"
+msgstr "Pesada e ainda com carga. Sem ela, motor nenhum pega."
+
+msgid "ITEM_PNEU"
+msgstr "Pneu"
+
+msgid "ITEM_PNEU_DESC"
+msgstr "Usado, mas cheio. Serve para trocar um furado."

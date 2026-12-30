@@ -99,33 +99,34 @@ Legenda: `[x]` pronto e testado · `[~]` parcial, com o que falta descrito · `[
 - [ ] Balanceamento de dano, munição e materiais: só conta de papel, falta alguém jogar
 
 ## Fase 5: mundo aberto, blocos, dia/noite e clima (0.5.0, aguarda aprovação)
-- [x] Mapa aberto com todos os locais do plano. Na 0.5.1 a cidade inventada deu lugar a Manhattan (seção abaixo)
+- [x] Mapa aberto com todos os locais do plano. Na 0.6.0 virou o Vale de Santa Aurora (seção abaixo)
 - [x] Carregamento por blocos de 64 m, aos poucos, sem tela de espera; longe os prédios viram uma versão simples
 - [x] Onze tipos de construção com interior, portas, móveis de guardar e itens próprios de cada lugar; o que se abre ou pega continua assim na volta
 - [~] Os andares de cima dos prédios são só fachada; o hospital, visto da cidade, é fachada fechada
 - [~] Os interiores repetem os mesmos modelos, mudando de lugar e de vizinhos
 - [x] Dia e noite com sol, lua e estrelas; limpo, nublado, neblina, chuva e tempestade mudam sozinhos e mudam a visão e a audição dos zumbis
-- [x] Mais de mil zumbis na cidade; só 9, 16 ou 25 têm corpo. Longe, andam pelas ruas em conta simples, vão até barulho alto e formam bandos
+- [x] Mais de seiscentos zumbis no vale; só 9, 16 ou 25 têm corpo. Longe, andam pelas ruas em conta simples, vão até barulho alto e formam bandos
 - [x] Eventos: caixa de paraquedas, bando passando, tiroteio ao longe e alarme de carro
 - [ ] Pedidos de socorro e outros sobreviventes: Fase 7, junto com os humanos
 - [x] Mapa da cidade, nome do lugar na chegada, seis objetivos
 - [x] A saída do hospital leva à cidade com mochila, roupa e ferimentos. Dormir marca o ponto de volta depois de morrer
 - [~] Tudo fica só na memória: fechar o jogo perde a partida (gravar é da Fase 8). Bandos, eventos e corpos também recomeçam depois de morrer
-- [ ] Desempenho em celular não medido. Na Times Square: 183, 291 e 295 desenhos por quadro nas qualidades baixa, média e alta, com 121, 214 e 210 mil triângulos; perto do orçamento, menos que na cidade antiga
+- [ ] Desempenho em celular não medido. Números do mapa novo na seção abaixo
 
-## Manhattan (0.5.1, pedido do usuário, aguarda aprovação)
-O mapa é o pedaço real de Nova York entre a 5ª e a 9ª Avenida e as ruas 40 e 52, com 1,3 por 1 km. Dados abertos do OpenStreetMap e do Overture Maps; o Google Maps não permite copiar.
-- [x] Ruas, avenidas, Broadway na diagonal, faixas, semáforos e placas com os nomes reais
-- [x] Contorno e altura reais dos prédios que o mapa registra, vistos até o horizonte
-- [x] Times Square com a escadaria vermelha e painéis, Bryant Park, Hell's Kitchen com escadas de incêndio
-- [x] 127 lugares abertos: 34 moradias, 24 mercearias, 24 lanchonetes, 18 lojas de roupa, 15 farmácias, 5 supermercados, 4 oficinas, 2 delegacias, escola e posto
-- [x] Táxis, entradas de metrô, pontos de ônibus, bancas de jornal
-- [x] Mapa com ruas, lugares e a esquina onde se está
-- [~] Fachadas no estilo da cidade, feitas pelo jogo: não são cópia das fachadas reais
-- [~] Painéis e lojas têm nomes inventados, por causa das marcas
-- [~] Entradas de metrô são só a escada fechada; a cidade é plana, sem as ladeiras
-- [x] Os outros prédios ganharam térreo na 0.5.2; os andares de cima não têm interior
-- [ ] Fora desse pedaço não há cidade para andar: barreiras fecham as ruas
+## Vale de Santa Aurora (0.6.0, pedido do usuário, aguarda aprovação)
+Substitui Manhattan. Lugar inventado, 1,8 por 1,5 km, gerado por `ferramentas/moldar_vale.py`.
+- [x] Começo num acampamento na mata, com pistola de um lado do catre e munição do outro
+- [x] Cidadezinha no centro com hospital, supermercado, posto, delegacia, oficina, escola, capela, lojas e casas
+- [x] Sete fazendas com casa, celeiro, silo, galpão, galinheiro, moinho, cercas e roças; quatro matas e cabanas
+- [x] 154 construções, todas abertas e com saque; o milharal esconde quem se abaixa
+- [x] Morros, rodovias, estradas de terra, postes, serra no horizonte, 15 mil árvores
+- [x] Mapa em tela cheia no estilo satélite, com terras coloridas, símbolos, zoom de dois dedos
+- [x] Partidas antigas continuam com a mochila, mas recomeçam no acampamento
+- [x] Jogador e zumbis sobem degraus e calçadas sem emperrar
+- [~] Fora das casas, os interiores repetem modelos; o hospital por dentro é o mesmo de antes
+- [~] Não há rio nem lago, e a borda do mapa é uma parede invisível atrás da mata
+- [~] Os bichos das fazendas não existem
+- [ ] Desempenho em celular não medido. Na qualidade alta: 90 a 460 desenhos por quadro e 85 a 390 mil triângulos; a mata fechada é o lugar mais pesado
 
 ## Fase 6: veículos
 - [ ] Cinco veículos com estado por peça

@@ -7,8 +7,6 @@ var _bolsa: Inventario
 func _ready() -> void:
 	await _preparar_hospital()
 	_sem_zumbis()
-	# Sem a cena de abertura: o jogador já começa de pé.
-	_hospital.abertura.pular()
 	_bolsa = _jogador.inventario
 	_testar_receitas()
 	_testar_conserto()

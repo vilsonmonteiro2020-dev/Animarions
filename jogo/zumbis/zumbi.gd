@@ -572,8 +572,10 @@ func _mover(rapidez: float, delta: float) -> void:
 	velocity.x = move_toward(velocity.x, frente.x, arranque * delta)
 	velocity.z = move_toward(velocity.z, frente.z, arranque * delta)
 	velocity.y = -0.5 if is_on_floor() else velocity.y - GRAVIDADE * delta
+	var rumo_do_passo: Vector3 = velocity
 	move_and_slide()
 	if rapidez > 0.0 and is_on_wall():
+		Degrau.subir(self, rumo_do_passo)
 		_esbarrar(delta)
 
 

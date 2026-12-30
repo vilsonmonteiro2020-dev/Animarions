@@ -9,6 +9,14 @@ uniform int quantos_tetos = 0;
 uniform vec4 tetos[8];
 uniform float quanto = 1.0;
 uniform float altura = 0.012;
+// No mundo aberto o chão sobe e desce: um ponto do relevo a cada 4 m.
+uniform bool no_vale = false;
+uniform sampler2D relevo : repeat_disable, filter_linear;
+
+float chao_em(vec2 p) {
+	if (!no_vale) return 0.0;
+	return textureLod(relevo, ((p - vec2(-896.0, -768.0)) / 4.0 + 0.5) / vec2(textureSize(relevo, 0)), 0.0).r;
+}
 varying float vida;
 varying float some;
 
@@ -22,6 +30,7 @@ void vertex() {
 	vec3 camera = CAMERA_POSITION_WORLD;
 	vec3 ponto = vec3(0.0, altura, 0.0);
 	ponto.xz = mod(novo - camera.xz, vec2(raio * 2.0)) - vec2(raio) + camera.xz;
+	ponto.y += chao_em(ponto.xz);
 	bool coberto = ponto.x > marquise.x && ponto.x < marquise.z && ponto.z < marquise.w;
 	for (int i = 0; i < quantos_tetos; i++) {
 		coberto = coberto || (ponto.x > tetos[i].x && ponto.z > tetos[i].y && ponto.x < tetos[i].z && ponto.z < tetos[i].w);

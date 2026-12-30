@@ -1,12 +1,14 @@
 class_name Cidade
 extends Node3D
-## O mundo inteiro do jogo: quarteirões, hospital, tempo, mortos, eventos e mapa. Também salva e devolve a partida.
+## O mundo inteiro do jogo: vale, cidade, hospital, tempo, mortos, eventos e mapa. Também salva e devolve a partida.
 
 const LIMITE: float = 34.0
+## O tempo em que o jogo começa, na lista do Clima.
+const NEBLINA: int = 2
 ## Segundos entre um salvamento sozinho e outro.
 const ENTRE_SALVAMENTOS: float = 20.0
-## Sair do hospital é passar desta distância do portão (m).
-const JA_NA_RUA: float = 3.0
+## Uma partida salva em outro mapa continua com o jogador e a mochila, mas recomeça no acampamento.
+const MAPA: String = "vale"
 
 var perto_do_fim: bool = false
 
@@ -22,6 +24,7 @@ var _estava_dentro: bool = false
 @onready var interface: InterfaceJogo = $InterfaceJogo
 @onready var carregador: Carregador = %Carregador
 @onready var hospital: Hospital = %Hospital
+@onready var acampamento: Acampamento = %Acampamento
 @onready var clima: ClimaCidade = %Clima
 @onready var luzes: LuzesDaRua = %LuzesDaRua
 @onready var horda: HordaCidade = %Horda
@@ -35,12 +38,13 @@ func _ready() -> void:
 		_restaurar(Partida.agora)
 	else:
 		TempoJogo.reiniciar()
-		clima.definir(clima.tempos[-1], true)
-		hospital.acordar(jogador, interface)
+		clima.definir(clima.tempos[NEBLINA], true)
+		acampamento.receber(jogador, self)
+		acampamento.acordar(jogador, interface)
 	jogador.fixar_inicio()
 	carregador.iniciar(jogador)
 	_olhar_pela_porta()
-	horda.povoar(jogador, carregador, hospital.mortos.get_children(), Partida.agora.get("mortos", {}) as Dictionary)
+	horda.povoar(jogador, carregador, hospital.mortos.get_children(), (Partida.agora["mortos"] if _deste_mapa(Partida.agora) else {}) as Dictionary)
 	eventos.iniciar(jogador, horda, carregador)
 	eventos.aconteceu.connect(_ao_acontecer)
 	mapa.jogador = jogador
@@ -49,7 +53,7 @@ func _ready() -> void:
 	interface.acordou.connect(_ao_acordar)
 	interface.menu.pausou.connect(salvar)
 	hospital.gerador.ligou.connect(objetivos.registrar_evento.bind(&"gerador_ligado"))
-	hospital.abertura.terminou.connect(_ao_levantar)
+	acampamento.abertura.terminou.connect(_ao_levantar)
 	jogador.documento_aberto.connect(func(_papel: DadosDocumento) -> void:
 		objetivos.registrar_evento(&"documento_lido"))
 	clima.mudou.connect(func(tempo: DadosTempo) -> void:
@@ -104,47 +108,35 @@ func _process(delta: float) -> void:
 func _physics_process(_delta: float) -> void:
 	var aqui: Vector3 = jogador.global_position
 	mapa.vistos[PlantaCidade.casa_de(aqui)] = true
-	_conferir_saida(aqui)
+	_estava_dentro = hospital.dentro(aqui)
 	var lugar: StringName = &"LUGAR_HOSPITAL" if _estava_dentro else PlantaCidade.nome_do_lugar(aqui)
 	if lugar != _lugar:
 		_lugar = lugar
 		interface.hud.mostrar_lugar(lugar)
 		objetivos.registrar_evento(lugar)
+		var terra: String = PlantaCidade.zona(PlantaCidade.casa_de(aqui))
+		if terra != "corujas":
+			# Quem já saiu da mata não precisa mais procurar o bilhete.
+			objetivos.registrar_evento(&"documento_lido")
+			objetivos.registrar_evento(&"saiu_da_mata")
+		if terra in PlantaCidade.FAZENDAS:
+			objetivos.registrar_evento(&"chegou_na_fazenda")
 	# Quem cair para fora do chão volta para a superfície.
-	if aqui.y < -3.0:
-		jogador.global_position.y = 0.5
-	_tirar_do_vao(aqui)
+	var chao: float = PlantaCidade.altura(aqui)
+	if aqui.y < chao - 3.0:
+		jogador.global_position.y = chao + 0.5
+		jogador.velocity = Vector3.ZERO
+		jogador.reset_physics_interpolation()
 	var beirada: bool = PlantaCidade.ate_a_borda(aqui) < LIMITE
 	if beirada and not perto_do_fim:
 		interface.hud.mostrar_aviso(&"AVISO_FIM_DO_MAPA")
 	perto_do_fim = beirada
 
 
-## Quem foi parar dentro da parede de um prédio, até numa partida salva antiga, volta para a calçada.
-func _tirar_do_vao(aqui: Vector3) -> void:
-	if not PlantaCidade.no_oco(aqui) or hospital.dentro(aqui) or carregador.coberto(aqui):
-		return
-	jogador.global_position = PlantaCidade.chao_mais_perto(aqui)
-	jogador.velocity = Vector3.ZERO
-	jogador.reset_physics_interpolation()
-
-
-## Entra-se e sai-se à vontade. Na primeira saída, o lugar vira ponto de volta para quem morrer antes de dormir.
-func _conferir_saida(aqui: Vector3) -> void:
-	if hospital.dentro(aqui):
-		_estava_dentro = true
-	elif _estava_dentro and hospital.portao.to_local(aqui).z > JA_NA_RUA:
-		_estava_dentro = false
-		# Quem já está na rua não precisa mais descobrir onde acordou.
-		objetivos.registrar_evento(&"documento_lido")
-		objetivos.registrar_evento(&"saiu_do_hospital")
-		if Partida.cama.is_empty():
-			Partida.guardar_na_cama(_retrato())
-
-
 func _ao_levantar() -> void:
 	interface.hud.mostrar_objetivo()
-	salvar()
+	# Até a primeira noite de sono, quem morre volta para cá.
+	Partida.guardar_na_cama(_retrato())
 
 
 func _ao_acordar() -> void:
@@ -161,7 +153,7 @@ func _notification(what: int) -> void:
 
 
 func pode_salvar() -> bool:
-	return not jogador.sobrevivencia.morto() and not hospital.abertura.acontecendo()
+	return not jogador.sobrevivencia.morto() and not acampamento.abertura.acontecendo()
 
 
 func salvar() -> void:
@@ -177,6 +169,7 @@ func _retrato() -> Dictionary:
 		if no is ItemNoChao and not no.is_queued_for_deletion():
 			soltos.append([(no as ItemNoChao).pilha.em_dados(), (no as ItemNoChao).position, (no as ItemNoChao).rotation.y])
 	return {
+		"mapa": MAPA,
 		"minutos": TempoJogo.minutos,
 		"jogador": Partida.retrato_do_jogador(jogador),
 		"hospital": hospital.retrato(),
@@ -189,12 +182,19 @@ func _retrato() -> Dictionary:
 	}
 
 
+static func _deste_mapa(antes: Dictionary) -> bool:
+	return antes.get("mapa", "") == MAPA
+
+
 func _restaurar(antes: Dictionary) -> void:
 	TempoJogo.minutos = antes["minutos"]
 	Partida.devolver_ao_jogador(jogador, antes["jogador"] as Dictionary)
 	hospital.restaurar(antes["hospital"] as Dictionary)
-	carregador.restaurar(antes["mundo"] as Dictionary)
 	clima.restaurar(antes["clima"] as Dictionary)
+	if not _deste_mapa(antes):
+		acampamento.receber(jogador, self)
+		return
+	carregador.restaurar(antes["mundo"] as Dictionary)
 	for solto: Array in antes["soltos"]:
 		var pilha: PilhaItem = PilhaItem.de_dados(solto[0] as Dictionary)
 		if pilha != null:

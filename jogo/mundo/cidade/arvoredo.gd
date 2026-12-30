@@ -1,20 +1,27 @@
 class_name Arvoredo
 extends RefCounted
-## Árvores e moitas da cidade: poucas malhas, desenhadas em grupo por quarteirão.
+## Árvores, moitas, pedras e lavouras do vale: poucas malhas, desenhadas em grupos de 16 m.
 
 const TIPOS: int = 3
+const GRUPO: float = 16.0
 const MOITA: PackedScene = preload("res://mundo/floresta/modelos/arbusto.glb")
 const CASCA: Material = preload("res://mundo/cidade/materiais/casca.tres")
 const COPA: Texture2D = preload("res://mundo/floresta/fotos/ramo.png")
+const MODELO_PEDRA: PackedScene = preload("res://mundo/floresta/modelos/pedra.glb")
+const PEDRA: Material = preload("res://mundo/cidade/vale/pedra_da_mata.tres")
+## Raio de uma pedra de tamanho 1.
+const RAIO_PEDRA: float = 0.62
+## Largura e altura de uma touceira: o cartão da foto.
+const TOUCEIRA: Dictionary[String, Vector2] = {"milho": Vector2(2.1, 2.4), "trigo": Vector2(2.1, 0.98)}
 const FOLHA_MOITA: Texture2D = preload("res://mundo/floresta/fotos/arbusto.png")
 
 var troncos: Array[Mesh] = []
 var copas: Array[Mesh] = []
 ## Para a meia distância: a mesma forma com um quarto dos triângulos.
 var copas_simples: Array[Mesh] = []
-## Versão de longe: a mesma copa com poucos ramos, maiores.
-var de_longe: ArrayMesh
 var moita: Mesh
+var pedra: Mesh
+var lavouras: Dictionary[String, Mesh] = {}
 var copa: ShaderMaterial
 var folha_moita: ShaderMaterial
 
@@ -23,7 +30,7 @@ func _init() -> void:
 	var mata: Mata = Mata.new()
 	copa = mata.folha(COPA, Color(1.0, 0.98, 0.9), 0.05)
 	folha_moita = mata.folha(FOLHA_MOITA, Color(0.62, 0.68, 0.46), 0.05)
-	# Sob o sol forte da cidade, menos brilho nas folhas.
+	# Sob o sol forte, menos brilho nas folhas.
 	copa.set_shader_parameter(&"brilho", 0.08)
 	copa.set_shader_parameter(&"vivo", 0.72)
 	copa.set_shader_parameter(&"vira", false)
@@ -35,25 +42,75 @@ func _init() -> void:
 		troncos.append(arvore.tronco())
 		copas.append(arvore.copa())
 		copas_simples.append(arvore.copa(true))
-	de_longe = ArvoreFolhosa.new(47).de_longe(CASCA, copa)
-	var cena: Node = MOITA.instantiate()
-	moita = (cena.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh
-	cena.free()
+	moita = _malha_de(MOITA)
+	pedra = _malha_de(MODELO_PEDRA)
+	for tipo: String in TOUCEIRA:
+		lavouras[tipo] = _touceira(tipo)
 	mata.free()
 
 
-## lugares: x, tamanho e z de cada planta.
-static func grupo(malha: Mesh, material: Material, lugares: PackedVector3Array, de: int, passo: int) -> MultiMeshInstance3D:
-	var quantos: int = ceili(maxf(lugares.size() - de, 0.0) / passo)
+func _malha_de(modelo: PackedScene) -> Mesh:
+	var cena: Node = modelo.instantiate()
+	var malha: Mesh = (cena.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh
+	cena.free()
+	return malha
+
+
+## Dois cartões em cruz, um deles torto, para as fileiras não parecerem muros.
+func _touceira(tipo: String) -> Mesh:
+	var medida: Vector2 = TOUCEIRA[tipo]
+	var lapis: SurfaceTool = SurfaceTool.new()
+	lapis.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for giro: float in [0.12, 1.2]:
+		var lado: Vector3 = Vector3(cos(giro), 0.0, sin(giro)) * medida.x * 0.5
+		var cantos: Array[Vector3] = [-lado, lado, lado + Vector3.UP * medida.y, -lado + Vector3.UP * medida.y]
+		var uvs: Array[Vector2] = [Vector2(0, 1), Vector2(1, 1), Vector2(1, 0), Vector2(0, 0)]
+		for qual: int in [0, 1, 2, 0, 2, 3]:
+			# r balança, g é quanto de céu chega: no pé da roça, pouco.
+			lapis.set_color(Color(1.0 - uvs[qual].y, lerpf(1.0, 0.42, uvs[qual].y), 0.4 + giro * 0.3))
+			lapis.set_uv(uvs[qual])
+			lapis.set_normal(Vector3.UP)
+			lapis.add_vertex(cantos[qual] + Vector3.DOWN * 0.05)
+	var malha: ArrayMesh = lapis.commit()
+	malha.surface_set_material(0, load("res://mundo/cidade/vale/%s.tres" % tipo) as Material)
+	return malha
+
+
+## Cada grupo usa uma árvore só. vale/ao_longe.gdshader faz a mesma conta.
+static func tipo_de(grupo: Vector2i) -> int:
+	return posmod(grupo.x + grupo.y * 2, TIPOS)
+
+
+## Divide plantas (x, tamanho e z, a partir do canto) em grupos, já com a altura do chão e contadas do meio de cada um.
+static func agrupar(lugares: PackedVector3Array, canto: Vector3) -> Dictionary[Vector2i, Array]:
+	var grupos: Dictionary[Vector2i, Array] = {}
+	for lugar: Vector3 in lugares:
+		var no_mundo: Vector3 = canto + Vector3(lugar.x, 0.0, lugar.z)
+		var grupo: Vector2i = Vector2i(floori(no_mundo.x / GRUPO), floori(no_mundo.z / GRUPO))
+		var base: Basis = Basis(Vector3.UP, fposmod(no_mundo.x * 7.3 + no_mundo.z * 3.1, TAU)).scaled(Vector3.ONE * lugar.y)
+		no_mundo.y = PlantaCidade.altura(no_mundo)
+		(grupos.get_or_add(grupo, []) as Array).append(Transform3D(base, no_mundo - _meio(grupo)))
+	return grupos
+
+
+static func _meio(grupo: Vector2i) -> Vector3:
+	return Vector3((grupo.x + 0.5) * GRUPO, 0.0, (grupo.y + 0.5) * GRUPO)
+
+
+static func plantar(malha: Mesh, material: Material, grupo: Vector2i, lugares: Array, canto: Vector3) -> MultiMeshInstance3D:
 	var conjunto: MultiMesh = MultiMesh.new()
 	conjunto.transform_format = MultiMesh.TRANSFORM_3D
 	conjunto.mesh = malha
-	conjunto.instance_count = quantos
-	for indice: int in quantos:
-		var lugar: Vector3 = lugares[de + indice * passo]
-		var base: Basis = Basis(Vector3.UP, fposmod(lugar.x * 7.3 + lugar.z * 3.1, TAU)).scaled(Vector3.ONE * lugar.y)
-		conjunto.set_instance_transform(indice, Transform3D(base, Vector3(lugar.x, PlantaCidade.DEGRAU, lugar.z)))
+	conjunto.instance_count = lugares.size()
+	var alto: float = 0.0
+	for vez: int in lugares.size():
+		conjunto.set_instance_transform(vez, lugares[vez])
+		alto += (lugares[vez] as Transform3D).origin.y / lugares.size()
 	var no: MultiMeshInstance3D = MultiMeshInstance3D.new()
 	no.multimesh = conjunto
 	no.material_override = material
+	no.position = _meio(grupo) - canto
+	no.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# A distância de sumir conta do meio da caixa: a mesma para tronco e copa.
+	no.custom_aabb = AABB(Vector3(-13.0, alto - 9.0, -13.0), Vector3(26.0, 24.0, 26.0))
 	return no

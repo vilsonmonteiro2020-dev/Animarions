@@ -1,5 +1,5 @@
 extends SceneTree
-## Molda os objetos das ruas de Nova York e grava em mundo/cidade/modelos/rua.res.
+## Molda os objetos de rua, de estrada e de roça e grava em mundo/cidade/modelos/rua.res.
 ##
 ##   godot --headless -s ferramentas/assar_rua.gd
 ## A frente de cada um (+Z) olha para o asfalto.
@@ -14,7 +14,9 @@ var _lapis: SurfaceTool
 func _initialize() -> void:
 	var moldes: Dictionary[String, Callable] = {
 		"poste_rua": _poste_rua, "semaforo": _semaforo, "banco": _banco, "correio": _correio, "cesto": _cesto,
-		"ponto_onibus": _ponto_onibus, "sacos_lixo": _sacos_lixo, "jornais": _jornais, "metro": _metro, "luminoso_taxi": _luminoso_taxi,
+		"ponto_onibus": _ponto_onibus, "sacos_lixo": _sacos_lixo, "luminoso_taxi": _luminoso_taxi,
+		"poste_madeira": _poste_madeira, "placa_rua": _placa_rua, "cerca": _cerca, "feno": _feno, "trator": _trator, "toras": _toras,
+		"espantalho": _espantalho, "cocho": _cocho, "caixa_correio": _caixa_correio,
 	}
 	var estante: MeshLibrary = MeshLibrary.new()
 	var material: Material = load("res://mundo/cidade/materiais/ao_longe.tres")
@@ -172,31 +174,6 @@ func _sacos_lixo() -> void:
 		_tubo(onde + Vector3.UP * tam * 1.35, onde + Vector3(0.03, tam * 1.35 + 0.13, 0.0), 0.03, 0.07, Color(claro, claro, claro), 5)
 
 
-## Caixas de jornal grátis, lado a lado.
-func _jornais() -> void:
-	for vez: int in 3:
-		var cor: Color = [Color(0.4, 0.05, 0.04), Color(0.05, 0.12, 0.3), Color(0.5, 0.34, 0.04)][vez]
-		var x: float = (vez - 1) * 0.5
-		_caixa(Vector3(x, 0.0, 0.0), Vector3(0.09, 0.45, 0.09), FERRO)
-		_caixa(Vector3(x, 0.4, 0.0), Vector3(0.44, 0.72, 0.4), cor, 0.02)
-		_caixa(Vector3(x, 0.72, 0.2), Vector3(0.34, 0.32, 0.015), Color(0.05, 0.06, 0.07))
-
-
-## Entrada de metrô: grade verde, globos e a escada tampada com tábuas.
-func _metro() -> void:
-	var l: float = 1.15
-	var f: float = 2.5
-	_caixa(Vector3(0.0, 0.0, 0.0), Vector3(l * 2.0, 0.05, f * 2.0), Color(0.012, 0.012, 0.012))
-	for lado: float in [-1.0, 1.0]:
-		_grade(Vector3(lado * l, 0.0, -f), Vector3(lado * l, 0.0, f))
-		_tubo(Vector3(lado * l, 0.0, f), Vector3(lado * l, 2.5, f), 0.06, 0.05, VERDE)
-		_bola(Vector3(lado * l, 2.72, f), Vector3.ONE * 0.24, Color(0.1, 0.36, 0.2) if lado < 0.0 else Color(0.5, 0.5, 0.46), 10)
-	_grade(Vector3(-l, 0.0, -f), Vector3(l, 0.0, -f))
-	for tabua: int in 13:
-		_caixa(Vector3(0.05 * (tabua % 3 - 1), 0.07, -f + 0.25 + tabua * 0.39), Vector3(l * 2.0 - 0.12, 0.04, 0.3), Color(0.26, 0.19, 0.12) * (0.8 + 0.12 * (tabua % 4)))
-	_caixa(Vector3(0.0, 2.05, f), Vector3(l * 2.0, 0.36, 0.05), Color(0.03, 0.03, 0.03))
-
-
 func _grade(a: Vector3, b: Vector3) -> void:
 	for y: float in [0.1, 0.55, 1.08]:
 		_tubo(a + Vector3.UP * y, b + Vector3.UP * y, 0.025, 0.025, VERDE, 5)
@@ -209,3 +186,134 @@ func _grade(a: Vector3, b: Vector3) -> void:
 func _luminoso_taxi() -> void:
 	_caixa(Vector3.ZERO, Vector3(0.62, 0.17, 0.2), Color(0.75, 0.72, 0.62), 0.03)
 	_caixa(Vector3(0.0, 0.04, 0.0), Vector3(0.36, 0.09, 0.21), Color(0.05, 0.05, 0.05))
+
+
+# ---------------------------------------------------------------- estrada e roça
+
+const PAU: Color = Color(0.36, 0.28, 0.2)
+const PALHA: Color = Color(0.66, 0.52, 0.25)
+
+
+## Poste de luz de madeira, com a cruzeta ao longo de x. Os fios são desenhados na quadra.
+func _poste_madeira() -> void:
+	_tubo(Vector3.ZERO, Vector3(0.0, 8.4, 0.0), 0.15, 0.1, PAU)
+	_caixa(Vector3(0.0, 7.6, 0.0), Vector3(1.9, 0.13, 0.11), PAU * 0.9)
+	for x: float in [-0.85, 0.0, 0.85]:
+		_tubo(Vector3(x, 7.73, 0.0), Vector3(x, 7.9, 0.0), 0.045, 0.035, Color(0.32, 0.36, 0.33), 6, true)
+
+
+func _placa_rua() -> void:
+	_tubo(Vector3.ZERO, Vector3(0.0, 3.66, 0.0), 0.04, 0.04, Color(0.28, 0.29, 0.28), 6, true)
+	_caixa(Vector3(0.52, 3.1, 0.0), Vector3(1.0, 0.24, 0.03), Color(0.02, 0.08, 0.2))
+	_caixa(Vector3(0.0, 3.42, 0.52), Vector3(0.03, 0.24, 1.0), Color(0.02, 0.08, 0.2))
+
+
+## Um vão de cerca de 3 m ao longo de x: um mourão e três réguas, meio tortas.
+func _cerca() -> void:
+	_caixa(Vector3(-1.44, 0.0, 0.0), Vector3(0.13, 1.25, 0.13), PAU, 0.015)
+	_caixa(Vector3(0.0, 0.32, 0.05), Vector3(3.0, 0.13, 0.035), PAU * 1.25)
+	_caixa(Vector3(0.0, 0.67, 0.045), Vector3(3.0, 0.13, 0.035), PAU * 1.1)
+	_caixa(Vector3(0.0, 1.02, 0.05), Vector3(3.0, 0.13, 0.035), PAU * 1.3)
+
+
+## Rolo de feno deitado.
+func _feno() -> void:
+	for anel: int in 3:
+		var raio: float = 0.78 - anel * 0.24
+		for lado: float in [-1.0, 1.0]:
+			_tubo(Vector3(lado * (0.6 + anel * 0.012), 0.78, 0.0), Vector3(lado * (0.612 + anel * 0.012), 0.78, 0.0), raio, raio - 0.24 if anel < 2 else 0.01, PALHA * (0.75 + 0.18 * (anel % 2)), 16)
+	_tubo(Vector3(-0.6, 0.78, 0.0), Vector3(0.6, 0.78, 0.0), 0.78, 0.78, PALHA, 16)
+	for x: float in [-0.35, 0.0, 0.35]:
+		_tubo(Vector3(x - 0.012, 0.78, 0.0), Vector3(x + 0.012, 0.78, 0.0), 0.786, 0.786, PALHA * 0.55, 16)
+
+
+func _roda(x: float, z: float, raio: float, largo: float, aro: Color) -> void:
+	var lado: float = signf(x)
+	var a: Vector3 = Vector3(x - largo * 0.5, raio, z)
+	var b: Vector3 = Vector3(x + largo * 0.5, raio, z)
+	_tubo(a, b, raio, raio, Color(0.035, 0.034, 0.033), 18)
+	for gomo: int in 18:
+		var giro: float = gomo * TAU / 18.0
+		var fora: Vector3 = Vector3(0.0, cos(giro), sin(giro)) * (raio + 0.012)
+		_tubo(Vector3(x, raio, z) + fora + Vector3.LEFT * largo * 0.46, Vector3(x, raio, z) + fora + Vector3.RIGHT * largo * 0.46 + Vector3(0.0, -sin(giro), cos(giro)) * 0.12, 0.028, 0.028, Color(0.03, 0.03, 0.03), 4)
+	for ponta: float in [-1.0, 1.0]:
+		var c: Vector3 = Vector3(x + ponta * largo * 0.5, raio, z)
+		_tubo(c, c + Vector3.RIGHT * ponta * 0.015, raio, raio * 0.62, Color(0.045, 0.043, 0.04), 18)
+	var face: Vector3 = Vector3(x + lado * largo * 0.42, raio, z)
+	_tubo(face, face + Vector3.RIGHT * lado * 0.05, raio * 0.68, raio * 0.2, aro, 14)
+	_tubo(face + Vector3.RIGHT * lado * 0.05, face + Vector3.RIGHT * lado * 0.12, raio * 0.2, raio * 0.12, aro * 0.6, 8, true)
+
+
+## Trator velho, com a frente em +Z.
+func _trator() -> void:
+	var tinta: Color = Color(0.6, 0.1, 0.06)
+	var ferro: Color = Color(0.07, 0.07, 0.07)
+	for lado: float in [-1.0, 1.0]:
+		_roda(lado * 0.82, -0.75, 0.76, 0.4, Color(0.5, 0.42, 0.2))
+		_roda(lado * 0.68, 1.35, 0.42, 0.24, Color(0.5, 0.42, 0.2))
+		# Para-lama
+		for passo: int in 13:
+			var giro: float = -0.9 + passo * 0.14
+			var onde: Vector3 = Vector3(lado * 0.8, 0.76 + cos(giro) * 0.86, -0.75 - sin(giro) * 0.86)
+			_tubo(onde - Vector3.RIGHT * 0.22, onde + Vector3.RIGHT * 0.22, 0.075, 0.075, tinta, 6)
+	_caixa(Vector3(0.0, 0.62, 1.0), Vector3(0.5, 0.3, 1.7), ferro, 0.03)
+	_caixa(Vector3(0.0, 0.88, 1.0), Vector3(0.62, 0.55, 1.6), tinta, 0.09)
+	_caixa(Vector3(0.0, 0.9, 1.81), Vector3(0.5, 0.45, 0.04), ferro)
+	for grade: int in 6:
+		_caixa(Vector3(0.0, 0.93 + grade * 0.07, 1.84), Vector3(0.46, 0.02, 0.02), Color(0.4, 0.4, 0.38))
+	_caixa(Vector3(0.0, 0.55, -0.5), Vector3(0.6, 0.5, 1.4), ferro, 0.04)
+	_caixa(Vector3(0.0, 0.42, 1.35), Vector3(1.3, 0.1, 0.12), ferro)
+	_caixa(Vector3(0.0, 1.05, 0.12), Vector3(0.5, 0.42, 0.16), tinta * 0.8, 0.04)
+	_tubo(Vector3(0.0, 1.35, 0.05), Vector3(0.0, 1.58, -0.22), 0.025, 0.025, ferro, 6)
+	for gomo: int in 12:
+		var a: float = gomo * TAU / 12.0
+		var b: float = (gomo + 1) * TAU / 12.0
+		var x: Vector3 = Vector3.RIGHT * 0.2
+		var y: Vector3 = Vector3(0.0, 0.13, 0.15)
+		_tubo(Vector3(0.0, 1.58, -0.22) + x * cos(a) + y * sin(a), Vector3(0.0, 1.58, -0.22) + x * cos(b) + y * sin(b), 0.018, 0.018, ferro, 5)
+	_caixa(Vector3(0.0, 1.05, -0.75), Vector3(0.46, 0.1, 0.42), ferro, 0.04)
+	_caixa(Vector3(0.0, 1.12, -0.97), Vector3(0.46, 0.36, 0.08), ferro, 0.03)
+	_tubo(Vector3(0.22, 1.4, 1.2), Vector3(0.22, 2.1, 1.2), 0.035, 0.04, Color(0.2, 0.1, 0.06), 8)
+	for lado: float in [-1.0, 1.0]:
+		_tubo(Vector3(lado * 0.36, 1.25, 1.7), Vector3(lado * 0.36, 1.25, 1.8), 0.09, 0.1, Color(0.6, 0.6, 0.55), 10, true)
+
+
+func _toras() -> void:
+	var qual: int = 0
+	for fila: int in 3:
+		for vez: int in 4 - fila:
+			var x: float = (vez - (3 - fila) * 0.5) * 0.52
+			var y: float = 0.26 + fila * 0.45
+			var torto: float = sin(qual * 2.3) * 0.12
+			_tubo(Vector3(x, y, -2.1 + torto), Vector3(x, y, 2.1 + torto), 0.255, 0.24, Color(0.24, 0.18, 0.13) * (0.85 + 0.3 * absf(sin(qual))), 9)
+			for ponta: float in [-1.0, 1.0]:
+				var c: Vector3 = Vector3(x, y, 2.1 * ponta + torto)
+				_tubo(c, c + Vector3.BACK * ponta * 0.01, 0.25, 0.01, Color(0.42, 0.3, 0.18), 9)
+			qual += 1
+
+
+func _espantalho() -> void:
+	_tubo(Vector3.ZERO, Vector3(0.0, 1.9, 0.0), 0.04, 0.035, PAU, 6)
+	_tubo(Vector3(-0.75, 1.42, 0.0), Vector3(0.75, 1.46, 0.0), 0.035, 0.03, PAU, 6)
+	_caixa(Vector3(0.0, 0.92, 0.0), Vector3(0.42, 0.56, 0.24), Color(0.2, 0.07, 0.06), 0.08)
+	for lado: float in [-1.0, 1.0]:
+		_tubo(Vector3(lado * 0.18, 1.4, 0.0), Vector3(lado * 0.64, 1.42, 0.0), 0.11, 0.09, Color(0.2, 0.07, 0.06), 8)
+		_tubo(Vector3(lado * 0.62, 1.42, 0.0), Vector3(lado * 0.8, 1.36, 0.0), 0.05, 0.11, PALHA, 6)
+		_tubo(Vector3(lado * 0.1, 0.95, 0.0), Vector3(lado * 0.13, 0.42, 0.0), 0.11, 0.1, Color(0.09, 0.1, 0.14), 8)
+	_bola(Vector3(0.0, 1.7, 0.0), Vector3(0.16, 0.19, 0.16), Color(0.46, 0.38, 0.25), 10)
+	_tubo(Vector3(0.0, 1.8, 0.0), Vector3(0.0, 1.82, 0.0), 0.3, 0.29, PALHA * 0.8, 12, true)
+	_tubo(Vector3(0.0, 1.82, 0.0), Vector3(0.02, 2.05, 0.0), 0.15, 0.08, PALHA * 0.7, 10, true)
+
+
+func _cocho() -> void:
+	var tabua: Color = PAU * 1.3
+	_caixa(Vector3(0.0, 0.22, 0.0), Vector3(2.0, 0.06, 0.5), tabua)
+	for lado: float in [-1.0, 1.0]:
+		_caixa(Vector3(0.0, 0.22, lado * 0.25), Vector3(2.0, 0.36, 0.05), tabua)
+		_caixa(Vector3(lado * 1.0, 0.0, 0.0), Vector3(0.08, 0.62, 0.56), tabua * 0.8)
+	_caixa(Vector3(0.0, 0.42, 0.0), Vector3(1.9, 0.02, 0.44), Color(0.03, 0.04, 0.035))
+
+
+func _caixa_correio() -> void:
+	_caixa(Vector3.ZERO, Vector3(0.09, 1.05, 0.09), PAU)
+	_caixa(Vector3(0.0, 1.05, 0.06), Vector3(0.2, 0.22, 0.46), Color(0.3, 0.32, 0.33), 0.06)

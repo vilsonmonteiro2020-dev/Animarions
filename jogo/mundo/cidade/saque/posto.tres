@@ -8,6 +8,8 @@
 [ext_resource type="Resource" path="res://itens/dados/lanterna.tres" id="lanterna"]
 [ext_resource type="Resource" path="res://itens/dados/pecas.tres" id="pecas"]
 [ext_resource type="Resource" path="res://itens/dados/cafe.tres" id="cafe"]
+[ext_resource type="Resource" path="res://itens/dados/galao_gasolina.tres" id="galao_gasolina"]
+[ext_resource type="Resource" path="res://itens/dados/galao_vazio.tres" id="galao_vazio"]
 
 [resource]
 script = ExtResource("t")
@@ -15,6 +17,8 @@ vazio = 0.2
 minimo = 1
 maximo = 2
 itens = Dictionary[ExtResource("i"), Vector3]({
+ExtResource("galao_gasolina"): Vector3(3, 1, 1),
+ExtResource("galao_vazio"): Vector3(2, 1, 1),
 ExtResource("barra_cereal"): Vector3(4, 1, 2),
 ExtResource("agua_limpa"): Vector3(3, 1, 2),
 ExtResource("fita"): Vector3(2, 1, 1),

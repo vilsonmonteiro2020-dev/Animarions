@@ -28,12 +28,12 @@ Um sistema por pasta. Cada pasta guarda cenas, scripts e dados (`.tres`) daquele
 - `traje/`: `Traje` veste as peças no corpo e nas mãos de perto; `traje/modelos/` é **gerado** por `ferramentas/gerar_traje.py`. Luva esconde a pele da mão; peça nova precisa cobrir o que some
 - `jogador/pulso_macio.gd`: osso extra que evita o pulso fino quando a mão dobra; vem de `ferramentas/pulso_macio.py`
 - `interacao/`: tudo que o botão "interagir" aciona; herda de `Interagivel`
-- `historia/`: documentos e objetivos
+- `historia/`: documentos, objetivos e a cena de acordar (`Abertura`)
 - `sons/`: efeitos em `.wav`
 - `interface/`: controles de toque, HUD, menus, telas (`TelaModal`) e efeitos de visão
 - `mundo/`: peças de construção (`Bloco`, `Escada`) e cenários
 - `mundo/floresta/`: estrada na floresta com zumbis e jipe, à parte da história; abre pelo menu de pausa
-- `mundo/cidade/`: o mapa aberto, Manhattan real. `PlantaCidade` (consulta o mapa: quadras, ruas, endereço, lugares), `BlocoCidade` (monta uma quadra de 64 m), `VistaCidade` (prédios até o horizonte), `Carregador` (o que está montado, portas, móveis, itens e memória), `HordaCidade`, `EventosCidade`, `ClimaCidade` (hora e tempo). São **gerados**: `quadras/`, `vistas/`, `caminhos/`, `predios/`, `modelos/`, `manhattan.res` e as fotos de `materiais/`
+- `mundo/cidade/`: o mapa aberto, o Vale de Santa Aurora (inventado). `PlantaCidade` (consulta o mapa: quadras, **`altura()` do chão**, estradas, terras, lugares), `BlocoCidade` (monta uma quadra de 64 m), `Arvoredo` (plantas em grupos de 16 m), `VistaCidade` (o vale inteiro ao longe e o capim), `Acampamento` (onde se começa), `Carregador` (o que está montado, portas, móveis, itens e memória), `HordaCidade`, `EventosCidade`, `ClimaCidade` (hora e tempo). São **gerados**: `quadras/`, `vistas/`, `caminhos/`, `predios/`, `modelos/`, `vale.res`, `vale/*.png`, `vale/alturas.res` e as fotos de `materiais/`
 - `mundo/cidade/saque/`: tabelas do que se acha em cada tipo de móvel; `tempos/`: um `.tres` por tempo
 - `nucleo/partida.gd`: autoload `Partida`, o que passa de um cenário ao outro e o ponto de volta
 - `veiculos/`: `Veiculo` (parado, com luzes e alarme). `veiculos/modelos/` é **gerado** por `ferramentas/gerar_veiculos.py`
@@ -76,10 +76,11 @@ Um sistema por pasta. Cada pasta guarda cenas, scripts e dados (`.tres`) daquele
 - Efeito de tela perto da câmera (chuva, borrifo, bruma) fica na camada 2, fora do reflexo das poças.
 
 ## Receitas
-- **Mapa da cidade:** `preparar_manhattan.py` (dados abertos → `ferramentas/dados/manhattan.json.gz`; raro) → `moldar_manhattan.py PASTA` (ruas, fachadas, onde fica cada coisa; precisa de numpy, shapely, mapbox_earcut e pillow) → `godot --headless -s ferramentas/assar_manhattan.gd -- PASTA` → `godot --headless -s ferramentas/assar_cidade.gd -- PASTA` (caminhos dos zumbis). PASTA fica fora do projeto.
-- **Interior novo ou mudado:** mude `ferramentas/assar_predios.gd`, rode `godot --headless -s ferramentas/assar_predios.gd -- nome` e refaça os caminhos. Objetos de rua: `assar_rua.gd`; painéis e letreiros: `gerar_anuncios.py`.
-- **Marcas reais não entram** no mapa: só nomes de ruas, praças e prédios públicos. O crédito do OpenStreetMap na tela do mapa é obrigatório.
-- **Térreos novos (barbearia, bar, hotel...):** `ferramentas/assar_terreos.gd`, igual ao `assar_predios.gd`. Quem escolhe o térreo de cada prédio é `TERREOS` em `moldar_manhattan.py`.
+- **Mapa do vale:** `moldar_vale.py PASTA` (relevo, estradas, fazendas, cidade e o mapa da tela; precisa de numpy, scipy, shapely, mapbox_earcut e pillow) → `godot --headless -s ferramentas/assar_vale.gd -- PASTA 0/1` → `godot --headless -s ferramentas/assar_cidade.gd -- PASTA` (caminhos dos zumbis; aceita `x,z` de algumas quadras). PASTA fica fora do projeto. O chão não é plano: some `PlantaCidade.altura()` a qualquer y.
+- **Árvore, milho e capim:** o cartão de longe (`vale/ao_longe.gdshader`) e o grupo de 16 m do `BlocoCidade` trocam na mesma distância; mudou um, mude o outro.
+- **Interior novo ou mudado:** mude `ferramentas/assar_predios.gd`, rode `godot --headless -s ferramentas/assar_predios.gd -- nome` e refaça os caminhos. Objetos de rua: `assar_rua.gd`.
+- **Marcas reais não entram** no mapa, nem nomes de lugares reais.
+- **Térreos novos (barbearia, bar, hotel...):** `ferramentas/assar_terreos.gd`, igual ao `assar_predios.gd`. Celeiros, silos e o acampamento: `assar_fazendas.gd`. Quem escolhe onde cada um fica é `moldar_vale.py`.
 - **Efeito que se liga e desliga:** chave em `PADROES` (`nucleo/configuracoes.gd`), em `CHAVES` (`painel_opcoes.gd`), texto `OPCAO_*` e uma conferência em `testes/teste_efeitos.gd`. Tremor e campo de visão só em impacto ou corrida (`camera.abalar`), nunca ao andar, e nunca mexem na mira.
 - **Som no espaço:** som curto em `AudioStreamPlayer3D` chama `Sons.situar(voz, volume)` antes de tocar (`Sons.tocar_em` já faz). Sons contínuos (fogo, gerador, motor) ainda não são abafados por parede.
 - **Textura ou móvel da cidade:** `ferramentas/preparar_cidade.py`, com os originais da Poly Haven; rugosidade e sombra miúda: `preparar_rugosidade.py`.

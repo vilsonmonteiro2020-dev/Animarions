@@ -33,10 +33,24 @@ func _preparar(cenario: PackedScene) -> void:
 	await _fisica(30)
 
 
+const AO_LADO_DA_CAMA: Vector3 = Vector3(2.9, 0.02, -4.4)
+
+
 func _preparar_hospital() -> void:
 	await _preparar(load("res://mundo/cidade/cidade.tscn") as PackedScene)
+	(_area as Cidade).acampamento.abertura.pular()
+	_ir_ao_hospital()
+	await _fisica(3)
+
+
+## O jogo começa na mata; os testes do hospital começam no quarto do leito 11.
+func _ir_ao_hospital() -> void:
 	_hospital = (_area as Cidade).hospital
 	_base = _hospital.global_transform
+	_jogador.global_position = _base * AO_LADO_DA_CAMA
+	_jogador.camera.guinada = _hospital.global_rotation.y - 2.75
+	(_area as Cidade).carregador.montar_agora()
+	(_area as Cidade).horda.atualizar()
 
 
 ## O jogador, medido de dentro do hospital.

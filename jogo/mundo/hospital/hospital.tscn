@@ -93,7 +93,6 @@
 [ext_resource type="NavigationMesh" path="res://mundo/hospital/caminhos.tres" id="r91"]
 [ext_resource type="Script" path="res://mundo/construcao/visibilidade.gd" id="r92"]
 [ext_resource type="Script" path="res://mundo/construcao/rede_eletrica.gd" id="r93"]
-[ext_resource type="Script" path="res://mundo/hospital/abertura.gd" id="r94"]
 [ext_resource type="Script" path="res://mundo/hospital/hospital.gd" id="r95"]
 
 [sub_resource type="Resource" id="s1"]
@@ -7602,13 +7601,3 @@ portao = NodePath("../Recepcao/Portao")
 [node name="RedeEletrica" type="Node" parent="."]
 unique_name_in_owner = true
 script = ExtResource("r93")
-
-[node name="PoseDeitado" type="Marker3D" parent="."]
-position = Vector3(0.72, 0.92, -5.4)
-rotation = Vector3(0.6, -1.5708, 0)
-
-[node name="Abertura" type="Node" parent="." node_paths=PackedStringArray("monitor", "pose_deitado")]
-unique_name_in_owner = true
-script = ExtResource("r94")
-monitor = NodePath("../Quarto/Monitor")
-pose_deitado = NodePath("../PoseDeitado")

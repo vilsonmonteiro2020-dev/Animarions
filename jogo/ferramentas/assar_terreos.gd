@@ -1,8 +1,8 @@
 extends "res://ferramentas/assar_predios.gd"
-## Os térreos comuns de Manhattan: um por prédio, para que todo prédio tenha por onde entrar.
+## O comércio miúdo da cidadezinha: um por terreno, todos com porta aberta.
 ##
 ##   godot --headless -s ferramentas/assar_terreos.gd [-- nome nome…]
-## As medidas aqui e em TERREOS, no moldar_manhattan.py, têm de ser iguais. Depois, assar_cidade.gd.
+## As medidas aqui e em LOJAS, no moldar_vale.py, têm de ser iguais. Depois, assar_cidade.gd.
 
 ## O que já levaram destes lugares: são muitos, e a fartura tiraria a graça de procurar.
 const SAQUEADO: float = 0.4
@@ -14,13 +14,15 @@ const COURO: Color = Color(0.42, 0.24, 0.18)
 var _h: float
 var _f: float
 var _zp: float
+var _tinta: String
+var _cor: Color
 
 
 func _initialize() -> void:
 	var tipos: Dictionary[String, Callable] = {
-		"barbearia": _barbearia, "tabacaria": _tabacaria, "casa": _casa.bind(4.6), "kitnet": _casa.bind(6.4),
+		"barbearia": _barbearia, "tabacaria": _tabacaria,
 		"livraria": _livraria, "lavanderia": _lavanderia, "bar": _bar, "eletronicos": _eletronicos, "ferragem": _ferragem,
-		"clinica": _clinica, "capela": _capela, "saguao": _saguao, "escritorio": _escritorio, "hotel": _hotel, "galeria": _galeria,
+		"clinica": _clinica, "capela": _capela, "hotel": _hotel,
 	}
 	var pedidos: PackedStringArray = OS.get_cmdline_user_args()
 	for nome: String in tipos:
@@ -42,6 +44,8 @@ func _casca(largura: float, fundo: float, tinta: String, cor: Color, chao: Strin
 	c.dados.teto = 3.1
 	var l: float = largura * 0.5
 	var p: float = fundo * 0.5
+	_tinta = tinta
+	_cor = cor
 	_h = l - 0.2
 	_f = p - 0.2
 	_zp = -p + dos_fundos
@@ -108,10 +112,13 @@ func _quadro(c: ConstrutorPredio, onde: Vector3, olha: Vector3, largura: float, 
 		c.placa(c.dentro, "miudezas", meio, direita, Vector3.UP, largura * _sorte.randf_range(0.15, 0.45), altura * _sorte.randf_range(0.15, 0.45), _gasta(VIVAS[_sorte.randi() % 7], 0.9))
 
 
-func _fim(c: ConstrutorPredio, nome: String, bagunca: int = 8) -> void:
+func _fim(c: ConstrutorPredio, nome: String, bagunca: int = 8, chapado: bool = true) -> void:
 	_entulho(c, -_h + 0.5, _h - 0.5, _zp + 0.4, _f - 0.4, bagunca)
 	if _sorte.randf() < 0.6:
 		_mancha(c, _sorte.randf_range(-_h, _h) * 0.4, (_zp + _f) * 0.5, 1.2)
+	if chapado:
+		c.laje(c.dados.medida.x, c.dados.medida.y, 3.1, _tinta, _cor)
+		c.volume_longe(c.dados.medida.x, 0.0, 3.9, c.dados.medida.y, Color(0.34, 0.29, 0.25), 1)
 	c.terminar(nome)
 
 
@@ -129,7 +136,7 @@ func _barbearia(nome: String) -> void:
 	c.guarda("balcao", GAVETA, Vector3(-_h + 0.3, 0.0, -1.4), PI * 0.5, Vector3(1.2, 0.9, 0.5), "madeira_velha", "banheiro")
 	_quadro(c, Vector3(-_h, 1.8, 0.9), Vector3.RIGHT, 1.2, 0.7)
 	_estoque(c, "banheiro")
-	_frente(c, ["BARBER SHOP", "HAIR CUTS", "NAILS & HAIR", "TATTOO"], Color(0.75, 0.3, 0.25))
+	_frente(c, ["BARBEARIA", "SALÃO DA LÚ"], Color(0.75, 0.3, 0.25))
 	_fim(c, nome)
 
 
@@ -142,29 +149,8 @@ func _tabacaria(nome: String) -> void:
 	c.guarda("geladeira", PORTA, Vector3(_h - 0.35, 0.0, -1.0), -PI * 0.5, Vector3(1.0, 1.95, 0.65), "vidro_escuro", "bebidas")
 	_mercadoria(c, Vector3(_h - 0.23, 0.0, 2.9), -PI * 0.5, 0.7)
 	_estoque(c)
-	_frente(c, ["NEWS · TOBACCO", "CANDY & NEWS", "SMOKE SHOP", "LOTTO · SNACKS"], Color(0.72, 0.62, 0.3))
+	_frente(c, ["BANCA DA PRAÇA", "DOCES E JORNAIS"], Color(0.72, 0.62, 0.3))
 	_fim(c, nome)
-
-
-## Casa de tijolo: sala na frente, cozinha atrás. A mais larga tem cama e banheiro.
-func _casa(nome: String, largura: float) -> void:
-	var c: ConstrutorPredio = _casca(largura, 10.0, "tijolo", Color(0.9, 0.82, 0.78), "assoalho", 3.0, Color(0.86, 0.84, 0.68), false, true)
-	c.movel("sofa", Vector3(-_h + 0.45, 0.0, 0.4), PI * 0.5)
-	c.guarda("rack", GAVETA, Vector3(_h - 0.25, 0.0, 0.4), -PI * 0.5, Vector3(1.3, 0.5, 0.42), "madeira_velha", "sala")
-	c.movel("televisao", Vector3(_h - 0.27, 0.5, 0.4), -PI * 0.5, BRANCO, false)
-	c.guarda("guardaroupa", PORTA, Vector3(-_h + 0.32, 0.0, -1.35), PI * 0.5, Vector3(1.0, 2.0, 0.55), "madeira_velha", "roupas")
-	_quadro(c, Vector3(-_h, 1.7, 0.5), Vector3.RIGHT, 0.9, 0.6)
-	if largura > 5.0:
-		c.cama(_h - 0.85, 2.9, PI)
-		c.guarda("criado", GAVETA, Vector3(_h - 1.95, 0.0, _f - 0.3), PI, Vector3(0.45, 0.55, 0.4), "madeira_velha", "criado")
-		_cozinha(c, -1.2, -_f + 0.35, 0.0)
-		_banheiro(c, 2.0, -_f + 0.35, 0.0)
-	else:
-		c.movel("mesa", Vector3(_h - 0.75, 0.0, 2.6), PI * 0.5, BRANCO, true, c.dentro, 0.7)
-		c.movel("cadeira", Vector3(_h - 1.5, 0.0, 2.7), PI * 0.5 + 0.4)
-		_cozinha(c, -0.25, -_f + 0.35, 0.0)
-	c.caixa(c.fora, "concreto", Vector3(-largura * 0.5 + 1.0, 2.45, 5.25), Vector3(1.6, 0.14, 0.6))
-	_fim(c, nome, 6)
 
 
 # ---------------------------------------------------------------- frentes médias
@@ -181,7 +167,7 @@ func _livraria(nome: String) -> void:
 	c.guarda("registradora", GAVETA, Vector3(_h - 0.25, 0.0, 3.6), -PI * 0.5, Vector3(0.9, 0.9, 0.42), "madeira_velha", "escritorio")
 	c.movel("poltrona", Vector3(-0.3, 0.0, 3.4), 2.6)
 	_estoque(c, "escritorio")
-	_frente(c, ["USED BOOKS", "BOOKS & PRINTS", "COMICS", "RECORDS"], Color(0.8, 0.72, 0.5))
+	_frente(c, ["LIVRARIA", "SEBO"], Color(0.8, 0.72, 0.5))
 	_fim(c, nome, 14)
 
 
@@ -200,7 +186,7 @@ func _lavanderia(nome: String) -> void:
 	c.guarda("balcao", GAVETA, Vector3(_h - 0.35, 0.0, 3.6), -PI * 0.5, Vector3(1.4, 0.9, 0.55), "madeira_velha", "roupas")
 	c.guarda("mala", TAMPA, Vector3(0.0, 0.48, 0.5), PI * 0.5, Vector3(0.7, 0.28, 0.42), "borracha", "roupas")
 	_estoque(c, "banheiro")
-	_frente(c, ["LAUNDROMAT", "DRY CLEANERS", "WASH & FOLD"], Color(0.45, 0.65, 0.8))
+	_frente(c, ["LAVANDERIA"], Color(0.45, 0.65, 0.8))
 	_fim(c, nome)
 
 
@@ -227,7 +213,7 @@ func _bar(nome: String) -> void:
 		c.movel("cadeira", Vector3(-_h + 0.65, 0.0, z + 0.95), PI + _sorte.randf_range(-0.5, 0.5))
 	_quadro(c, Vector3(-_h, 1.8, 0.0), Vector3.RIGHT, 1.6, 0.8)
 	_estoque(c, "bebidas")
-	_frente(c, ["IRISH PUB", "BAR & GRILL", "TAVERN", "COCKTAILS", "PIANO BAR"], Color(0.7, 0.45, 0.2), false)
+	_frente(c, ["BAR DO TONHO", "BOTECO"], Color(0.7, 0.45, 0.2), false)
 	_fim(c, nome)
 
 
@@ -251,7 +237,7 @@ func _eletronicos(nome: String) -> void:
 	c.guarda("escaninho", PORTA, Vector3(_h - 0.3, 0.0, -0.4), -PI * 0.5, Vector3(1.4, 1.9, 0.5), "metal", "oficina")
 	c.movel("papelao", Vector3(2.6, 0.0, -1.8), 0.5)
 	_estoque(c, "oficina")
-	_frente(c, ["ELECTRONICS", "PHONES & REPAIR", "CAMERAS", "TV · RADIO"], Color(0.4, 0.55, 0.8), false)
+	_frente(c, ["ELETRÔNICA", "CONSERTO DE TV"], Color(0.4, 0.55, 0.8), false)
 	_fim(c, nome, 12)
 
 
@@ -270,7 +256,7 @@ func _ferragem(nome: String) -> void:
 	c.guarda("registradora", GAVETA, Vector3(_h - 0.25, 0.0, 2.4), -PI * 0.5, Vector3(0.9, 0.9, 0.42), "madeira_velha", "caixa")
 	c.guarda("oficina", TAMPA, Vector3(_h - 0.35, 0.0, -0.3), -PI * 0.5, Vector3(1.0, 0.5, 0.55), "metal_escuro", "oficina")
 	_estoque(c, "oficina")
-	_frente(c, ["HARDWARE", "PAINT & TOOLS", "LOCKSMITH", "PLUMBING SUPPLY"], Color(0.75, 0.35, 0.2))
+	_frente(c, ["FERRAGENS", "AGROPECUÁRIA"], Color(0.75, 0.35, 0.2))
 	_fim(c, nome, 12)
 
 
@@ -289,12 +275,12 @@ func _clinica(nome: String) -> void:
 	c.peca(&"pia", Vector3(1.8, 0.95, -_f + 0.3), 0.0)
 	c.caixa(c.dentro, "plastico", Vector3(1.8, 0.0, -_f + 0.3), Vector3(0.7, 0.86, 0.5), BRANCO, true, 0.02)
 	_quadro(c, Vector3(-_h, 1.8, 0.2), Vector3.RIGHT, 1.0, 0.7)
-	_frente(c, ["MEDICAL OFFICE", "DENTIST", "EYE CARE", "WALK-IN CLINIC"], Color(0.35, 0.65, 0.6), false)
+	_frente(c, ["POSTO DE SAÚDE", "DENTISTA"], Color(0.35, 0.65, 0.6), false)
 	_fim(c, nome, 10)
 
 
 func _capela(nome: String) -> void:
-	var c: ConstrutorPredio = _casca(8.8, 12.0, "pedra", BRANCO, "assoalho", 2.4, Color(0.74, 0.7, 0.62), true)
+	var c: ConstrutorPredio = _casca(8.8, 12.0, "reboco", Color(0.95, 0.93, 0.88), "assoalho", 2.4, Color(0.74, 0.7, 0.62), true)
 	for fila: int in 5:
 		for lado: float in [-1.0, 1.0]:
 			var onde: Vector3 = Vector3(lado * 2.35, 0.0, -0.6 + fila * 1.05)
@@ -310,7 +296,24 @@ func _capela(nome: String) -> void:
 	c.guarda("bau", TAMPA, Vector3(-_h + 0.4, 0.0, _zp + 0.8), PI * 0.5, Vector3(1.0, 0.5, 0.55), "madeira_velha", "deposito")
 	c.guarda("suprimentos", TAMPA, Vector3(-0.3, 0.0, -_f + 0.35), 0.0, Vector3(0.9, 0.55, 0.6), "madeira_velha", "despensa")
 	c.guarda("armario", PORTA, Vector3(-2.2, 0.0, -_f + 0.3), 0.0, Vector3(1.2, 1.9, 0.5), "madeira_velha", "roupas")
-	_fim(c, nome, 8)
+	# Igreja: telhado de duas águas de frente para os lados e a torre do sino sobre a porta.
+	c.telhado(8.8, 12.0, 3.1, 3.4, "reboco", Color(0.92, 0.9, 0.84))
+	c.caixa(c.fora, "reboco", Vector3(0.0, 3.1, 4.6), Vector3(3.0, 5.0, 2.8), Color(0.95, 0.93, 0.88), true)
+	for lado: float in [-1.0, 1.0]:
+		c.placa(c.fora, "metal_escuro", Vector3(0.0, 6.9, 4.6 + lado * 1.41), Vector3.RIGHT * lado, Vector3.UP, 1.1, 1.5)
+		c.placa(c.fora, "metal_escuro", Vector3(lado * 1.51, 6.9, 4.6), Vector3.FORWARD * lado, Vector3.UP, 1.1, 1.5)
+		c.placa(c.fora, "telha", Vector3(lado * 0.8, 9.05, 4.6), Vector3.FORWARD * lado, Vector3(-lado * 1.6, 1.9, 0.0).normalized(), 3.4, 2.5)
+		var frente: Vector3 = Vector3(0.0, 0.0, lado)
+		var empena: SurfaceTool = c._lapis(c.fora, "reboco")
+		empena.set_color(Color(0.95, 0.93, 0.88))
+		PecaMalha.triangulo(empena, [Vector3(-1.5, 8.1, 4.6 + lado * 1.39), Vector3(1.5, 8.1, 4.6 + lado * 1.39), Vector3(0.0, 9.88, 4.6 + lado * 1.39)], [frente, frente, frente], Vector3.ZERO)
+	c.caixa(c.fora, "madeira", Vector3(0.0, 9.9, 4.6), Vector3(0.12, 1.7, 0.12))
+	c.caixa(c.fora, "madeira", Vector3(0.0, 10.8, 4.6), Vector3(0.9, 0.12, 0.12))
+	c.letreiro("IGREJA DE SANTA AURORA", Vector3(0.0, 3.0, 6.08), 0.0, 0.26, Color(0.4, 0.34, 0.26))
+	c.volume_longe(8.8, 0.0, 3.1, 12.0, Color(0.52, 0.5, 0.46), 1)
+	c.volume_longe(3.0, 3.1, 8.1, 2.8, Color(0.54, 0.52, 0.48), 0, Vector2(0.0, 4.6))
+	c.telhado_longe(8.8, 12.0, 3.1, 3.4, Color(0.34, 0.2, 0.15))
+	_fim(c, nome, 8, false)
 
 
 # ---------------------------------------------------------------- frentes largas
@@ -322,52 +325,6 @@ func _vaso(c: ConstrutorPredio, x: float, z: float) -> void:
 		var lado: Vector3 = rumo.cross(Vector3.UP).normalized()
 		for vez: float in [-1.0, 1.0]:
 			c.placa(c.dentro, "miudezas", Vector3(x, 0.5, z) + rumo * 0.5, lado * vez, rumo, 0.1, 1.0, Color(0.2, 0.17, 0.07))
-
-
-func _saguao(nome: String) -> void:
-	var c: ConstrutorPredio = _casca(12.4, 12.0, "pedra", Color(0.9, 0.88, 0.84), "piso_hospital", 3.0, Color(0.72, 0.68, 0.6), true)
-	for x: float in [-3.8, 3.8]:
-		c.caixa(c.dentro, "pedra", Vector3(x, 0.0, 1.2), Vector3(0.6, 3.1, 0.6), BRANCO, true, 0.02)
-	# Elevadores parados, um deles entreaberto.
-	for vez: int in 3:
-		var x: float = -4.4 + vez * 2.0
-		c.caixa(c.dentro, "metal_escuro", Vector3(x, 0.0, _zp + 0.07), Vector3(1.5, 2.35, 0.04))
-		c.caixa(c.dentro, "metal", Vector3(x - (0.33 if vez != 1 else 0.5), 0.02, _zp + 0.1), Vector3(0.62, 2.2, 0.03))
-		c.caixa(c.dentro, "metal", Vector3(x + (0.33 if vez != 1 else 0.45), 0.02, _zp + 0.1), Vector3(0.62, 2.2, 0.03))
-	c.caixa(c.dentro, "madeira", Vector3(2.6, 0.0, -0.9), Vector3(3.0, 1.1, 0.6), BRANCO, true, 0.02)
-	c.caixa(c.dentro, "concreto", Vector3(2.6, 1.1, -0.9), Vector3(3.2, 0.06, 0.8))
-	c.guarda("balcao", GAVETA, Vector3(2.0, 0.0, -1.7), PI, Vector3(1.2, 0.8, 0.45), "madeira_velha", "escritorio")
-	c.movel("sofa", Vector3(-_h + 0.45, 0.0, 3.0), PI * 0.5, Color(0.6, 0.6, 0.65))
-	c.movel("sofa", Vector3(_h - 0.45, 0.0, 3.0), -PI * 0.5, Color(0.6, 0.6, 0.65))
-	c.guarda("mala", TAMPA, Vector3(-4.4, 0.0, 3.8), 0.5, Vector3(0.7, 0.28, 0.42), "borracha", "roupas")
-	_vaso(c, -_h + 0.4, 5.2)
-	_vaso(c, _h - 0.4, 5.2)
-	_quadro(c, Vector3(-_h, 1.8, 0.0), Vector3.RIGHT, 2.0, 1.1)
-	c.guarda("escaninho", PORTA, Vector3(-_h + 0.3, 0.0, -4.4), PI * 0.5, Vector3(1.4, 1.9, 0.5), "metal", "oficina")
-	c.guarda("caixaferramentas", TAMPA, Vector3(-2.0, 0.0, -_f + 0.3), 0.0, Vector3(0.7, 0.4, 0.4), "metal_escuro", "oficina")
-	c.peca(&"esconderijo", Vector3(1.4, 0.0, -_f + 0.35), 0.0)
-	c.caixa(c.fora, "metal_escuro", Vector3(0.0, 2.7, 6.6), Vector3(4.4, 0.18, 1.3))
-	_fim(c, nome, 16)
-
-
-func _escritorio(nome: String) -> void:
-	var c: ConstrutorPredio = _casca(12.4, 12.0, "concreto", Color(0.8, 0.82, 0.84), "linoleo", 3.0, CLARO, true)
-	for fila: int in 3:
-		for lado: float in [-1.0, 1.0]:
-			var onde: Vector3 = Vector3(lado * 3.7, 0.0, -1.3 + fila * 2.2)
-			c.movel("escrivaninha", onde, 0.0, BRANCO, true, c.dentro, 0.9)
-			c.movel("televisao", onde + Vector3(0.3, 0.71, 0.0), PI + _sorte.randf_range(-0.4, 0.4), BRANCO, false, c.dentro, 0.8)
-			c.movel("cadeira", onde + Vector3(_sorte.randf_range(-0.5, 0.5), 0.0, -0.8), _sorte.randf_range(-0.8, 0.8))
-			c.caixa(c.dentro, "miudezas", onde + Vector3(-0.5, 0.715, 0.1), Vector3(0.22, 0.05, 0.3), Color(0.55, 0.53, 0.48))
-	c.guarda("gaveteiro", GAVETA, Vector3(-1.9, 0.0, -1.3), 0.0, Vector3(0.45, 0.65, 0.5), "metal", "escritorio")
-	c.guarda("gaveteiro", GAVETA, Vector3(5.4, 0.0, 0.9), 0.0, Vector3(0.45, 0.65, 0.5), "metal", "escritorio")
-	c.guarda("arquivo", GAVETA, Vector3(-3.0, 0.0, _zp + 0.35), 0.0, Vector3(1.4, 1.3, 0.5), "metal", "escritorio")
-	c.guarda("maquina", PORTA, Vector3(0.6, 0.0, _zp + 0.45), 0.0, Vector3(0.95, 1.9, 0.75), "vidro_escuro", "bebidas")
-	_vaso(c, 2.2, _zp + 0.4)
-	# Copa
-	_cozinha(c, -3.2, -_f + 0.35, 0.0)
-	c.movel("mesa", Vector3(1.4, 0.0, -_f + 1.0), 0.0, BRANCO, true, c.dentro, 0.7)
-	_fim(c, nome, 34)
 
 
 func _hotel(nome: String) -> void:
@@ -390,26 +347,7 @@ func _hotel(nome: String) -> void:
 	c.divisoria(false, 1.6, -_f, _zp - 0.06, "reboco", CLARO, _vaos([_porta(_zp - 1.0)]))
 	_quarto(c, -1.4, -_f + 1.1, 0.0, Vector3(-_h + 0.32, 0.0, -3.2), PI * 0.5)
 	_banheiro(c, 3.8, -_f + 0.35, 0.0)
-	_frente(c, ["HOTEL", "THE GRAND HOTEL", "INN & SUITES", "ROOMS"], Color(0.8, 0.65, 0.35), false)
+	_frente(c, ["HOTEL", "POUSADA"], Color(0.8, 0.65, 0.35), false)
 	_fim(c, nome, 10)
 
 
-func _galeria(nome: String) -> void:
-	var c: ConstrutorPredio = _casca(12.4, 12.0, "reboco", Color(0.58, 0.58, 0.56), "concreto", 2.8, Color(0.92, 0.92, 0.9), true)
-	for lado: float in [-1.0, 1.0]:
-		for vez: int in 3:
-			_quadro(c, Vector3(lado * _h, 1.65, -1.4 + vez * 2.5), Vector3(-lado, 0.0, 0.0), _sorte.randf_range(1.2, 1.9), _sorte.randf_range(1.0, 1.5))
-	for x: float in [-3.4, 0.2]:
-		_quadro(c, Vector3(x, 1.65, _zp + 0.06), Vector3.BACK, 2.0, 1.4)
-	c.divisoria(true, 1.4, -2.6, 2.6, "reboco", Color(0.92, 0.92, 0.9))
-	_quadro(c, Vector3(0.0, 1.65, 1.46), Vector3.BACK, 3.0, 1.6)
-	for x: float in [-3.8, 3.8]:
-		c.caixa(c.dentro, "concreto", Vector3(x, 0.0, 0.4), Vector3(0.6, 1.0, 0.6), BRANCO, true, 0.02)
-		c.caixa(c.dentro, "cromado", Vector3(x, 1.0, 0.4), Vector3(0.22, 0.5, 0.3), BRANCO, false, 0.08)
-	c.caixa(c.dentro, "madeira_velha", Vector3(0.0, 0.4, -0.6), Vector3(1.8, 0.07, 0.5))
-	c.caixa(c.dentro, "metal_escuro", Vector3(0.0, 0.0, -0.6), Vector3(1.4, 0.4, 0.08), BRANCO, true)
-	c.guarda("balcao", GAVETA, Vector3(4.6, 0.0, 4.6), PI, Vector3(1.6, 0.95, 0.55), "plastico", "caixa")
-	c.guarda("cofre", PORTA, Vector3(-_h + 0.4, 0.0, -4.4), PI * 0.5, Vector3(0.7, 1.0, 0.6), "metal_escuro", "raro")
-	_estoque(c)
-	_frente(c, ["ART GALLERY", "ANTIQUES", "FURNITURE", "DANCE STUDIO"], Color(0.75, 0.75, 0.72), false)
-	_fim(c, nome, 10)

@@ -7,9 +7,13 @@ extends RefCounted
 
 const COMUNS: String = "res://itens/modelos/itens.glb"
 const ARMAS: String = "res://itens/modelos/armas.glb"
+const DO_CARRO: String = "res://itens/modelos/itens_carro.glb"
+## Mesmo modelo, outro item.
+const IGUAIS: Dictionary[StringName, StringName] = {&"galao_vazio": &"galao_gasolina"}
 const TRAJE: String = "res://traje/modelos/itens_traje.glb"
 const MATERIAL: ShaderMaterial = preload("res://itens/modelos/item.tres")
 const MATERIAL_ARMA: ShaderMaterial = preload("res://itens/modelos/arma.tres")
+const MATERIAL_CARRO: ShaderMaterial = preload("res://itens/modelos/item_carro.tres")
 const VIDRO: StandardMaterial3D = preload("res://itens/modelos/vidro.tres")
 const DE_TROPA: Dictionary[StringName, String] = {&"colete_tatico": "colete_tatico"}
 
@@ -46,6 +50,8 @@ static func material_de(nome: StringName, superficie: int = 0) -> Material:
 		return load(Armadura.PASTA + DE_TROPA[nome] + ".tres") as Material
 	if superficie > 0:
 		return VIDRO
+	if _origem[nome] == DO_CARRO:
+		return MATERIAL_CARRO
 	return MATERIAL_ARMA if _origem[nome] == ARMAS else MATERIAL
 
 
@@ -53,7 +59,7 @@ static func material_de(nome: StringName, superficie: int = 0) -> Material:
 static func criar_para_o_chao(item: DadosItem) -> MeshInstance3D:
 	var malha: MeshInstance3D = criar(item)
 	var comum: ShaderMaterial = malha.get_surface_override_material(0) as ShaderMaterial
-	if comum == MATERIAL or comum == MATERIAL_ARMA:
+	if comum in [MATERIAL, MATERIAL_ARMA, MATERIAL_CARRO]:
 		if not _brilhantes.has(comum):
 			_brilhantes[comum] = comum.duplicate() as ShaderMaterial
 			_brilhantes[comum].set_shader_parameter(&"brilho_no_escuro", 0.14)
@@ -64,10 +70,13 @@ static func criar_para_o_chao(item: DadosItem) -> MeshInstance3D:
 static func _carregar() -> void:
 	if not _malhas.is_empty():
 		return
-	for arquivo: String in [COMUNS, ARMAS, TRAJE]:
+	for arquivo: String in [COMUNS, ARMAS, TRAJE, DO_CARRO]:
 		_juntar(arquivo, arquivo, &"")
 	for id: StringName in DE_TROPA:
 		_juntar(Armadura.PASTA + DE_TROPA[id] + ".glb", Armadura.PASTA, id)
+	for id: StringName in IGUAIS:
+		_malhas[id] = _malhas[IGUAIS[id]]
+		_origem[id] = _origem[IGUAIS[id]]
 
 
 static func _juntar(arquivo: String, origem: String, nome: StringName) -> void:

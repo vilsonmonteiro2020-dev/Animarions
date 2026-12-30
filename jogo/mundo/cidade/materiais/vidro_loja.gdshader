@@ -20,7 +20,7 @@ void fragment() {
 	float poeira = 0.05 + 0.2 * smoothstep(0.5, 0.85, sujo.g) + 0.14 * smoothstep(1.1, 0.2, mundo.y);
 	float espelho = 0.05 + 0.65 * rasante;
 	float longe = max(smoothstep(some.x, some.y, length(VERTEX)), smoothstep(0.32, 0.21, dot(n, de_onde)));
-	ALBEDO = mix(vec3(0.34, 0.32, 0.28), vec3(0.02), max(espelho, longe)) * fundo_da_rua(mundo.y);
+	ALBEDO = mix(vec3(0.34, 0.32, 0.28), vec3(0.02), max(espelho, longe));
 	EMISSION = reflexo_da_rua(reflect(-de_onde, n), sujo.b * 0.3) * (espelho + 0.12 * longe);
 	ALPHA = clamp(poeira + espelho * 0.6 + longe, 0.0, 1.0);
 	ROUGHNESS = 0.9;

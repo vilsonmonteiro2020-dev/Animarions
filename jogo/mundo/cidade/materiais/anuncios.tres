@@ -1,9 +1,0 @@
-[gd_resource type="StandardMaterial3D" format=3]
-
-[ext_resource type="Texture2D" path="res://mundo/cidade/materiais/anuncios.png" id="1"]
-
-[resource]
-albedo_texture = ExtResource("1")
-albedo_color = Color(0.85, 0.85, 0.85, 1)
-roughness = 0.4
-

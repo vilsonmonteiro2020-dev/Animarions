@@ -533,12 +533,6 @@ unique_name_in_owner = true
 script = {script("mundo/construcao/visibilidade")}
 portao = NodePath("../Recepcao/Portao")''')
 no("RedeEletrica", "Node", ".", f"script = {script('mundo/construcao/rede_eletrica')}", unico=True)
-no("PoseDeitado", "Marker3D", ".", f"position = {v3(0.72, 0.92, -5.4)}", f"rotation = {v3(0.6, -pi / 2, 0)}")
-nos.append(f'''[node name="Abertura" type="Node" parent="." node_paths=PackedStringArray("monitor", "pose_deitado")]
-unique_name_in_owner = true
-script = {script("mundo/hospital/abertura")}
-monitor = NodePath("../Quarto/Monitor")
-pose_deitado = NodePath("../PoseDeitado")''')
 
 raiz = script("mundo/hospital/hospital")
 cab = ["[gd_scene format=3]", "\n".join(f'[ext_resource type="{t}" path="{p}" id="{i}"]' for p, (i, t) in ext.items())]

@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://mundo/cidade/vale/ao_longe.gdshader" id="s"]
+[ext_resource type="Texture2D" path="res://mundo/cidade/vale/arvore_longe.png" id="0"]
+
+[resource]
+shader = ExtResource("s")
+shader_parameter/foto = ExtResource("0")
+shader_parameter/medida = Vector3(11, 11, 0.4)
+shader_parameter/tipos = 3.0
+shader_parameter/perto = 44.0
+shader_parameter/ralo = 170.0
+shader_parameter/tom = Color(0.7, 0.74, 0.68, 1)

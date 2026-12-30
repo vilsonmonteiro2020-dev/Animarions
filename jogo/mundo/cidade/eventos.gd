@@ -117,8 +117,9 @@ func _suprimento() -> void:
 
 
 func _cair(delta: float) -> void:
-	var y: float = _caindo.global_position.y - QUEDA * delta
-	_caindo.global_position.y = maxf(y, 0.0)
+	var chao: float = PlantaCidade.altura(_caindo.global_position)
+	var y: float = _caindo.global_position.y - QUEDA * delta - chao
+	_caindo.global_position.y = maxf(y, 0.0) + chao
 	_pano.rotation = Vector3(sin(y * 0.35) * 0.07, 0.0, cos(y * 0.27) * 0.07)
 	if y > 0.0:
 		return
@@ -238,6 +239,7 @@ func _tiroteio() -> void:
 		mochila.inventario.adicionar(pilha)
 	for vez: int in 3:
 		var corpo: Vector3 = lugar + Vector3(_sorte.randf_range(-4.0, 4.0), 0.03, _sorte.randf_range(-4.0, 4.0))
+		corpo.y = PlantaCidade.altura(corpo) + 0.05
 		horda._fichar(corpo, _sorte.randf() * TAU, HordaCidade.LENTO, &"", Zumbi.Estado.MORTO)
 	Barulho.fazer(lugar, 75.0, mochila)
 	marcas[lugar] = &"MAPA_TIROS"

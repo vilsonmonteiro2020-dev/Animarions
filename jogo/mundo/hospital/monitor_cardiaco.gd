@@ -1,8 +1,9 @@
 class_name MonitorCardiaco
 extends Node3D
-## Monitor ao lado da cama: apita fora de ritmo durante a abertura e queima.
+## Monitor do leito 11: ainda apita na bateria. Queima quando alguém chega perto.
 
-const LARGURA_TELA: int = 64
+## A esta distância de quem chega, a tela queima (m).
+const PERTO: float = 2.6
 
 var _tela: StandardMaterial3D
 var _som: AudioStreamPlayer3D
@@ -37,6 +38,7 @@ func _ready() -> void:
 	_som = AudioStreamPlayer3D.new()
 	_som.bus = &"Mundo"
 	add_child(_som)
+	ligar()
 
 
 func _process(delta: float) -> void:
@@ -45,6 +47,10 @@ func _process(delta: float) -> void:
 	_tela.emission_energy_multiplier = move_toward(
 		_tela.emission_energy_multiplier, 0.12, delta * 3.0)
 	_traco.scale.y = move_toward(_traco.scale.y, 1.0, delta * 90.0)
+	var jogador: Node3D = get_tree().get_first_node_in_group(&"jogador")
+	if jogador != null and jogador.global_position.distance_to(global_position) < PERTO:
+		queimar()
+		return
 	_espera -= delta
 	if _espera <= 0.0:
 		_tela.emission_energy_multiplier = 0.7

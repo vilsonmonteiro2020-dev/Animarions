@@ -2,6 +2,8 @@ extends RefCounted
 ## A conta de verdade de assar_cidade.gd. Fica separada porque usa classes que dependem dos autoloads.
 
 const VIZINHANCA: float = 1.6
+## Com menos árvores que isto na quadra, os caminhos contornam cada uma.
+const CLARO: int = 26
 ## O hospital por dentro tem caminhos próprios (assar_caminhos.gd): aqui, o lugar dele é um buraco até o portão.
 const HOSPITAL: Rect2 = Rect2(-0.4, -7.4, 45.0, 20.5)
 
@@ -70,7 +72,7 @@ func _nova_malha() -> NavigationMesh:
 	malha.edge_max_length = 0.0
 	malha.border_size = VIZINHANCA
 	var l: float = PlantaCidade.LADO
-	malha.filter_baking_aabb = AABB(Vector3(-VIZINHANCA, -0.5, -VIZINHANCA), Vector3(l + VIZINHANCA * 2.0, 6.0, l + VIZINHANCA * 2.0))
+	malha.filter_baking_aabb = AABB(Vector3(-VIZINHANCA, -2.0, -VIZINHANCA), Vector3(l + VIZINHANCA * 2.0, 46.0, l + VIZINHANCA * 2.0))
 	return malha
 
 
@@ -78,14 +80,14 @@ func _nova_malha() -> NavigationMesh:
 func _juntar(casa: Vector2i) -> NavigationMeshSourceGeometryData3D:
 	var fonte: NavigationMeshSourceGeometryData3D = NavigationMeshSourceGeometryData3D.new()
 	var q: PlantaCidade.Quarteirao = PlantaCidade.montar(casa)
-	# O chão livre e as paredes, com os vizinhos, já vêm calculados.
-	for pedaco: Array in _onde["%d_%d" % [casa.x, casa.y]]:
-		var triangulos: PackedVector3Array = _tudo.slice(int(pedaco[0]), int(pedaco[0]) + int(pedaco[1])).to_vector3_array()
-		if not triangulos.is_empty():
-			fonte.add_faces(triangulos, Transform3D.IDENTITY)
+	# O relevo e as ruas, com um pouco dos vizinhos, já vêm calculados.
+	var pedaco: Array = _onde["%d_%d" % [casa.x, casa.y]]
+	fonte.add_faces(_tudo.slice(int(pedaco[0]), int(pedaco[0]) + int(pedaco[1])).to_vector3_array(), Transform3D.IDENTITY)
 	_furar_hospital(fonte, casa)
-	for arvore: Vector3 in q.arvores:
-		_caixa(fonte, Transform3D(Basis.IDENTITY, Vector3(arvore.x, 1.5, arvore.z)), Vector3(0.6, 3.0, 0.6))
+	# Na mata fechada seriam furos demais: lá eles esbarram no tronco e deslizam em volta.
+	if q.arvores.size() < CLARO:
+		for arvore: Vector3 in q.arvores:
+			_caixa(fonte, Transform3D(Basis.IDENTITY, Vector3(arvore.x, PlantaCidade.altura(PlantaCidade.origem(casa) + arvore) + 1.5, arvore.z)), Vector3(0.6, 3.0, 0.6))
 	for nome: String in q.enfeites:
 		var medida: Vector3 = BlocoCidade.corpo_do_movel(nome)
 		# Alto o bastante para ninguém querer andar por cima de um caixote baixo.
@@ -123,7 +125,7 @@ func _furar_hospital(fonte: NavigationMeshSourceGeometryData3D, casa: Vector2i) 
 	var cantos: PackedVector3Array = []
 	for canto: Vector2 in [HOSPITAL.position, Vector2(HOSPITAL.end.x, HOSPITAL.position.y), HOSPITAL.end, Vector2(HOSPITAL.position.x, HOSPITAL.end.y)]:
 		cantos.append(predio * Vector3(canto.x, 0.0, canto.y) - PlantaCidade.origem(casa))
-	fonte.add_projected_obstruction(cantos, -0.5, 6.0, true)
+	fonte.add_projected_obstruction(cantos, predio.origin.y - 0.6, 6.0, true)
 
 
 func _caixa(fonte: NavigationMeshSourceGeometryData3D, onde: Transform3D, tamanho: Vector3) -> void:

@@ -31,7 +31,6 @@ func _ready() -> void:
 
 
 func _fotos_do_hospital() -> void:
-	_hospital.abertura.pular()
 	_equipar("lanterna_na_pistola")
 	await _olhar("50_garagem", Vector3(20.6, 0.05, 9.6), Vector3(19.6, 0.8, 12.6))
 	await _olhar("51_armario", Vector3(25.4, 0.05, 8.6), Vector3(27.7, 1.0, 9.2))

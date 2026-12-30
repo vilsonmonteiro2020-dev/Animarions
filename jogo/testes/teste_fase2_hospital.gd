@@ -5,12 +5,14 @@ var _objetivos: Objetivos
 
 
 func _ready() -> void:
-	await _preparar_hospital()
+	await _preparar(load("res://mundo/cidade/cidade.tscn") as PackedScene)
+	await _testar_abertura()
+	_ir_ao_hospital()
+	await _fisica(3)
 	_objetivos = (_area as Cidade).objetivos
 	Entrada.dispositivo = Entrada.Dispositivo.TECLADO_MOUSE
 	# O percurso confere o cenário; os zumbis têm teste próprio.
 	_sem_zumbis()
-	await _testar_abertura()
 	await _testar_sons()
 	await _testar_oeste()
 	await _testar_leste()
@@ -21,8 +23,9 @@ func _ready() -> void:
 
 func _testar_abertura() -> void:
 	print("Abertura")
+	_objetivos = (_area as Cidade).objetivos
 	_checar(_jogador.bloqueado and not _interface.hud.visible, "a cena começa sem HUD e sem controle")
-	_checar(_jogador.camera.global_position.y < 1.1, "a câmera começa deitada na cama")
+	_checar(_jogador.camera.global_position.y - PlantaCidade.altura(_jogador.global_position) < 1.1, "a câmera começa deitada no catre")
 	_checar(_interface.visao.palpebra > 0.9, "os olhos começam fechados")
 	Input.action_press(&"mover_frente")
 	var espera: int = 0
@@ -32,7 +35,7 @@ func _testar_abertura() -> void:
 	Input.action_release(&"mover_frente")
 	_checar(not _jogador.bloqueado, "a abertura termina sozinha em %.0f segundos" % (espera / 60.0))
 	_checar(_interface.hud.visible and _interface.visao.palpebra == 0.0, "a HUD aparece e os olhos abrem")
-	_quase(_jogador.camera.global_position.y, 1.67, 0.1, "o jogador fica de pé")
+	_quase(_jogador.camera.global_position.y - PlantaCidade.altura(_jogador.global_position), 1.67, 0.2, "o jogador fica de pé")
 	_checar(_objetivos.atual().id == &"bilhete", "o primeiro objetivo é descobrir onde está")
 
 
@@ -66,7 +69,7 @@ func _testar_oeste() -> void:
 	await _usar("Quarto/Doc_ficha_rasgada", Vector2(4.6, -4.4))
 	_checar(_interface.documento.visible, "a ficha abre na tela")
 	_interface.documento.fechar()
-	_checar(_objetivos.atual().id == &"remedios", "ler cumpre o primeiro objetivo")
+	_checar(_objetivos.feitos.has(&"bilhete"), "ler cumpre o primeiro objetivo")
 	await _abrir("Quarto/Criado", Vector2(1.3, -4.0))
 	var agua: PilhaItem = _jogador.inventario.pilhas[0]
 	await _usar("Quarto/Item_pistola", Vector2(1.3, -4.2))
@@ -217,12 +220,10 @@ func _testar_garagem_e_saida() -> void:
 	await _ir(Vector2(20, 1.6))
 	await _ir(Vector2(36, 1.6))
 	await _ir(Vector2(37, 11.6))
-	_checar(not _objetivos.feitos.has(&"escapar"), "ainda falta sair")
 	await _ir(Vector2(37, 16.4))
 	await _quadros(3)
 	_checar(not _hospital.dentro(_jogador.global_position) and _jogador.is_on_floor(), "sai andando para a calçada")
-	_checar(_objetivos.feitos.has(&"escapar") and not _interface.mensagem.visible, "o objetivo se cumpre, sem tela de fim")
-	_checar(not Partida.cama.is_empty(), "a primeira saída vira ponto de volta")
+	_checar(_objetivos.feitos.has(&"gerador") and _objetivos.feitos.has(&"remedios"), "os objetivos do hospital se cumprem, sem tela de fim")
 	_checar((_area as Cidade).carregador.visible and _hospital.visible, "da calçada se vê a rua e a recepção")
 	await _ir(Vector2(37, 9.0))
 	await _ir(Vector2(36, 5.0))

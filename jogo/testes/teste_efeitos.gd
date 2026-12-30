@@ -9,7 +9,6 @@ const OPCOES: Array[StringName] = [
 
 func _ready() -> void:
 	await _preparar_hospital()
-	_hospital.abertura.pular()
 	await _fisica(30)
 	_sem_zumbis()
 	Configuracoes.definir(&"qualidade", Graficos.Qualidade.ALTA)

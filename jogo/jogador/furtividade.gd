@@ -5,12 +5,16 @@ extends Node
 const INTERVALO: float = 0.2
 const LUZ_MINIMA: float = 0.12
 const FATOR_AGACHADO: float = 0.55
+## No meio do milho alto: de pé e abaixado.
+const NO_MILHO: Vector2 = Vector2(0.6, 0.18)
 
 ## 0 = breu, 1 = bem iluminado.
 var luz: float = 1.0
 ## Maior desconfiança entre os zumbis por perto, de 0 a 1.
 var suspeita: float = 0.0
 var cacado: bool = false
+## Quanto as plantas em volta escondem, de 0 a 1.
+var coberto: float = 0.0
 
 var _espera: float = 0.0
 
@@ -24,6 +28,8 @@ func _physics_process(delta: float) -> void:
 	_espera = INTERVALO
 	# Lanterna acesa entrega quem a segura.
 	luz = maxf(_medir_luz(), 0.75 if _jogador.tiro.lanterna_acesa() else 0.0)
+	# Só o mapa aberto tem roça.
+	coberto = PlantaCidade.escondido_no_milho(_jogador.global_position) if get_tree().get_first_node_in_group(&"clima") is ClimaCidade else 0.0
 	suspeita = 0.0
 	cacado = false
 	for no: Node in get_tree().get_nodes_in_group(&"zumbi"):
@@ -38,6 +44,7 @@ func visibilidade() -> float:
 	var valor: float = lerpf(0.35, 1.0, luz)
 	if _jogador.agachado:
 		valor *= FATOR_AGACHADO
+	valor *= lerpf(1.0, NO_MILHO.y if _jogador.agachado else NO_MILHO.x, coberto)
 	return valor * (1.15 if _jogador.correndo else 1.0)
 
 

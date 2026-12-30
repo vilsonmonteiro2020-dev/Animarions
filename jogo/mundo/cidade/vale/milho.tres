@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://mundo/floresta/folhagem.gdshader" id="s"]
+[ext_resource type="Texture2D" path="res://mundo/cidade/vale/milho.png" id="1"]
+
+[resource]
+shader = ExtResource("s")
+shader_parameter/cor_folha = ExtResource("1")
+shader_parameter/brilho = 0.1
+shader_parameter/balanco = 0.1
+shader_parameter/vira = false

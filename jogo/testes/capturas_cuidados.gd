@@ -34,7 +34,6 @@ func _ready() -> void:
 	_jogador = cidade.jogador
 	_interface = cidade.interface
 	_horda = cidade.horda
-	_hospital.abertura.pular()
 	_interface.visao.desfoque = 0.0
 	RedeEletrica.de(_hospital).ligada = true
 	_jogador.sobrevivencia.vida = 100.0

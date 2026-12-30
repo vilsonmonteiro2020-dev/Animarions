@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="TabelaSaque" format=3]
+
+[ext_resource type="Script" path="res://mundo/cidade/saque/tabela_saque.gd" id="t"]
+[ext_resource type="Script" path="res://itens/dados_item.gd" id="i"]
+[ext_resource type="Resource" path="res://itens/dados/pecas.tres" id="pecas"]
+[ext_resource type="Resource" path="res://itens/dados/sucata.tres" id="sucata"]
+[ext_resource type="Resource" path="res://itens/dados/fita.tres" id="fita"]
+[ext_resource type="Resource" path="res://itens/dados/cano.tres" id="cano"]
+[ext_resource type="Resource" path="res://itens/dados/galao_gasolina.tres" id="galao_gasolina"]
+[ext_resource type="Resource" path="res://itens/dados/pneu.tres" id="pneu"]
+[ext_resource type="Resource" path="res://itens/dados/bateria_carro.tres" id="bateria_carro"]
+[ext_resource type="Resource" path="res://itens/dados/galao_vazio.tres" id="galao_vazio"]
+[ext_resource type="Resource" path="res://itens/dados/taco.tres" id="taco"]
+[ext_resource type="Resource" path="res://itens/dados/agua_limpa.tres" id="agua_limpa"]
+[ext_resource type="Resource" path="res://itens/dados/pano.tres" id="pano"]
+
+[resource]
+script = ExtResource("t")
+vazio = 0.15
+minimo = 1
+maximo = 3
+itens = Dictionary[ExtResource("i"), Vector3]({
+ExtResource("pneu"): Vector3(3, 1, 1),
+ExtResource("bateria_carro"): Vector3(1, 1, 1),
+ExtResource("galao_vazio"): Vector3(2, 1, 1),
+ExtResource("taco"): Vector3(1, 1, 1),
+ExtResource("agua_limpa"): Vector3(2, 1, 2),
+ExtResource("pano"): Vector3(2, 1, 2),
+ExtResource("pecas"): Vector3(5, 1, 3),
+ExtResource("sucata"): Vector3(5, 1, 4),
+ExtResource("fita"): Vector3(3, 1, 1),
+ExtResource("cano"): Vector3(2, 1, 1),
+ExtResource("galao_gasolina"): Vector3(1, 1, 1)
+})

@@ -167,7 +167,7 @@ func _marchar(marcha: Marcha, passou: float) -> void:
 		resta -= falta
 		if resta > 0.0:
 			_proximo_trecho(marcha)
-	ficha.lugar.y = 0.05
+	ficha.lugar.y = PlantaCidade.altura(ficha.lugar) + 0.05
 
 
 func _proximo_trecho(marcha: Marcha) -> void:
@@ -183,7 +183,7 @@ func _ouvir_de_longe(origem: Vector3, forca: float, _de: Node) -> void:
 		return
 	for ficha: Ficha in fichas:
 		if (ficha.zumbi != null or marchas.has(ficha) or ficha.estado != Zumbi.Estado.PARADO
-				or ficha.lugar.y > 0.09 or ficha.lugar.distance_to(origem) > forca * LONGE_OUVE):
+				or ficha.lugar.distance_to(origem) > forca * LONGE_OUVE or PlantaCidade.solo_em(ficha.lugar) == 4):
 			continue
 		var marcha: Marcha = Marcha.new()
 		marcha.ficha = ficha
@@ -196,7 +196,6 @@ func _tem_chao(lugar: Vector3) -> bool:
 	return carregador.pronto_em(lugar)
 
 
-## Quem está na rua fica em y = 0; dentro dos prédios, no piso, mais alto.
 func _por(lugar: Vector3, predio: String) -> void:
 	var sorte: float = _sorte.randf()
 	var tipo: DadosZumbi = LENTO
@@ -211,4 +210,4 @@ func _por(lugar: Vector3, predio: String) -> void:
 	elif sorte < 0.3:
 		tipo = BLINDADO
 	_fichar(lugar + Vector3.UP * 0.03, _sorte.randf() * TAU, tipo, &"",
-		Zumbi.Estado.COMENDO if lugar.y < 0.09 and _sorte.randf() < 0.08 else Zumbi.Estado.PARADO)
+		Zumbi.Estado.COMENDO if PlantaCidade.solo_em(lugar) != 4 and _sorte.randf() < 0.08 else Zumbi.Estado.PARADO)

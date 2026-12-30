@@ -15,6 +15,10 @@
 [ext_resource type="Shader" path="res://mundo/cidade/ceu_dia.gdshader" id="ceu"]
 [ext_resource type="Texture2D" path="res://mundo/materiais/manchas_clima.png" id="manchas"]
 [ext_resource type="Material" path="res://mundo/clima/chao_molhado.tres" id="chao"]
+[ext_resource type="Script" path="res://mundo/cidade/acampamento.gd" id="acampamento"]
+[ext_resource type="Script" path="res://historia/abertura.gd" id="abertura"]
+[ext_resource type="Material" path="res://mundo/cidade/vale/terra.tres" id="terra"]
+[ext_resource type="Material" path="res://mundo/cidade/vale/terra_longe.tres" id="terra_longe"]
 [ext_resource type="PackedScene" path="res://mundo/hospital/hospital.tscn" id="hospital"]
 [ext_resource type="PackedScene" path="res://jogador/jogador.tscn" id="jogador"]
 [ext_resource type="PackedScene" path="res://interface/interface_jogo.tscn" id="interface"]
@@ -82,11 +86,23 @@ id = &"arma"
 condicao = 1
 categorias = Array[int]([4])
 
-[sub_resource type="Resource" id="o_escapar"]
+[sub_resource type="Resource" id="o_mata"]
 script = ExtResource("do")
-id = &"escapar"
+id = &"mata"
 condicao = 2
-alvo = &"saiu_do_hospital"
+alvo = &"saiu_da_mata"
+
+[sub_resource type="Resource" id="o_fazenda"]
+script = ExtResource("do")
+id = &"fazenda"
+condicao = 2
+alvo = &"chegou_na_fazenda"
+
+[sub_resource type="Resource" id="o_cidade"]
+script = ExtResource("do")
+id = &"cidade"
+condicao = 2
+alvo = &"LUGAR_CENTRO"
 
 [sub_resource type="Resource" id="o_mercado"]
 script = ExtResource("do")
@@ -155,6 +171,18 @@ script = ExtResource("carregador")
 [node name="Hospital" parent="." instance=ExtResource("hospital")]
 unique_name_in_owner = true
 
+[node name="Acampamento" type="Node3D" parent="."]
+unique_name_in_owner = true
+script = ExtResource("acampamento")
+
+[node name="PoseDeitado" type="Marker3D" parent="Acampamento"]
+position = Vector3(0, 0.74, -2.3)
+rotation = Vector3(0.22, 3.14159, 0)
+
+[node name="Abertura" type="Node" parent="Acampamento" node_paths=PackedStringArray("pose_deitado")]
+script = ExtResource("abertura")
+pose_deitado = NodePath("../PoseDeitado")
+
 [node name="Jogador" parent="." instance=ExtResource("jogador")]
 
 [node name="Horda" type="Node3D" parent="."]
@@ -178,6 +206,7 @@ ambiente = NodePath("../Ambiente")
 sol = NodePath("../Sol")
 raio = NodePath("../Raio")
 chao = ExtResource("chao")
+terras = Array[ShaderMaterial]([ExtResource("terra"), ExtResource("terra_longe")])
 sempre_fora = true
 
 [node name="LuzesDaRua" type="Node3D" parent="."]
@@ -195,7 +224,7 @@ sol = NodePath("../Sol")
 
 [node name="Objetivos" type="Node" parent="." node_paths=PackedStringArray("jogador")]
 script = ExtResource("objetivos")
-lista = Array[ExtResource("do")]([SubResource("o_bilhete"), SubResource("o_remedios"), SubResource("o_comida"), SubResource("o_arma"), SubResource("o_escapar"), SubResource("o_mercado"), SubResource("o_oficina"), SubResource("o_delegacia"), SubResource("o_abrigo"), SubResource("o_posto"), SubResource("o_escola"), SubResource("o_gerador")])
+lista = Array[ExtResource("do")]([SubResource("o_bilhete"), SubResource("o_arma"), SubResource("o_comida"), SubResource("o_mata"), SubResource("o_fazenda"), SubResource("o_abrigo"), SubResource("o_cidade"), SubResource("o_remedios"), SubResource("o_mercado"), SubResource("o_posto"), SubResource("o_delegacia"), SubResource("o_oficina"), SubResource("o_escola"), SubResource("o_gerador")])
 jogador = NodePath("../Jogador")
 
 [node name="InterfaceJogo" parent="." node_paths=PackedStringArray("jogador") instance=ExtResource("interface")]

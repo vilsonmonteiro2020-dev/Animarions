@@ -2,12 +2,12 @@ class_name BlocoCidade
 extends Node3D
 ## Uma quadra de 64 m, montada aos poucos: um passo por quadro, para o jogo não engasgar.
 ##
-## Longe, só chão e árvores; as fachadas de Manhattan são da VistaCidade. Perto, tudo: toldos, colisão,
+## Longe, só o chão; casas, árvores e roças ao longe são da VistaCidade. Perto, tudo: plantas, colisão,
 ## interiores, carros e o caminho dos zumbis. Portas e armários são criados à parte, pelo Carregador.
 
 ## Distância em que o prédio completo dá lugar à versão simples (m).
 const TROCA: float = 74.0
-## Daqui em diante as árvores trocam folha por folha pela versão simples.
+## Daqui em diante cada árvore vira um cartão da VistaCidade.
 const TROCA_ARVORE: Array[float] = [32.0, 44.0, 60.0]
 ## Só bem de perto a copa tem todos os ramos.
 const TROCA_COPA: Array[float] = [9.0, 16.0, 26.0]
@@ -15,12 +15,19 @@ const TROCA_COPA: Array[float] = [9.0, 16.0, 26.0]
 const ALCANCE_DENTRO: Array[float] = [15.0, 22.0, 30.0]
 const VIDRO: ShaderMaterial = preload("res://mundo/cidade/materiais/vidro_loja.tres")
 const ALCANCE_ENFEITE: float = 52.0
+const ALCANCE_MOITA: float = 40.0
+## O mesmo de vale/milho_longe.tres.
+const ALCANCE_LAVOURA: float = 36.0
+## Tratores, cercas e fardos aparecem de longe, no meio do pasto.
+const GRANDE: float = 2.0
+const ALCANCE_GRANDE: float = 84.0
 ## Postes e semáforos marcam a rua: aparecem até mais longe.
 const ALCANCE_POSTE: float = 120.0
 const ALCANCE_DETALHE: float = 100.0
 const ALCANCE_PLACA: float = 34.0
 ## Tronco do poste; o resto dele fica alto demais para esbarrar.
-const FINOS: Dictionary[String, Vector3] = {"poste_rua": Vector3(0.3, 5.0, 0.3), "semaforo": Vector3(0.34, 5.0, 0.34)}
+const FINOS: Dictionary[String, Vector3] = {"poste_rua": Vector3(0.3, 5.0, 0.3), "semaforo": Vector3(0.34, 5.0, 0.34),
+	"poste_madeira": Vector3(0.32, 5.0, 0.32), "placa_rua": Vector3(0.12, 3.0, 0.12)}
 const CAMINHOS: String = "res://mundo/cidade/caminhos/%d_%d.res"
 const PREDIOS: String = "res://mundo/cidade/predios/%s.res"
 const QUADRAS: String = "res://mundo/cidade/quadras/%d_%d.res"
@@ -29,8 +36,12 @@ const RUA: MeshLibrary = preload("res://mundo/cidade/modelos/rua.res")
 const MOVEIS: PackedScene = preload("res://mundo/cidade/modelos/moveis.glb")
 const TINTA_MOVEIS: Material = preload("res://mundo/cidade/modelos/moveis.tres")
 ## Madeira e cimento soam mais surdos. Os outros prédios têm piso frio.
-const SEM_ECO: Array[String] = ["moradia", "oficina", "hospital", "escadaria"]
+const SEM_ECO: Array[String] = ["moradia", "oficina", "hospital", "casa_a", "casa_b", "sobrado", "cabana", "celeiro", "galpao", "galinheiro", "capela"]
+## Aqui se pisa no próprio mato.
+const NO_MATO: Array[String] = ["acampamento", "barracas", "moinho", "caixa_dagua"]
 
+## As árvores de uma quadra de mata são plantadas em tantas vezes.
+const PARTES: int = 4
 ## Não barram ninguém.
 const MOLES: Array[String] = ["papelao", "cadeira_plastica"]
 
@@ -45,8 +56,6 @@ var perto: bool = false
 var _tarefas: Array[Callable] = []
 var _de_perto: Node3D
 var _forma: DadosQuadra
-## Cada interior: [desenho, do mundo para o prédio, metade das medidas].
-var _recheios: Array[Array] = []
 
 
 static func _qualidade() -> int:
@@ -88,7 +97,7 @@ func _init(qual: Vector2i) -> void:
 	planta = PlantaCidade.montar(casa)
 	position = PlantaCidade.origem(casa)
 	name = "Bloco_%d_%d" % [casa.x, casa.y]
-	_tarefas = [_criar_chao, _criar_longe]
+	_tarefas = [_criar_chao]
 	# O arquivo vai sendo lido enquanto a vez dele não chega.
 	ResourceLoader.load_threaded_request(QUADRAS % [casa.x, casa.y])
 
@@ -110,17 +119,21 @@ func aproximar(ligado: bool) -> void:
 	perto = ligado
 	if not ligado:
 		if _de_perto != null:
-			_recheios.clear()
 			_de_perto.queue_free()
 			_de_perto = null
-		_tarefas = _tarefas.filter(func(tarefa: Callable) -> bool: return tarefa.get_method() in [&"_criar_chao", &"_criar_longe"])
+		_tarefas = _tarefas.filter(func(tarefa: Callable) -> bool: return tarefa.get_method() == &"_criar_chao")
 		return
 	_tarefas.append(_criar_base)
 	for indice: int in planta.predios.size():
 		_tarefas.append(_criar_predio.bind(indice))
 	_tarefas.append(_criar_detalhes)
 	_tarefas.append(_criar_enfeites)
-	_tarefas.append(_criar_mata)
+	for vez: int in PARTES:
+		_tarefas.append(_plantar_arvores.bind(vez))
+	_tarefas.append(_criar_troncos)
+	_tarefas.append(_criar_moitas)
+	for tipo: String in planta.lavouras:
+		_tarefas.append(_plantar_roca.bind(tipo))
 	for indice: int in planta.veiculos.size():
 		_tarefas.append(_criar_veiculo.bind(indice))
 
@@ -132,21 +145,6 @@ func _criar_chao() -> void:
 	_mostrar(self, _forma.chao, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 
 
-func _criar_longe() -> void:
-	for predio: Array in planta.predios:
-		var dados: DadosPredio = dados_de(predio[0])
-		if dados.longe != null:
-			var simples: MeshInstance3D = _mostrar(self, dados.longe, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
-			simples.transform = predio[1]
-			simples.visibility_range_begin = TROCA
-	if planta.arvores.is_empty():
-		return
-	var arvores: MultiMeshInstance3D = Arvoredo.grupo(arvoredo.de_longe, null, planta.arvores, 0, 1)
-	arvores.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	arvores.visibility_range_begin = TROCA_ARVORE[_qualidade()]
-	add_child(arvores)
-
-
 # --- Perto -------------------------------------------------------------------
 
 func _criar_base() -> void:
@@ -154,15 +152,9 @@ func _criar_base() -> void:
 	add_child(_de_perto)
 	var corpo: StaticBody3D = _corpo()
 	corpo.set_meta(&"quarteirao", true)
-	for triangulos: PackedVector3Array in [_forma.solo, _forma.paredes]:
-		if triangulos.is_empty():
-			continue
-		var solido: ConcavePolygonShape3D = ConcavePolygonShape3D.new()
-		# Dos dois lados: de um só, dava para escorregar pela quina de uma loja para dentro do vão do prédio.
-		solido.backface_collision = true
-		solido.set_faces(triangulos)
-		var dono: int = corpo.create_shape_owner(corpo)
-		corpo.shape_owner_add_shape(dono, solido)
+	var solido: ConcavePolygonShape3D = ConcavePolygonShape3D.new()
+	solido.set_faces(_forma.solo)
+	corpo.shape_owner_add_shape(corpo.create_shape_owner(corpo), solido)
 	var regiao: NavigationRegion3D = NavigationRegion3D.new()
 	regiao.navigation_mesh = load(CAMINHOS % [casa.x, casa.y])
 	_de_perto.add_child(regiao)
@@ -178,7 +170,7 @@ func _criar_detalhes() -> void:
 		_escrever_placa(placa[2], onde.translated_local(Vector3(0.0, 3.54, 0.52)).rotated_local(Vector3.UP, PI * 0.5))
 
 
-## Nome da rua nos dois lados da placa verde, como nas esquinas de Nova York.
+## Nome da rua nos dois lados da placa azul.
 func _escrever_placa(nome: String, onde: Transform3D) -> void:
 	for lado: int in 2:
 		var letras: Label3D = Label3D.new()
@@ -200,16 +192,14 @@ func _criar_predio(indice: int) -> void:
 	var no: Node3D = Node3D.new()
 	no.transform = planta.predios[indice][1]
 	_de_perto.add_child(no)
-	var paredes: MeshInstance3D = _mostrar(no, dados.fora, GeometryInstance3D.SHADOW_CASTING_SETTING_ON if dados.longe != null else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	var paredes: MeshInstance3D = _mostrar(no, dados.fora, GeometryInstance3D.SHADOW_CASTING_SETTING_ON)
 	paredes.visibility_range_end = TROCA
 	if dados.dentro != null:
 		var recheio: MeshInstance3D = _mostrar(no, dados.dentro, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 		recheio.visibility_range_end = ALCANCE_DENTRO[_qualidade()] + dados.medida.length() * 0.5
-		if dados.longe == null:
-			_recheios.append([recheio, (Transform3D(Basis.IDENTITY, position) * no.transform).affine_inverse(), dados.medida * 0.5])
 	var corpo: StaticBody3D = StaticBody3D.new()
 	corpo.collision_mask = 0
-	corpo.set_meta(&"piso", Passos.Piso.CONCRETO if nome in SEM_ECO else Passos.Piso.AZULEJO)
+	corpo.set_meta(&"piso", Passos.Piso.MATO if nome in NO_MATO else Passos.Piso.CONCRETO if nome in SEM_ECO else Passos.Piso.AZULEJO)
 	var formas: Array[BoxShape3D] = dados.formas()
 	for vez: int in formas.size():
 		var dono: int = corpo.create_shape_owner(corpo)
@@ -220,14 +210,6 @@ func _criar_predio(indice: int) -> void:
 	for peca: Dictionary in dados.pecas:
 		if peca["tipo"] == &"letreiro":
 			no.add_child(_criar_letreiro(peca, indice + casa.x * 7 + casa.y * 13))
-
-
-## Um térreo só tem vidro na frente: visto de trás ou muito de lado, não há por que desenhar o que tem dentro.
-func espiar(de: Vector3) -> void:
-	for recheio: Array in _recheios:
-		var olho: Vector3 = (recheio[1] as Transform3D) * de
-		var meia: Vector2 = recheio[2]
-		(recheio[0] as Node3D).visible = (olho.z > meia.y - 0.6 and absf(olho.x) - meia.x < 5.0 * (olho.z - meia.y) + 3.0) or (absf(olho.x) < meia.x + 1.0 and olho.z > -meia.y - 1.0)
 
 
 func _criar_letreiro(peca: Dictionary, qual: int) -> Label3D:
@@ -270,7 +252,7 @@ func _criar_enfeites() -> void:
 		no.multimesh = grupo
 		if RUA.find_item_by_name(nome) < 0:
 			no.material_override = TINTA_MOVEIS
-		no.visibility_range_end = ALCANCE_POSTE if FINOS.has(nome) else ALCANCE_ENFEITE
+		no.visibility_range_end = ALCANCE_POSTE if FINOS.has(nome) else ALCANCE_GRANDE if malha.get_aabb().get_longest_axis_size() > GRANDE else ALCANCE_ENFEITE
 		no.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_de_perto.add_child(no)
 
@@ -296,33 +278,63 @@ func _acender_postes() -> void:
 	_de_perto.add_child(no)
 
 
-func _criar_mata() -> void:
-	if not planta.arvores.is_empty():
-		for tipo: int in Arvoredo.TIPOS:
-			var troncos: MultiMeshInstance3D = Arvoredo.grupo(arvoredo.troncos[tipo], Arvoredo.CASCA, planta.arvores, tipo, Arvoredo.TIPOS)
-			var perto_dela: MultiMeshInstance3D = Arvoredo.grupo(arvoredo.copas[tipo], arvoredo.copa, planta.arvores, tipo, Arvoredo.TIPOS)
-			var meio: MultiMeshInstance3D = Arvoredo.grupo(arvoredo.copas_simples[tipo], arvoredo.copa, planta.arvores, tipo, Arvoredo.TIPOS)
-			for no: MultiMeshInstance3D in [troncos, perto_dela, meio]:
-				no.visibility_range_end = TROCA_ARVORE[_qualidade()]
-				if no != troncos and Configuracoes.obter_int(&"qualidade") < 2:
-					no.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-				_de_perto.add_child(no)
-			perto_dela.visibility_range_end = TROCA_COPA[_qualidade()]
-			meio.visibility_range_begin = TROCA_COPA[_qualidade()]
-		var corpo: StaticBody3D = _corpo()
-		corpo.set_meta(&"piso", Passos.Piso.MATO)
-		var forma: CylinderShape3D = CylinderShape3D.new()
-		forma.radius = 0.36
-		forma.height = 5.0
-		for arvore: Vector3 in planta.arvores:
-			var dono: int = corpo.create_shape_owner(corpo)
-			corpo.shape_owner_set_transform(dono, Transform3D(Basis.IDENTITY, Vector3(arvore.x, 2.4, arvore.z)))
-			corpo.shape_owner_add_shape(dono, forma)
-	if not planta.moitas.is_empty():
-		var moitas: MultiMeshInstance3D = Arvoredo.grupo(arvoredo.moita, arvoredo.folha_moita, planta.moitas, 0, 1)
-		moitas.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		moitas.visibility_range_end = 56.0
-		_de_perto.add_child(moitas)
+## As plantas vão em grupos de 16 m, cada um com uma malha só. O cartão da VistaCidade some no mesmo lugar em que o grupo aparece.
+func _plantar_arvores(parte: int) -> void:
+	var qualidade: int = _qualidade()
+	var grupos: Dictionary[Vector2i, Array] = Arvoredo.agrupar(planta.arvores, position)
+	for grupo: Vector2i in grupos:
+		if posmod(grupo.y, PARTES) != parte:
+			continue
+		var tipo: int = Arvoredo.tipo_de(grupo)
+		var troncos: MultiMeshInstance3D = _plantar(arvoredo.troncos[tipo], Arvoredo.CASCA, grupo, grupos[grupo], TROCA_ARVORE[qualidade])
+		var inteiras: MultiMeshInstance3D = _plantar(arvoredo.copas[tipo], arvoredo.copa, grupo, grupos[grupo], TROCA_COPA[qualidade])
+		var simples: MultiMeshInstance3D = _plantar(arvoredo.copas_simples[tipo], arvoredo.copa, grupo, grupos[grupo], TROCA_ARVORE[qualidade])
+		simples.visibility_range_begin = TROCA_COPA[qualidade]
+		troncos.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		if qualidade == 2:
+			inteiras.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+			simples.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+
+
+func _plantar(malha: Mesh, tinta: Material, grupo: Vector2i, lugares: Array, alcance: float) -> MultiMeshInstance3D:
+	var no: MultiMeshInstance3D = Arvoredo.plantar(malha, tinta, grupo, lugares, position)
+	no.visibility_range_end = alcance
+	_de_perto.add_child(no)
+	return no
+
+
+func _criar_troncos() -> void:
+	if planta.arvores.is_empty() and planta.pedras.is_empty():
+		return
+	var corpo: StaticBody3D = _corpo()
+	corpo.set_meta(&"piso", Passos.Piso.MATO)
+	var tronco: CylinderShape3D = CylinderShape3D.new()
+	tronco.radius = 0.36
+	tronco.height = 5.0
+	for arvore: Vector3 in planta.arvores:
+		var chao: float = PlantaCidade.altura(position + arvore)
+		var dono: int = corpo.create_shape_owner(corpo)
+		corpo.shape_owner_set_transform(dono, Transform3D(Basis.IDENTITY, Vector3(arvore.x, chao + 2.4, arvore.z)))
+		corpo.shape_owner_add_shape(dono, tronco)
+	for pedra: Vector3 in planta.pedras:
+		var bola: SphereShape3D = SphereShape3D.new()
+		bola.radius = Arvoredo.RAIO_PEDRA * pedra.y
+		var dono: int = corpo.create_shape_owner(corpo)
+		corpo.shape_owner_set_transform(dono, Transform3D(Basis.IDENTITY, Vector3(pedra.x, PlantaCidade.altura(position + pedra), pedra.z)))
+		corpo.shape_owner_add_shape(dono, bola)
+
+
+func _criar_moitas() -> void:
+	for parte: Array in [[planta.moitas, arvoredo.moita, arvoredo.folha_moita], [planta.pedras, arvoredo.pedra, Arvoredo.PEDRA]]:
+		var grupos: Dictionary[Vector2i, Array] = Arvoredo.agrupar(parte[0], position)
+		for grupo: Vector2i in grupos:
+			_plantar(parte[1], parte[2], grupo, grupos[grupo], ALCANCE_MOITA)
+
+
+func _plantar_roca(tipo: String) -> void:
+	var grupos: Dictionary[Vector2i, Array] = Arvoredo.agrupar(planta.lavouras[tipo], position)
+	for grupo: Vector2i in grupos:
+		_plantar(arvoredo.lavouras[tipo], null, grupo, grupos[grupo], ALCANCE_LAVOURA)
 
 
 func _criar_veiculo(indice: int) -> void:

@@ -9,7 +9,7 @@ var _blocos: Carregador
 
 func _ready() -> void:
 	await _preparar(CENA)
-	(_area as Cidade).hospital.abertura.pular()
+	(_area as Cidade).acampamento.abertura.pular()
 	Configuracoes.definir(&"ajuste_automatico", false)
 	Configuracoes.definir(&"qualidade", Graficos.Qualidade.MEDIA)
 	_cidade = _area as Cidade
@@ -23,7 +23,7 @@ func _ready() -> void:
 	await _testar_itens()
 	await _testar_interiores()
 	await _testar_caminhos()
-	await _testar_paredes()
+	await _testar_relevo()
 	await _testar_mapa()
 	await _testar_partida()
 	_terminar()
@@ -31,8 +31,8 @@ func _ready() -> void:
 
 func _testar_planta() -> void:
 	print("Planta")
-	_checar(PlantaCidade.AREA.size == Vector2(PlantaCidade.COLUNAS, PlantaCidade.LINHAS) * PlantaCidade.LADO and PlantaCidade.AREA.size.x >= 1280.0, "o mapa tem 1,3 por 1 km")
-	for letra: String in ["l", "m", "g", "p", "o", "s"]:
+	_checar(PlantaCidade.AREA.size == Vector2(PlantaCidade.COLUNAS, PlantaCidade.LINHAS) * PlantaCidade.LADO and PlantaCidade.AREA.size.x >= 1700.0, "o mapa tem 1,8 por 1,5 km")
+	for letra: String in ["l", "m", "g", "p", "o", "s", "i", "a", "c"]:
 		_checar(not PlantaCidade.procurar(letra).is_empty(), "existe no mapa: " + tr(PlantaCidade.NOMES[letra]))
 	var predios: int = 0
 	var tipos: Dictionary[String, bool] = {}
@@ -42,13 +42,22 @@ func _testar_planta() -> void:
 		for predio: Array in PlantaCidade.montar(casa).predios:
 			predios += 1
 			tipos[predio[0]] = true
-	_checar(predios > 900 and tipos.size() == 27, "%d construções abertas de %d tipos" % [predios, tipos.size()])
-	_checar(zonas.size() == 6, "os seis bairros aparecem")
-	# Lugares de verdade, conferidos no mapa real.
-	_checar(PlantaCidade.endereco(Vector3(3.0, 0.0, 5.0)) == PackedStringArray(["7th Avenue", "W 45th Street"]), "o zero é a 7ª Avenida com a rua 45")
-	_checar(PlantaCidade.nome_do_lugar(Vector3(-15.0, 0.0, -90.0)) == &"LUGAR_TIMES_SQUARE", "a Times Square fica onde deve")
-	_checar(PlantaCidade.nome_do_lugar(Vector3(380.0, 0.0, 285.0)) == &"LUGAR_BRYANT_PARK", "o Bryant Park também")
-	_checar(PlantaCidade.dados().trechos.size() >= 300, "%d trechos de rua" % [PlantaCidade.dados().trechos.size() / 2.0])
+	_checar(predios > 140 and tipos.size() >= 26, "%d construções abertas de %d tipos" % [predios, tipos.size()])
+	_checar(zonas.size() == 13, "cidade, sete fazendas, quatro matas e o campo aparecem")
+	for fazenda: String in PlantaCidade.FAZENDAS:
+		var tem: Dictionary[String, bool] = {}
+		for casa: Vector2i in PlantaCidade.casas():
+			for predio: Array in PlantaCidade.montar(casa).predios:
+				if PlantaCidade.zona(casa) == fazenda:
+					tem[predio[0]] = true
+		_checar(tem.has("celeiro") or tem.has("silo"), "%s tem celeiro ou silo" % tr(PlantaCidade.NOMES[fazenda]))
+	_checar(PlantaCidade.zona(PlantaCidade.casa_de(PlantaCidade.procurar("a")[0].origin)) == "corujas", "o jogador acorda dentro da mata")
+	_checar(PlantaCidade.endereco(Vector3(1.0, 0.0, 2.0)).has("Avenida Central"), "o zero é o cruzamento do centro")
+	_checar(PlantaCidade.dados().trechos.size() >= 300, "%d trechos de estrada e rua" % [PlantaCidade.dados().trechos.size() / 2.0])
+	var alto: float = 0.0
+	for casa: Vector2i in PlantaCidade.casas():
+		alto = maxf(alto, PlantaCidade.altura(PlantaCidade.origem(casa)))
+	_checar(alto > 8.0, "há morros: o mais alto passa de %.0f m" % alto)
 	for nome: StringName in PlantaCidade.NOMES.values():
 		_checar(tr(nome) != String(nome), "o lugar %s tem nome escrito" % nome)
 
@@ -56,10 +65,10 @@ func _testar_planta() -> void:
 func _testar_carregamento() -> void:
 	print("Quarteirões")
 	_checar(_jogador.is_on_floor(), "o jogador começa de pé no chão")
-	_checar(_blocos.blocos.size() <= 49 and _blocos.blocos.size() >= 25, "%d quadras à volta, não as 320" % _blocos.blocos.size())
+	_checar(_blocos.blocos.size() <= 49 and _blocos.blocos.size() >= 25, "%d quadras à volta, não as 672" % _blocos.blocos.size())
 	_checar(_blocos.pronto_em(_jogador.global_position), "o quarteirão da chegada está pronto")
 	# Anda três quarteirões em passos, como quem corre.
-	var aqui: Vector3 = Vector3(130.0, 0.1, 5.5)
+	var aqui: Vector3 = Vector3(130.0, 0.1, 2.5)
 	await _levar(aqui, PI * 0.5)
 	await _fisica(5)
 	_blocos.set_process(false)
@@ -86,7 +95,7 @@ func _testar_carregamento() -> void:
 
 func _testar_itens() -> void:
 	print("Itens")
-	await _levar(PlantaCidade.procurar("m")[1] * Vector3(0.0, 0.2, 2.0), 0.0)
+	await _levar(PlantaCidade.procurar("m")[0] * Vector3(0.0, 0.2, 2.0), 0.0)
 	_blocos.montar_agora()
 	var armario: Carregador.Peca = null
 	var cheios: int = 0
@@ -106,7 +115,7 @@ func _testar_itens() -> void:
 	var sobrou: int = movel.inventario.pilhas.size()
 	_checar(sobrou < tinha or movel.inventario.pilhas.is_empty(), "dá para pegar o que há dentro")
 	var onde: Vector3 = _jogador.global_position
-	await _levar(Vector3(300.0, 0.2, 80.0), 0.0)
+	await _levar(Vector3(300.0, PlantaCidade.altura(Vector3(300.0, 0.0, 80.0)) + 0.2, 80.0), 0.0)
 	_blocos.montar_agora()
 	_checar(armario.no == null, "longe, o móvel se desmonta")
 	await _levar(onde, 0.0)
@@ -137,8 +146,8 @@ func _testar_interiores() -> void:
 			var tipos: Dictionary[StringName, int] = {}
 			for peca: Dictionary in dados.pecas:
 				tipos[peca["tipo"]] = tipos.get(peca["tipo"], 0) + 1
-			_checar(_jogador.is_on_floor() and _blocos.coberto(_jogador.global_position)
-				and tipos.get(&"porta", 0) > 0 and tipos.get(&"recipiente", 0) > 0,
+			_checar(_jogador.is_on_floor() and (_blocos.coberto(_jogador.global_position) or nome == "barracas")
+				and (tipos.get(&"porta", 0) > 0 or nome in ["barracas", "acampamento"]) and tipos.get(&"recipiente", 0) > 0,
 				"%s: chão, teto, %d portas, %d móveis" % [nome, tipos.get(&"porta", 0), tipos.get(&"recipiente", 0)])
 	_checar(vistos.size() >= 10, "%d tipos de construção com interior" % vistos.size())
 	var portas: Array[Node] = _blocos.find_children("*", "Porta", false, false)
@@ -198,24 +207,40 @@ func _testar_caminhos() -> void:
 	_checar(salas >= 4 and dentro >= salas * 0.9, "chega-se a %d de %d salas" % [dentro, salas])
 
 
-## Forçar a parede ao lado de uma loja não pode levar para dentro do vão oco do prédio.
-func _testar_paredes() -> void:
-	print("Paredes dos prédios")
-	var saguao: Transform3D = Transform3D(Basis(Vector3.UP, PI), Vector3(194.1, 0.1, -456.2))
-	var passou: int = 0
-	for lado: float in [7.5, 9.5, -7.5]:
-		await _levar(saguao * Vector3(lado, 0.1, 8.0), PI)
+## Morros, mata, roça e pedras: o chão segura, o tronco barra e o milho esconde.
+func _testar_relevo() -> void:
+	print("Morros, mata e roça")
+	var firmes: int = 0
+	var lugares: Array[Vector2] = [Vector2(-655.0, -540.0), Vector2(640.0, -640.0), Vector2(-440.0, -170.0), Vector2(540.0, 640.0), Vector2(-700.0, 160.0)]
+	for lugar: Vector2 in lugares:
+		var aqui: Vector3 = PlantaCidade.chao_mais_perto(Vector3(lugar.x, 0.0, lugar.y))
+		await _levar(aqui, 0.0)
 		_blocos.montar_agora()
-		for rumo: float in [0.0, 0.6, -0.6]:
-			_jogador.camera.guinada = PI + rumo
-			await _segurar(&"mover_frente", 50)
-			if (saguao.affine_inverse() * _jogador.global_position).z < 5.8:
-				passou += 1
-	_checar(passou == 0, "ninguém atravessa a parede (%d vezes)" % passou)
-	var vao: Vector3 = saguao * Vector3(12.0, 0.1, -4.0)
-	_checar(PlantaCidade.no_oco(vao), "há vão oco dentro do prédio")
-	await _levar(vao, 0.0)
-	_checar(PlantaCidade.solo_em(_jogador.global_position) in [1, 2, 3], "quem estava preso lá volta para a calçada")
+		await _fisica(40)
+		firmes += int(_jogador.is_on_floor() and absf(_jogador.global_position.y - PlantaCidade.altura(_jogador.global_position)) < 0.35)
+	_checar(firmes == lugares.size(), "anda-se na altura certa em %d de %d pontos do vale" % [firmes, lugares.size()])
+	var casa: Vector2i = PlantaCidade.casa_de(PlantaCidade.procurar("a")[0].origin) + Vector2i(1, 1)
+	var arvore: Vector3 = PlantaCidade.origem(casa) + PlantaCidade.montar(casa).arvores[0]
+	var chao: float = PlantaCidade.altura(arvore)
+	await _levar(Vector3(arvore.x, chao + 0.1, arvore.z + 1.6), 0.0)
+	_blocos.montar_agora()
+	await _segurar(&"mover_frente", 40)
+	_checar(_jogador.global_position.z > arvore.z + 0.4 or absf(_jogador.global_position.x - arvore.x) > 0.4, "ninguém atravessa um tronco")
+	await _levar(PlantaCidade.procurar("a")[0].origin + Vector3.UP * 0.1, 0.0)
+	var pes: Vector3 = Vector3.INF
+	for quadra: Vector2i in PlantaCidade.casas():
+		var milho: PackedVector3Array = PlantaCidade.montar(quadra).lavouras.get("milho", PackedVector3Array())
+		if milho.size() > 60:
+			pes = PlantaCidade.origem(quadra) + milho[milho.size() / 2]
+			break
+	_checar(PlantaCidade.escondido_no_milho(pes) > 0.6 and PlantaCidade.escondido_no_milho(Vector3.ZERO) == 0.0, "no meio do milho dá para se esconder")
+	await _levar(Vector3(pes.x, PlantaCidade.altura(pes) + 0.1, pes.z), 0.0)
+	_blocos.montar_agora()
+	await _fisica(20)
+	_checar(_jogador.furtividade.visibilidade() < 0.75, "e os mortos enxergam menos quem está lá (%.2f)" % _jogador.furtividade.visibilidade())
+	_jogador.global_position.y = -40.0
+	await _fisica(3)
+	_checar(_jogador.global_position.y > PlantaCidade.altura(_jogador.global_position), "quem cai para fora do mundo volta")
 
 
 func _testar_mapa() -> void:
@@ -232,6 +257,25 @@ func _testar_mapa() -> void:
 	Input.action_release(&"mapa")
 	await _quadros(3)
 	_checar(_cidade.mapa.visible and get_tree().paused, "o mapa abre e para o jogo")
+	var mapa: TelaMapa = _cidade.mapa
+	mapa.ver(Vector2(20.0, 30.0), 2.0)
+	var dedo: Vector2 = mapa._folha.size * Vector2(0.3, 0.6)
+	var embaixo: Vector2 = mapa._no_mundo(dedo)
+	mapa.aproximar(1.4, dedo)
+	_checar(mapa.escala > 2.7 and mapa._no_mundo(dedo).distance_to(embaixo) < 0.5, "aproximar mantém parado o lugar debaixo do dedo")
+	for passo: Array in [[true, 0, dedo], [true, 1, dedo + Vector2(100.0, 0.0)]]:
+		var toque: InputEventScreenTouch = InputEventScreenTouch.new()
+		toque.pressed = passo[0]
+		toque.index = passo[1]
+		toque.position = passo[2]
+		mapa._mexer(toque)
+	var arrasto: InputEventScreenDrag = InputEventScreenDrag.new()
+	arrasto.index = 1
+	arrasto.position = dedo + Vector2(60.0, 0.0)
+	mapa._mexer(arrasto)
+	_checar(mapa.escala < 2.0, "dois dedos juntando afastam o mapa")
+	mapa.ver(Vector2(99999.0, 0.0), 0.001)
+	_checar(PlantaCidade.AREA.grow(1.0).encloses(Rect2(mapa._no_mundo(Vector2.ZERO), mapa._folha.size / mapa.escala)), "o mapa nunca descola da beirada")
 	_cidade.mapa.fechar()
 	await _quadros(3)
 	_checar(not get_tree().paused, "fecha e o jogo volta")

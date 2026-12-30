@@ -2,7 +2,7 @@ extends SceneTree
 ## Calcula por onde os zumbis podem andar em cada quadra e guarda em mundo/cidade/caminhos/.
 ##
 ##   godot --headless -s ferramentas/assar_cidade.gd -- PASTA_DOS_MOLDES [x,z x,z…]
-## Rode depois de assar_manhattan.gd ou de mudar os prédios. Várias quadras ao mesmo tempo.
+## Rode depois de assar_vale.gd ou de mudar os prédios. Várias quadras ao mesmo tempo.
 
 
 func _initialize() -> void:

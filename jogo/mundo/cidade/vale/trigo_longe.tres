@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://mundo/cidade/vale/ao_longe.gdshader" id="s"]
+[ext_resource type="Texture2D" path="res://mundo/cidade/vale/trigo.png" id="0"]
+
+[resource]
+shader = ExtResource("s")
+shader_parameter/foto = ExtResource("0")
+shader_parameter/medida = Vector3(5, 1, 0.05)
+shader_parameter/tipos = 1.0
+shader_parameter/repete = 2.5
+shader_parameter/perto = 36.0
+shader_parameter/ralo = 130.0
+shader_parameter/tom = Color(0.72, 0.72, 0.66, 1)

@@ -37,7 +37,6 @@ func _ready() -> void:
 	if not floresta:
 		_hospital = (_area as Cidade).hospital
 		_base = _hospital.global_transform
-		_hospital.abertura.pular()
 		(_area as Cidade).interface.visao.desfoque = 0.0
 	_jogador.sobrevivencia.vida = 100.0
 	_jogador.sobrevivencia.fraqueza = 0.0

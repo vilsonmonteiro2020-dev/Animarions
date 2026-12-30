@@ -8,7 +8,7 @@ const VARIACOES: Dictionary[StringName, int] = {
 	&"porta_abre": 3, &"porta_fecha": 4, &"porta_range": 2, &"porta_trancada": 3, &"destranca": 2, &"batida_porta": 3,
 	&"gaveta_madeira_abre": 3, &"gaveta_madeira_fecha": 3, &"gaveta_metal_abre": 3, &"gaveta_metal_fecha": 3,
 	&"armario_madeira_abre": 2, &"armario_madeira_fecha": 3, &"armario_metal_abre": 2, &"armario_metal_fecha": 2,
-	&"geladeira_abre": 2, &"geladeira_fecha": 2, &"tampa_metal_abre": 2, &"roupa": 2,
+	&"geladeira_abre": 2, &"geladeira_fecha": 2, &"tampa_metal_abre": 2, &"roupa": 2, &"batida_carro": 2,
 }
 
 var _interface: Array[AudioStreamPlayer] = []

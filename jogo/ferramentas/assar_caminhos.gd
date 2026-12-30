@@ -15,7 +15,7 @@ func _initialize() -> void:
 func _assar() -> void:
 	var hospital: Node3D = (load("res://mundo/hospital/hospital.tscn") as PackedScene).instantiate()
 	root.add_child(hospital)
-	# Ele se põe no lugar dele em Manhattan; a conta é feita na origem.
+	# Ele se põe no lugar dele no vale; a conta é feita na origem.
 	hospital.transform = Transform3D.IDENTITY
 	for quadro: int in QUADROS:
 		await physics_frame

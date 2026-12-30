@@ -30,6 +30,8 @@ const HORAS: Array[Array] = [
 ## Quem sabe onde há telhado.
 @export var carregador: Carregador
 @export var corpo: Sobrevivencia
+## Terra e mato, que também molham.
+@export var terras: Array[ShaderMaterial] = []
 
 var tempo: DadosTempo
 ## Horas de jogo até o próximo tempo.
@@ -62,7 +64,12 @@ var _sem_chuva: bool = false
 func _ready() -> void:
 	super()
 	_ceu = ambiente.environment.sky.sky_material
-	(_respingos.material_override as ShaderMaterial).set_shader_parameter(&"altura", 0.075)
+	for camada: MeshInstance3D in [_chuva, _respingos]:
+		var tinta: ShaderMaterial = camada.material_override
+		tinta.set_shader_parameter(&"no_vale", true)
+		tinta.set_shader_parameter(&"relevo", preload("res://mundo/cidade/vale/alturas.res"))
+		camada.custom_aabb = AABB(Vector3(-200.0, -20.0, -200.0), Vector3(400.0, 80.0, 400.0))
+	(_respingos.material_override as ShaderMaterial).set_shader_parameter(&"altura", 0.03)
 	_ultima_hora = TempoJogo.minutos / 60.0
 	if tempo == null:
 		tempo = tempos[0]
@@ -224,6 +231,9 @@ func _ajustar_luz() -> void:
 	# No escuro, o asfalto molhado ainda guarda o clarão do céu: sem ele a rua vira um buraco preto.
 	chao.set_shader_parameter(&"reflexo_ceu", horizonte * 0.8 + Color(0.05, 0.07, 0.1) * (1.0 - dia))
 	chao.set_shader_parameter(&"molhado", 0.08 + 0.92 * agua)
+	for terra: ShaderMaterial in terras:
+		terra.set_shader_parameter(&"reflexo_ceu", horizonte * 0.8)
+		terra.set_shader_parameter(&"molhado", agua)
 	sol.light_color = cor[2]
 	# Acabamento de cinema: noite fria e lavada, sol baixo mais quente e contrastado.
 	var sol_baixo: float = clampf(4.0 * dia * (1.0 - dia), 0.0, 1.0)
