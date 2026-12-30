@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="DadosServicoVeiculo" format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados_servico_veiculo.gd" id="1"]
+[ext_resource type="Script" path="res://itens/item_quantidade.gd" id="2"]
+[ext_resource type="Resource" path="res://itens/dados/pecas.tres" id="pecas"]
+[ext_resource type="Resource" path="res://itens/dados/fita.tres" id="fita"]
+
+[sub_resource type="Resource" id="g_pecas"]
+script = ExtResource("2")
+item = ExtResource("pecas")
+quantidade = 3
+
+[sub_resource type="Resource" id="g_fita"]
+script = ExtResource("2")
+item = ExtResource("fita")
+quantidade = 1
+
+[resource]
+script = ExtResource("1")
+id = &"motor"
+peca = &"motor"
+recupera = 40.0
+melhoria = &""
+gasta = Array[ExtResource("2")]([SubResource("g_pecas"), SubResource("g_fita")])
+ordem = 0

@@ -253,6 +253,29 @@ func _cair(de_onde: Vector3) -> void:
 	Sons.tocar_em(&"zumbi_ataque", global_position)
 
 
+## Um carro passou por cima. dano já vem da rapidez dele.
+func atropelar(dano: float, de_onde: Vector3) -> void:
+	if morto():
+		return
+	vida -= dano
+	abrir_ferida(global_position + Vector3.UP * 1.0, Parte.TRONCO, clampf(dano / 60.0, 0.3, 1.0))
+	if vida <= 0.0:
+		_morrer(de_onde)
+	else:
+		derrubar(de_onde)
+	# Voa para o lado em que foi jogado.
+	var longe: Vector3 = global_position - de_onde
+	longe.y = 0.0
+	velocity = longe.normalized() * minf(dano * 0.04, 4.0)
+
+
+## Um farol aceso no escuro chama a atenção de longe.
+func notar_luz(de_onde: Vector3) -> void:
+	if estado in CALMOS:
+		suspeita = minf(suspeita + 0.12, 0.8)
+		_investigar(de_onde)
+
+
 ## 0 de pé, 1 deitado.
 func quanto_caido() -> float:
 	if estado == Estado.MORTO:
@@ -321,6 +344,8 @@ func ve_o_jogador() -> bool:
 	var raio: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
 		global_position + Vector3.UP * _altura_dos_olhos(),
 		jogador.global_position + Vector3.UP * jogador.altura_dos_olhos(), 1)
+	if jogador.dirigindo != null:
+		raio.exclude = [jogador.dirigindo.get_rid()]
 	return get_world_3d().direct_space_state.intersect_ray(raio).is_empty()
 
 
@@ -461,7 +486,7 @@ func _investigando(delta: float) -> float:
 func _perseguindo() -> float:
 	if _sem_ver <= 0.0:
 		_destino = jogador.global_position
-		if _falta(_destino) < dados.alcance and absf(_destino.y - global_position.y) < 1.2:
+		if _ate_a_presa() < dados.alcance and absf(_destino.y - global_position.y) < 1.2:
 			_atacar()
 	elif _viu_esconder and jogador.escondido != null:
 		_destino = jogador.global_position
@@ -491,7 +516,10 @@ func _golpear() -> void:
 	_destino = jogador.global_position
 	if not _golpeou and _tempo <= dados.duracao - dados.preparo:
 		_golpeou = true
-		if _falta(_destino) < dados.alcance_do_golpe and not jogador.sobrevivencia.morto():
+		if _ate_a_presa() < dados.alcance_do_golpe and not jogador.sobrevivencia.morto():
+			if jogador.dirigindo != null:
+				_bater_no_carro(jogador.dirigindo)
+				return
 			if randf() < dados.chance_de_agarrar and agarrar():
 				return
 			if jogador.agarrao.ativo():
@@ -509,6 +537,22 @@ func _golpear() -> void:
 		estado = Estado.PERSEGUINDO
 		_sentidos = 0.0
 		_sem_ver = 0.01
+
+
+## Quem dirige está atrás da lataria: conta a distância até ela.
+func _ate_a_presa() -> float:
+	if jogador.dirigindo != null:
+		return jogador.dirigindo.distancia_ate(global_position)
+	return _falta(jogador.global_position)
+
+
+func _bater_no_carro(carro: VeiculoVivo) -> void:
+	var passa: float = carro.apanhar(dados.dano, global_position)
+	if passa > 0.0:
+		jogador.sobrevivencia.ferir(dados.dano * passa, &"MORTE_ZUMBI")
+		Sons.tocar(&"dor", -4.0)
+		acertou.emit(false)
+	Entrada.vibrar(60, 0.4)
 
 
 func agarrar() -> bool:

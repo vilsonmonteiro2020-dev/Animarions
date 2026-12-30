@@ -10,6 +10,8 @@ extends Resource
 @export var rodas: Array[Vector3] = []
 @export var raio: float = 0.32
 @export var meia_roda: float = 0.12
+## Meio do pneu reserva pendurado atrás. Zero = não tem.
+@export var estepe: Vector3
 @export_group("Direção")
 ## Arrancada (m/s²) e velocidade máxima (m/s).
 @export var motor: float = 4.5
@@ -28,7 +30,11 @@ extends Resource
 @export_group("Motorista")
 @export var assento: Vector3
 @export var olhos: Vector3
+## Onde os pés pousam, medido do banco; y é a altura do assoalho.
+@export var pedais: Vector3 = Vector3(0.0, 0.7, -0.7)
 @export var volante: Vector3
+## Do meio ao aro do volante.
+@export var aro: float = 0.185
 ## "volante" ou "guidao".
 @export var direcao: String = "volante"
 @export var interior: String = ""

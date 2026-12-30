@@ -184,6 +184,11 @@ func telhados_perto(ponto: Vector3, raio: float) -> Array[Array]:
 					var distancia: float = aqui.distance_to(aqui.clamp(no_chao.position, no_chao.end))
 					if distancia < raio:
 						lista.append([no_chao, dados.teto + onde.origin.y, distancia])
+	if jogador != null and jogador.dirigindo != null:
+		# A capota também segura a chuva. Um quadrado cabe em qualquer giro do carro.
+		var carro: VeiculoVivo = jogador.dirigindo
+		var meio: Vector2 = Vector2(carro.global_position.x, carro.global_position.z)
+		lista.append([Rect2(meio - Vector2.ONE * 1.15, Vector2.ONE * 2.3), carro.global_position.y + carro.dados.tamanho.y, 0.0])
 	lista.sort_custom(func(a: Array, b: Array) -> bool: return a[2] < b[2])
 	return lista
 
@@ -241,6 +246,8 @@ func _soltar(peca: Peca) -> void:
 
 
 func _anotar(peca: Peca) -> void:
+	if peca.no is BombaGasolina:
+		memoria[peca.chave] = (peca.no as BombaGasolina).resta
 	if peca.no is Porta:
 		if (peca.no as Porta).aberta:
 			memoria[peca.chave] = true
@@ -303,6 +310,10 @@ func _criar_peca(peca: Peca) -> void:
 			no = Pia.new()
 		&"esconderijo":
 			no = Esconderijo.new()
+		&"bomba":
+			var bomba: BombaGasolina = BombaGasolina.new()
+			bomba.resta = memoria.get(peca.chave, _sorte_de(peca.chave).randi_range(1, 4))
+			no = bomba
 		&"bancada":
 			no = Bancada.new()
 		&"lampada":

@@ -23,6 +23,7 @@
 | Passos, grito, alarme, mordida e pancada na porta | `sons/`, gerados por `ferramentas/gerar_sons.py` | este projeto | obra própria |
 | Sangue, faixa e comprimidos | `sangue/sangue.png` (de `ferramentas/gerar_sangue.py`), `camera/faixa.gdshader`, `sons/{respingo,pingo,comprimido,engolir,faixa}.wav` | este projeto | obra própria |
 | Imagens dos itens na mochila | `itens/icones/`, fotos dos modelos do jogo feitas por `ferramentas/fotografar_itens.tscn` | mesma origem de cada modelo | a mesma do modelo |
+| 4x4 laranja | `veiculos/modelos/jipe_*`, de `ferramentas/modelar_jipe.py`; ícones de dirigir em `interface/icones/` | este projeto | obra própria, sem marca |
 | Jipe velho | `mundo/floresta/modelos/jipe.glb` e `fotos/jipe_*` ([origem](https://mint.gg/free-3d-models/muddy-off-road-4x4)), separado em peças | Mint | CC0 1.0 |
 | Casca, lama e folhas do chão | `mundo/floresta/fotos/casca_*`, `lama_*`, `folhas_*` ([casca](https://polyhaven.com/a/bark_brown_02), [lama](https://polyhaven.com/a/brown_mud_03), [folhas](https://polyhaven.com/a/forest_leaves_02)) | Poly Haven | CC0 1.0 |
 | Folhas e casca das árvores | `mundo/floresta/fotos/ramo*.png` e casca das árvores, de `ferramentas/preparar_arvores.py` ([island_tree_01](https://polyhaven.com/a/island_tree_01), [bark_platanus](https://polyhaven.com/a/bark_platanus)) | Poly Haven | CC0 1.0 |

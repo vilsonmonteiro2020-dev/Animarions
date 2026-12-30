@@ -304,12 +304,15 @@ func _testar_telas() -> void:
 		for dados: DadosBotaoToque in controles.layout.botoes:
 			lista.append(controles.botao_da_acao(dados.acao))
 		lista.append(controles.analogico())
+		# Botões de andar e de dirigir nunca aparecem juntos.
+		var juntos: Callable = func(a: BotaoToque, b: BotaoToque) -> bool:
+			return a.dados == null or b.dados == null or a.dados.quando == b.dados.quando or DadosBotaoToque.Quando.SEMPRE in [a.dados.quando, b.dados.quando]
 		var ok: bool = true
 		for i: int in lista.size():
 			var quadro: Rect2 = Rect2(lista[i].position - Vector2.ONE * lista[i].raio, Vector2.ONE * lista[i].raio * 2.0)
 			ok = ok and Rect2(Vector2.ZERO, tela).encloses(quadro)
 			for j: int in range(i + 1, lista.size()):
-				ok = ok and lista[i].position.distance_to(lista[j].position) >= lista[i].raio + lista[j].raio
+				ok = ok and (not juntos.call(lista[i], lista[j]) or lista[i].position.distance_to(lista[j].position) >= lista[i].raio + lista[j].raio)
 		_checar(ok, "em %d x %d os botões cabem e não se sobrepõem" % [int(tela.x), int(tela.y)])
 		controles.queue_free()
 	var margens: Vector4 = MargemSegura.calcular(

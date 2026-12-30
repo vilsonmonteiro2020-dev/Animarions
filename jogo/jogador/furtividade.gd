@@ -42,6 +42,10 @@ func _physics_process(delta: float) -> void:
 ## Multiplica o alcance da visão de quem procura. 1 = de pé e na claridade.
 func visibilidade() -> float:
 	var valor: float = lerpf(0.35, 1.0, luz)
+	if _jogador.dirigindo != null:
+		# Encolhido em um carro desligado quase ninguém repara; andando ou de farol aceso, todos.
+		var carro: VeiculoVivo = _jogador.dirigindo
+		return 1.2 if carro.ligado or carro.farol or absf(carro.rapidez) > 1.0 else valor * 0.4
 	if _jogador.agachado:
 		valor *= FATOR_AGACHADO
 	valor *= lerpf(1.0, NO_MILHO.y if _jogador.agachado else NO_MILHO.x, coberto)

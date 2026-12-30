@@ -162,7 +162,8 @@ func _testar_saida() -> void:
 	var veiculos: Array[Node] = _hospital.find_children("*", "Node3D", true, false).filter(func(n: Node) -> bool: return n is Veiculo)
 	_checar(veiculos.size() == 3, "3 veículos na garagem")
 	# Atraído por um barulho na calçada, o zumbi sai sozinho pela porta aberta.
-	await _levar(Vector3(33.0, 0.05, 3.0), 0.0)
+	# Longe da vista: se o zumbi enxerga alguém no caminho, vai atrás dele.
+	await _levar(Vector3(13.3, 0.05, -2.9), 0.0)
 	_por(Vector3(37.0, 0.05, 8.0))
 	_zumbi._investigar(_base * Vector3(37.0, 0.0, 15.0))
 	await _fisica(900)

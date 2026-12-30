@@ -34,6 +34,7 @@ var _no_fundo_do_mar: bool = false
 @onready var luzes: LuzesDaRua = %LuzesDaRua
 @onready var horda: HordaCidade = %Horda
 @onready var eventos: EventosCidade = %Eventos
+@onready var frota: Frota = %Frota
 @onready var objetivos: Objetivos = $Objetivos
 @onready var mapa: TelaMapa = interface.mapa
 
@@ -52,7 +53,10 @@ func _ready() -> void:
 	horda.povoar(jogador, carregador, hospital.mortos.get_children(), (Partida.agora["mortos"] if _deste_mapa(Partida.agora) else {}) as Dictionary)
 	eventos.iniciar(jogador, horda, carregador)
 	eventos.aconteceu.connect(_ao_acontecer)
+	frota.iniciar(jogador, carregador, (Partida.agora.get("frota", {}) if _deste_mapa(Partida.agora) else {}) as Dictionary)
+	frota.descobriu.connect(func(_id: String) -> void: interface.hud.mostrar_aviso(&"AVISO_CARRO_NO_MAPA"))
 	mapa.jogador = jogador
+	mapa.frota = frota
 	mapa.eventos = eventos
 	interface.acompanhar_objetivos(objetivos)
 	interface.acordou.connect(_ao_acordar)
@@ -206,6 +210,7 @@ func _retrato() -> Dictionary:
 		"mundo": carregador.retrato(),
 		"clima": clima.retrato(),
 		"mortos": horda.caidos(),
+		"frota": frota.retrato(),
 		"soltos": soltos,
 		"feitos": objetivos.feitos.keys().map(func(id: StringName) -> String: return String(id)),
 		"vistos": mapa.vistos.keys(),

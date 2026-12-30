@@ -16,6 +16,9 @@
 [ext_resource type="Script" path="res://interface/telas/tela_mensagem.gd" id="tm"]
 [ext_resource type="Script" path="res://bancada/tela_bancada.gd" id="tb"]
 [ext_resource type="Script" path="res://interface/telas/tela_mapa.gd" id="tmapa"]
+[ext_resource type="Script" path="res://interface/telas/tela_veiculo.gd" id="tve"]
+[ext_resource type="Script" path="res://interface/telas/tela_ligacao.gd" id="tli"]
+[ext_resource type="Script" path="res://interface/hud/painel_direcao.gd" id="pd"]
 [ext_resource type="Resource" path="res://interface/controles_toque/layout_padrao.tres" id="l"]
 
 [node name="InterfaceJogo" type="CanvasLayer"]
@@ -162,6 +165,13 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("of")
 
+[node name="PainelDirecao" type="Control" parent="Margem"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("pd")
+
 [node name="ControlesToque" type="Control" parent="Margem"]
 unique_name_in_owner = true
 layout_mode = 2
@@ -212,6 +222,26 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("tb")
+
+[node name="TelaVeiculo" type="Control" parent="."]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("tve")
+
+[node name="TelaLigacao" type="Control" parent="."]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("tli")
 
 [node name="TelaMapa" type="Control" parent="."]
 unique_name_in_owner = true

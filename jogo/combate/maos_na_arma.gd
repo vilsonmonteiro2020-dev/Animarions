@@ -123,7 +123,7 @@ func levar_braco(lado: int, ombro: Vector3, mao: Transform3D) -> void:
 	var l: String = EsqueletoHumano.LADOS[lado]
 	var x: float = -1.0 if lado == 0 else 1.0
 	# Arma comprida: o cotovelo direito sobe para o lado, e o pulso fica reto atrás da mão.
-	var abre: float = 0.55 if lado == 0 or pose.curta() else lerpf(1.1, 1.8, pose.mirando) if _perto else lerpf(0.6, 1.0, pose.mirando)
+	var abre: float = 0.55 if lado == 0 or pose == null or pose.curta() else lerpf(1.1, 1.8, pose.mirando) if _perto else lerpf(0.6, 1.0, pose.mirando)
 	var ate: Vector3 = mao.origin - ombro
 	var inteiro: float = alcance()
 	if ate.length() > inteiro:
@@ -133,7 +133,7 @@ func levar_braco(lado: int, ombro: Vector3, mao: Transform3D) -> void:
 	var longe: float = ate.length()
 	var rumo: Vector3 = ate / longe
 	var fora: Vector3 = Vector3(abre * x, -1.0, 0.25)
-	if not pose.curta():
+	if pose != null and not pose.curta():
 		# O cotovelo procura o lugar em que o pulso dobra menos.
 		var osso_da_mao: int = _ossos.osso("mao_" + l)
 		var virou: Basis = mao.basis * _ossos.esqueleto.get_bone_global_rest(osso_da_mao).basis.inverse()

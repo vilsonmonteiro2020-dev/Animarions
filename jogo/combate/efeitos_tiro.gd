@@ -76,8 +76,10 @@ func clarear(ponto: Vector3, forca: float) -> void:
 
 
 func bater(ponto: Vector3, normal: Vector3, onde: Node3D) -> void:
-	var metal: bool = onde != null and onde.get_parent() is Veiculo
-	if metal:
+	var metal: bool = onde != null and (onde.get_parent() is Veiculo or onde is VeiculoVivo)
+	if onde is VeiculoVivo:
+		(onde as VeiculoVivo).levar_tiro()
+	elif metal:
 		(onde.get_parent() as Veiculo).disparar()
 	if onde is StaticBody3D and onde is not Terreno:
 		var y: Vector3 = normal

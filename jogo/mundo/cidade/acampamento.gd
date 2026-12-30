@@ -13,6 +13,8 @@ const A_MUNICAO: Vector3 = Vector3(0.85, 0.452, -2.18)
 const PISTOLA: DadosItem = preload("res://itens/dados/pistola.tres")
 const MUNICAO: DadosItem = preload("res://itens/dados/municao_pistola.tres")
 const BALAS: int = 12
+## No chão, perto do pé do catre: a chave do carro largado na trilha.
+const A_CHAVE: Vector3 = Vector3(0.85, 0.08, -0.9)
 
 @onready var abertura: Abertura = $Abertura
 
@@ -28,6 +30,7 @@ func receber(jogador: Jogador, cidade: Node3D) -> void:
 	jogador.camera.inclinacao = 0.0
 	ItemNoChao.largar(PilhaItem.new(PISTOLA), cidade, to_global(A_ARMA))
 	ItemNoChao.largar(PilhaItem.new(MUNICAO, BALAS), cidade, to_global(A_MUNICAO))
+	ItemNoChao.largar(PilhaItem.new(Frota.CHAVE), cidade, to_global(A_CHAVE))
 
 
 ## Começo da história: o jogador fraco, deitado no catre.

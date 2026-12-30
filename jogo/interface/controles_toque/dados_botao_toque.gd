@@ -2,6 +2,8 @@ class_name DadosBotaoToque
 extends Resource
 ## Descreve um controle de toque: o que faz e onde fica por padrão.
 
+enum Quando { A_PE, DIRIGINDO, SEMPRE }
+
 @export var id: StringName
 ## Ação do InputMap disparada pelo botão. Vazia no analógico.
 @export var acao: StringName
@@ -13,3 +15,4 @@ extends Resource
 @export var raio: float = 40.0
 ## Se verdadeiro, o dedo que aperta o botão também gira a câmera ao arrastar.
 @export var gira_camera: bool = true
+@export var quando: Quando = Quando.A_PE

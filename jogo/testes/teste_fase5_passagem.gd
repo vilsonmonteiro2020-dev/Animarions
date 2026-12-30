@@ -26,7 +26,7 @@ func _continuar() -> void:
 	cidade.acampamento.abertura.pular()
 	await _quadros(5)
 	_checar(not Partida.cama.is_empty(), "o acampamento vira ponto de volta")
-	_checar(_soltos(cidade) == ["municao_pistola", "pistola"], "a pistola e a munição esperam ao lado do catre")
+	_checar(_soltos(cidade) == ["chave_jipe", "municao_pistola", "pistola"], "a pistola, a munição e a chave do 4x4 esperam ao lado do catre")
 	var catre: Vector3 = cidade.jogador.global_position
 
 	print("Fechar dentro do hospital")

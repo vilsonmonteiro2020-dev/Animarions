@@ -16,6 +16,9 @@ var _em_cena: bool = false
 @onready var menu: MenuPausa = %MenuPausa
 @onready var inventario: TelaInventario = %TelaInventario
 @onready var bancada: TelaBancada = %TelaBancada
+@onready var veiculo: TelaVeiculo = %TelaVeiculo
+@onready var ligacao: TelaLigacao = %TelaLigacao
+@onready var painel: PainelDirecao = %PainelDirecao
 @onready var mapa: TelaMapa = %TelaMapa
 @onready var documento: TelaDocumento = %TelaDocumento
 @onready var mensagem: TelaMensagem = %TelaMensagem
@@ -29,6 +32,13 @@ func _ready() -> void:
 	(%Agarrao as TelaAgarrao).jogador = jogador
 	inventario.iniciar(jogador)
 	bancada.jogador = jogador
+	veiculo.jogador = jogador
+	ligacao.jogador = jogador
+	painel.jogador = jogador
+	jogador.veiculo_aberto.connect(veiculo.mostrar)
+	jogador.fiacao_aberta.connect(_mexer_nos_fios)
+	ligacao.fechou.connect(func() -> void: controles.oculto = _em_cena)
+	jogador.volante_mudou.connect(_ao_mudar_volante)
 	controles.oferecer.call_deferred(&"mapa", tem_mapa())
 	jogador.bancada_aberta.connect(func(_onde: Bancada) -> void: bancada.mostrar())
 	jogador.inventario.mudou.connect(_ao_mudar_arma)
@@ -134,6 +144,33 @@ func _ao_mudar_arma() -> void:
 	var arma: PilhaItem = jogador.tiro.arma()
 	controles.oferecer(&"lanterna", arma != null and arma.peca(DadosPeca.Tipo.LANTERNA) != null)
 	controles.marcar(&"lanterna", jogador.tiro.lanterna_acesa())
+
+
+func _mexer_nos_fios(carro: VeiculoVivo) -> void:
+	controles.oculto = true
+	ligacao.mostrar(carro)
+
+
+## No carro não há mira nem munição na tela; os pedais tomam o lugar dos golpes.
+func _ao_mudar_volante() -> void:
+	var no_carro: bool = jogador.dirigindo != null
+	controles.dirigindo = no_carro
+	hud.no_carro = no_carro
+	%PontoMira.visible = not no_carro
+	if no_carro:
+		_ouvir_motor(jogador.dirigindo)
+		hud.mostrar_ajuda_do_carro()
+
+
+func _ouvir_motor(carro: VeiculoVivo) -> void:
+	var marcar: Callable = func() -> void:
+		controles.marcar(&"ligar_motor", carro.ligado)
+		controles.marcar(&"farol", carro.farol)
+		controles.marcar(&"radio", carro.radio)
+	if not carro.has_meta(&"no_painel"):
+		carro.set_meta(&"no_painel", true)
+		carro.motor_mudou.connect(marcar)
+	marcar.call()
 
 
 func _ao_mudar_foco(alvo: Interagivel) -> void:

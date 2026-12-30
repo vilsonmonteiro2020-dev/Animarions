@@ -12,6 +12,7 @@ var _animacao_lugar: Tween
 var _objetivos: Objetivos
 var _acao: StringName = &""
 var _tempo_ajuda: float = 0.0
+var _ensinou_a_dirigir: bool = false
 
 @onready var _aviso: Label = $Aviso
 @onready var _fps: Label = $Fps
@@ -22,6 +23,12 @@ var _tempo_ajuda: float = 0.0
 @onready var _indicadores: IndicadoresCorpo = $Indicadores
 @onready var _ponto: PontoMira = %PontoMira
 @onready var _balas: Label = $Balas
+
+## Dirigindo, a contagem de balas sai da tela.
+var no_carro: bool = false:
+	set(valor):
+		no_carro = valor
+		_atualizar_balas()
 
 var _jogador: Jogador
 var _icone_municao: TextureRect
@@ -69,6 +76,7 @@ func _atualizar_balas() -> void:
 	var pilha: PilhaItem = _jogador.inventario.na_mao()
 	var fogo: DadosArmaFogo = pilha.item.arma as DadosArmaFogo if pilha != null else null
 	_balas.visible = fogo != null or (pilha != null and pilha.item.arma is DadosArremesso)
+	_balas.visible = _balas.visible and not no_carro
 	if not _balas.visible:
 		return
 	if fogo != null:
@@ -131,6 +139,23 @@ func mostrar_lugar(chave: StringName) -> void:
 	_animacao_lugar.tween_property(_lugar, ^"modulate:a", 1.0, 0.8)
 	_animacao_lugar.tween_interval(2.4)
 	_animacao_lugar.tween_property(_lugar, ^"modulate:a", 0.0, 1.2)
+
+
+## Os comandos do carro, uma vez por partida aberta.
+func mostrar_ajuda_do_carro() -> void:
+	if _ensinou_a_dirigir or Entrada.dispositivo == Entrada.Dispositivo.TOQUE:
+		return
+	_ensinou_a_dirigir = true
+	# A ajuda de andar não serve ao volante.
+	if is_instance_valid(_ajuda):
+		_ajuda.queue_free()
+	_objetivo.text = &"AJUDA_CARRO"
+	if _animacao_objetivo != null:
+		_animacao_objetivo.kill()
+	_objetivo.modulate.a = 1.0
+	_animacao_objetivo = create_tween()
+	_animacao_objetivo.tween_interval(DURACAO_OBJETIVO)
+	_animacao_objetivo.tween_property(_objetivo, ^"modulate:a", 0.0, 0.8)
 
 
 func marcar_mirando(mirando: bool) -> void:

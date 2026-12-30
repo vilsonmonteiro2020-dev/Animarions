@@ -10,6 +10,7 @@ const PERTO: float = 5.0
 const COM_NOMES: float = 1.25
 const PAPEL: Color = Color(0.98, 0.97, 0.93)
 const BEIRA: Color = Color(0.05, 0.045, 0.035, 0.9)
+const CARRO: Color = Color(1.0, 0.82, 0.22)
 const EVENTO: Color = Color(1.0, 0.62, 0.28)
 ## O símbolo de cada terra, onde ele fica (x e z do mundo) e o aviso de perigo.
 const TERRAS: Dictionary[String, Array] = {
@@ -29,6 +30,7 @@ const MARCAS: Dictionary[StringName, String] = {&"MAPA_SUPRIMENTOS": "caixa", &"
 
 var jogador: Jogador
 var eventos: EventosCidade
+var frota: Frota
 ## Quadras por onde o jogador já passou.
 var vistos: Dictionary[Vector2i, bool] = {}
 ## Pontos de tela por metro, e o lugar do mundo no meio da tela.
@@ -217,6 +219,10 @@ func _desenhar() -> void:
 	if eventos != null:
 		for lugar: Vector3 in eventos.marcas:
 			_marcar(_plano(lugar), MARCAS.get(eventos.marcas[lugar], "tiros") as String, tr(eventos.marcas[lugar]), EVENTO)
+	if frota != null:
+		for id: String in frota.conhecidos:
+			if frota.vivos.get(id) == null or frota.vivos[id].motorista == null:
+				_marcar(_plano(frota.lugar_de(id)), "carro", tr(&"MAPA_CARRO"), CARRO)
 	_por_jogador()
 	_folha.draw_rect(Rect2(0.0, 0.0, maxf(_titulo.size.x, _texto.size.x) + 52.0, 104.0), Color(0.05, 0.045, 0.035, 0.55))
 	_por_legenda()

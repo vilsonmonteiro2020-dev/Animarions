@@ -42,7 +42,7 @@ python3 ferramentas/montar_html.py saida/web/index.html saida/ultimo-despertar.h
 O terceiro caminho é opcional: uma pasta pronta para publicar em um site.
 
 ## Se o jogo não instalar ou não abrir
-Use `ultimo-despertar-leve-0.5.3.apk` (32 e 64 bits, modo gráfico OpenGL). Precisa de Android 7 ou mais novo. APK não funciona em iPhone.
+Use `ultimo-despertar-leve-0.8.0.apk` (32 e 64 bits, modo gráfico OpenGL). Precisa de Android 7 ou mais novo. APK não funciona em iPhone.
 
 1. Desinstale versões antigas e apague os APKs antigos dos Downloads.
 2. Instale pelo app **Meus Arquivos** do Samsung.
@@ -72,6 +72,30 @@ O `--export-release` lê a chave das variáveis `GODOT_ANDROID_KEYSTORE_RELEASE_
 5. Pausa > **Opções**: desligue e ligue cada efeito para ver a diferença. Na qualidade **baixa**, névoa com volume, borrão e sombras não aparecem; use média ou alta.
 6. Feche os olhos perto de um zumbi: dá para saber de que lado ele está? E atrás da parede, o som fica abafado?
 7. Se travar, desligue primeiro **Sombras**, depois **Névoa com volume** e **Borrão de movimento**, e me diga o FPS.
+
+## O que conferir na 0.8.0 (Fase 6: dirigir)
+Escolha **Novo jogo**. Só o 4x4 laranja anda; os outros carros ainda são cenário.
+1. No acampamento, pegue a **chave** no chão, perto do pé do catre. O 4x4 está na trilha, a uns 25 passos.
+2. Um pneu de trás está vazio. Abra o **porta-malas** (atrás) e pegue o pneu, o galão e a fita. No **capô** (na frente), toque em **Trocar o pior pneu**. Ponha a gasolina pelo lado do tanque.
+3. Entre pela porta do motorista e toque no botão do **motor**. O pedal grande acelera, o outro freia e dá ré, e o analógico vira.
+4. Troque de câmera dirigindo. Veja se as mãos seguram o volante e se a vista incomoda.
+5. Atropele zumbis devagar e depressa. Bata em um muro: a lataria e o motor caem, e você se machuca.
+6. Pare, abra o capô e toque em **Armar alarme**. Fuja para o outro lado e veja os zumbis irem até o carro.
+7. Ache outro 4x4 (nas fazendas, na cidade, na base). Sem chave, o botão do motor abre a **ligação direta**.
+8. Pare ao lado de uma bomba do **posto** e use a bomba.
+9. Saia do jogo dirigindo e volte: você tem que estar no volante, com a mesma gasolina.
+10. Anote o FPS na estrada, na cidade e na mata. Diga se a direção está leve ou pesada demais no toque.
+
+| Tecla no carro | Ação |
+|---|---|
+| W / S | acelerar / frear e dar ré |
+| A / D | virar |
+| Espaço | freio de mão |
+| R | ligar e desligar o motor |
+| F | farol |
+| H | buzina |
+| T | rádio |
+| E | sair |
 
 ## O que conferir na 0.7.0 (Costa da Bruma)
 Escolha **Novo jogo** para ver o começo. Quem tinha partida salva continua com a mochila, mas acorda no acampamento novo.

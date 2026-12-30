@@ -28,7 +28,7 @@ func ativo() -> bool:
 
 
 func comecar(quem: Zumbi) -> bool:
-	if ativo() or _folga > 0.0 or _jogador.bloqueado or _jogador.sobrevivencia.morto():
+	if ativo() or _folga > 0.0 or _jogador.bloqueado or _jogador.dirigindo != null or _jogador.sobrevivencia.morto():
 		return false
 	zumbi = quem
 	progresso = INICIO

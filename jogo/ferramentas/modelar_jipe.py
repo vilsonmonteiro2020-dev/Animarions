@@ -73,6 +73,7 @@ TETO = material("teto", (0.022, 0.022, 0.024), 0.48, 0.0, 0.25, 600.0, quina=0.0
 ACO = material("aco_preto", (0.022, 0.023, 0.025), 0.40, 0.35, 0.12, 200.0, variacao=0.15)
 SOMBRA = material("sombra", (0.006, 0.006, 0.006), 0.9)
 CROMO = material("cromo", (0.62, 0.64, 0.66), 0.14, 1.0)
+ESPELHO = material("espelho", (0.15, 0.16, 0.175), 0.10, 1.0)
 CINZA = material("cinza", (0.16, 0.165, 0.17), 0.45, 0.6, variacao=0.1)
 VERMELHO = material("vermelho", (0.55, 0.012, 0.010), 0.32)
 LANTERNA = material("lanterna", (0.62, 0.015, 0.012), 0.12)
@@ -392,7 +393,7 @@ def carroceria():
         # Retrovisor quadrado e farolete redondo no pé do para-brisa.
         tubo("braco_espelho", [(x * 0.76, 0.40, 1.315), (x * 0.84, 0.43, 1.330), (x * 0.90, 0.43, 1.39)], 0.017, PRETO, 8, 0.03)
         caixa("espelho", (x * 0.935, 0.430, 1.455), (0.185, 0.085, 0.165), PRETO, 0.026, partes=3)
-        caixa("vidro_espelho", (x * 0.935, 0.387, 1.455), (0.152, 0.006, 0.132), CROMO, 0.002)
+        caixa("vidro_espelho", (x * 0.935, 0.387, 1.455), (0.152, 0.006, 0.132), ESPELHO, 0.002)
         tubo("suporte_luz", [(x * 0.735, 0.555, 1.30), (x * 0.800, 0.595, 1.31), (x * 0.800, 0.595, 1.350)], 0.011, ACO, 8, 0.02)
         torno("farolete", [(-0.030, 0.001), (-0.030, 0.030), (0.0, 0.052), (0.030, 0.052), (0.034, 0.046)], (x * 0.800, 0.600, 1.395), (0, 1, 0), ACO, 18, False)
         cilindro("lente_farolete", (x * 0.800, 0.620, 1.395), (x * 0.800, 0.632, 1.395), 0.046, FAROL, 18)
@@ -802,7 +803,7 @@ def cabine():
     secoes = [[Vector((x, y, 1.848 - 0.03 * (abs(x) / 0.66) ** 3)) for x in (-0.66, -0.4, 0.0, 0.4, 0.66)] for y in (0.24, -0.5, -1.55)]
     pele("forro", secoes, TECIDO)
     caixa("espelho_dentro", (0.0, 0.225, 1.720), (0.230, 0.022, 0.066), PRETO, 0.012, partes=3)
-    caixa("vidro_espelho_dentro", (0.0, 0.2125, 1.720), (0.205, 0.004, 0.048), CROMO, 0.0)
+    caixa("vidro_espelho_dentro", (0.0, 0.2125, 1.720), (0.205, 0.004, 0.048), ESPELHO, 0.0)
     cilindro("haste_espelho", (0, 0.230, 1.750), (0, 0.265, 1.800), 0.008, PRETO, 8)
 
 

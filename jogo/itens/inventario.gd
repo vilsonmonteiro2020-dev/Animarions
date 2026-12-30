@@ -20,6 +20,8 @@ var pilhas: Array[PilhaItem] = []
 ## Mochila, roupa, traje e arma em uso: ficam fora da lista, mas pesam.
 var equipados: Dictionary[DadosItem.Lugar, PilhaItem] = {}
 var sem_limite: bool = false
+## Limite próprio, em kg, como o de um porta-malas. Zero = o da mochila.
+var limite: float = 0.0
 ## Estado da arma que está na mão, de 0 a 100.
 var durabilidade_na_mao: float:
 	get:
@@ -30,6 +32,8 @@ var durabilidade_na_mao: float:
 
 
 func capacidade() -> float:
+	if limite > 0.0:
+		return limite
 	if equipados.has(DadosItem.Lugar.MOCHILA):
 		return equipados[DadosItem.Lugar.MOCHILA].item.capacidade
 	return CAPACIDADE_SEM_MOCHILA

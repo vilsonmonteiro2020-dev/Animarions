@@ -24,6 +24,12 @@ var oculto: bool = false:
 	set(valor):
 		oculto = valor
 		_atualizar_visibilidade()
+## No carro, os botões de andar e lutar dão lugar aos pedais.
+var dirigindo: bool = false:
+	set(valor):
+		dirigindo = valor
+		_soltar_dedos()
+		_atualizar_visibilidade()
 ## Área que o editor não pode cobrir, porque ali está o painel de ajustes.
 var area_bloqueada: Rect2 = Rect2()
 
@@ -271,6 +277,10 @@ func _selecionar(botao: BotaoToque) -> void:
 	botao_selecionado.emit(botao)
 
 
+func _da_vez(dados: DadosBotaoToque) -> bool:
+	return dados.quando == DadosBotaoToque.Quando.SEMPRE or (dados.quando == DadosBotaoToque.Quando.DIRIGINDO) == dirigindo
+
+
 func _ao_mudar_dispositivo(_dispositivo: int) -> void:
 	_atualizar_visibilidade()
 
@@ -279,7 +289,7 @@ func _atualizar_visibilidade() -> void:
 	if _camada == null:
 		return
 	for botao: BotaoToque in _botoes:
-		botao.visible = editando or botao.dados.acao not in _sem_uso
+		botao.visible = _da_vez(botao.dados) and (editando or botao.dados.acao not in _sem_uso)
 	_camada.visible = editando or (
 		not oculto and Entrada.dispositivo == Entrada.Dispositivo.TOQUE)
 	if not _camada.visible:

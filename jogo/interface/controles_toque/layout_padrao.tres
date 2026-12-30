@@ -15,10 +15,18 @@
 [ext_resource type="Texture2D" path="res://interface/icones/trocar_arma.svg" id="trocar_arma"]
 [ext_resource type="Texture2D" path="res://interface/icones/lanterna.svg" id="lanterna"]
 [ext_resource type="Texture2D" path="res://interface/icones/mapa.svg" id="mapa"]
+[ext_resource type="Texture2D" path="res://interface/icones/acelerar.svg" id="acelerar"]
+[ext_resource type="Texture2D" path="res://interface/icones/frear.svg" id="frear"]
+[ext_resource type="Texture2D" path="res://interface/icones/freio_de_mao.svg" id="freio_de_mao"]
+[ext_resource type="Texture2D" path="res://interface/icones/buzina.svg" id="buzina"]
+[ext_resource type="Texture2D" path="res://interface/icones/ligar_motor.svg" id="ligar_motor"]
+[ext_resource type="Texture2D" path="res://interface/icones/farol.svg" id="farol"]
+[ext_resource type="Texture2D" path="res://interface/icones/radio.svg" id="radio"]
 
 [sub_resource type="Resource" id="d_mochila"]
 script = ExtResource("botao")
 id = &"mochila"
+quando = 2
 acao = &"mochila"
 icone = ExtResource("mochila")
 ancora = Vector2(1, 0)
@@ -29,6 +37,7 @@ gira_camera = false
 [sub_resource type="Resource" id="d_analogico"]
 script = ExtResource("botao")
 id = &"analogico"
+quando = 2
 ancora = Vector2(0, 1)
 deslocamento = Vector2(155, -165)
 raio = 80.0
@@ -91,6 +100,7 @@ raio = 40.0
 [sub_resource type="Resource" id="d_interagir"]
 script = ExtResource("botao")
 id = &"interagir"
+quando = 2
 acao = &"interagir"
 icone = ExtResource("interagir")
 ancora = Vector2(1, 1)
@@ -100,6 +110,7 @@ raio = 40.0
 [sub_resource type="Resource" id="d_trocar_camera"]
 script = ExtResource("botao")
 id = &"trocar_camera"
+quando = 2
 acao = &"trocar_camera"
 icone = ExtResource("trocar_camera")
 ancora = Vector2(1, 0)
@@ -110,6 +121,7 @@ gira_camera = false
 [sub_resource type="Resource" id="d_pausar"]
 script = ExtResource("botao")
 id = &"pausar"
+quando = 2
 acao = &"pausar"
 icone = ExtResource("pausar")
 ancora = Vector2(1, 0)
@@ -138,6 +150,7 @@ raio = 32.0
 [sub_resource type="Resource" id="d_mapa"]
 script = ExtResource("botao")
 id = &"mapa"
+quando = 2
 acao = &"mapa"
 icone = ExtResource("mapa")
 ancora = Vector2(1, 0)
@@ -145,7 +158,77 @@ deslocamento = Vector2(-298, 46)
 raio = 32.0
 gira_camera = false
 
+[sub_resource type="Resource" id="d_acelerar"]
+script = ExtResource("botao")
+id = &"acelerar"
+acao = &"acelerar"
+icone = ExtResource("acelerar")
+ancora = Vector2(1, 1)
+deslocamento = Vector2(-110, -165)
+raio = 66.0
+quando = 1
+
+[sub_resource type="Resource" id="d_frear"]
+script = ExtResource("botao")
+id = &"frear"
+acao = &"frear"
+icone = ExtResource("frear")
+ancora = Vector2(1, 1)
+deslocamento = Vector2(-262, -112)
+raio = 52.0
+quando = 1
+
+[sub_resource type="Resource" id="d_freio_de_mao"]
+script = ExtResource("botao")
+id = &"freio_de_mao"
+acao = &"freio_de_mao"
+icone = ExtResource("freio_de_mao")
+ancora = Vector2(1, 1)
+deslocamento = Vector2(-64, -290)
+raio = 36.0
+quando = 1
+
+[sub_resource type="Resource" id="d_buzina"]
+script = ExtResource("botao")
+id = &"buzina"
+acao = &"buzina"
+icone = ExtResource("buzina")
+ancora = Vector2(1, 1)
+deslocamento = Vector2(-172, -290)
+raio = 36.0
+quando = 1
+
+[sub_resource type="Resource" id="d_ligar_motor"]
+script = ExtResource("botao")
+id = &"ligar_motor"
+acao = &"ligar_motor"
+icone = ExtResource("ligar_motor")
+ancora = Vector2(1, 1)
+deslocamento = Vector2(-388, -64)
+raio = 38.0
+quando = 1
+
+[sub_resource type="Resource" id="d_farol"]
+script = ExtResource("botao")
+id = &"farol"
+acao = &"farol"
+icone = ExtResource("farol")
+ancora = Vector2(1, 1)
+deslocamento = Vector2(-64, -376)
+raio = 32.0
+quando = 1
+
+[sub_resource type="Resource" id="d_radio"]
+script = ExtResource("botao")
+id = &"radio"
+acao = &"radio"
+icone = ExtResource("radio")
+ancora = Vector2(1, 1)
+deslocamento = Vector2(-160, -376)
+raio = 32.0
+quando = 1
+
 [resource]
 script = ExtResource("layout")
 analogico = SubResource("d_analogico")
-botoes = Array[ExtResource("botao")]([SubResource("d_atacar"), SubResource("d_mirar"), SubResource("d_pular"), SubResource("d_recarregar"), SubResource("d_agachar"), SubResource("d_correr"), SubResource("d_interagir"), SubResource("d_trocar_camera"), SubResource("d_pausar"), SubResource("d_mochila"), SubResource("d_trocar_arma"), SubResource("d_lanterna"), SubResource("d_mapa")])
+botoes = Array[ExtResource("botao")]([SubResource("d_atacar"), SubResource("d_mirar"), SubResource("d_pular"), SubResource("d_recarregar"), SubResource("d_agachar"), SubResource("d_correr"), SubResource("d_interagir"), SubResource("d_trocar_camera"), SubResource("d_pausar"), SubResource("d_mochila"), SubResource("d_trocar_arma"), SubResource("d_lanterna"), SubResource("d_mapa"), SubResource("d_acelerar"), SubResource("d_frear"), SubResource("d_freio_de_mao"), SubResource("d_buzina"), SubResource("d_ligar_motor"), SubResource("d_farol"), SubResource("d_radio")])

@@ -27,6 +27,12 @@ var _tem_fogo: bool = false
 ## Arma de fogo erguida até o olho, de 0 a 1.
 var _ergue: float = 0.0
 var _traje: Traje
+## Vista de dentro da própria cabeça: ela não pode aparecer.
+var sem_cabeca: bool = false
+var _no_volante: MaosNaArma
+var _pegadas: Array[Pegada] = []
+## Grossura do aro do volante e quanto ele enche a mão (m).
+const ARO: float = 0.016
 var _agua: Molhavel = Molhavel.new()
 
 
@@ -71,6 +77,14 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	_ossos.esqueleto.set_bone_pose_scale(_ossos.osso("cabeca"), Vector3.ONE * (0.001 if sem_cabeca else 1.0))
+	if _jogador.dirigindo != null:
+		_dirigir(_jogador.dirigindo)
+		_piscar(delta)
+		return
+	if top_level:
+		top_level = false
+		transform = Transform3D(Basis(Vector3.UP, _jogador.camera.guinada), Vector3.ZERO)
 	_girar(delta)
 	var suave: float = 1.0 - exp(-10.0 * delta)
 	_agachamento = lerpf(_agachamento, 1.0 if _jogador.agachado else 0.0, suave)
@@ -88,6 +102,55 @@ func _process(delta: float) -> void:
 	_animar_bracos()
 	_segurar_arma_de_fogo(suave)
 	_piscar(delta)
+
+
+## Sentado no banco, com os pés nos pedais e as mãos no volante.
+func _dirigir(carro: VeiculoVivo) -> void:
+	var dados: DadosVeiculo = carro.dados
+	top_level = true
+	global_transform = carro.chassi.get_global_transform_interpolated() * Transform3D(Basis.IDENTITY, Vector3(dados.assento.x, 0.0, dados.assento.z))
+	_arma.mostrar(null)
+	_tem_fogo = _fogo.mostrar(null)
+	if _traje.atualizar(_jogador.inventario, _jogador.molhado):
+		_mostrar_malhas()
+	_ossos.esqueleto.set_bone_pose_position(_ossos.osso("quadril"), Vector3(0.0, dados.assento.y, 0.0))
+	_ossos.girar("quadril", Basis(Vector3.RIGHT, 0.12))
+	for parte: String in ["coluna1", "coluna2", "peito"]:
+		_ossos.girar(parte, Basis(Vector3.RIGHT, 0.10))
+	var olha: float = clampf(angle_difference(global_rotation.y, _jogador.camera.guinada), -1.1, 1.1)
+	_ossos.girar("pescoco", Basis.from_euler(Vector3(0.0, olha * 0.4, 0.0)))
+	_ossos.girar("cabeca", Basis.from_euler(Vector3(clampf(_jogador.camera.inclinacao, -0.5, 0.4) * 0.6, olha, 0.0)))
+	var gas: float = Input.get_action_strength(&"acelerar")
+	for lado: int in 2:
+		var x: float = -0.13 if lado == 0 else 0.10
+		_ossos.dobrar_perna(lado, Vector3(x, dados.pedais.y + _ossos.tornozelo, dados.pedais.z), 0.45 - (0.25 * gas if lado == 1 else 0.0), 0.10)
+	_por_maos_no_volante(carro, olha)
+
+
+func _por_maos_no_volante(carro: VeiculoVivo, _olha: float) -> void:
+	if _no_volante == null:
+		_no_volante = MaosNaArma.new(_ossos, false)
+		for lado: int in 2:
+			_pegadas.append(Pegada.new(_ossos, lado, Pegada.Forma.CILINDRO, Vector3(0.05, ARO, ARO), 0.004))
+	var esqueleto: Skeleton3D = _ossos.esqueleto
+	var coluna: Transform3D = carro.chassi.get_global_transform_interpolated() * Transform3D(Basis(Vector3.RIGHT, ChassiVeiculo.COLUNA), carro.dados.volante)
+	var aqui: Transform3D = esqueleto.global_transform.affine_inverse() * coluna
+	# As mãos vão com o volante até onde os braços deixam; depois o aro corre por dentro delas.
+	var giro: float = clampf(carro.esterco * ChassiVeiculo.VOLTAS, -0.9, 0.9)
+	for lado: int in 2:
+		var l: String = EsqueletoHumano.LADOS[lado]
+		esqueleto.set_bone_pose_rotation(_ossos.osso("ombro_" + l), Quaternion.IDENTITY)
+		_ossos.girar("ombro_" + l, _ossos.giro_de("peito"))
+		var angulo: float = giro + (PI - 0.18 if lado == 0 else 0.18)
+		var fora: Vector3 = Vector3(cos(angulo), sin(angulo), 0.0)
+		var ao_longo: Vector3 = Vector3(-sin(angulo), cos(angulo), 0.0) * (-1.0 if lado == 0 else 1.0)
+		# A palma vem de trás e de fora do aro, e os dedos fecham pela frente.
+		var palma: Vector3 = (Vector3(0.0, 0.0, -0.55) - fora * 0.83).normalized()
+		var pega: Transform3D = Transform3D(Basis(ao_longo, palma, ao_longo.cross(palma)), fora * carro.dados.aro)
+		var mao: Transform3D = aqui * pega * _pegadas[lado].lugar.affine_inverse() * esqueleto.get_bone_global_rest(_ossos.osso("mao_" + l))
+		var ombro: Vector3 = esqueleto.get_bone_global_pose(_ossos.osso("braco_" + l)).origin
+		_no_volante.levar_braco(lado, ombro, mao)
+		_pegadas[lado].aplicar(1.0)
 
 
 func _girar(delta: float) -> void:

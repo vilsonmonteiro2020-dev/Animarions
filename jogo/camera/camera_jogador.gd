@@ -37,6 +37,10 @@ var _chute: float = 0.0
 var _campo: float = 62.0
 var _vida: float = -1.0
 var _facho: MeshInstance3D
+## 0 a pé, 1 sentado no carro. Ao entrar e sair, a vista desliza.
+var _no_carro: float = 0.0
+var _de_fora: Vector3 = Vector3.ZERO
+var _rumo_do_carro: float = 0.0
 var _lanterna: SpotLight3D
 var _forma_colisao: SphereShape3D = SphereShape3D.new()
 
@@ -76,6 +80,14 @@ func _process(delta: float) -> void:
 	var giro: Basis = Basis.from_euler(Vector3(inclinacao, guinada, 0.0))
 	var olhos: Vector3 = (_jogador.get_global_transform_interpolated().origin
 		+ Vector3.UP * (_altura_olhos - _afundar))
+	var carro: VeiculoVivo = _jogador.dirigindo
+	if carro != null:
+		giro = _acompanhar(carro, peso)
+		olhos = carro.chassi.get_global_transform_interpolated() * carro.dados.olhos
+		_no_carro = move_toward(_no_carro, 1.0, delta / 0.45)
+		olhos = _de_fora.lerp(olhos, smoothstep(0.0, 1.0, _no_carro))
+	else:
+		_de_fora = olhos
 	var perto: Vector3 = olhos + giro * _calcular_balanco(delta)
 	var longe: Vector3 = _posicao_terceira(olhos, giro, delta) if peso > 0.0 else perto
 	global_transform = Transform3D(giro, perto.lerp(longe, peso))
@@ -91,6 +103,23 @@ func _process(delta: float) -> void:
 	_atualizar_lente(peso, delta)
 	_atualizar_visibilidade(olhos)
 	_iluminar(olhos, giro)
+
+
+func entrar_no_veiculo() -> void:
+	_no_carro = 0.0
+	_rumo_do_carro = _jogador.dirigindo.global_rotation.y
+	guinada = _rumo_do_carro
+	inclinacao = -0.13 if _primeira else -0.05
+
+
+## No carro a vista vira junto com ele, e a pessoa ainda olha para onde quiser.
+func _acompanhar(carro: VeiculoVivo, peso: float) -> Basis:
+	var corpo: Basis = carro.chassi.get_global_transform_interpolated().basis.orthonormalized()
+	var rumo: float = atan2(corpo.z.x, corpo.z.z)
+	guinada = wrapf(guinada + angle_difference(_rumo_do_carro, rumo), -PI, PI)
+	_rumo_do_carro = rumo
+	var tomba: Basis = Basis(Quaternion.IDENTITY.slerp(Quaternion(Vector3.UP, corpo.y), 1.0 - peso))
+	return tomba * Basis.from_euler(Vector3(inclinacao, guinada, 0.0))
 
 
 func _criar_lanterna() -> SpotLight3D:
@@ -226,6 +255,8 @@ func _calcular_balanco(delta: float) -> Vector3:
 
 ## Sai da cabeça, vai até o ombro e recua, parando antes de qualquer parede.
 func _posicao_terceira(olhos: Vector3, giro: Basis, delta: float) -> Vector3:
+	if _jogador.dirigindo != null:
+		return _atras_do_carro(_jogador.dirigindo, giro, delta)
 	var lateral: float = dados.ombro_mirando if _jogador.mirando else dados.ombro
 	var recuo: float = dados.distancia_mirando if _jogador.mirando else dados.distancia
 	var para_ombro: Vector3 = Basis(Vector3.UP, guinada) * Vector3(lateral, dados.altura_extra, 0.0)
@@ -240,6 +271,15 @@ func _posicao_terceira(olhos: Vector3, giro: Basis, delta: float) -> Vector3:
 	return ombro + para_tras.normalized() * _distancia
 
 
+func _atras_do_carro(carro: VeiculoVivo, giro: Basis, delta: float) -> Vector3:
+	var meio: Vector3 = carro.get_global_transform_interpolated() * Vector3(0.0, carro.dados.tamanho.y * 0.80, 0.0)
+	var recuo: float = carro.dados.tamanho.z * 1.35
+	var para_tras: Vector3 = giro * Vector3(0.0, 0.14, 1.0).normalized() * recuo
+	var livre: float = recuo * _trecho_livre(meio, para_tras)
+	_distancia = livre if livre < _distancia else lerpf(_distancia, livre, 1.0 - exp(-dados.rapidez_afastar * delta))
+	return meio + para_tras.normalized() * _distancia
+
+
 ## Quanto do caminho está livre, de 0 a 1, para uma esfera do tamanho da câmera.
 func _trecho_livre(origem: Vector3, movimento: Vector3) -> float:
 	var consulta: PhysicsShapeQueryParameters3D = PhysicsShapeQueryParameters3D.new()
@@ -248,6 +288,8 @@ func _trecho_livre(origem: Vector3, movimento: Vector3) -> float:
 	consulta.motion = movimento
 	consulta.collision_mask = dados.camadas_colisao
 	consulta.exclude = [_jogador.get_rid()]
+	if _jogador.dirigindo != null:
+		consulta.exclude = [_jogador.get_rid(), _jogador.dirigindo.get_rid()]
 	var resultado: PackedFloat32Array = (
 		get_world_3d().direct_space_state.cast_motion(consulta))
 	return resultado[0]
@@ -257,6 +299,9 @@ func _atualizar_lente(peso: float, delta: float) -> void:
 	var campo: float = lerpf(dados.campo_primeira, dados.campo_terceira, peso)
 	if _jogador.mirando:
 		campo -= dados.zoom_mira + _aproximacao()
+	elif _jogador.dirigindo != null:
+		if Configuracoes.obter_bool(&"campo_dinamico"):
+			campo += 9.0 * clampf(absf(_jogador.dirigindo.rapidez) / 24.0, 0.0, 1.0)
 	elif _jogador.correndo and Configuracoes.obter_bool(&"campo_dinamico"):
 		campo += dados.abertura_corrida
 	# O chute vem inteiro na hora e volta depressa; o resto muda com calma.
@@ -277,5 +322,8 @@ func _atualizar_visibilidade(olhos: Vector3) -> void:
 	# Numa cena, a câmera é o próprio jogador deitado: o corpo em pé não pode aparecer.
 	var longe: bool = (peso_cena <= 0.0
 		and global_position.distance_to(olhos) > dados.distancia_esconder_corpo)
-	_jogador.corpo.definir_visivel(longe)
-	maos.visible = _primeira and not longe and not _jogador.bloqueado
+	# Sentado ao volante o corpo aparece sempre; em primeira pessoa, sem a cabeça.
+	var sentado: bool = _jogador.dirigindo != null
+	_jogador.corpo.definir_visivel(longe or sentado)
+	_jogador.corpo.sem_cabeca = sentado and not longe
+	maos.visible = not sentado and _primeira and not longe and not _jogador.bloqueado

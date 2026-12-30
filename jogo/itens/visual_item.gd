@@ -9,7 +9,7 @@ const COMUNS: String = "res://itens/modelos/itens.glb"
 const ARMAS: String = "res://itens/modelos/armas.glb"
 const DO_CARRO: String = "res://itens/modelos/itens_carro.glb"
 ## Mesmo modelo, outro item.
-const IGUAIS: Dictionary[StringName, StringName] = {&"galao_vazio": &"galao_gasolina"}
+const IGUAIS: Dictionary[StringName, StringName] = {&"galao_vazio": &"galao_gasolina", &"chave_jipe": &"chave_garagem"}
 const TRAJE: String = "res://traje/modelos/itens_traje.glb"
 const MATERIAL: ShaderMaterial = preload("res://itens/modelos/item.tres")
 const MATERIAL_ARMA: ShaderMaterial = preload("res://itens/modelos/arma.tres")

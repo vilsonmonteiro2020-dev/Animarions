@@ -128,6 +128,8 @@ Carro popular, picape, van, viatura e moto. Estado separado de motor, pneus, tan
 
 Buzina, alarme, rádio, farol e motor atraem zumbis. Ligar o alarme e fugir para outro lado é uma estratégia oficial do jogo. Melhorias: grade frontal, vidros protegidos, tanque maior.
 
+Estado em 0.8.0: só o 4x4 laranja de duas portas se dirige; os outros entram conforme o usuário mandar as fotos.
+
 ## 11. Mundo
 
 A **Costa da Bruma**, um lugar inventado no litoral, com 2,3 por 1,8 km, morros de até 44 m, dividido em blocos de 64 m carregados conforme o jogador anda. A história começa num **acampamento na mata de pinheiros**. Ao sul fica o mar, com praia, trapiche, barcos e farol, e a cidade de **Porto Bruma** (hospital, supermercado, posto, delegacia, oficina, escola, capela, lojas e casas). Em volta há vilas, seis fazendas com roças onde dá para se esconder, uma estação de trem, um castelo em ruínas e, no alto, uma **base militar com pista de pouso**: o melhor saque e o maior perigo. Todas as construções abrem. Sem marcas reais. Itens coerentes com o lugar.

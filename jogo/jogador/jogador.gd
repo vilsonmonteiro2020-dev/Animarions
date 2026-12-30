@@ -10,6 +10,11 @@ signal recipiente_aberto(recipiente: Recipiente)
 signal documento_aberto(documento: DadosDocumento)
 signal dormir_pedido
 signal bancada_aberta(bancada: Bancada)
+signal veiculo_aberto(veiculo: VeiculoVivo)
+## Sem chave: abre a fiação debaixo do volante.
+signal fiacao_aberta(veiculo: VeiculoVivo)
+## Entrou em um veículo ou saiu dele.
+signal volante_mudou
 ## As mãos acompanham o que o jogador faz.
 signal pegou(ponto: Vector3)
 signal consumiu(item: DadosItem)
@@ -30,6 +35,8 @@ var bloqueado: bool = false
 var molhado: float = 0.0
 ## Onde está escondido, ou null.
 var escondido: Esconderijo
+## O veículo que está dirigindo, ou null.
+var dirigindo: VeiculoVivo
 ## Quanto da perna está dentro do mar, de 0 a 1: anda-se mais devagar.
 var na_agua: float = 0.0
 var inventario: Inventario = Inventario.new()
@@ -71,6 +78,9 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if dirigindo != null:
+		_dirigir()
+		return
 	var preso: bool = bloqueado or agarrao.ativo()
 	var entrada: Vector2 = Vector2.ZERO if preso else Entrada.mover()
 	if escondido != null and Input.is_action_just_pressed(&"interagir"):
@@ -107,6 +117,45 @@ func esconder(onde: Esconderijo) -> void:
 	detector.procurar()
 
 
+## Dentro do carro é ele quem anda; o jogador só vai junto.
+func assumir_volante(veiculo: VeiculoVivo) -> void:
+	dirigindo = veiculo
+	_parar_acoes()
+	if agachado:
+		agachado = false
+		_ajustar_capsula(dados.altura_em_pe)
+		estado_mudou.emit()
+	collision_layer = 0
+	_colisao.disabled = true
+	velocity = Vector3.ZERO
+	camera.entrar_no_veiculo()
+	detector.procurar()
+	volante_mudou.emit()
+
+
+func largar_volante(lugar: Vector3) -> void:
+	dirigindo = null
+	collision_layer = 2
+	_colisao.disabled = false
+	global_position = lugar
+	velocity = Vector3.ZERO
+	reset_physics_interpolation()
+	detector.procurar()
+	volante_mudou.emit()
+
+
+func _dirigir() -> void:
+	if bloqueado:
+		return
+	if Input.is_action_just_pressed(&"trocar_camera"):
+		camera.alternar()
+	if Input.is_action_just_pressed(&"interagir"):
+		if absf(dirigindo.rapidez) < 2.0:
+			dirigindo.sair()
+		else:
+			aviso.emit(&"AVISO_PARE_O_CARRO")
+
+
 ## O lugar de agora vira o ponto de volta.
 func fixar_inicio() -> void:
 	_ponto_inicial = global_position
@@ -117,6 +166,9 @@ func fixar_inicio() -> void:
 func voltar_ao_inicio() -> void:
 	if escondido != null:
 		escondido.sair()
+	if dirigindo != null:
+		dirigindo.motorista = null
+		largar_volante(_ponto_inicial)
 	global_position = _ponto_inicial
 	velocity = Vector3.ZERO
 	reset_physics_interpolation()

@@ -76,7 +76,7 @@ Legenda: `[x]` pronto e testado · `[~]` parcial, com o que falta descrito · `[
 - [x] Seis carros e quatro motos realistas, sem marca: 10 no hospital e 6 na floresta
 - [x] Pintura com verniz, reflexo, gotas de chuva, barro e poeira; faróis, giroflex e pisca-alerta acesos
 - [x] Dois carros com alarme, que atrai zumbis
-- [ ] Entrar, dirigir e pilotar: Fase 6. Hoje são cenário
+- [x] Entrar e dirigir chegou na Fase 6, com o 4x4 laranja. Estes continuam cenário e saem quando chegarem os novos
 
 ## Fase 4: armas, melhorias, bancada e traje (0.4.0, aguarda aprovação)
 - [x] Quatro armas de fogo: pistola, revólver, escopeta e rifle. Munição de cada uma, recuo, espalhamento, cápsula, clarão e marca na parede
@@ -144,12 +144,22 @@ Substitui Manhattan. Lugar inventado, 1,8 por 1,5 km, gerado por `ferramentas/mo
 - [ ] Desempenho em celular não medido. Na qualidade alta: 90 a 460 desenhos por quadro e 85 a 390 mil triângulos; a mata fechada é o lugar mais pesado
 
 ## Fase 6: veículos
-- [ ] Cinco veículos com estado por peça
-- [ ] Chave, ligação direta, gasolina, bateria, pneus
-- [ ] Direção, dano, consumo, atropelamento
-- [ ] Porta-malas e melhorias
-- [ ] Buzina, alarme, rádio, farol e motor como distração
-- [ ] As duas câmeras e controles de toque ao dirigir
+O carro que anda é o 4x4 laranja das fotos do usuário. Os outros modelos esperam as fotos que ele vai mandar; até lá, os carros antigos continuam parados como cenário.
+- [~] Cinco veículos com estado por peça: o sistema aceita qualquer veículo por ficha (`veiculos/dados/`), mas só o 4x4 está pronto. **Faltam quatro**
+- [x] Motor, lataria, tanque, bateria e quatro pneus se gastam, quebram e se consertam em separado
+- [x] Chave (no acampamento ou no quebra-sol), ligação direta por pares de sinais, gasolina, bateria e pneus
+- [x] Direção, ré, freio de mão, consumo, batida que amassa e fere, água que afoga o motor, atropelamento
+- [x] Porta-malas de 190 kg; grade frontal, tela nos vidros e galões extras, que aparecem no carro
+- [x] Motor, buzina, rádio, farol e alarme atraem zumbis; o alarme espera alguns segundos para dar tempo de fugir
+- [x] As duas câmeras, mãos no volante, painel, sete botões de toque só para dirigir, teclado e controle
+- [x] Nove 4x4 no mapa; os que você encontra ficam marcados no mapa e tudo é lembrado ao sair do jogo
+- [x] Bombas do posto enchem o galão ou o carro, até secar
+- [x] Teste novo `testes/teste_fase6_veiculos.gd`, dirigindo de verdade
+- [~] Zumbis batem no carro, mas não sobem nele. Não dá para atirar dirigindo nem levar passageiro
+- [~] Os espelhos têm cor de espelho, mas não mostram o que está atrás
+- [~] As luzes e o amassado mudam a pintura, mas a forma da lataria não entorta
+- [~] A moto terá direção própria quando o modelo dela entrar
+- [ ] Desempenho e direção no toque não medidos em celular
 
 ## Fase 7: humanos
 - [ ] Saqueadores com cobertura, flanco, fuga e rendição
@@ -207,7 +217,7 @@ Substitui Manhattan. Lugar inventado, 1,8 por 1,5 km, gerado por `ferramentas/mo
 - [x] Quatro aparências de zumbi; a principal vem da imagem enviada pelo usuário
 - [x] Zumbi lento: vaga, vê, ouve passos, persegue, contorna árvores, ataca, pode morder; o jipe derruba
 - [x] Soco, cano e faca machucam, atordoam, derrubam e matam
-- [ ] Dirigir o jipe (Fase 6): hoje ele anda sozinho
+- [ ] O jipe daqui anda sozinho; o que se dirige é o 4x4 do mapa aberto
 - [ ] Desempenho: na média, cerca de 330 desenhos e até 346 mil triângulos por quadro, acima do orçamento
 
 ## Mãos, pegada e texturas (0.2.6, pedido do usuário)

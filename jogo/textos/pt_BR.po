@@ -1514,3 +1514,219 @@ msgstr "Pneu"
 
 msgid "ITEM_PNEU_DESC"
 msgstr "Usado, mas cheio. Serve para trocar um furado."
+
+msgid "ACAO_ENTRAR_CARRO"
+msgstr "Entrar no carro"
+
+msgid "ACAO_SAIR_CARRO"
+msgstr "Sair do carro"
+
+msgid "ACAO_VER_CARRO"
+msgstr "Abrir o capô"
+
+msgid "ACAO_PORTA_MALAS"
+msgstr "Abrir o porta-malas"
+
+msgid "ACAO_ABASTECER"
+msgstr "Pôr gasolina"
+
+msgid "ACAO_TIRAR_GASOLINA"
+msgstr "Tirar gasolina para o galão"
+
+msgid "RECIPIENTE_PORTA_MALAS"
+msgstr "Porta-malas"
+
+msgid "AVISO_ABASTECEU"
+msgstr "Mais 20 litros no tanque"
+
+msgid "AVISO_TIROU_GASOLINA"
+msgstr "Galão cheio"
+
+msgid "AVISO_SEM_CHAVE"
+msgstr "Sem a chave, só mexendo nos fios. Aperte o botão do motor"
+
+msgid "AVISO_ACHOU_CHAVE"
+msgstr "A chave estava no quebra-sol"
+
+msgid "AVISO_LIGUE_O_MOTOR"
+msgstr "Você tem a chave. Ligue o motor"
+
+msgid "AVISO_CHAVE_SERVIU"
+msgstr "A chave serviu"
+
+msgid "AVISO_SEM_BATERIA"
+msgstr "Bateria morta. Precisa de outra"
+
+msgid "AVISO_MOTOR_QUEBRADO"
+msgstr "O motor quebrou. Dá para consertar no capô"
+
+msgid "AVISO_TANQUE_VAZIO"
+msgstr "Acabou a gasolina"
+
+msgid "AVISO_MOTOR_AFOGADO"
+msgstr "O motor afogou na água"
+
+msgid "AVISO_MOTOR_ENGASGOU"
+msgstr "Engasgou. Tente de novo"
+
+msgid "AVISO_SEM_SAIDA"
+msgstr "As portas estão presas. Ande um pouco com o carro"
+
+msgid "AVISO_MOTOR_LIGADO"
+msgstr "O motor ficou ligado: o barulho atrai os mortos"
+
+msgid "AVISO_PARE_O_CARRO"
+msgstr "Pare o carro para sair"
+
+msgid "AVISO_RESERVA"
+msgstr "Gasolina na reserva"
+
+msgid "AVISO_CARRO_CONSERTADO"
+msgstr "Conserto feito"
+
+msgid "AVISO_CARRO_MELHORADO"
+msgstr "Melhoria instalada"
+
+msgid "AVISO_ALARME_ARMADO"
+msgstr "O alarme toca daqui a pouco. Vá para o outro lado!"
+
+msgid "AVISO_CARRO_NO_MAPA"
+msgstr "Este carro foi marcado no mapa"
+
+msgid "MORTE_BATIDA"
+msgstr "Você não resistiu à batida."
+
+msgid "VEICULO_TITULO"
+msgstr "O carro"
+
+msgid "VEICULO_DICA"
+msgstr "CONSERTOS E MELHORIAS"
+
+msgid "VEICULO_ALARME"
+msgstr "Armar alarme"
+
+msgid "VEICULO_CONSERTAR"
+msgstr "Consertar"
+
+msgid "VEICULO_INSTALAR"
+msgstr "Instalar"
+
+msgid "VEICULO_MOTOR"
+msgstr "Motor"
+
+msgid "VEICULO_LATARIA"
+msgstr "Lataria e vidros"
+
+msgid "VEICULO_TANQUE"
+msgstr "Tanque"
+
+msgid "VEICULO_BATERIA"
+msgstr "Bateria"
+
+msgid "VEICULO_PNEU_FE"
+msgstr "Pneu dianteiro esquerdo"
+
+msgid "VEICULO_PNEU_FD"
+msgstr "Pneu dianteiro direito"
+
+msgid "VEICULO_PNEU_TE"
+msgstr "Pneu traseiro esquerdo"
+
+msgid "VEICULO_PNEU_TD"
+msgstr "Pneu traseiro direito"
+
+msgid "VEICULO_GASOLINA"
+msgstr "Gasolina"
+
+msgid "SERVICO_MOTOR"
+msgstr "Consertar o motor"
+
+msgid "SERVICO_LATARIA"
+msgstr "Remendar a lataria"
+
+msgid "SERVICO_TANQUE"
+msgstr "Vedar o tanque"
+
+msgid "SERVICO_BATERIA"
+msgstr "Trocar a bateria"
+
+msgid "SERVICO_PNEU"
+msgstr "Trocar o pior pneu"
+
+msgid "SERVICO_GRADE"
+msgstr "Grade frontal: atropela melhor e estraga menos"
+
+msgid "SERVICO_VIDROS"
+msgstr "Tela nos vidros: as mãos quase não entram"
+
+msgid "SERVICO_TANQUE_MAIOR"
+msgstr "Galões extras: cabe mais gasolina"
+
+msgid "LIGACAO_TITULO"
+msgstr "Ligação direta"
+
+msgid "LIGACAO_DICA"
+msgstr "Junte os pares de sinais iguais. Cada erro solta faísca e faz barulho."
+
+msgid "PAINEL_MOTOR"
+msgstr "MOTOR"
+
+msgid "PAINEL_BATERIA"
+msgstr "BAT"
+
+msgid "PAINEL_PNEU"
+msgstr "PNEU"
+
+msgid "PAINEL_FAROL"
+msgstr "FAROL"
+
+msgid "PAINEL_RADIO"
+msgstr "RÁDIO"
+
+msgid "MAPA_CARRO"
+msgstr "Carro"
+
+msgid "AJUDA_CARRO"
+msgstr "W e S aceleram e freiam, A e D viram, Espaço é o freio de mão. R liga o motor, F o farol, H buzina, T o rádio, E sai"
+
+msgid "ITEM_CHAVE_JIPE"
+msgstr "Chave do 4x4"
+
+msgid "ITEM_CHAVE_JIPE_DESC"
+msgstr "O chaveiro diz: laranja, na trilha. Quem deixou isto queria que você saísse daqui."
+
+msgid "ACAO_ENCHER_GALAO"
+msgstr "Encher o galão"
+
+msgid "ACAO_BOMBA"
+msgstr "Usar a bomba"
+
+msgid "AVISO_BOMBA_SECA"
+msgstr "Esta bomba secou"
+
+msgid "AVISO_FALTA_GALAO"
+msgstr "Traga um galão vazio ou pare o carro aqui do lado"
+
+msgid "AVISO_TANQUE_CHEIO"
+msgstr "O tanque já está cheio"
+
+msgid "BOTAO_ACELERAR"
+msgstr "Acelerar"
+
+msgid "BOTAO_FREAR"
+msgstr "Frear e ré"
+
+msgid "BOTAO_FREIO_DE_MAO"
+msgstr "Freio de mão"
+
+msgid "BOTAO_BUZINA"
+msgstr "Buzina"
+
+msgid "BOTAO_LIGAR_MOTOR"
+msgstr "Motor"
+
+msgid "BOTAO_FAROL"
+msgstr "Farol"
+
+msgid "BOTAO_RADIO"
+msgstr "Rádio"

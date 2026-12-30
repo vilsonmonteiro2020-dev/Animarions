@@ -593,6 +593,10 @@ func _posto(nome: String) -> void:
 	c.guarda("galoes", TAMPA, Vector3(7.4, 0.0, -1.0), -PI * 0.5, Vector3(1.0, 0.7, 0.6), "metal", "combustivel")
 	c.movel("lixeira", Vector3(-6.6, 0.0, -2.0), 0.4, BRANCO, true, c.fora)
 	c.movel("pneu", Vector3(6.8, 0.0, -4.0), 0.0, BRANCO, false, c.fora)
+	# Vêm por último: o número de cada peça é a chave dela no jogo salvo.
+	for x: float in [-4.5, 4.5]:
+		for z: float in [3.6, 5.5]:
+			c.peca(&"bomba", Vector3(x + signf(x) * 0.36, 1.05, z), 0.0)
 	c.volume_longe(12.0, 0.0, 3.8, 7.0, Color(0.42, 0.41, 0.4), 1, Vector2(0.0, -6.5))
 	c.volume_longe(16.0, 4.5, 5.25, 9.0, Color(0.45, 0.2, 0.16), 0, Vector2(0.0, 4.5))
 	c.terminar(nome)
