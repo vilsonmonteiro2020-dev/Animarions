@@ -36,6 +36,9 @@ var _selecionado: BotaoToque
 ## Dedo → controle que ele segura. Ausente = câmera ou nada.
 var _dedos: Dictionary[int, BotaoToque] = {}
 var _dedos_camera: Dictionary[int, bool] = {}
+## Último ponto de cada dedo. Não usamos o "relative" do evento: no navegador, com
+## dois dedos na tela, ele mistura a posição de um com a do outro e a câmera salta.
+var _ultimo_ponto: Dictionary[int, Vector2] = {}
 
 
 func _ready() -> void:
@@ -70,12 +73,16 @@ func _input(evento: InputEvent) -> void:
 		var toque: InputEventScreenTouch = evento
 		var ponto: Vector2 = _para_local(toque.position)
 		if toque.pressed:
+			_ultimo_ponto[toque.index] = ponto
 			_dedo_desceu(toque.index, ponto)
 		else:
 			_dedo_subiu(toque.index)
 	elif evento is InputEventScreenDrag:
 		var arrasto: InputEventScreenDrag = evento
-		_dedo_arrastou(arrasto.index, _para_local(arrasto.position), arrasto.relative)
+		var ponto: Vector2 = _para_local(arrasto.position)
+		var relativo: Vector2 = ponto - (_ultimo_ponto.get(arrasto.index, ponto) as Vector2)
+		_ultimo_ponto[arrasto.index] = ponto
+		_dedo_arrastou(arrasto.index, ponto, relativo)
 
 
 ## Acende ou apaga o botão de um estado, como correr e agachar.
@@ -163,6 +170,7 @@ func _dedo_arrastou(dedo: int, ponto: Vector2, relativo: Vector2) -> void:
 
 func _dedo_subiu(dedo: int) -> void:
 	_dedos_camera.erase(dedo)
+	_ultimo_ponto.erase(dedo)
 	if not _dedos.has(dedo):
 		return
 	var alvo: BotaoToque = _dedos[dedo]
@@ -190,6 +198,7 @@ func _soltar_dedos() -> void:
 			Input.action_release(botao.dados.acao)
 	_dedos.clear()
 	_dedos_camera.clear()
+	_ultimo_ponto.clear()
 	if _analogico != null:
 		_analogico.soltar()
 		_enviar_analogico()
