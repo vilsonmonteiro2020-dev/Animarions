@@ -19,6 +19,7 @@ var _em_cena: bool = false
 @onready var veiculo: TelaVeiculo = %TelaVeiculo
 @onready var ligacao: TelaLigacao = %TelaLigacao
 @onready var painel: PainelDirecao = %PainelDirecao
+@onready var mini_mapa: MiniMapa = %MiniMapa
 @onready var mapa: TelaMapa = %TelaMapa
 @onready var documento: TelaDocumento = %TelaDocumento
 @onready var mensagem: TelaMensagem = %TelaMensagem
@@ -35,6 +36,7 @@ func _ready() -> void:
 	veiculo.jogador = jogador
 	ligacao.jogador = jogador
 	painel.jogador = jogador
+	mini_mapa.jogador = jogador
 	jogador.veiculo_aberto.connect(veiculo.mostrar)
 	jogador.fiacao_aberta.connect(_mexer_nos_fios)
 	ligacao.fechou.connect(func() -> void: controles.oculto = _em_cena)

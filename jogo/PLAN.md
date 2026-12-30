@@ -155,6 +155,8 @@ O carro que anda é o 4x4 laranja das fotos do usuário. Os outros modelos esper
 - [x] Nove 4x4 no mapa; os que você encontra ficam marcados no mapa e tudo é lembrado ao sair do jogo
 - [x] Bombas do posto enchem o galão ou o carro, até secar
 - [x] Teste novo `testes/teste_fase6_veiculos.gd`, dirigindo de verdade
+- [x] GPS (0.8.1, pedido do usuário): um toque no mapa marca o destino; no carro, um mini mapa no canto de cima à direita gira com você, mostra a rota pelas estradas, a próxima curva e quanto falta. Teste: `testes/teste_gps.gd`
+- [~] O GPS é só visual, sem voz; a pé a rota aparece apenas no mapa grande
 - [~] Zumbis batem no carro, mas não sobem nele. Não dá para atirar dirigindo nem levar passageiro
 - [~] Os espelhos têm cor de espelho, mas não mostram o que está atrás
 - [~] As luzes e o amassado mudam a pintura, mas a forma da lataria não entorta

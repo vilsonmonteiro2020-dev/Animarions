@@ -26,11 +26,16 @@ const TERRAS: Dictionary[String, Array] = {
 }
 ## Lugares que já têm o nome da terra em volta: de longe, uma marca só.
 const REPETIDOS: Array[String] = ["e", "k", "f", "q", "h", "t"]
+## Um toque anda no máximo isto (pontos de tela); mais que isso é arrastar.
+const TREMIDA: float = 14.0
+## Tocar perto assim de um símbolo marca o lugar dele.
+const IMA: float = 30.0
 const MARCAS: Dictionary[StringName, String] = {&"MAPA_SUPRIMENTOS": "caixa", &"MAPA_TIROS": "tiros"}
 
 var jogador: Jogador
 var eventos: EventosCidade
 var frota: Frota
+var gps: Gps
 ## Quadras por onde o jogador já passou.
 var vistos: Dictionary[Vector2i, bool] = {}
 ## Pontos de tela por metro, e o lugar do mundo no meio da tela.
@@ -45,6 +50,11 @@ var _titulo: Label
 var _texto: Label
 var _letra: FontVariation
 var _dedos: Dictionary[int, Vector2] = {}
+var _apagar: Button
+var _dica: Label
+## Onde o dedo ou o mouse desceu, e se ainda pode ser um toque.
+var _desceu: Vector2 = Vector2.ZERO
+var _e_toque: bool = false
 
 
 func _ready() -> void:
@@ -86,6 +96,15 @@ func _ready() -> void:
 	botoes.add_child(_botao(&"MENU_FECHAR", fechar))
 	botoes.add_child(_botao(&"+", func() -> void: aproximar(1.5, _folha.size * 0.5)))
 	botoes.add_child(_botao(&"–", func() -> void: aproximar(1.0 / 1.5, _folha.size * 0.5)))
+	_apagar = _botao(&"MAPA_APAGAR", _tirar_destino)
+	botoes.add_child(_apagar)
+	botoes.move_child(_apagar, 1)
+	_dica = _placa(20)
+	_dica.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_dica.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	_dica.offset_top = -104.0
+	_dica.offset_bottom = -74.0
+	quadro.add_child(_dica)
 	botoes.add_child(_botao(&"MAPA_ONDE_ESTOU", func() -> void: ver(_plano(jogador.global_position), maxf(escala, 2.0))))
 
 
@@ -98,6 +117,8 @@ func mostrar() -> void:
 	_titulo.text = tr(PlantaCidade.nome_do_lugar(aqui)).to_upper()
 	_texto.text = tr(&"MAPA_LEGENDA") % [esquina[0], esquina[1], TempoJogo.dia(), TempoJogo.hora_texto(), tr(clima.tempo.nome) if clima != null else ""]
 	_dedos.clear()
+	_e_toque = false
+	_contar_destino()
 	_abriu = Engine.get_process_frames()
 	abrir()
 	ver(_plano(aqui), 1.6)
@@ -121,6 +142,9 @@ func _process(delta: float) -> void:
 		+ Input.get_vector(&"olhar_esquerda", &"olhar_direita", &"olhar_cima", &"olhar_baixo")
 	if anda != Vector2.ZERO:
 		ver(centro + anda * 620.0 * delta / escala, escala)
+	# No controle não há ponteiro: vale o meio da tela.
+	if Entrada.dispositivo == Entrada.Dispositivo.CONTROLE and Input.is_action_just_pressed(&"interagir"):
+		tocar(_folha.size * 0.5)
 	# O anel em volta do jogador pulsa.
 	_folha.queue_redraw()
 
@@ -162,13 +186,26 @@ func _mexer(evento: InputEvent) -> void:
 		var toque: InputEventScreenTouch = evento
 		if toque.pressed:
 			_dedos[toque.index] = toque.position
+			_desceu = toque.position
+			_e_toque = _dedos.size() == 1
 		else:
+			if _e_toque and _dedos.has(toque.index) and toque.position.distance_to(_desceu) < TREMIDA:
+				tocar(toque.position)
+			_e_toque = false
 			_dedos.erase(toque.index)
 	elif evento is InputEventScreenDrag:
 		var arrasto: InputEventScreenDrag = evento
 		_arrastar(arrasto.index, arrasto.position)
 	elif evento is InputEventMouse and evento.device != InputEvent.DEVICE_ID_EMULATION and not Entrada.toque_simulado:
-		if evento is InputEventMouseMotion and (evento as InputEventMouseMotion).button_mask & MOUSE_BUTTON_MASK_LEFT:
+		if evento is InputEventMouseButton and (evento as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
+			var clique: InputEventMouseButton = evento
+			if clique.pressed:
+				_desceu = clique.position
+				_e_toque = true
+			elif _e_toque and clique.position.distance_to(_desceu) < TREMIDA:
+				_e_toque = false
+				tocar(clique.position)
+		elif evento is InputEventMouseMotion and (evento as InputEventMouseMotion).button_mask & MOUSE_BUTTON_MASK_LEFT:
 			ver(centro - (evento as InputEventMouseMotion).relative / escala, escala)
 		elif evento is InputEventMouseButton and evento.is_pressed():
 			var roda: InputEventMouseButton = evento
@@ -190,6 +227,50 @@ func _arrastar(dedo: int, para: Vector2) -> void:
 			var antes: float = maxf(de.distance_to(_dedos[outro]), 20.0)
 			aproximar(maxf(para.distance_to(_dedos[outro]), 20.0) / antes, (para + _dedos[outro]) * 0.5)
 			return
+
+
+## Tocar marca o destino; tocar no pino apaga.
+func tocar(ponto: Vector2) -> void:
+	if gps == null:
+		return
+	if gps.ativo and na_tela(gps.destino).distance_to(ponto + Vector2(0.0, 12.0)) < IMA:
+		_tirar_destino()
+		return
+	gps.marcar(_ima(ponto))
+	_contar_destino()
+
+
+## Um símbolo perto do dedo puxa a marca para o lugar dele.
+func _ima(ponto: Vector2) -> Vector2:
+	var melhor: Vector2 = _no_mundo(ponto)
+	var menor: float = IMA
+	var lista: Array[Array] = []
+	for lugar: Array in PlantaCidade.dados().lugares:
+		lista.append([Vector2(lugar[1] as float, lugar[2] as float), 21.0])
+	for terra: String in TERRAS:
+		lista.append([TERRAS[terra][1], 24.0])
+	if frota != null:
+		for id: String in frota.conhecidos:
+			lista.append([_plano(frota.lugar_de(id)), 21.0])
+	for item: Array in lista:
+		var onde: Vector2 = na_tela(item[0] as Vector2)
+		var longe: float = minf(onde.distance_to(ponto), (onde - Vector2(0.0, item[1] as float)).distance_to(ponto))
+		if longe < menor:
+			menor = longe
+			melhor = item[0]
+	return melhor
+
+
+func _tirar_destino() -> void:
+	gps.apagar()
+	_contar_destino()
+
+
+func _contar_destino() -> void:
+	_apagar.visible = gps != null and gps.ativo
+	_dica.text = tr(&"MAPA_DICA_DESTINO")
+	if _apagar.visible:
+		_dica.text = tr(&"MAPA_DESTINO") % [tr(PlantaCidade.nome_do_lugar(Vector3(gps.destino.x, 0.0, gps.destino.y))), Gps.em_texto(gps.falta)]
 
 
 # --- Desenho -----------------------------------------------------------------
@@ -223,9 +304,23 @@ func _desenhar() -> void:
 		for id: String in frota.conhecidos:
 			if frota.vivos.get(id) == null or frota.vivos[id].motorista == null:
 				_marcar(_plano(frota.lugar_de(id)), "carro", tr(&"MAPA_CARRO"), CARRO)
+	_por_destino()
 	_por_jogador()
 	_folha.draw_rect(Rect2(0.0, 0.0, maxf(_titulo.size.x, _texto.size.x) + 52.0, 104.0), Color(0.05, 0.045, 0.035, 0.55))
 	_por_legenda()
+
+
+func _por_destino() -> void:
+	if gps != null and gps.ativo:
+		var linha: PackedVector2Array = [na_tela(_plano(jogador.global_position))]
+		for ponto: Vector2 in gps.rota:
+			linha.append(na_tela(ponto))
+		_folha.draw_polyline(linha, Color(0.02, 0.08, 0.2, 0.85), 10.0, true)
+		_folha.draw_polyline(linha, MiniMapa.ROTA, 6.0, true)
+		MiniMapa.por_pino(_folha, na_tela(gps.destino), 1.35)
+	if Entrada.dispositivo == Entrada.Dispositivo.CONTROLE:
+		_folha.draw_arc(_folha.size * 0.5, 12.0, 0.0, TAU, 32, PAPEL, 2.5, true)
+		_folha.draw_circle(_folha.size * 0.5, 2.5, PAPEL)
 
 
 ## Ponto no lugar exato, símbolo branco ao lado e o nome, se couber.

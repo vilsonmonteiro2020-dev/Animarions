@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://interface/gps/gps.gd" id="gps"]
 [ext_resource type="Script" path="res://veiculos/frota.gd" id="frota"]
 [ext_resource type="Script" path="res://mundo/cidade/cidade.gd" id="cidade"]
 [ext_resource type="Script" path="res://mundo/cidade/carregador.gd" id="carregador"]
@@ -196,6 +197,10 @@ alcance_de_sumir = 62.0
 [node name="Frota" type="Node3D" parent="."]
 unique_name_in_owner = true
 script = ExtResource("frota")
+
+[node name="Gps" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("gps")
 
 [node name="Eventos" type="Node3D" parent="."]
 unique_name_in_owner = true

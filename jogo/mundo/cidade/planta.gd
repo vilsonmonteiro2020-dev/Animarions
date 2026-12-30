@@ -20,6 +20,9 @@ const PISO: float = 0.1
 const DADOS: String = "res://mundo/cidade/vale.res"
 ## Perto disto de um lugar especial, é o nome dele que aparece (m).
 const VIZINHO: float = 30.0
+## Até onde duas pontas de estrada se ligam, e uma ponta e o meio de outra via (m).
+const PONTAS: float = 30.0
+const ENCOSTA: float = 3.0
 
 ## A mata onde o jogo começa.
 const PARTIDA: String = "pinheiral"
@@ -258,7 +261,28 @@ static func _ruas() -> AStar2D:
 			_malha.add_point(no, tudo.nos[no])
 		for vez: int in range(0, tudo.trechos.size(), 2):
 			_malha.connect_points(tudo.trechos[vez], tudo.trechos[vez + 1])
+		_emendar()
 	return _malha
+
+
+## Ponta solta que encosta em outra via se liga a ela, e duas pontas vizinhas (as trilhas do acampamento) uma à outra.
+static func _emendar() -> void:
+	var tudo: DadosCidade = dados()
+	var pontas: Array[int] = []
+	for no: int in tudo.nos.size():
+		if _malha.get_point_connections(no).size() == 1:
+			pontas.append(no)
+	for ponta: int in pontas:
+		var aqui: Vector2 = tudo.nos[ponta]
+		for outra: int in pontas:
+			if outra != ponta and aqui.distance_to(tudo.nos[outra]) < PONTAS:
+				_malha.connect_points(ponta, outra)
+		for vez: int in range(0, tudo.trechos.size(), 2):
+			var a: int = tudo.trechos[vez]
+			var b: int = tudo.trechos[vez + 1]
+			if ponta != a and ponta != b and Geometry2D.get_closest_point_to_segment(aqui, tudo.nos[a], tudo.nos[b]).distance_to(aqui) < ENCOSTA:
+				_malha.connect_points(ponta, a)
+				_malha.connect_points(ponta, b)
 
 
 ## O trecho de rua mais perto: as duas pontas, e o ponto dele mais próximo.
@@ -315,6 +339,12 @@ static func rota(de: Vector3, ate: Vector3) -> PackedVector3Array:
 			caminho.append(_no_chao(ponto))
 	caminho.append(_no_chao(b[2]))
 	return caminho
+
+
+## Ali se encontram três vias ou mais?
+static func e_cruzamento(ponto: Vector2) -> bool:
+	var no: int = _ruas().get_closest_point(ponto)
+	return _ruas().get_point_position(no).distance_to(ponto) < 1.0 and _ruas().get_point_connections(no).size() > 2
 
 
 ## Um cruzamento qualquer do mapa.

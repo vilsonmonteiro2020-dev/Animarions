@@ -19,6 +19,7 @@
 [ext_resource type="Script" path="res://interface/telas/tela_veiculo.gd" id="tve"]
 [ext_resource type="Script" path="res://interface/telas/tela_ligacao.gd" id="tli"]
 [ext_resource type="Script" path="res://interface/hud/painel_direcao.gd" id="pd"]
+[ext_resource type="Script" path="res://interface/gps/mini_mapa.gd" id="mm"]
 [ext_resource type="Resource" path="res://interface/controles_toque/layout_padrao.tres" id="l"]
 
 [node name="InterfaceJogo" type="CanvasLayer"]
@@ -171,6 +172,13 @@ visible = false
 layout_mode = 2
 mouse_filter = 2
 script = ExtResource("pd")
+
+[node name="MiniMapa" type="Control" parent="Margem"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("mm")
 
 [node name="ControlesToque" type="Control" parent="Margem"]
 unique_name_in_owner = true

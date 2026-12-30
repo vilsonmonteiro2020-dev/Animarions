@@ -1730,3 +1730,33 @@ msgstr "Farol"
 
 msgid "BOTAO_RADIO"
 msgstr "Rádio"
+
+msgid "GPS_NORTE"
+msgstr "N"
+
+msgid "GPS_SEM_DESTINO"
+msgstr "Abra o mapa e toque onde quer chegar"
+
+msgid "GPS_SIGA"
+msgstr "Siga em frente"
+
+msgid "GPS_VOLTE"
+msgstr "Dê meia-volta"
+
+msgid "GPS_CURVA"
+msgstr "Vire em %s"
+
+msgid "GPS_FALTAM"
+msgstr "Faltam %s"
+
+msgid "MAPA_APAGAR"
+msgstr "Apagar destino"
+
+msgid "MAPA_DICA_DESTINO"
+msgstr "Toque em um lugar do mapa para marcar o destino"
+
+msgid "MAPA_DESTINO"
+msgstr "Destino: %s, a %s. Toque no pino para apagar"
+
+msgid "AVISO_CHEGOU"
+msgstr "Você chegou ao destino"

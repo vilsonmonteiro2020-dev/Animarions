@@ -35,6 +35,7 @@ var _no_fundo_do_mar: bool = false
 @onready var horda: HordaCidade = %Horda
 @onready var eventos: EventosCidade = %Eventos
 @onready var frota: Frota = %Frota
+@onready var gps: Gps = %Gps
 @onready var objetivos: Objetivos = $Objetivos
 @onready var mapa: TelaMapa = interface.mapa
 
@@ -57,6 +58,13 @@ func _ready() -> void:
 	frota.descobriu.connect(func(_id: String) -> void: interface.hud.mostrar_aviso(&"AVISO_CARRO_NO_MAPA"))
 	mapa.jogador = jogador
 	mapa.frota = frota
+	gps.jogador = jogador
+	mapa.gps = gps
+	interface.mini_mapa.gps = gps
+	interface.mini_mapa.frota = frota
+	gps.chegou.connect(interface.hud.mostrar_aviso.bind(&"AVISO_CHEGOU"))
+	if _deste_mapa(Partida.agora) and Partida.agora.has("gps"):
+		gps.marcar(Partida.agora["gps"] as Vector2)
 	mapa.eventos = eventos
 	interface.acompanhar_objetivos(objetivos)
 	interface.acordou.connect(_ao_acordar)
@@ -202,7 +210,7 @@ func _retrato() -> Dictionary:
 	for no: Node in get_children():
 		if no is ItemNoChao and not no.is_queued_for_deletion():
 			soltos.append([(no as ItemNoChao).pilha.em_dados(), (no as ItemNoChao).position, (no as ItemNoChao).rotation.y])
-	return {
+	var tudo: Dictionary = {
 		"mapa": MAPA,
 		"minutos": TempoJogo.minutos,
 		"jogador": Partida.retrato_do_jogador(jogador),
@@ -215,6 +223,9 @@ func _retrato() -> Dictionary:
 		"feitos": objetivos.feitos.keys().map(func(id: StringName) -> String: return String(id)),
 		"vistos": mapa.vistos.keys(),
 	}
+	if gps.ativo:
+		tudo["gps"] = gps.destino
+	return tudo
 
 
 static func _deste_mapa(antes: Dictionary) -> bool:

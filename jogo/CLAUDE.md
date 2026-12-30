@@ -31,6 +31,7 @@ Um sistema por pasta. Cada pasta guarda cenas, scripts e dados (`.tres`) daquele
 - `historia/`: documentos, objetivos e a cena de acordar (`Abertura`)
 - `sons/`: efeitos em `.wav`
 - `interface/`: controles de toque, HUD, menus, telas (`TelaModal`) e efeitos de visão
+- `interface/gps/`: `Gps` (destino marcado, rota pelas vias, próxima curva; não desenha nada) e `MiniMapa` (só no carro). `folha.jpg` é `icones/vale.jpg` reduzida para 2304 x 1792: mudou o mapa, refaça as duas
 - `mundo/`: peças de construção (`Bloco`, `Escada`) e cenários
 - `mundo/floresta/`: estrada na floresta com zumbis e jipe, à parte da história; abre pelo menu de pausa
 - `mundo/cidade/`: o mapa aberto, a Costa da Bruma (inventada; os arquivos ainda se chamam `vale`). `PlantaCidade` (consulta o mapa: quadras, **`altura()` do chão**, estradas, terras, lugares), `BlocoCidade` (monta uma quadra de 64 m), `Arvoredo` (plantas em grupos de 16 m), `VistaCidade` (o mapa inteiro ao longe, o mar e o capim), `Acampamento` (onde se começa), `Carregador` (o que está montado, portas, móveis, itens e memória), `HordaCidade`, `EventosCidade`, `ClimaCidade` (hora e tempo). São **gerados**: `quadras/`, `vistas/`, `caminhos/`, `predios/`, `modelos/`, `vale.res`, `vale/*.png`, `vale/alturas.res` e as fotos de `materiais/`
