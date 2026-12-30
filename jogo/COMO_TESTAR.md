@@ -27,6 +27,16 @@ Precisa de Android com processador de 64 bits (quase todos desde 2017) e suporte
 | Esc | pausar |
 | F2 | mostrar os controles de toque e usar o mouse como dedo |
 
+## Jogar no navegador (sem instalar)
+Abra `ultimo-despertar.html` no Chrome, com o celular deitado, e toque em **Jogar**. É um arquivo só e funciona sem internet. No navegador o jogo tende a ser mais lento que no aplicativo e usa resolução 3D de 70%.
+
+Para gerar (precisa dos moldes Web do Godot 4.8 e da pasta `saida/web`):
+```
+godot --headless --export-release "Navegador" saida/web/index.html
+python3 ferramentas/montar_html.py saida/web/index.html saida/ultimo-despertar.html saida/publicar
+```
+O terceiro caminho é opcional: uma pasta pronta para publicar em um site.
+
 ## Se o jogo não instalar ou não abrir
 Use `ultimo-despertar-leve-0.2.2.apk` (32 e 64 bits, modo gráfico OpenGL). Precisa de Android 7 ou mais novo. APK não funciona em iPhone.
 

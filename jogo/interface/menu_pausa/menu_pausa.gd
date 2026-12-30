@@ -30,6 +30,8 @@ func _ready() -> void:
 	(%EditarBotoes as Button).pressed.connect(_abrir.bind(Tela.EDITOR))
 	(%Reiniciar as Button).pressed.connect(_reiniciar)
 	(%Sair as Button).pressed.connect(_sair)
+	# No navegador quem fecha o jogo é a aba.
+	(%Sair as Button).visible = not OS.has_feature("web")
 	(%RestaurarBotoes as Button).pressed.connect(_restaurar_botoes)
 	(%ConcluirBotoes as Button).pressed.connect(_abrir.bind(Tela.PAUSA))
 	_opcoes.voltar.connect(_abrir.bind(Tela.PAUSA))

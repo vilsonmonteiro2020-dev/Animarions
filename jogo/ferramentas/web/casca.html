@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Último Despertar</title>
+<meta name="claude:search" content="Jogo 3D de sobrevivência zumbi em primeira e terceira pessoa. A pessoa acorda em um hospital abandonado, procura itens, cuida de ferimentos e tenta sair. Joga-se com toque, teclado e mouse, com o celular deitado.">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<style>
+html,body{margin:0;height:100%;background:#0c0f0e;color:#e9e6dc;overflow:hidden;touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;font:17px/1.5 system-ui,sans-serif}
+canvas{display:block;position:fixed;inset:0;outline:none;touch-action:none}
+#capa,#virar{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:18px;padding:24px;text-align:center;background:radial-gradient(circle at 50% 35%,#29332f,#0c0f0e 70%);z-index:2}
+#virar{z-index:3}
+[hidden]{display:none!important}
+h1{margin:0;font-size:clamp(32px,7vw,56px);line-height:1.05;font-weight:800}
+p{margin:0;max-width:44ch}
+button{font:inherit;font-weight:700;color:#14100a;background:#e8b04a;border:0;border-radius:10px;min-height:56px;padding:0 36px}
+button:focus-visible{outline:3px solid #fff}
+progress{width:min(70vw,360px);accent-color:#e8b04a}
+#erro{color:#ffb4a4;white-space:pre-wrap;user-select:text;-webkit-user-select:text}
+</style>
+$GODOT_HEAD_INCLUDE
+</head>
+<body>
+<canvas id="canvas" tabindex="0"></canvas>
+<div id="capa">
+<h1>Último Despertar</h1>
+<p id="texto">Use fone de ouvido, se puder. No celular, jogue com ele deitado.</p>
+<button id="jogar">Jogar</button>
+<progress id="barra" hidden></progress>
+<p id="erro" role="alert" hidden></p>
+</div>
+<div id="virar" hidden><h1>Vire o celular</h1><p>O jogo funciona com o aparelho deitado.</p></div>
+<!--DADOS-->
+<script src="$GODOT_URL"></script>
+<script>
+{
+const CONFIG = $GODOT_CONFIG;
+const $ = id => document.getElementById(id);
+const toque = matchMedia('(pointer: coarse)').matches;
+let comecou = false;
+
+function falhar(e) {
+	console.error(e);
+	$('capa').hidden = false;
+	$('barra').hidden = true;
+	$('texto').textContent = 'O jogo não conseguiu abrir. Mande uma foto desta tela:';
+	$('erro').hidden = false;
+	$('erro').textContent = String(e && e.message || e) + '\n' + navigator.userAgent;
+}
+
+// Na versão de um arquivo só, os dados do jogo vêm dentro desta página.
+async function abrirEmbutido(id, tipo) {
+	const no = $(id);
+	const texto = atob(no.textContent.trim());
+	no.remove();
+	const bytes = new Uint8Array(texto.length);
+	for (let i = 0; i < texto.length; i++) bytes[i] = texto.charCodeAt(i);
+	const fluxo = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+	return new Response(fluxo, { headers: { 'Content-Type': tipo } });
+}
+// Na versão publicada, o pacote do jogo vem dividido em arquivos menores.
+async function juntarPartes() {
+	const respostas = await Promise.all(window.PARTES.map(p => redeOriginal(p)));
+	const ruim = respostas.find(r => !r.ok);
+	if (ruim) throw new Error('Não consegui baixar ' + ruim.url + ' (' + ruim.status + ')');
+	return new Response(new Blob(await Promise.all(respostas.map(r => r.blob()))));
+}
+const redeOriginal = window.fetch.bind(window);
+window.fetch = (alvo, opcoes) => {
+	const nome = String(alvo.url || alvo);
+	if (nome.endsWith('.wasm') && $('d-wasm')) return abrirEmbutido('d-wasm', 'application/wasm');
+	if (nome.endsWith('.pck') && $('d-pck')) return abrirEmbutido('d-pck', 'application/octet-stream');
+	if (nome.endsWith('.pck') && window.PARTES) return juntarPartes();
+	return redeOriginal(alvo, opcoes);
+};
+// Arquivo aberto direto do aparelho: o navegador recusa módulos de som e service
+// worker. Sem eles o motor usa sozinho o modo de som mais antigo, que funciona.
+if (self.origin === 'null') {
+	Object.defineProperty(BaseAudioContext.prototype, 'audioWorklet', { get: () => undefined });
+	if (window.ServiceWorkerContainer) {
+		ServiceWorkerContainer.prototype.getRegistration = async () => undefined;
+	}
+}
+
+function conferirPosicao() {
+	$('virar').hidden = !(comecou && toque && innerHeight > innerWidth);
+}
+addEventListener('resize', conferirPosicao);
+addEventListener('contextmenu', e => e.preventDefault());
+
+async function deitar() {
+	try { await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); } catch (e) { console.info('Sem tela cheia', e); }
+	try { await screen.orientation.lock('landscape'); } catch (e) { console.info('Sem trava de rotação', e); }
+}
+// Se a pessoa sair da tela cheia, "Vire o celular" também serve de botão de volta.
+$('virar').addEventListener('click', deitar);
+
+$('jogar').addEventListener('click', async () => {
+	$('jogar').hidden = true;
+	$('barra').hidden = false;
+	$('texto').textContent = 'Carregando… na primeira vez pode levar um minuto.';
+	if (toque) await deitar();
+	comecou = true;
+	conferirPosicao();
+	const falta = Engine.getMissingFeatures({ threads: false })
+		.filter(x => !x.startsWith('Secure Context'));
+	if (!window.DecompressionStream && $('d-wasm')) falta.push('navegador atualizado');
+	if (falta.length) return falhar('Falta no navegador: ' + falta.join(', '));
+	try {
+		await new Engine(CONFIG).startGame({
+			onProgress(agora, total) {
+				if (total > 0) { $('barra').max = total; $('barra').value = Math.min(agora, total); }
+			},
+		});
+		$('capa').hidden = true;
+		$('canvas').focus();
+	} catch (e) { falhar(e); }
+});
+$('canvas').addEventListener('webglcontextlost', () => falhar('A memória de vídeo do aparelho acabou. Feche outros apps e recarregue a página.'));
+}
+</script>
+</body>
+</html>

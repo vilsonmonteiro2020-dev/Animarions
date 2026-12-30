@@ -51,6 +51,8 @@ func modo_cena(ligado: bool) -> void:
 	%PontoMira.visible = not ligado
 	controles.oculto = ligado
 	_pular.visible = ligado
+	Entrada.em_cena = ligado
+	Entrada.atualizar_mouse()
 
 
 func legenda(chave: StringName) -> void:

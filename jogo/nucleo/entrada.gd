@@ -18,9 +18,14 @@ const BOTOES_MOUSE: Dictionary[MouseButton, StringName] = {
 	MOUSE_BUTTON_RIGHT: &"mirar",
 }
 
+## Aplicativo de celular ou navegador aberto em um celular.
+var no_celular: bool = (OS.has_feature("mobile") or OS.has_feature("web_android")
+	or OS.has_feature("web_ios"))
 var dispositivo: Dispositivo = Dispositivo.TECLADO_MOUSE
 ## No PC, mostra os controles de toque e usa o mouse como se fosse um dedo.
 var toque_simulado: bool = false
+## Verdadeiro durante uma cena: o ponteiro fica livre para clicar em "Pular cena".
+var em_cena: bool = false
 ## Verdadeiro quando o analógico virtual foi empurrado além da borda.
 var correr_forcado: bool = false
 
@@ -31,11 +36,13 @@ var _olhar_pendente: Vector2 = Vector2.ZERO
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	var argumentos: PackedStringArray = OS.get_cmdline_user_args()
-	if OS.has_feature("mobile"):
+	if no_celular:
 		dispositivo = Dispositivo.TOQUE
 	elif argumentos.has("--toque"):
 		simular_toque(true)
-	atualizar_mouse()
+	# No navegador, prender o ponteiro demora: um pedido aqui chegaria no meio da abertura.
+	if not OS.has_feature("web"):
+		atualizar_mouse()
 
 
 func _notification(what: int) -> void:
@@ -49,7 +56,7 @@ func _input(evento: InputEvent) -> void:
 	elif evento is InputEventKey:
 		if evento.is_action_pressed(&"simular_toque"):
 			simular_toque(not toque_simulado)
-		elif not OS.has_feature("mobile") and not toque_simulado:
+		elif not no_celular and not toque_simulado:
 			_trocar_dispositivo(Dispositivo.TECLADO_MOUSE)
 	elif evento is InputEventJoypadButton:
 		_trocar_dispositivo(Dispositivo.CONTROLE)
@@ -101,7 +108,7 @@ func vibrar(milissegundos: int, forca: float) -> void:
 	if dispositivo == Dispositivo.CONTROLE:
 		for controle: int in Input.get_connected_joypads():
 			Input.start_joy_vibration(controle, forca, forca * 0.5, milissegundos / 1000.0)
-	elif OS.has_feature("mobile"):
+	elif no_celular:
 		Input.vibrate_handheld(milissegundos, forca)
 
 
@@ -114,8 +121,8 @@ func simular_toque(ligado: bool) -> void:
 
 ## Prende o ponteiro ao jogar com mouse e solta em menus ou no modo de toque.
 func atualizar_mouse() -> void:
-	var prender: bool = (dispositivo != Dispositivo.TOQUE and not get_tree().paused
-		and not OS.has_feature("mobile"))
+	var prender: bool = (dispositivo != Dispositivo.TOQUE and not get_tree().paused and not em_cena
+		and not no_celular)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if prender else Input.MOUSE_MODE_VISIBLE
 
 
@@ -129,6 +136,9 @@ func soltar_tudo() -> void:
 
 
 func _tratar_mouse(evento: InputEventMouse) -> void:
+	# O navegador só prende o ponteiro depois de um clique.
+	if OS.has_feature("web") and evento is InputEventMouseButton and evento.is_pressed():
+		atualizar_mouse()
 	if toque_simulado or Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		return
 	_trocar_dispositivo(Dispositivo.TECLADO_MOUSE)
