@@ -70,6 +70,13 @@ func _ready() -> void:
 	_atualizar_passagem()
 
 
+## Já começa escancarada, sem som. Usada ao recriar uma porta que ficou aberta.
+func escancarar() -> void:
+	aberta = true
+	_folha.rotation.y = ABERTURA
+	_atualizar_passagem()
+
+
 ## Fechada e parada: nada do outro lado pode ser visto.
 func fechada() -> bool:
 	return not aberta and not _movendo

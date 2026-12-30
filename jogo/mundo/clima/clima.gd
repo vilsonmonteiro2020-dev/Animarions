@@ -82,6 +82,21 @@ func chovendo() -> bool:
 	return _chuva.visible
 
 
+## Luz do céu sobre quem está na rua, de 0 a 1. Usada para saber quanto o jogador aparece.
+func claridade() -> float:
+	return 0.15 if TempoJogo.noite() else 0.6
+
+
+## Quanto o tempo encurta a visão dos zumbis. 1 = nada.
+func fator_visao() -> float:
+	return 1.0
+
+
+## Quanto sobra do alcance de cada barulho na rua.
+func fator_som() -> float:
+	return Barulho.ABAFA_CHUVA if chovendo() else 1.0
+
+
 func _relampejar(delta: float) -> void:
 	_espera -= delta
 	if _espera <= 0.0 and chovendo():

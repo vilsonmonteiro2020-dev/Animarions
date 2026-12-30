@@ -3,6 +3,8 @@ extends CanvasLayer
 ## Liga o jogador à HUD, aos controles de toque, às telas e ao menu de pausa.
 
 signal pular_cena
+## Terminou de dormir.
+signal acordou
 
 @export var jogador: Jogador
 
@@ -14,6 +16,7 @@ var _em_cena: bool = false
 @onready var menu: MenuPausa = %MenuPausa
 @onready var inventario: TelaInventario = %TelaInventario
 @onready var bancada: TelaBancada = %TelaBancada
+@onready var mapa: TelaMapa = %TelaMapa
 @onready var documento: TelaDocumento = %TelaDocumento
 @onready var mensagem: TelaMensagem = %TelaMensagem
 @onready var _pular: Button = %PularCena
@@ -26,6 +29,7 @@ func _ready() -> void:
 	(%Agarrao as TelaAgarrao).jogador = jogador
 	inventario.iniciar(jogador)
 	bancada.jogador = jogador
+	controles.oferecer.call_deferred(&"mapa", tem_mapa())
 	jogador.bancada_aberta.connect(func(_onde: Bancada) -> void: bancada.mostrar())
 	jogador.inventario.mudou.connect(_ao_mudar_arma)
 	jogador.tiro.mudou.connect(_ao_mudar_arma)
@@ -49,6 +53,14 @@ func _process(_delta: float) -> void:
 			and not jogador.bloqueado
 			and TelaModal.quadro_fechamento != Engine.get_process_frames()):
 		inventario.mostrar()
+	elif Input.is_action_just_pressed(&"mapa") and tem_mapa() and not get_tree().paused and not jogador.bloqueado \
+			and TelaModal.quadro_fechamento != Engine.get_process_frames():
+		mapa.mostrar()
+
+
+## Só a cidade tem mapa.
+func tem_mapa() -> bool:
+	return get_parent() is Cidade
 
 
 ## Durante uma cena, some com HUD e controles e oferece o botão de pular.
@@ -78,7 +90,15 @@ func acompanhar_objetivos(objetivos: Objetivos) -> void:
 func mostrar_fim() -> void:
 	mensagem.pode_voltar = true
 	mensagem.mostrar(&"FIM_TITULO", &"FIM_TEXTO", {
-		&"FIM_CONTINUAR": mensagem.fechar, &"FIM_RECOMECAR": _recomecar})
+		&"FIM_CIDADE": ir_para_a_cidade, &"FIM_CONTINUAR": mensagem.fechar})
+
+
+## Leva mochila, roupa, ferimentos e hora para o mapa aberto.
+func ir_para_a_cidade() -> void:
+	Partida.nova()
+	Partida.guardar(jogador)
+	get_tree().paused = false
+	get_tree().change_scene_to_file(MenuPausa.CIDADE)
 
 
 func _dormir() -> void:
@@ -100,6 +120,7 @@ func _dormir() -> void:
 	jogador.bloqueado = false
 	controles.oculto = false
 	hud.mostrar_aviso(&"AVISO_ACORDOU")
+	acordou.emit()
 
 
 func _ao_morrer(causa: StringName) -> void:
@@ -110,6 +131,7 @@ func _ao_morrer(causa: StringName) -> void:
 
 
 func _recomecar() -> void:
+	Partida.aliviar()
 	get_tree().paused = false
 	get_tree().reload_current_scene()
 

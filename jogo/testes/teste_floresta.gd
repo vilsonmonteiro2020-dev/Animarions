@@ -264,5 +264,5 @@ func _testar_efeitos() -> void:
 
 func _testar_menu() -> void:
 	print("Menu")
-	_checar(_interface.menu.na_floresta(), "o menu sabe que está na floresta")
+	_checar(_interface.menu.find_children("MENU_IR_*", "Button", true, false).size() == 2, "o menu oferece os outros dois lugares")
 	_checar(ResourceLoader.exists(MenuPausa.HOSPITAL) and ResourceLoader.exists(MenuPausa.FLORESTA), "os dois destinos existem")

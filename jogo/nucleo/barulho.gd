@@ -12,6 +12,6 @@ func fazer(origem: Vector3, alcance: float, de: Node = null) -> void:
 	if alcance <= 0.0:
 		return
 	var clima: Clima = get_tree().get_first_node_in_group(&"clima") as Clima
-	if clima != null and clima.chovendo():
-		alcance *= lerpf(1.0, ABAFA_CHUVA, clima.fora)
+	if clima != null:
+		alcance *= lerpf(1.0, clima.fator_som(), clima.fora)
 	aconteceu.emit(origem, alcance, de)

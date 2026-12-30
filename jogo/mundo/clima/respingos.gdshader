@@ -5,6 +5,10 @@ uniform float raio = 9.0;
 uniform vec3 cor : source_color = vec3(0.80, 0.86, 0.92);
 uniform float inicio_z = 13.35;
 uniform vec4 marquise = vec4(32.0, 13.0, 42.0, 15.6);
+uniform int quantos_tetos = 0;
+uniform vec4 tetos[8];
+uniform float quanto = 1.0;
+uniform float altura = 0.012;
 varying float vida;
 varying float some;
 
@@ -16,9 +20,13 @@ void vertex() {
 	float volta = mod(floor(tempo), 97.0);
 	vec2 novo = VERTEX.xz + vec2(sorteio(VERTEX.xz + volta), sorteio(VERTEX.zx - volta)) * raio;
 	vec3 camera = CAMERA_POSITION_WORLD;
-	vec3 ponto = vec3(0.0, 0.012, 0.0);
+	vec3 ponto = vec3(0.0, altura, 0.0);
 	ponto.xz = mod(novo - camera.xz, vec2(raio * 2.0)) - vec2(raio) + camera.xz;
 	bool coberto = ponto.x > marquise.x && ponto.x < marquise.z && ponto.z < marquise.w;
+	for (int i = 0; i < quantos_tetos; i++) {
+		coberto = coberto || (ponto.x > tetos[i].x && ponto.z > tetos[i].y && ponto.x < tetos[i].z && ponto.z < tetos[i].w);
+	}
+	coberto = coberto || fract(VERTEX.y * 37.0) > quanto;
 	some = (ponto.z < inicio_z || coberto) ? 0.0 : 1.0;
 	some *= 1.0 - smoothstep(raio * 0.6, raio, distance(ponto, camera));
 	float grande = mix(0.025, 0.075, vida) * step(0.001, some);

@@ -8,6 +8,7 @@ const DURACAO_OBJETIVO: float = 9.0
 
 var _animacao_aviso: Tween
 var _animacao_objetivo: Tween
+var _animacao_lugar: Tween
 var _objetivos: Objetivos
 var _acao: StringName = &""
 var _tempo_ajuda: float = 0.0
@@ -17,6 +18,7 @@ var _tempo_ajuda: float = 0.0
 @onready var _ajuda: Label = $Ajuda
 @onready var _rotulo_acao: Label = $Acao
 @onready var _objetivo: Label = $Objetivo
+@onready var _lugar: Label = $Lugar
 @onready var _indicadores: IndicadoresCorpo = $Indicadores
 @onready var _ponto: PontoMira = %PontoMira
 @onready var _balas: Label = $Balas
@@ -118,6 +120,17 @@ func mostrar_aviso(chave: StringName) -> void:
 	_animacao_aviso = create_tween()
 	_animacao_aviso.tween_interval(DURACAO_AVISO)
 	_animacao_aviso.tween_property(_aviso, ^"modulate:a", 0.0, 0.4)
+
+
+## Nome do lugar aonde se acaba de chegar.
+func mostrar_lugar(chave: StringName) -> void:
+	_lugar.text = chave
+	if _animacao_lugar != null:
+		_animacao_lugar.kill()
+	_animacao_lugar = create_tween()
+	_animacao_lugar.tween_property(_lugar, ^"modulate:a", 1.0, 0.8)
+	_animacao_lugar.tween_interval(2.4)
+	_animacao_lugar.tween_property(_lugar, ^"modulate:a", 0.0, 1.2)
 
 
 func marcar_mirando(mirando: bool) -> void:

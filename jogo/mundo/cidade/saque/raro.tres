@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="TabelaSaque" format=3]
+
+[ext_resource type="Script" path="res://mundo/cidade/saque/tabela_saque.gd" id="t"]
+[ext_resource type="Script" path="res://itens/dados_item.gd" id="i"]
+[ext_resource type="Resource" path="res://itens/dados/revolver.tres" id="revolver"]
+[ext_resource type="Resource" path="res://itens/dados/municao_revolver.tres" id="municao_revolver"]
+[ext_resource type="Resource" path="res://itens/dados/pistola.tres" id="pistola"]
+[ext_resource type="Resource" path="res://itens/dados/municao_pistola.tres" id="municao_pistola"]
+[ext_resource type="Resource" path="res://itens/dados/antibiotico.tres" id="antibiotico"]
+[ext_resource type="Resource" path="res://itens/dados/kit_medico.tres" id="kit_medico"]
+[ext_resource type="Resource" path="res://itens/dados/mochila_media.tres" id="mochila_media"]
+
+[resource]
+script = ExtResource("t")
+vazio = 0.1
+minimo = 1
+maximo = 2
+itens = Dictionary[ExtResource("i"), Vector3]({
+ExtResource("revolver"): Vector3(2, 1, 1),
+ExtResource("municao_revolver"): Vector3(3, 4, 12),
+ExtResource("pistola"): Vector3(1, 1, 1),
+ExtResource("municao_pistola"): Vector3(3, 6, 15),
+ExtResource("antibiotico"): Vector3(2, 1, 1),
+ExtResource("kit_medico"): Vector3(1, 1, 1),
+ExtResource("mochila_media"): Vector3(1, 1, 1)
+})

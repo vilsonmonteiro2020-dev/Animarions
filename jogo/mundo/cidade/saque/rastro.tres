@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="TabelaSaque" format=3]
+
+[ext_resource type="Script" path="res://mundo/cidade/saque/tabela_saque.gd" id="t"]
+[ext_resource type="Script" path="res://itens/dados_item.gd" id="i"]
+[ext_resource type="Resource" path="res://itens/dados/municao_pistola.tres" id="municao_pistola"]
+[ext_resource type="Resource" path="res://itens/dados/bandagem.tres" id="bandagem"]
+[ext_resource type="Resource" path="res://itens/dados/revolver.tres" id="revolver"]
+[ext_resource type="Resource" path="res://itens/dados/pistola.tres" id="pistola"]
+[ext_resource type="Resource" path="res://itens/dados/agua_limpa.tres" id="agua_limpa"]
+[ext_resource type="Resource" path="res://itens/dados/municao_revolver.tres" id="municao_revolver"]
+[ext_resource type="Resource" path="res://itens/dados/lanterna.tres" id="lanterna"]
+
+[resource]
+script = ExtResource("t")
+vazio = 0
+minimo = 2
+maximo = 3
+itens = Dictionary[ExtResource("i"), Vector3]({
+ExtResource("municao_pistola"): Vector3(3, 4, 14),
+ExtResource("bandagem"): Vector3(3, 1, 2),
+ExtResource("revolver"): Vector3(1, 1, 1),
+ExtResource("pistola"): Vector3(1, 1, 1),
+ExtResource("agua_limpa"): Vector3(2, 1, 1),
+ExtResource("municao_revolver"): Vector3(2, 4, 10),
+ExtResource("lanterna"): Vector3(1, 1, 1)
+})

@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="TabelaSaque" format=3]
+
+[ext_resource type="Script" path="res://mundo/cidade/saque/tabela_saque.gd" id="t"]
+[ext_resource type="Script" path="res://itens/dados_item.gd" id="i"]
+[ext_resource type="Resource" path="res://itens/dados/pistola.tres" id="pistola"]
+[ext_resource type="Resource" path="res://itens/dados/escopeta.tres" id="escopeta"]
+[ext_resource type="Resource" path="res://itens/dados/rifle.tres" id="rifle"]
+[ext_resource type="Resource" path="res://itens/dados/silenciador.tres" id="silenciador"]
+[ext_resource type="Resource" path="res://itens/dados/mira_ponto.tres" id="mira_ponto"]
+[ext_resource type="Resource" path="res://itens/dados/carregador_estendido.tres" id="carregador_estendido"]
+
+[resource]
+script = ExtResource("t")
+vazio = 0
+minimo = 2
+maximo = 3
+itens = Dictionary[ExtResource("i"), Vector3]({
+ExtResource("pistola"): Vector3(3, 1, 1),
+ExtResource("escopeta"): Vector3(2, 1, 1),
+ExtResource("rifle"): Vector3(1, 1, 1),
+ExtResource("silenciador"): Vector3(1, 1, 1),
+ExtResource("mira_ponto"): Vector3(1, 1, 1),
+ExtResource("carregador_estendido"): Vector3(1, 1, 1)
+})

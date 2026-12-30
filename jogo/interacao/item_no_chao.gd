@@ -2,6 +2,9 @@ class_name ItemNoChao
 extends Interagivel
 ## Item solto no cenário, que o jogador pega direto.
 
+## Foi todo para a mochila.
+signal pego
+
 @export var entrada: ItemQuantidade
 
 var pilha: PilhaItem
@@ -35,4 +38,5 @@ func interagir(jogador: Jogador) -> void:
 	Sons.tocar(&"pegar_arma" if pilha.item.arma is DadosArmaFogo else &"pegar")
 	pilha.quantidade = sobrou
 	if sobrou == 0:
+		pego.emit()
 		queue_free()

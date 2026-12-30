@@ -14,6 +14,7 @@
 [ext_resource type="Texture2D" path="res://interface/icones/mochila.svg" id="mochila"]
 [ext_resource type="Texture2D" path="res://interface/icones/trocar_arma.svg" id="trocar_arma"]
 [ext_resource type="Texture2D" path="res://interface/icones/lanterna.svg" id="lanterna"]
+[ext_resource type="Texture2D" path="res://interface/icones/mapa.svg" id="mapa"]
 
 [sub_resource type="Resource" id="d_mochila"]
 script = ExtResource("botao")
@@ -134,7 +135,17 @@ ancora = Vector2(1, 1)
 deslocamento = Vector2(-160, -368)
 raio = 32.0
 
+[sub_resource type="Resource" id="d_mapa"]
+script = ExtResource("botao")
+id = &"mapa"
+acao = &"mapa"
+icone = ExtResource("mapa")
+ancora = Vector2(1, 0)
+deslocamento = Vector2(-298, 46)
+raio = 32.0
+gira_camera = false
+
 [resource]
 script = ExtResource("layout")
 analogico = SubResource("d_analogico")
-botoes = Array[ExtResource("botao")]([SubResource("d_atacar"), SubResource("d_mirar"), SubResource("d_pular"), SubResource("d_recarregar"), SubResource("d_agachar"), SubResource("d_correr"), SubResource("d_interagir"), SubResource("d_trocar_camera"), SubResource("d_pausar"), SubResource("d_mochila"), SubResource("d_trocar_arma"), SubResource("d_lanterna")])
+botoes = Array[ExtResource("botao")]([SubResource("d_atacar"), SubResource("d_mirar"), SubResource("d_pular"), SubResource("d_recarregar"), SubResource("d_agachar"), SubResource("d_correr"), SubResource("d_interagir"), SubResource("d_trocar_camera"), SubResource("d_pausar"), SubResource("d_mochila"), SubResource("d_trocar_arma"), SubResource("d_lanterna"), SubResource("d_mapa")])

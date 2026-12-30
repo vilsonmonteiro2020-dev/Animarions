@@ -1,5 +1,5 @@
 extends SceneTree
-## Confere o jogo já exportado: zumbis nascem, as peças têm material e os itens têm modelo. Uso em CLAUDE.md.
+## Confere o jogo já exportado: zumbis nascem, a cidade monta, as peças têm material e os itens têm modelo. Uso em CLAUDE.md.
 
 
 func _initialize() -> void:
@@ -25,7 +25,21 @@ func _initialize() -> void:
 	for arquivo: String in ResourceLoader.list_directory("res://itens/dados"):
 		var item: Resource = load("res://itens/dados/" + arquivo)
 		itens += int(visual.call(&"tem", item) as bool and item.call(&"icone") != null)
-	var bom: bool = zumbis > 0 and sem_cor == 0 and itens >= 60 and carros == 6 and caminhos > 100 and nascimentos == 17
+	floresta.queue_free()
+	var cidade: Node = (load("res://mundo/cidade/cidade.tscn") as PackedScene).instantiate()
+	root.add_child(cidade)
+	await create_timer(1.0).timeout
+	var fichas: int = (cidade.get_node(^"Horda").get(&"fichas") as Array).size()
+	var blocos: Dictionary = cidade.get_node(^"Carregador").get(&"blocos")
+	var moveis: int = cidade.find_children("*", "Node3D", true, false).filter(func(no: Node) -> bool: return no.get(&"inventario") != null).size()
+	var predios: int = 0
+	for arquivo: String in ResourceLoader.list_directory("res://mundo/cidade/predios"):
+		var predio: Resource = load("res://mundo/cidade/predios/" + arquivo)
+		predios += int(not (predio.get(&"caixas") as Array).is_empty() and predio.get(&"fora") != null)
+	var ruas: int = ResourceLoader.list_directory("res://mundo/cidade/caminhos").size()
+	var cheia: bool = fichas > 250 and blocos.size() >= 25 and predios == 16 and ruas == 76 and moveis > 0
+	print("cidade: %d mortos, %d quarteirões montados, %d construções, %d mapas de caminho, %d móveis por perto" % [fichas, blocos.size(), predios, ruas, moveis])
+	var bom: bool = cheia and zumbis > 0 and sem_cor == 0 and itens >= 60 and carros == 6 and caminhos > 100 and nascimentos == 17
 	print("%s: %d zumbis, %d peças sem material, %d itens com modelo e imagem, %d veículos pintados, %d caminhos, %d zumbis no hospital" % [
 		"PACOTE BOM" if bom else "PACOTE RUIM", zumbis, sem_cor, itens, carros, caminhos, nascimentos])
 	quit(0 if bom else 1)

@@ -18,6 +18,8 @@ const LONGE: float = 42.0
 ## Na garagem não chove nem há céu para refletir.
 @export var coberto: bool = false
 
+## Daqui em diante o carro some da vista (m).
+var some_a: float = LONGE
 var _resta: float = 0.0
 var _toque: float = 0.0
 var _relogio: float = 0.0
@@ -37,7 +39,7 @@ func _ready() -> void:
 	if coberto:
 		_tinta.set_shader_parameter(&"ceu", Color(0.30, 0.33, 0.34))
 	_malha.material_override = _tinta
-	_malha.visibility_range_end = LONGE
+	_malha.visibility_range_end = some_a
 	_malha.lod_bias = 0.35
 	_relogio = randf() * 2.0
 	_criar_luz()

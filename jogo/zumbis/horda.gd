@@ -77,7 +77,9 @@ func atualizar() -> void:
 	for ficha: Ficha in fichas:
 		if ficha.zumbi != null:
 			ficha.lugar = ficha.zumbi.global_position
-	var ordem: Array[Ficha] = fichas.duplicate()
+	# Na cidade são centenas: só entra na conta quem está perto ou já tem corpo.
+	var ordem: Array[Ficha] = fichas.filter(func(ficha: Ficha) -> bool:
+		return ficha.zumbi != null or ficha.lugar.distance_squared_to(aqui) < alcance * alcance)
 	ordem.sort_custom(func(a: Ficha, b: Ficha) -> bool:
 		return a.lugar.distance_squared_to(aqui) < b.lugar.distance_squared_to(aqui))
 	var limite: int = LIMITE[clampi(Configuracoes.obter_int(&"qualidade"), 0, LIMITE.size() - 1)]
@@ -87,11 +89,16 @@ func atualizar() -> void:
 		if ficha.zumbi != null and (indice >= limite or longe > alcance_de_sumir):
 			_recolher(ficha)
 	for indice: int in mini(limite, ordem.size()):
-		if ordem[indice].zumbi == null and ordem[indice].lugar.distance_to(aqui) < alcance:
+		if ordem[indice].zumbi == null and ordem[indice].lugar.distance_to(aqui) < alcance and _tem_chao(ordem[indice].lugar):
 			_dar_corpo(ordem[indice])
 
 
-func _fichar(lugar: Vector3, giro: float, tipo: DadosZumbi, aparencia: StringName, estado: Zumbi.Estado) -> void:
+## O lugar já está montado para alguém pisar nele?
+func _tem_chao(_lugar: Vector3) -> bool:
+	return true
+
+
+func _fichar(lugar: Vector3, giro: float, tipo: DadosZumbi, aparencia: StringName, estado: Zumbi.Estado) -> Ficha:
 	var ficha: Ficha = Ficha.new()
 	ficha.lugar = lugar
 	ficha.giro = giro
@@ -100,6 +107,7 @@ func _fichar(lugar: Vector3, giro: float, tipo: DadosZumbi, aparencia: StringNam
 	ficha.estado = estado
 	ficha.vida = tipo.vida
 	fichas.append(ficha)
+	return ficha
 
 
 func _dar_corpo(ficha: Ficha) -> void:

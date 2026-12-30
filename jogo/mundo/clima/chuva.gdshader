@@ -11,6 +11,12 @@ uniform float clarao = 0.0;
 uniform float inicio_z = 13.35;
 uniform vec4 marquise = vec4(32.0, 13.0, 42.0, 15.6);
 uniform float altura_marquise = 2.9;
+// Telhados perto da câmera, na cidade: x e z do começo e do fim, e a altura de cada um.
+uniform int quantos_tetos = 0;
+uniform vec4 tetos[8];
+uniform float alturas[8];
+// Parte dos pingos que cai: garoa ou temporal.
+uniform float quanto = 1.0;
 varying float some;
 
 void vertex() {
@@ -25,6 +31,10 @@ void vertex() {
 	float longe = length(para_camera);
 	vec3 lado = normalize(cross(direcao, para_camera));
 	bool coberto = ponto.x > marquise.x && ponto.x < marquise.z && ponto.z < marquise.w && ponto.y < altura_marquise;
+	for (int i = 0; i < quantos_tetos; i++) {
+		coberto = coberto || (ponto.x > tetos[i].x && ponto.z > tetos[i].y && ponto.x < tetos[i].z && ponto.z < tetos[i].w && ponto.y < alturas[i]);
+	}
+	coberto = coberto || fract(sorte * 37.0) > quanto;
 	some = (ponto.z < inicio_z || coberto || ponto.y < 0.0) ? 0.0 : 1.0;
 	some *= smoothstep(0.5, 1.6, longe) * (1.0 - smoothstep(area.x * 0.36, area.x * 0.5, longe));
 	ponto += lado * (UV.x - 0.5) * (0.005 + 0.0015 * longe) * step(0.001, some);

@@ -26,6 +26,7 @@ Precisa de Android com processador de 64 bits (quase todos desde 2017) e suporte
 | R | recarregar ou destravar |
 | Q | trocar de arma |
 | F | lanterna da arma |
+| M | mapa da cidade |
 | Botão direito (segurar) | mirar |
 | Esc | pausar |
 | F2 | mostrar os controles de toque e usar o mouse como dedo |
@@ -41,7 +42,7 @@ python3 ferramentas/montar_html.py saida/web/index.html saida/ultimo-despertar.h
 O terceiro caminho é opcional: uma pasta pronta para publicar em um site.
 
 ## Se o jogo não instalar ou não abrir
-Use `ultimo-despertar-leve-0.4.2.apk` (32 e 64 bits, modo gráfico OpenGL). Precisa de Android 7 ou mais novo. APK não funciona em iPhone.
+Use `ultimo-despertar-leve-0.5.0.apk` (32 e 64 bits, modo gráfico OpenGL). Precisa de Android 7 ou mais novo. APK não funciona em iPhone.
 
 1. Desinstale versões antigas e apague os APKs antigos dos Downloads.
 2. Instale pelo app **Meus Arquivos** do Samsung.
@@ -54,9 +55,19 @@ A versão 0.2.3 não tem o menu **Testes** da pausa, que só existe nos APKs de 
 Para gerar, é preciso a chave de assinatura, que fica fora do repositório:
 ```
 godot --headless --export-release "Android leve" /tmp/bruto.apk
-CHAVE_APK=... SENHA_APK=... python3 ferramentas/finalizar_apk.py /tmp/bruto.apk saida/ultimo-despertar-leve-0.4.2.apk
+CHAVE_APK=... SENHA_APK=... python3 ferramentas/finalizar_apk.py /tmp/bruto.apk saida/ultimo-despertar-leve-0.5.0.apk
 ```
 O `--export-release` lê a chave das variáveis `GODOT_ANDROID_KEYSTORE_RELEASE_PATH`, `_USER` e `_PASSWORD`.
+
+## O que conferir na Fase 5 (0.5.0)
+Jeito rápido: Pausa > **Ir para a cidade**. Pela história: saia do hospital e escolha **Ir para a cidade**.
+1. Abra o **mapa** (botão com a folha dobrada, no alto, ou tecla M). A seta é você.
+2. Ande até o supermercado, o posto e a oficina. Entre, abra os móveis, saia para longe e volte: o que você pegou continua pego.
+3. Entre numa casa e **durma**. Se morrer depois, você volta para essa cama com o que tinha na hora de dormir.
+4. Fique até anoitecer. Veja se ainda dá para enxergar o caminho no seu celular; o brilho fica em Opções.
+5. Espere o tempo mudar. Na chuva os zumbis ouvem menos; na neblina enxergam menos.
+6. Dê um tiro na rua e espere: quem está longe vem. A cada quatro a sete minutos acontece um evento.
+7. Corra em linha reta pelas ruas e anote se há travadinhas. Anote também o FPS no centro da cidade.
 
 ## O que conferir na 0.4.2
 1. Comece uma história nova. Ao levantar, há uma pistola no criado-mudo ao lado da cama e munição no do outro lado, perto da cortina.

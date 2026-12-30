@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="TabelaSaque" format=3]
+
+[ext_resource type="Script" path="res://mundo/cidade/saque/tabela_saque.gd" id="t"]
+[ext_resource type="Script" path="res://itens/dados_item.gd" id="i"]
+[ext_resource type="Resource" path="res://itens/dados/agua_limpa.tres" id="agua_limpa"]
+[ext_resource type="Resource" path="res://itens/dados/garrafa_vidro.tres" id="garrafa_vidro"]
+[ext_resource type="Resource" path="res://itens/dados/garrafa_vazia.tres" id="garrafa_vazia"]
+
+[resource]
+script = ExtResource("t")
+vazio = 0.25
+minimo = 1
+maximo = 2
+itens = Dictionary[ExtResource("i"), Vector3]({
+ExtResource("agua_limpa"): Vector3(5, 1, 3),
+ExtResource("garrafa_vidro"): Vector3(2, 1, 2),
+ExtResource("garrafa_vazia"): Vector3(2, 1, 2)
+})

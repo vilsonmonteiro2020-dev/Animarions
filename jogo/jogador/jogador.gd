@@ -103,6 +103,13 @@ func esconder(onde: Esconderijo) -> void:
 	detector.procurar()
 
 
+## O lugar de agora vira o ponto de volta.
+func fixar_inicio() -> void:
+	_ponto_inicial = global_position
+	velocity = Vector3.ZERO
+	reset_physics_interpolation()
+
+
 func voltar_ao_inicio() -> void:
 	if escondido != null:
 		escondido.sair()

@@ -11,6 +11,7 @@ Os sites de assets não estão liberados na internet do ambiente de desenvolvime
 | 2 | Móveis de hospital: cama, maca, armário, soro, monitor | montados por código, com peças chanfradas | até 2 mil triângulos cada | Poly Haven, Sketchfab com filtro CC0 | 2 |
 | 2 | Portas e gavetas (modelos); monitor, gerador e portão (sons e modelos) | caixas; sons sintéticos. Porta e gaveta já têm som real | modelos e `.wav` reais | Freesound e Sketchfab com filtro CC0 | 3 a 6 |
 | 1 | Tiros de pistola, revólver, escopeta e rifle; recarga, ferrolho, cápsula caindo | sons sintéticos | `.wav` reais, perto e longe | Freesound com filtro CC0 | 4 |
+| 3 | Interiores de andares altos; mais modelos de casas e lojas | 16 construções feitas por código | até 15 mil triângulos cada, com portas separadas | Poly Haven, Sketchfab com filtro CC0 | 9 |
 | 3 | Vozes das gravações | só texto, com chiado | leitura em português, com autorização de quem gravar | gravação própria | 9 |
 | 2 | Passos por tipo de piso, grito, alarme; respiração | sons sintéticos; respiração sem som | `.wav` ou `.ogg` | Freesound com filtro CC0, Kenney | 2 e 3 |
 

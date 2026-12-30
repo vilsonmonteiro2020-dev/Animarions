@@ -1,0 +1,91 @@
+extends RefCounted
+## A conta de verdade de assar_cidade.gd. Fica separada porque usa classes que dependem dos autoloads.
+
+const VIZINHANCA: float = 1.6
+
+
+func assar() -> void:
+	var casas: Array[Vector2i] = []
+	for pedido: String in OS.get_cmdline_user_args():
+		casas.append(Vector2i(int(pedido.get_slice(",", 0)), int(pedido.get_slice(",", 1))))
+	if casas.is_empty():
+		for z: int in PlantaCidade.QUANTOS:
+			for x: int in PlantaCidade.QUANTOS:
+				if PlantaCidade.zona(Vector2i(x, z)) != "f":
+					casas.append(Vector2i(x, z))
+	var malhas: Array[NavigationMesh] = []
+	var fontes: Array[NavigationMeshSourceGeometryData3D] = []
+	for casa: Vector2i in casas:
+		malhas.append(_nova_malha())
+		fontes.append(_juntar(casa))
+	var grupo: int = WorkerThreadPool.add_group_task(func(indice: int) -> void:
+		NavigationServer3D.bake_from_source_geometry_data(malhas[indice], fontes[indice]), casas.size())
+	WorkerThreadPool.wait_for_group_task_completion(grupo)
+	var soma: int = 0
+	for indice: int in casas.size():
+		soma += malhas[indice].get_polygon_count()
+		ResourceSaver.save(malhas[indice], BlocoCidade.CAMINHOS % [casas[indice].x, casas[indice].y], ResourceSaver.FLAG_COMPRESS)
+	print("%d quarteirões, %d polígonos" % [casas.size(), soma])
+
+
+func _nova_malha() -> NavigationMesh:
+	var malha: NavigationMesh = NavigationMesh.new()
+	malha.cell_size = 0.1
+	malha.cell_height = 0.1
+	malha.agent_radius = 0.3
+	malha.agent_height = 1.7
+	malha.agent_max_climb = 0.3
+	malha.agent_max_slope = 46.0
+	malha.region_min_size = 25.0
+	malha.edge_max_length = 0.0
+	malha.border_size = VIZINHANCA
+	var l: float = PlantaCidade.LADO
+	malha.filter_baking_aabb = AABB(Vector3(-VIZINHANCA, -0.5, -VIZINHANCA), Vector3(l + VIZINHANCA * 2.0, 6.0, l + VIZINHANCA * 2.0))
+	return malha
+
+
+## Tudo o que é sólido no quarteirão, mais uma faixa livre em volta para as bordas se encaixarem.
+func _juntar(casa: Vector2i) -> NavigationMeshSourceGeometryData3D:
+	var fonte: NavigationMeshSourceGeometryData3D = NavigationMeshSourceGeometryData3D.new()
+	var q: PlantaCidade.Quarteirao = PlantaCidade.montar(casa)
+	var l: float = PlantaCidade.LADO
+	_caixa(fonte, Transform3D(Basis.IDENTITY, Vector3(l * 0.5, -0.5 + PlantaCidade.DEGRAU, l * 0.5)), Vector3(l + 4.0, 1.0, l + 4.0))
+	for muro: Array in q.muros:
+		var tam: Vector3 = muro[1]
+		_caixa(fonte, Transform3D(Basis.IDENTITY, (muro[0] as Vector3) + Vector3.UP * tam.y * 0.5), tam)
+	for arvore: Vector3 in q.arvores:
+		_caixa(fonte, Transform3D(Basis.IDENTITY, Vector3(arvore.x, 1.5, arvore.z)), Vector3(0.6, 3.0, 0.6))
+	for nome: String in q.enfeites:
+		var medida: Vector3 = BlocoCidade.malha_do_movel(nome).get_aabb().size
+		for onde: Transform3D in q.enfeites[nome]:
+			if nome not in ["papelao", "cadeira_plastica"]:
+				_caixa(fonte, onde.translated_local(Vector3.UP * medida.y * 0.5), medida * Vector3(0.9, 1.0, 0.9))
+	for carro: Array in q.veiculos:
+		var moto: bool = String(carro[0]).begins_with("moto")
+		_caixa(fonte, (carro[1] as Transform3D).translated_local(Vector3.UP * 0.8), Vector3(0.5, 1.6, 2.0) if moto else Vector3(1.8, 1.6, 4.4))
+	for predio: Array in q.predios:
+		var dados: DadosPredio = BlocoCidade.dados_de(predio[0])
+		var onde: Transform3D = predio[1]
+		for vez: int in range(0, dados.caixas.size(), 3):
+			_caixa(fonte, onde * Transform3D(Basis.from_euler(dados.caixas[vez + 2]), dados.caixas[vez]), dados.caixas[vez + 1])
+		for peca: Dictionary in dados.pecas:
+			var aqui: Transform3D = onde * Transform3D(Basis(Vector3.UP, peca["giro"]), peca["onde"])
+			match peca["tipo"]:
+				&"porta":
+					_caixa(fonte, aqui.translated_local(Vector3(0.54, 1.06, 0.0)), Vector3(1.1, 2.12, 0.1))
+				&"recipiente":
+					var tam: Vector3 = peca["tamanho"]
+					_caixa(fonte, aqui.translated_local(Vector3.UP * tam.y * 0.5), tam)
+				&"esconderijo":
+					_caixa(fonte, aqui.translated_local(Vector3.UP), Vector3(0.9, 2.0, 0.6))
+				&"bancada":
+					_caixa(fonte, aqui.translated_local(Vector3.UP * 0.45), Bancada.TAMANHO)
+				&"veiculo":
+					_caixa(fonte, aqui.translated_local(Vector3.UP * 0.8), Vector3(1.8, 1.6, 4.4))
+	return fonte
+
+
+func _caixa(fonte: NavigationMeshSourceGeometryData3D, onde: Transform3D, tamanho: Vector3) -> void:
+	var malha: BoxMesh = BoxMesh.new()
+	malha.size = tamanho
+	fonte.add_mesh_array(malha.get_mesh_arrays(), onde)

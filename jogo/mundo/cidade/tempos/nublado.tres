@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="DadosTempo" format=3]
+
+[ext_resource type="Script" path="res://mundo/cidade/tempos/dados_tempo.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = &"TEMPO_NUBLADO"
+nuvens = 0.7
+chuva = 0
+neblina = 0.011
+raios = false
+visao = 0.95
+som = 1
+frio = -2
+peso = 4
+horas_minimas = 3
+horas_maximas = 7

@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode cull_disabled, diffuse_burley;
 // Folhas recortadas que balançam no vento e brilham molhadas.
+uniform float brilho = 0.22;
 uniform sampler2D cor_folha : source_color, repeat_disable, filter_linear_mipmap;
 uniform vec3 tom : source_color = vec3(1.0);
 uniform float balanco = 0.12;
@@ -17,8 +18,8 @@ void fragment() {
 	ALBEDO = foto.rgb * tom;
 	ALPHA = foto.a;
 	ALPHA_SCISSOR_THRESHOLD = 0.4;
-	ROUGHNESS = 0.62;
-	SPECULAR = 0.22;
+	ROUGHNESS = 0.62 + (0.22 - brilho) * 1.5;
+	SPECULAR = brilho;
 	if (!FRONT_FACING) { NORMAL = -NORMAL; }
 	BACKLIGHT = foto.rgb * 0.12;
 }

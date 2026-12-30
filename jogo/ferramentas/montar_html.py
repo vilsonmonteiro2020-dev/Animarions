@@ -2,7 +2,7 @@
 
 Uso: python3 ferramentas/montar_html.py saida/web/index.html saida/jogo.html
 Com um terceiro argumento, também cria uma pasta pronta para publicar em um
-site, com o pacote do jogo dividido em partes de até 20 MB.
+site, com o pacote do jogo comprimido e dividido em partes de até 20 MB.
 """
 import re
 import base64
@@ -57,7 +57,7 @@ def publicar(origem, pasta):
     base = origem.with_suffix("")
     for sufixo in (".js", ".wasm", ".audio.worklet.js", ".audio.position.worklet.js"):
         (pasta / (base.name + sufixo)).write_bytes(pathlib.Path(str(base) + sufixo).read_bytes())
-    pacote = pathlib.Path(str(base) + ".pck").read_bytes()
+    pacote = gzip.compress(pathlib.Path(str(base) + ".pck").read_bytes(), 9, mtime=0)
     partes = []
     for i in range(0, len(pacote), PARTE):
         partes.append(f"dados-{MARCA}-{len(partes) + 1}.bin")

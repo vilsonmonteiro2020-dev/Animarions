@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="TabelaSaque" format=3]
+
+[ext_resource type="Script" path="res://mundo/cidade/saque/tabela_saque.gd" id="t"]
+[ext_resource type="Script" path="res://itens/dados_item.gd" id="i"]
+[ext_resource type="Resource" path="res://itens/dados/casaco.tres" id="casaco"]
+[ext_resource type="Resource" path="res://itens/dados/jaqueta_couro.tres" id="jaqueta_couro"]
+[ext_resource type="Resource" path="res://itens/dados/cachecol.tres" id="cachecol"]
+[ext_resource type="Resource" path="res://itens/dados/luvas_couro.tres" id="luvas_couro"]
+[ext_resource type="Resource" path="res://itens/dados/perneiras_couro.tres" id="perneiras_couro"]
+[ext_resource type="Resource" path="res://itens/dados/mochila_pequena.tres" id="mochila_pequena"]
+[ext_resource type="Resource" path="res://itens/dados/mochila_media.tres" id="mochila_media"]
+[ext_resource type="Resource" path="res://itens/dados/pano.tres" id="pano"]
+
+[resource]
+script = ExtResource("t")
+vazio = 0.1
+minimo = 1
+maximo = 2
+itens = Dictionary[ExtResource("i"), Vector3]({
+ExtResource("casaco"): Vector3(3, 1, 1),
+ExtResource("jaqueta_couro"): Vector3(2, 1, 1),
+ExtResource("cachecol"): Vector3(2, 1, 1),
+ExtResource("luvas_couro"): Vector3(2, 1, 1),
+ExtResource("perneiras_couro"): Vector3(1, 1, 1),
+ExtResource("mochila_pequena"): Vector3(2, 1, 1),
+ExtResource("mochila_media"): Vector3(1, 1, 1),
+ExtResource("pano"): Vector3(2, 1, 3)
+})

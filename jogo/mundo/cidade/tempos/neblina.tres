@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="DadosTempo" format=3]
+
+[ext_resource type="Script" path="res://mundo/cidade/tempos/dados_tempo.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = &"TEMPO_NEBLINA"
+nuvens = 0.8
+chuva = 0
+neblina = 0.042
+raios = false
+visao = 0.45
+som = 0.95
+frio = -3
+peso = 2
+horas_minimas = 2
+horas_maximas = 4

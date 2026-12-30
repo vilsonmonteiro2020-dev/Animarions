@@ -47,7 +47,7 @@ func _medir_luz() -> float:
 	var clima: Clima = get_tree().get_first_node_in_group(&"clima") as Clima
 	if clima == null:
 		return 1.0
-	total += clima.fora * (0.15 if TempoJogo.noite() else 0.6)
+	total += clima.fora * clima.claridade()
 	var espaco: PhysicsDirectSpaceState3D = _jogador.get_world_3d().direct_space_state
 	for no: Node in get_tree().get_nodes_in_group(&"lampadas"):
 		var clareia: float = (no as Lampada).clareia(ponto)

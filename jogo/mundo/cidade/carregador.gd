@@ -1,0 +1,325 @@
+class_name Carregador
+extends Node3D
+## Monta os quarteirões em volta do jogador e desmonta os que ficaram para trás.
+##
+## Trabalha um pouco por quadro. Portas, armários, camas e itens só existem perto do jogador;
+## o que foi aberto, pego ou deixado aberto fica anotado em "memoria".
+
+## Até quantos quarteirões de distância se vê a cidade, por qualidade.
+const ALCANCE: Array[int] = [2, 3, 3]
+## O jogador precisa sair isto do quarteirão do centro para outro virar o centro (m).
+const FOLGA: float = 6.0
+## Tempo gasto por quadro montando coisas (ms).
+const TEMPO_POR_QUADRO: float = 3.0
+const PERTO: float = 45.0
+const LONGE: float = 56.0
+const INTERVALO: float = 0.25
+const TABELA: String = "res://mundo/cidade/saque/%s.tres"
+
+
+class Peca:
+	var chave: String
+	var dados: Dictionary
+	var onde: Transform3D
+	var no: Node3D
+
+
+var jogador: Jogador
+## Chave da peça → pilhas do armário, true para porta aberta ou item já pego.
+var memoria: Dictionary[String, Variant] = {}
+var centro: Vector2i = Vector2i(-99, -99)
+var blocos: Dictionary[Vector2i, BlocoCidade] = {}
+
+var _pecas: Dictionary[Vector2i, Array] = {}
+var _espera: float = 0.0
+var _fila: Array[Peca] = []
+
+
+func iniciar(quem: Jogador) -> void:
+	jogador = quem
+	if BlocoCidade.arvoredo == null:
+		BlocoCidade.arvoredo = Arvoredo.new()
+	var chao: StaticBody3D = StaticBody3D.new()
+	chao.collision_mask = 0
+	chao.set_meta(&"piso", Passos.Piso.CONCRETO)
+	var forma: CollisionShape3D = CollisionShape3D.new()
+	var caixa: BoxShape3D = BoxShape3D.new()
+	caixa.size = Vector3(PlantaCidade.MEIO * 2.0 + 40.0, 2.0, PlantaCidade.MEIO * 2.0 + 40.0)
+	forma.shape = caixa
+	forma.position.y = -1.0
+	chao.add_child(forma)
+	# Paredes invisíveis no fim do mapa.
+	for lado: int in 4:
+		var muro: CollisionShape3D = CollisionShape3D.new()
+		var placa: BoxShape3D = BoxShape3D.new()
+		placa.size = Vector3(PlantaCidade.MEIO * 2.0, 20.0, 2.0)
+		muro.shape = placa
+		muro.transform = Transform3D(Basis(Vector3.UP, lado * PI * 0.5), Basis(Vector3.UP, lado * PI * 0.5) * Vector3(0.0, 10.0, PlantaCidade.MEIO - 5.0))
+		chao.add_child(muro)
+	add_child(chao)
+	Configuracoes.mudou.connect(_arrumar)
+	montar_agora()
+
+
+## Monta tudo em volta de uma vez: no começo e depois de um salto grande.
+func montar_agora() -> void:
+	centro = PlantaCidade.casa_de(jogador.global_position)
+	_arrumar()
+	for casa: Vector2i in blocos:
+		while blocos[casa].pendente():
+			blocos[casa].passo()
+	_procurar_pecas()
+	while not _fila.is_empty():
+		_criar_peca(_fila.pop_front())
+
+
+func _process(delta: float) -> void:
+	if jogador == null:
+		return
+	_seguir()
+	var limite: int = Time.get_ticks_usec() + int(TEMPO_POR_QUADRO * 1000.0)
+	while Time.get_ticks_usec() < limite:
+		var bloco: BlocoCidade = _mais_urgente()
+		if bloco == null:
+			break
+		bloco.passo()
+	_espera -= delta
+	if _espera <= 0.0:
+		_espera = INTERVALO
+		_procurar_pecas()
+	elif not _fila.is_empty():
+		_criar_peca(_fila.pop_front())
+
+
+## Há chão, paredes e caminho montados ali?
+func pronto_em(ponto: Vector3) -> bool:
+	var casa: Vector2i = PlantaCidade.casa_de(ponto)
+	return blocos.has(casa) and blocos[casa].perto and not blocos[casa].pendente()
+
+
+func _seguir() -> void:
+	var aqui: Vector3 = jogador.global_position
+	var casa: Vector2i = PlantaCidade.casa_de(aqui)
+	if casa == centro or not PlantaCidade.dentro(casa):
+		return
+	if maxi(absi(casa.x - centro.x), absi(casa.y - centro.y)) > 1:
+		montar_agora()
+		return
+	# As ruas passam na divisa: só troca quem já saiu um pouco do quarteirão, para não ficar indo e vindo.
+	var antes: Vector3 = PlantaCidade.origem(centro)
+	var area: Rect2 = Rect2(antes.x, antes.z, PlantaCidade.LADO, PlantaCidade.LADO).grow(FOLGA)
+	if not area.has_point(Vector2(aqui.x, aqui.z)):
+		centro = casa
+		_arrumar()
+
+
+func _arrumar() -> void:
+	var alcance: int = ALCANCE[clampi(Configuracoes.obter_int(&"qualidade"), 0, ALCANCE.size() - 1)]
+	for casa: Vector2i in blocos.keys():
+		if maxi(absi(casa.x - centro.x), absi(casa.y - centro.y)) > alcance:
+			_soltar_pecas(casa)
+			blocos[casa].queue_free()
+			blocos.erase(casa)
+	for z: int in range(-alcance, alcance + 1):
+		for x: int in range(-alcance, alcance + 1):
+			var casa: Vector2i = centro + Vector2i(x, z)
+			if not PlantaCidade.dentro(casa):
+				continue
+			if not blocos.has(casa):
+				blocos[casa] = BlocoCidade.new(casa)
+				add_child(blocos[casa])
+			var perto: bool = maxi(absi(x), absi(z)) <= 1
+			if not perto:
+				_soltar_pecas(casa)
+			blocos[casa].aproximar(perto)
+			blocos[casa].sombrear()
+
+
+func _mais_urgente() -> BlocoCidade:
+	var melhor: BlocoCidade = null
+	var menor: int = 99
+	for casa: Vector2i in blocos:
+		if blocos[casa].pendente():
+			var longe: int = maxi(absi(casa.x - centro.x), absi(casa.y - centro.y))
+			if longe < menor:
+				menor = longe
+				melhor = blocos[casa]
+	return melhor
+
+
+# --- Telhados ----------------------------------------------------------------
+
+func coberto(ponto: Vector3) -> bool:
+	for teto: Array in telhados_perto(ponto, 1.0):
+		if (teto[0] as Rect2).has_point(Vector2(ponto.x, ponto.z)) and ponto.y < float(teto[1]):
+			return true
+	return false
+
+
+## [retângulo em x e z, altura], do mais perto ao mais longe.
+func telhados_perto(ponto: Vector3, raio: float) -> Array[Array]:
+	var lista: Array[Array] = []
+	var aqui: Vector2 = Vector2(ponto.x, ponto.z)
+	var casa: Vector2i = PlantaCidade.casa_de(ponto)
+	for z: int in range(-1, 2):
+		for x: int in range(-1, 2):
+			var qual: Vector2i = casa + Vector2i(x, z)
+			if not PlantaCidade.urbana(qual) and PlantaCidade.zona(qual) != "k":
+				continue
+			var origem: Vector3 = PlantaCidade.origem(qual)
+			for predio: Array in PlantaCidade.montar(qual).predios:
+				var onde: Transform3D = predio[1]
+				onde.origin += origem
+				if Vector2(onde.origin.x, onde.origin.z).distance_to(aqui) > raio + 26.0:
+					continue
+				var dados: DadosPredio = BlocoCidade.dados_de(predio[0])
+				for area: Rect2 in dados.cobertos:
+					var no_chao: Rect2 = PlantaCidade.no_mundo(area, onde)
+					var distancia: float = aqui.distance_to(aqui.clamp(no_chao.position, no_chao.end))
+					if distancia < raio:
+						lista.append([no_chao, dados.teto + PlantaCidade.PISO, distancia])
+	lista.sort_custom(func(a: Array, b: Array) -> bool: return a[2] < b[2])
+	return lista
+
+
+# --- Peças vivas -------------------------------------------------------------
+
+func _pecas_de(casa: Vector2i) -> Array:
+	if _pecas.has(casa):
+		return _pecas[casa]
+	var lista: Array[Peca] = []
+	var planta: PlantaCidade.Quarteirao = PlantaCidade.montar(casa)
+	for qual: int in planta.predios.size():
+		var onde: Transform3D = planta.predios[qual][1]
+		onde.origin += PlantaCidade.origem(casa)
+		var pecas: Array[Dictionary] = BlocoCidade.dados_de(planta.predios[qual][0]).pecas
+		for indice: int in pecas.size():
+			if pecas[indice]["tipo"] == &"letreiro":
+				continue
+			var peca: Peca = Peca.new()
+			peca.chave = "%d_%d_%d_%d" % [casa.x, casa.y, qual, indice]
+			peca.dados = pecas[indice]
+			peca.onde = onde * Transform3D(Basis(Vector3.UP, pecas[indice]["giro"]), pecas[indice]["onde"])
+			lista.append(peca)
+	_pecas[casa] = lista
+	return lista
+
+
+func _procurar_pecas() -> void:
+	var aqui: Vector3 = jogador.global_position
+	_fila = []
+	for casa: Vector2i in blocos:
+		if not blocos[casa].perto or blocos[casa].pendente():
+			continue
+		for peca: Peca in _pecas_de(casa):
+			var longe: float = peca.onde.origin.distance_to(aqui)
+			if peca.no == null and longe < PERTO and not (peca.dados["tipo"] == &"solto" and memoria.has(peca.chave)):
+				_fila.append(peca)
+			elif peca.no != null and longe > LONGE:
+				_soltar(peca)
+	_fila.sort_custom(func(a: Peca, b: Peca) -> bool:
+		return a.onde.origin.distance_squared_to(aqui) < b.onde.origin.distance_squared_to(aqui))
+
+
+func _soltar_pecas(casa: Vector2i) -> void:
+	for peca: Peca in _pecas.get(casa, []):
+		if peca.no != null:
+			_soltar(peca)
+
+
+func _soltar(peca: Peca) -> void:
+	if is_instance_valid(peca.no):
+		if peca.no is Porta:
+			if (peca.no as Porta).aberta:
+				memoria[peca.chave] = true
+			else:
+				memoria.erase(peca.chave)
+		peca.no.queue_free()
+	peca.no = null
+
+
+func _criar_peca(peca: Peca) -> void:
+	var d: Dictionary = peca.dados
+	var no: Node3D
+	match d["tipo"]:
+		&"porta":
+			var porta: Porta = Porta.new()
+			porta.material = _material(d["material"])
+			no = porta
+		&"recipiente":
+			var movel: Recipiente = Recipiente.new()
+			movel.tipo = d["forma"]
+			movel.tamanho = d["tamanho"]
+			movel.nome = d["nome"]
+			movel.material = _material(d["material"])
+			no = movel
+		&"solto":
+			no = _criar_solto(peca)
+		&"cama":
+			var cama: Cama = Cama.new()
+			cama.foco = Vector3(0.0, 0.1, 0.0)
+			no = cama
+		&"pia":
+			no = Pia.new()
+		&"esconderijo":
+			no = Esconderijo.new()
+		&"bancada":
+			no = Bancada.new()
+		&"lampada":
+			var lampada: Lampada = Lampada.new()
+			lampada.tipo = Lampada.Tipo.EMERGENCIA
+			lampada.alcance = d["alcance"]
+			no = lampada
+		&"veiculo":
+			var carro: Veiculo = Veiculo.new()
+			carro.modelo = d["modelo"]
+			carro.barro = d["barro"]
+			carro.coberto = true
+			no = carro
+	if no == null:
+		return
+	no.transform = peca.onde
+	peca.no = no
+	add_child(no)
+	if no is Porta and memoria.has(peca.chave):
+		(no as Porta).escancarar()
+	elif no is Recipiente:
+		_encher(peca)
+
+
+## A mesma partida dá sempre os mesmos itens no mesmo lugar.
+func _sorte_de(chave: String) -> RandomNumberGenerator:
+	var sorte: RandomNumberGenerator = RandomNumberGenerator.new()
+	sorte.seed = hash([Partida.semente, chave])
+	return sorte
+
+
+func _encher(peca: Peca) -> void:
+	var dentro: Inventario = (peca.no as Recipiente).inventario
+	if memoria.has(peca.chave):
+		dentro.pilhas.assign(memoria[peca.chave] as Array)
+	else:
+		var tabela: TabelaSaque = load(TABELA % peca.dados["tabela"])
+		for pilha: PilhaItem in tabela.sortear(_sorte_de(peca.chave)):
+			dentro.adicionar(pilha)
+	dentro.mudou.connect(func() -> void: memoria[peca.chave] = dentro.pilhas.duplicate())
+
+
+func _criar_solto(peca: Peca) -> ItemNoChao:
+	var sorte: RandomNumberGenerator = _sorte_de(peca.chave)
+	var tabela: TabelaSaque = load(TABELA % peca.dados["tabela"])
+	var pilhas: Array[PilhaItem] = tabela.sortear(sorte) if sorte.randf() < float(peca.dados["chance"]) else ([] as Array[PilhaItem])
+	if pilhas.is_empty():
+		memoria[peca.chave] = true
+		return null
+	var item: ItemNoChao = ItemNoChao.new()
+	item.pilha = pilhas[0]
+	item.pego.connect(func() -> void:
+		memoria[peca.chave] = true
+		peca.no = null)
+	return item
+
+
+func _material(nome: String) -> Material:
+	var daqui: String = BlocoCidade.M % nome
+	return load(daqui if ResourceLoader.exists(daqui) else "res://mundo/materiais/%s.tres" % nome)

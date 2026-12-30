@@ -5,6 +5,7 @@ extends Control
 signal voltar_ao_inicio_pedido
 
 const HOSPITAL: String = "res://mundo/hospital/hospital.tscn"
+const CIDADE: String = "res://mundo/cidade/cidade.tscn"
 const FLORESTA: String = "res://mundo/floresta/floresta.tscn"
 
 enum Tela { FECHADO, PAUSA, OPCOES, EDITOR }
@@ -32,8 +33,7 @@ func _ready() -> void:
 	(%BotaoOpcoes as Button).pressed.connect(_abrir.bind(Tela.OPCOES))
 	(%EditarBotoes as Button).pressed.connect(_abrir.bind(Tela.EDITOR))
 	(%Reiniciar as Button).pressed.connect(_reiniciar)
-	(%Viajar as Button).pressed.connect(_viajar)
-	(%Viajar as Button).text = &"MENU_IR_HOSPITAL" if na_floresta() else &"MENU_IR_FLORESTA"
+	_criar_viagens()
 	(%Sair as Button).pressed.connect(_sair)
 	# No navegador quem fecha o jogo é a aba.
 	(%Sair as Button).visible = not OS.has_feature("web")
@@ -182,13 +182,35 @@ func _reiniciar() -> void:
 	_abrir(Tela.FECHADO)
 
 
-func na_floresta() -> bool:
-	return owner != null and owner.get_parent() is Floresta
+## Um botão para cada lugar em que não se está.
+func _criar_viagens() -> void:
+	var modelo: Button = %Viajar
+	var onde: Node = owner.get_parent() if owner != null else null
+	var destinos: Dictionary[StringName, String] = {}
+	if onde is not Cidade:
+		destinos[&"MENU_IR_CIDADE"] = CIDADE
+	if onde is not Floresta:
+		destinos[&"MENU_IR_FLORESTA"] = FLORESTA
+	if onde is not Hospital:
+		destinos[&"MENU_IR_HOSPITAL"] = HOSPITAL
+	for chave: StringName in destinos:
+		var botao: Button = modelo.duplicate(0) as Button
+		botao.name = String(chave)
+		botao.unique_name_in_owner = false
+		botao.text = chave
+		botao.pressed.connect(viajar.bind(destinos[chave]))
+		modelo.add_sibling(botao)
+	modelo.visible = false
 
 
-## O hospital recomeça do início na volta: salvar a partida é da Fase 8.
-func _viajar() -> void:
-	var destino: String = HOSPITAL if na_floresta() else FLORESTA
+## O hospital e a floresta recomeçam na volta: salvar a partida é da Fase 8.
+## Quem vai à cidade leva o que tem na mochila; ir pelo menu é um atalho.
+func viajar(destino: String) -> void:
+	if destino == CIDADE:
+		Partida.nova()
+		Partida.guardar(jogador)
+	else:
+		Partida.nova()
 	_abrir(Tela.FECHADO)
 	get_tree().change_scene_to_file(destino)
 

@@ -36,7 +36,7 @@ Legenda: `[x]` pronto e testado · `[~]` parcial, com o que falta descrito · `[
 - [x] 141 verificações automáticas novas, incluindo uma partida completa andando pelo hospital
 - [x] Primeira arma: a faca e o cano vão direto para a mão e batem
 - [~] Gravações: aparecem como texto com chiado de fita. Não há vozes gravadas
-- [~] Calor e mochila militar: existem, mas nada no hospital usa ainda (Fase 5)
+- [~] Calor e mochila militar: existem, mas nada no hospital usa ainda; servem na cidade
 - [~] Desempenho: ainda não medido em celular. O corredor passa muito do orçamento (cerca de 490 desenhos por quadro, para um limite de 200) e a garagem passa um pouco (214). O protagonista tem 45 mil triângulos de perto, acima dos 15 mil planejados; de longe a Godot usa versões mais leves
 - [~] Costas e lados do protagonista foram completados por cálculo, porque a imagem só mostra a frente
 - [~] Móveis, itens e sons são provisórios (veja `ASSETS_NEEDED.md`)
@@ -98,13 +98,20 @@ Legenda: `[x]` pronto e testado · `[~]` parcial, com o que falta descrito · `[
 - [ ] Desempenho: não medido em celular. A floresta segue acima do orçamento, com cerca de 370 desenhos por quadro
 - [ ] Balanceamento de dano, munição e materiais: só conta de papel, falta alguém jogar
 
-## Fase 5: mundo aberto, blocos, dia/noite e clima
-- [ ] Mapa de 1 km² com os dez locais
-- [ ] Carregamento por blocos de 64 m
-- [ ] Interiores exploráveis e itens por local
-- [ ] Dia e noite, chuva, neblina, tempestade
-- [ ] Hordas migrando; IA distante simplificada
-- [ ] Eventos aleatórios que não dependem de humanos
+## Fase 5: mundo aberto, blocos, dia/noite e clima (0.5.0, aguarda aprovação)
+- [x] Mapa de 1 km² com os dez locais: hospital, centro, bairro, supermercado, posto, delegacia, oficina, escola, floresta e estrada; mais a praça e oito cabanas
+- [x] Carregamento por blocos de 64 m, aos poucos, sem tela de espera; longe os prédios viram uma versão simples
+- [x] 14 tipos de construção com interior, portas, móveis de guardar e itens próprios de cada lugar; o que se abre ou pega continua assim na volta
+- [~] Os andares de cima dos prédios e sobrados são só fachada; o hospital, visto da cidade, é fachada fechada
+- [~] Os prédios repetem 16 modelos, mudando de posição e de vizinhos
+- [x] Dia e noite com sol, lua e estrelas; limpo, nublado, neblina, chuva e tempestade mudam sozinhos e mudam a visão e a audição dos zumbis
+- [x] Cerca de 450 zumbis na cidade; só 9, 16 ou 25 têm corpo. Longe, andam pelas ruas em conta simples, vão até barulho alto e formam bandos
+- [x] Eventos: caixa de paraquedas, bando passando, tiroteio ao longe e alarme de carro
+- [ ] Pedidos de socorro e outros sobreviventes: Fase 7, junto com os humanos
+- [x] Mapa da cidade, nome do lugar na chegada, seis objetivos
+- [x] A saída do hospital leva à cidade com mochila, roupa e ferimentos. Dormir marca o ponto de volta depois de morrer
+- [~] Tudo fica só na memória: fechar o jogo perde a partida (gravar é da Fase 8). Bandos, eventos e corpos também recomeçam depois de morrer
+- [ ] Desempenho em celular não medido. No centro da cidade: 354, 578 e 620 desenhos por quadro nas qualidades baixa, média e alta, com 122, 186 e 204 mil triângulos; continua acima do orçamento de desenhos
 
 ## Fase 6: veículos
 - [ ] Cinco veículos com estado por peça

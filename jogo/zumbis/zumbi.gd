@@ -44,6 +44,8 @@ var _destino: Vector3
 var _tempo: float = 0.0
 var _sentidos: float = 0.0
 var _sem_ver: float = 0.0
+## Andando com um bando, a passo firme.
+var _marcha: bool = false
 var _golpeou: bool = false
 var _procurando: float = 0.0
 var _viu_esconder: bool = false
@@ -94,6 +96,7 @@ func renascer(novos: DadosZumbi, lugar: Vector3, como: Estado) -> void:
 	_proximo_gemido = randf_range(1.0, 9.0)
 	_rota = []
 	_viu_esconder = false
+	_marcha = false
 	_descanso_grito = 0.0
 	_voz.pitch_scale = randf_range(0.92, 1.06) * dados.tom_da_voz * (1.2 if aparencia == &"mulher" else 1.0)
 	var capsula: CapsuleShape3D = CapsuleShape3D.new()
@@ -125,7 +128,7 @@ func _physics_process(delta: float) -> void:
 			if _tempo <= 0.0:
 				_passear()
 		Estado.VAGANDO:
-			rapidez = dados.rapidez_vagando
+			rapidez = dados.rapidez_investigando if _marcha else dados.rapidez_vagando
 			if _tempo <= 0.0 or _falta(_destino) < 0.6:
 				estado = Estado.PARADO
 				_tempo = randf_range(2.0, 7.0)
@@ -306,6 +309,9 @@ func ve_o_jogador() -> bool:
 	# Quem já está caçando não perde a presa por ela se abaixar.
 	if cacando():
 		alcance = dados.visao
+	var clima: Clima = get_tree().get_first_node_in_group(&"clima") as Clima
+	if clima != null:
+		alcance *= clima.fator_visao()
 	if distancia > alcance:
 		return false
 	# Quem caça vira junto com a presa; o cone só vale para descobrir. Comendo, olha para o chão.
@@ -411,10 +417,22 @@ func viu_esconder() -> void:
 # --- Agir ------------------------------------------------------------------
 
 func _passear() -> void:
+	_marcha = false
 	var passeio: Vector2 = Vector2.from_angle(randf() * TAU) * randf() * dados.raio_do_passeio
 	_destino = _casa + Vector3(passeio.x, 0.0, passeio.y)
 	estado = Estado.VAGANDO
 	_tempo = 14.0
+
+
+## Vai andando com o bando até lá, a menos que já esteja ocupado com alguém.
+func rumar(lugar: Vector3) -> void:
+	if estado not in [Estado.PARADO, Estado.VAGANDO]:
+		return
+	_casa = lugar
+	_destino = lugar
+	_marcha = true
+	estado = Estado.VAGANDO
+	_tempo = 20.0
 
 
 func _investigar(lugar: Vector3) -> void:

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="TabelaSaque" format=3]
+
+[ext_resource type="Script" path="res://mundo/cidade/saque/tabela_saque.gd" id="t"]
+[ext_resource type="Script" path="res://itens/dados_item.gd" id="i"]
+[ext_resource type="Resource" path="res://itens/dados/galao_gasolina.tres" id="galao_gasolina"]
+
+[resource]
+script = ExtResource("t")
+vazio = 0
+minimo = 1
+maximo = 1
+itens = Dictionary[ExtResource("i"), Vector3]({
+ExtResource("galao_gasolina"): Vector3(1, 1, 2)
+})

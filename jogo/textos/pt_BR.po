@@ -508,13 +508,10 @@ msgid "FIM_TITULO"
 msgstr "Você saiu do hospital"
 
 msgid "FIM_TEXTO"
-msgstr "A cidade está em silêncio. Por enquanto, a história para aqui: a cidade ainda está sendo construída."
+msgstr "A cidade está em silêncio. O que você carrega vai com você. Depois de sair, a entrada fica bloqueada: não dá para voltar ao hospital a pé."
 
 msgid "FIM_CONTINUAR"
 msgstr "Continuar explorando"
-
-msgid "FIM_RECOMECAR"
-msgstr "Jogar de novo"
 
 msgid "TESTE_TITULO"
 msgstr "Testes"
@@ -1208,3 +1205,189 @@ msgstr "Kevlar"
 
 msgid "PROTECAO_TATICO"
 msgstr "Tático"
+
+msgid "FIM_CIDADE"
+msgstr "Ir para a cidade"
+
+msgid "MENU_IR_CIDADE"
+msgstr "Ir para a cidade"
+
+msgid "BOTAO_MAPA"
+msgstr "Mapa"
+
+msgid "MAPA_TITULO"
+msgstr "Mapa da cidade"
+
+msgid "MAPA_LEGENDA"
+msgstr "Você está em: %s\n\nDia %d, %s\nTempo: %s\n\nA seta é você. As partes claras são por onde já passou."
+
+msgid "MAPA_SUPRIMENTOS"
+msgstr "Suprimentos"
+
+msgid "MAPA_TIROS"
+msgstr "Tiros"
+
+msgid "LUGAR_FLORESTA"
+msgstr "Floresta"
+
+msgid "LUGAR_CABANA"
+msgstr "Cabana"
+
+msgid "LUGAR_BAIRRO"
+msgstr "Bairro residencial"
+
+msgid "LUGAR_CENTRO"
+msgstr "Centro"
+
+msgid "LUGAR_PRACA"
+msgstr "Praça"
+
+msgid "LUGAR_MERCADO"
+msgstr "Supermercado"
+
+msgid "LUGAR_POSTO"
+msgstr "Posto de gasolina"
+
+msgid "LUGAR_DELEGACIA"
+msgstr "Delegacia"
+
+msgid "LUGAR_OFICINA"
+msgstr "Oficina"
+
+msgid "LUGAR_ESCOLA"
+msgstr "Escola"
+
+msgid "LUGAR_HOSPITAL"
+msgstr "Hospital"
+
+msgid "LUGAR_ESTRADA"
+msgstr "Estrada"
+
+msgid "TEMPO_LIMPO"
+msgstr "limpo"
+
+msgid "TEMPO_NUBLADO"
+msgstr "nublado"
+
+msgid "TEMPO_NEBLINA"
+msgstr "neblina"
+
+msgid "TEMPO_CHUVA"
+msgstr "chuva"
+
+msgid "TEMPO_TEMPESTADE"
+msgstr "tempestade"
+
+msgid "AVISO_TEMPO_LIMPO"
+msgstr "O céu está abrindo"
+
+msgid "AVISO_TEMPO_NUBLADO"
+msgstr "O céu está fechando"
+
+msgid "AVISO_TEMPO_NEBLINA"
+msgstr "A neblina está chegando. Ninguém enxerga longe"
+
+msgid "AVISO_TEMPO_CHUVA"
+msgstr "Vai chover. A chuva abafa os passos"
+
+msgid "AVISO_TEMPO_TEMPESTADE"
+msgstr "Vem uma tempestade. Procure um teto"
+
+msgid "AVISO_FIM_DO_MAPA"
+msgstr "A estrada está bloqueada. Não há como seguir"
+
+msgid "EVENTO_SUPRIMENTO"
+msgstr "Um avião! Caiu uma caixa de paraquedas. Veja no mapa"
+
+msgid "EVENTO_BANDO"
+msgstr "Muitos passos se aproximam pela rua"
+
+msgid "EVENTO_TIROTEIO"
+msgstr "Tiros ao longe. Veja no mapa"
+
+msgid "EVENTO_ALARME"
+msgstr "Um alarme de carro disparou"
+
+msgid "OBJ_ABRIGO"
+msgstr "Ache uma cama segura e durma. Ao morrer, você volta para lá"
+
+msgid "OBJ_MERCADO"
+msgstr "Procure comida no supermercado"
+
+msgid "OBJ_POSTO"
+msgstr "Vá ao posto de gasolina"
+
+msgid "OBJ_DELEGACIA"
+msgstr "Procure armas na delegacia"
+
+msgid "OBJ_OFICINA"
+msgstr "Encontre a oficina e a bancada"
+
+msgid "OBJ_ESCOLA"
+msgstr "Explore a escola"
+
+msgid "RECIPIENTE_ARMARIOCOZINHA"
+msgstr "Armário da cozinha"
+
+msgid "RECIPIENTE_ARMARIOBANHEIRO"
+msgstr "Armário do banheiro"
+
+msgid "RECIPIENTE_GUARDAROUPA"
+msgstr "Guarda-roupa"
+
+msgid "RECIPIENTE_RACK"
+msgstr "Rack da sala"
+
+msgid "RECIPIENTE_COFRINHO"
+msgstr "Cômoda"
+
+msgid "RECIPIENTE_BAU"
+msgstr "Baú"
+
+msgid "RECIPIENTE_PRATELEIRA"
+msgstr "Prateleira"
+
+msgid "RECIPIENTE_MEDICAMENTOS"
+msgstr "Armário de remédios"
+
+msgid "RECIPIENTE_MACA"
+msgstr "Maleta"
+
+msgid "RECIPIENTE_VITRINE"
+msgstr "Baú da vitrine"
+
+msgid "RECIPIENTE_BALCAO"
+msgstr "Balcão"
+
+msgid "RECIPIENTE_CAIXOTE"
+msgstr "Caixote"
+
+msgid "RECIPIENTE_REGISTRADORA"
+msgstr "Gaveta do caixa"
+
+msgid "RECIPIENTE_FREEZER"
+msgstr "Freezer"
+
+msgid "RECIPIENTE_ESCANINHO"
+msgstr "Armário de aço"
+
+msgid "RECIPIENTE_GALOES"
+msgstr "Caixa de galões"
+
+msgid "RECIPIENTE_ARQUIVO"
+msgstr "Arquivo"
+
+msgid "RECIPIENTE_CAIXAMUNICAO"
+msgstr "Caixa de munição"
+
+msgid "RECIPIENTE_MESAPROFESSOR"
+msgstr "Mesa do professor"
+
+msgid "RECIPIENTE_PRIMEIROSSOCORROS"
+msgstr "Primeiros socorros"
+
+msgid "RECIPIENTE_SUPRIMENTOS"
+msgstr "Caixa de suprimentos"
+
+msgid "RECIPIENTE_RASTRO"
+msgstr "Mochila largada"

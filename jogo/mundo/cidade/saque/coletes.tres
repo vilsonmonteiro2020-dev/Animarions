@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="TabelaSaque" format=3]
+
+[ext_resource type="Script" path="res://mundo/cidade/saque/tabela_saque.gd" id="t"]
+[ext_resource type="Script" path="res://itens/dados_item.gd" id="i"]
+[ext_resource type="Resource" path="res://itens/dados/colete_tatico.tres" id="colete_tatico"]
+[ext_resource type="Resource" path="res://itens/dados/joelheiras.tres" id="joelheiras"]
+[ext_resource type="Resource" path="res://itens/dados/luvas_taticas.tres" id="luvas_taticas"]
+[ext_resource type="Resource" path="res://itens/dados/bracadeiras.tres" id="bracadeiras"]
+[ext_resource type="Resource" path="res://itens/dados/protetor_braco.tres" id="protetor_braco"]
+[ext_resource type="Resource" path="res://itens/dados/gola_kevlar.tres" id="gola_kevlar"]
+
+[resource]
+script = ExtResource("t")
+vazio = 0
+minimo = 1
+maximo = 3
+itens = Dictionary[ExtResource("i"), Vector3]({
+ExtResource("colete_tatico"): Vector3(2, 1, 1),
+ExtResource("joelheiras"): Vector3(2, 1, 1),
+ExtResource("luvas_taticas"): Vector3(2, 1, 1),
+ExtResource("bracadeiras"): Vector3(2, 1, 1),
+ExtResource("protetor_braco"): Vector3(1, 1, 1),
+ExtResource("gola_kevlar"): Vector3(1, 1, 1)
+})

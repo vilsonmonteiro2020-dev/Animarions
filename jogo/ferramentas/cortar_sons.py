@@ -84,3 +84,17 @@ for nome, (alvo, pousa, lista) in BATIDAS.items():
         x = ler(quem, batida - pousa, fim)
         falta = int(max(pousa - batida, 0) * T)
         salvar(final, np.concatenate([np.zeros(falta), x]), alvo)
+
+# Sons da cidade. Ambientes repetem sem emenda: o fim se mistura com o começo.
+# nome: (volume, gravação, começo, fim, segundos de mistura)
+AMBIENTES = {"vento": (-24, "536776", 0, 7.9, 1.6), "grilos": (-26, "646057", 0.2, 9.2, 1.0)}
+CIDADE = {"aviao": (-13, "507446", 0, 9.1), "tiroteio": (-15, "842326", 0, 7.6), "corvo": (-20, "708181", 0, 3.2), "coruja": (-20, "558214", 0, 5.0)}
+for nome, (alvo, *corte) in CIDADE.items():
+    salvar(nome, ler(*corte), alvo)
+for nome, (alvo, quem, ini, fim, mistura) in AMBIENTES.items():
+    x = ler(quem, ini, fim); n = int(mistura * T); p = np.linspace(0, 1, n)
+    x = np.concatenate([x[-n:] * np.sqrt(1 - p) + x[:n] * np.sqrt(p), x[n:-n]])
+    x *= 10 ** (alvo / 20) / np.sqrt((x ** 2).mean())
+    with wave.open(str(SAIDA / f"{nome}.wav"), "wb") as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(T)
+        w.writeframes((np.clip(x, -.95, .95) * 32767).astype("<i2").tobytes())

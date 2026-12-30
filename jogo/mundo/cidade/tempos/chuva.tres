@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="DadosTempo" format=3]
+
+[ext_resource type="Script" path="res://mundo/cidade/tempos/dados_tempo.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = &"TEMPO_CHUVA"
+nuvens = 0.9
+chuva = 0.5
+neblina = 0.018
+raios = false
+visao = 0.75
+som = 0.7
+frio = -4
+peso = 3
+horas_minimas = 2
+horas_maximas = 5

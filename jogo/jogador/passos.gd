@@ -72,6 +72,11 @@ func _descobrir_piso() -> Piso:
 		return piso
 	if batida[&"collider"] is Terreno:
 		return Piso.LAMA if (batida[&"collider"] as Terreno).perto_da_estrada(_jogador.global_position) else Piso.MATO
+	var chao: Object = batida[&"collider"]
+	if chao.has_meta(&"piso"):
+		return chao.get_meta(&"piso")
+	if chao.has_meta(&"quarteirao"):
+		return PlantaCidade.piso_em(_jogador.global_position)
 	if batida[&"collider"] is Bloco:
 		var nome: String = (batida[&"collider"] as Bloco).material.resource_path.get_file().get_basename()
 		if nome == "chao_molhado":

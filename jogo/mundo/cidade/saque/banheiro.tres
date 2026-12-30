@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="TabelaSaque" format=3]
+
+[ext_resource type="Script" path="res://mundo/cidade/saque/tabela_saque.gd" id="t"]
+[ext_resource type="Script" path="res://itens/dados_item.gd" id="i"]
+[ext_resource type="Resource" path="res://itens/dados/bandagem.tres" id="bandagem"]
+[ext_resource type="Resource" path="res://itens/dados/analgesico.tres" id="analgesico"]
+[ext_resource type="Resource" path="res://itens/dados/alcool.tres" id="alcool"]
+[ext_resource type="Resource" path="res://itens/dados/antibiotico.tres" id="antibiotico"]
+[ext_resource type="Resource" path="res://itens/dados/pano.tres" id="pano"]
+
+[resource]
+script = ExtResource("t")
+vazio = 0.25
+minimo = 1
+maximo = 2
+itens = Dictionary[ExtResource("i"), Vector3]({
+ExtResource("bandagem"): Vector3(4, 1, 1),
+ExtResource("analgesico"): Vector3(3, 1, 1),
+ExtResource("alcool"): Vector3(3, 1, 1),
+ExtResource("antibiotico"): Vector3(1, 1, 1),
+ExtResource("pano"): Vector3(2, 1, 1)
+})

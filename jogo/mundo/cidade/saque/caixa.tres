@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="TabelaSaque" format=3]
+
+[ext_resource type="Script" path="res://mundo/cidade/saque/tabela_saque.gd" id="t"]
+[ext_resource type="Script" path="res://itens/dados_item.gd" id="i"]
+[ext_resource type="Resource" path="res://itens/dados/municao_pistola.tres" id="municao_pistola"]
+[ext_resource type="Resource" path="res://itens/dados/barra_cereal.tres" id="barra_cereal"]
+[ext_resource type="Resource" path="res://itens/dados/fita.tres" id="fita"]
+[ext_resource type="Resource" path="res://itens/dados/analgesico.tres" id="analgesico"]
+
+[resource]
+script = ExtResource("t")
+vazio = 0.5
+minimo = 1
+maximo = 1
+itens = Dictionary[ExtResource("i"), Vector3]({
+ExtResource("municao_pistola"): Vector3(2, 3, 8),
+ExtResource("barra_cereal"): Vector3(2, 1, 1),
+ExtResource("fita"): Vector3(2, 1, 1),
+ExtResource("analgesico"): Vector3(1, 1, 1)
+})

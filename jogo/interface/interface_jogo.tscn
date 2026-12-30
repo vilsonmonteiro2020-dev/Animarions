@@ -15,6 +15,7 @@
 [ext_resource type="Script" path="res://interface/telas/tela_documento.gd" id="td"]
 [ext_resource type="Script" path="res://interface/telas/tela_mensagem.gd" id="tm"]
 [ext_resource type="Script" path="res://bancada/tela_bancada.gd" id="tb"]
+[ext_resource type="Script" path="res://interface/telas/tela_mapa.gd" id="tmapa"]
 [ext_resource type="Resource" path="res://interface/controles_toque/layout_padrao.tres" id="l"]
 
 [node name="InterfaceJogo" type="CanvasLayer"]
@@ -129,6 +130,18 @@ autowrap_mode = 3
 theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
 theme_override_constants/outline_size = 6
 
+[node name="Lugar" type="Label" parent="Margem/Hud"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 118.0
+offset_bottom = 170.0
+horizontal_alignment = 1
+modulate = Color(1, 1, 1, 0)
+theme_override_font_sizes/font_size = 38
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.7)
+theme_override_constants/outline_size = 8
+
 [node name="Indicadores" type="Control" parent="Margem/Hud"]
 layout_mode = 1
 anchors_preset = 15
@@ -199,6 +212,16 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("tb")
+
+[node name="TelaMapa" type="Control" parent="."]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("tmapa")
 
 [node name="TelaDocumento" type="Control" parent="."]
 unique_name_in_owner = true

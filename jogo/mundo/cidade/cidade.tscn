@@ -1,0 +1,157 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://mundo/cidade/cidade.gd" id="cidade"]
+[ext_resource type="Script" path="res://mundo/cidade/carregador.gd" id="carregador"]
+[ext_resource type="Script" path="res://mundo/cidade/clima_cidade.gd" id="clima"]
+[ext_resource type="Script" path="res://mundo/cidade/horda_cidade.gd" id="horda"]
+[ext_resource type="Script" path="res://mundo/cidade/eventos.gd" id="eventos"]
+[ext_resource type="Script" path="res://mundo/clima/graficos.gd" id="graficos"]
+[ext_resource type="Script" path="res://mundo/construcao/rede_eletrica.gd" id="rede"]
+[ext_resource type="Script" path="res://historia/objetivos.gd" id="objetivos"]
+[ext_resource type="Script" path="res://historia/dados_objetivo.gd" id="do"]
+[ext_resource type="Script" path="res://mundo/cidade/tempos/dados_tempo.gd" id="dt"]
+[ext_resource type="Script" path="res://mundo/clima/dados_clima.gd" id="dc"]
+[ext_resource type="Shader" path="res://mundo/cidade/ceu_dia.gdshader" id="ceu"]
+[ext_resource type="Texture2D" path="res://mundo/materiais/manchas_clima.png" id="manchas"]
+[ext_resource type="Material" path="res://mundo/clima/chao_molhado.tres" id="chao"]
+[ext_resource type="PackedScene" path="res://jogador/jogador.tscn" id="jogador"]
+[ext_resource type="PackedScene" path="res://interface/interface_jogo.tscn" id="interface"]
+[ext_resource type="Resource" path="res://mundo/cidade/tempos/limpo.tres" id="t_limpo"]
+[ext_resource type="Resource" path="res://mundo/cidade/tempos/nublado.tres" id="t_nublado"]
+[ext_resource type="Resource" path="res://mundo/cidade/tempos/neblina.tres" id="t_neblina"]
+[ext_resource type="Resource" path="res://mundo/cidade/tempos/chuva.tres" id="t_chuva"]
+[ext_resource type="Resource" path="res://mundo/cidade/tempos/tempestade.tres" id="t_tempestade"]
+
+[sub_resource type="ShaderMaterial" id="tinta_ceu"]
+shader = ExtResource("ceu")
+shader_parameter/manchas = ExtResource("manchas")
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("tinta_ceu")
+radiance_size = 1
+
+[sub_resource type="Environment" id="amb"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.68, 0.74, 0.82, 1)
+reflected_light_source = 2
+tonemap_mode = 3
+glow_enabled = true
+glow_intensity = 0.6
+glow_bloom = 0.03
+glow_blend_mode = 1
+glow_hdr_threshold = 1.0
+fog_enabled = true
+fog_light_color = Color(0.6, 0.65, 0.68, 1)
+fog_density = 0.01
+fog_sky_affect = 0.2
+adjustment_enabled = true
+adjustment_contrast = 1.05
+adjustment_saturation = 0.95
+
+[sub_resource type="Resource" id="numeros"]
+script = ExtResource("dc")
+riscos = Array[int]([1500, 4400, 7400])
+respingos = Array[int]([0, 900, 1600])
+energia_raio = 2.6
+
+[sub_resource type="Resource" id="o_mercado"]
+script = ExtResource("do")
+id = &"mercado"
+condicao = 2
+alvo = &"LUGAR_MERCADO"
+
+[sub_resource type="Resource" id="o_oficina"]
+script = ExtResource("do")
+id = &"oficina"
+condicao = 2
+alvo = &"LUGAR_OFICINA"
+
+[sub_resource type="Resource" id="o_delegacia"]
+script = ExtResource("do")
+id = &"delegacia"
+condicao = 2
+alvo = &"LUGAR_DELEGACIA"
+
+[sub_resource type="Resource" id="o_abrigo"]
+script = ExtResource("do")
+id = &"abrigo"
+condicao = 2
+alvo = &"dormiu"
+
+[sub_resource type="Resource" id="o_posto"]
+script = ExtResource("do")
+id = &"posto"
+condicao = 2
+alvo = &"LUGAR_POSTO"
+
+[sub_resource type="Resource" id="o_escola"]
+script = ExtResource("do")
+id = &"escola"
+condicao = 2
+alvo = &"LUGAR_ESCOLA"
+
+[node name="Cidade" type="Node3D"]
+script = ExtResource("cidade")
+
+[node name="Ambiente" type="WorldEnvironment" parent="."]
+environment = SubResource("amb")
+
+[node name="Sol" type="DirectionalLight3D" parent="."]
+shadow_enabled = true
+shadow_blur = 1.4
+directional_shadow_mode = 0
+directional_shadow_max_distance = 40.0
+
+[node name="Raio" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.7, -2.2, 0)
+light_color = Color(0.78, 0.86, 1, 1)
+light_energy = 0.0
+sky_mode = 1
+
+[node name="Carregador" type="Node3D" parent="."]
+unique_name_in_owner = true
+script = ExtResource("carregador")
+
+[node name="Jogador" parent="." instance=ExtResource("jogador")]
+
+[node name="Horda" type="Node3D" parent="."]
+unique_name_in_owner = true
+script = ExtResource("horda")
+alcance = 52.0
+alcance_de_sumir = 62.0
+
+[node name="Eventos" type="Node3D" parent="."]
+unique_name_in_owner = true
+script = ExtResource("eventos")
+
+[node name="Clima" type="Node3D" parent="." node_paths=PackedStringArray("ambiente", "sol", "raio", "carregador", "corpo")]
+unique_name_in_owner = true
+script = ExtResource("clima")
+tempos = Array[ExtResource("dt")]([ExtResource("t_limpo"), ExtResource("t_nublado"), ExtResource("t_neblina"), ExtResource("t_chuva"), ExtResource("t_tempestade")])
+carregador = NodePath("../Carregador")
+corpo = NodePath("../Jogador/Sobrevivencia")
+dados = SubResource("numeros")
+ambiente = NodePath("../Ambiente")
+sol = NodePath("../Sol")
+raio = NodePath("../Raio")
+chao = ExtResource("chao")
+sempre_fora = true
+
+[node name="Rede" type="Node" parent="."]
+script = ExtResource("rede")
+
+[node name="Graficos" type="Node" parent="." node_paths=PackedStringArray("ambiente", "sol")]
+unique_name_in_owner = true
+script = ExtResource("graficos")
+ambiente = NodePath("../Ambiente")
+sol = NodePath("../Sol")
+
+[node name="Objetivos" type="Node" parent="." node_paths=PackedStringArray("jogador")]
+script = ExtResource("objetivos")
+lista = Array[ExtResource("do")]([SubResource("o_mercado"), SubResource("o_oficina"), SubResource("o_delegacia"), SubResource("o_abrigo"), SubResource("o_posto"), SubResource("o_escola")])
+jogador = NodePath("../Jogador")
+
+[node name="InterfaceJogo" parent="." node_paths=PackedStringArray("jogador") instance=ExtResource("interface")]
+jogador = NodePath("../Jogador")
