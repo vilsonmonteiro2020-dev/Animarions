@@ -130,7 +130,7 @@ Buzina, alarme, rádio, farol e motor atraem zumbis. Ligar o alarme e fugir para
 
 ## 11. Mundo
 
-Cerca de 1 km², dividido em blocos de 64 m carregados conforme o jogador anda. Locais: hospital, centro, bairro residencial, mercado, posto, delegacia, oficina, escola, floresta e estrada. Itens coerentes com o lugar.
+O centro de Manhattan, em Nova York, no tamanho real: da 5ª à 9ª Avenida e da rua 40 à 52, com 1,3 por 1 km, dividido em blocos de 64 m carregados conforme o jogador anda. Bairros: Times Square, teatros, Hell's Kitchen, Rockefeller, Bryant Park e Midtown. Locais: hospital, mercados, posto, delegacias, oficinas, escola, farmácias, lojas, lanchonetes e moradias. Sem marcas reais. A floresta é uma área à parte. Itens coerentes com o lugar.
 
 Dia e noite, chuva, neblina e tempestade mudam o alcance da visão e do som, para o jogador e para os zumbis. Eventos aleatórios: tiroteio, pedido de socorro, queda de suprimentos, horda passando.
 

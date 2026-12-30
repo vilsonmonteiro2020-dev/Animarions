@@ -43,18 +43,16 @@ var _ate_bando: float = 150.0
 func povoar(quem: Jogador, blocos: Carregador) -> void:
 	carregador = blocos
 	_sorte.randomize()
-	for z: int in PlantaCidade.QUANTOS:
-		for x: int in PlantaCidade.QUANTOS:
-			var casa: Vector2i = Vector2i(x, z)
-			var planta: PlantaCidade.Quarteirao = PlantaCidade.montar(casa)
-			var origem: Vector3 = PlantaCidade.origem(casa)
-			for lugar: Vector3 in planta.zumbis:
-				_por(origem + lugar, planta.zona, quem)
-			var chance: float = PlantaCidade.ZUMBIS[planta.zona].y
-			for predio: Array in planta.predios:
-				for toca: Vector3 in BlocoCidade.dados_de(predio[0]).tocas:
-					if _sorte.randf() < chance:
-						_por(origem + (predio[1] as Transform3D) * toca, planta.zona, quem)
+	for casa: Vector2i in PlantaCidade.casas():
+		var planta: PlantaCidade.Quarteirao = PlantaCidade.montar(casa)
+		for lugar: Vector3 in planta.zumbis:
+			_por(PlantaCidade.origem(casa) + lugar, "", quem)
+		for predio: Array in planta.predios:
+			var nome: String = predio[0]
+			var onde: Transform3D = PlantaCidade.no_mundo(predio[1], casa)
+			for toca: Vector3 in BlocoCidade.dados_de(nome).tocas:
+				if _sorte.randf() < PlantaCidade.NA_TOCA.get(nome, PlantaCidade.NA_LOJA):
+					_por(onde * toca, nome, quem)
 	Barulho.aconteceu.connect(_ouvir_de_longe)
 	montar(quem)
 
@@ -162,13 +160,13 @@ func _tem_chao(lugar: Vector3) -> bool:
 
 
 ## Quem está na rua fica em y = 0; dentro dos prédios, no piso, mais alto.
-func _por(lugar: Vector3, zona: String, quem: Jogador) -> void:
+func _por(lugar: Vector3, predio: String, quem: Jogador) -> void:
 	# Ninguém em cima do jogador na chegada.
 	if lugar.distance_to(quem.global_position) < 24.0:
 		return
 	var sorte: float = _sorte.randf()
 	var tipo: DadosZumbi = LENTO
-	if zona in ["p", "l"] and sorte < 0.3:
+	if predio == "delegacia" and sorte < 0.3:
 		tipo = BLINDADO
 	elif sorte < 0.12:
 		tipo = CORREDOR

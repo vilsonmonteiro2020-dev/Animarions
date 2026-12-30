@@ -1216,31 +1216,16 @@ msgid "BOTAO_MAPA"
 msgstr "Mapa"
 
 msgid "MAPA_TITULO"
-msgstr "Mapa da cidade"
+msgstr "Manhattan, Nova York"
 
 msgid "MAPA_LEGENDA"
-msgstr "Você está em: %s\n\nDia %d, %s\nTempo: %s\n\nA seta é você. As partes claras são por onde já passou."
+msgstr "Você está em: %s\nEsquina da %s com a %s\n\nDia %d, %s\nTempo: %s\n\nA seta é você. As partes claras são por onde já passou."
 
 msgid "MAPA_SUPRIMENTOS"
 msgstr "Suprimentos"
 
 msgid "MAPA_TIROS"
 msgstr "Tiros"
-
-msgid "LUGAR_FLORESTA"
-msgstr "Floresta"
-
-msgid "LUGAR_CABANA"
-msgstr "Cabana"
-
-msgid "LUGAR_BAIRRO"
-msgstr "Bairro residencial"
-
-msgid "LUGAR_CENTRO"
-msgstr "Centro"
-
-msgid "LUGAR_PRACA"
-msgstr "Praça"
 
 msgid "LUGAR_MERCADO"
 msgstr "Supermercado"
@@ -1259,9 +1244,6 @@ msgstr "Escola"
 
 msgid "LUGAR_HOSPITAL"
 msgstr "Hospital"
-
-msgid "LUGAR_ESTRADA"
-msgstr "Estrada"
 
 msgid "TEMPO_LIMPO"
 msgstr "limpo"
@@ -1391,3 +1373,24 @@ msgstr "Caixa de suprimentos"
 
 msgid "RECIPIENTE_RASTRO"
 msgstr "Mochila largada"
+
+msgid "LUGAR_TIMES_SQUARE"
+msgstr "Times Square"
+
+msgid "LUGAR_BRYANT_PARK"
+msgstr "Bryant Park"
+
+msgid "LUGAR_HELLS_KITCHEN"
+msgstr "Hell's Kitchen"
+
+msgid "LUGAR_TEATROS"
+msgstr "Bairro dos teatros"
+
+msgid "LUGAR_ROCKEFELLER"
+msgstr "Rockefeller Center"
+
+msgid "LUGAR_MIDTOWN"
+msgstr "Midtown"
+
+msgid "MAPA_CREDITO"
+msgstr "Ruas e prédios: © colaboradores do OpenStreetMap e Overture Maps (licença ODbL)"

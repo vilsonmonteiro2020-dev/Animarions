@@ -14,6 +14,8 @@ const TEMPO_POR_QUADRO: float = 3.0
 const PERTO: float = 45.0
 const LONGE: float = 56.0
 const INTERVALO: float = 0.25
+## As barreiras ficam a esta distância do fim do mapa (m).
+const FIM: float = 20.0
 const TABELA: String = "res://mundo/cidade/saque/%s.tres"
 
 
@@ -42,23 +44,26 @@ func iniciar(quem: Jogador) -> void:
 	var chao: StaticBody3D = StaticBody3D.new()
 	chao.collision_mask = 0
 	chao.set_meta(&"piso", Passos.Piso.CONCRETO)
-	var forma: CollisionShape3D = CollisionShape3D.new()
-	var caixa: BoxShape3D = BoxShape3D.new()
-	caixa.size = Vector3(PlantaCidade.MEIO * 2.0 + 40.0, 2.0, PlantaCidade.MEIO * 2.0 + 40.0)
-	forma.shape = caixa
-	forma.position.y = -1.0
-	chao.add_child(forma)
+	var meio: Vector2 = PlantaCidade.AREA.get_center()
+	var tudo: Vector2 = PlantaCidade.AREA.size
+	_bloquear(chao, Vector3(meio.x, -1.0, meio.y), Vector3(tudo.x + 40.0, 2.0, tudo.y + 40.0))
 	# Paredes invisíveis no fim do mapa.
-	for lado: int in 4:
-		var muro: CollisionShape3D = CollisionShape3D.new()
-		var placa: BoxShape3D = BoxShape3D.new()
-		placa.size = Vector3(PlantaCidade.MEIO * 2.0, 20.0, 2.0)
-		muro.shape = placa
-		muro.transform = Transform3D(Basis(Vector3.UP, lado * PI * 0.5), Basis(Vector3.UP, lado * PI * 0.5) * Vector3(0.0, 10.0, PlantaCidade.MEIO - 5.0))
-		chao.add_child(muro)
+	for lado: float in [-0.5, 0.5]:
+		_bloquear(chao, Vector3(meio.x + lado * (tudo.x - FIM * 2.0), 10.0, meio.y), Vector3(2.0, 20.0, tudo.y))
+		_bloquear(chao, Vector3(meio.x, 10.0, meio.y + lado * (tudo.y - FIM * 2.0)), Vector3(tudo.x, 20.0, 2.0))
 	add_child(chao)
+	add_child(VistaCidade.new())
 	Configuracoes.mudou.connect(_arrumar)
 	montar_agora()
+
+
+func _bloquear(corpo: StaticBody3D, centro: Vector3, tamanho: Vector3) -> void:
+	var forma: CollisionShape3D = CollisionShape3D.new()
+	var caixa: BoxShape3D = BoxShape3D.new()
+	caixa.size = tamanho
+	forma.shape = caixa
+	forma.position = centro
+	corpo.add_child(forma)
 
 
 ## Monta tudo em volta de uma vez: no começo e depois de um salto grande.
@@ -132,7 +137,6 @@ func _arrumar() -> void:
 			if not perto:
 				_soltar_pecas(casa)
 			blocos[casa].aproximar(perto)
-			blocos[casa].sombrear()
 
 
 func _mais_urgente() -> BlocoCidade:
@@ -164,17 +168,15 @@ func telhados_perto(ponto: Vector3, raio: float) -> Array[Array]:
 	for z: int in range(-1, 2):
 		for x: int in range(-1, 2):
 			var qual: Vector2i = casa + Vector2i(x, z)
-			if not PlantaCidade.urbana(qual) and PlantaCidade.zona(qual) != "k":
+			if not PlantaCidade.dentro(qual):
 				continue
-			var origem: Vector3 = PlantaCidade.origem(qual)
 			for predio: Array in PlantaCidade.montar(qual).predios:
-				var onde: Transform3D = predio[1]
-				onde.origin += origem
+				var onde: Transform3D = PlantaCidade.no_mundo(predio[1], qual)
 				if Vector2(onde.origin.x, onde.origin.z).distance_to(aqui) > raio + 26.0:
 					continue
 				var dados: DadosPredio = BlocoCidade.dados_de(predio[0])
 				for area: Rect2 in dados.cobertos:
-					var no_chao: Rect2 = PlantaCidade.no_mundo(area, onde)
+					var no_chao: Rect2 = PlantaCidade.sombra_de(area, onde)
 					var distancia: float = aqui.distance_to(aqui.clamp(no_chao.position, no_chao.end))
 					if distancia < raio:
 						lista.append([no_chao, dados.teto + PlantaCidade.PISO, distancia])
@@ -190,8 +192,7 @@ func _pecas_de(casa: Vector2i) -> Array:
 	var lista: Array[Peca] = []
 	var planta: PlantaCidade.Quarteirao = PlantaCidade.montar(casa)
 	for qual: int in planta.predios.size():
-		var onde: Transform3D = planta.predios[qual][1]
-		onde.origin += PlantaCidade.origem(casa)
+		var onde: Transform3D = PlantaCidade.no_mundo(planta.predios[qual][1], casa)
 		var pecas: Array[Dictionary] = BlocoCidade.dados_de(planta.predios[qual][0]).pecas
 		for indice: int in pecas.size():
 			if pecas[indice]["tipo"] == &"letreiro":

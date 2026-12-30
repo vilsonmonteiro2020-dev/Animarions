@@ -30,21 +30,24 @@ func _ready() -> void:
 
 func _testar_planta() -> void:
 	print("Planta")
-	_quase(PlantaCidade.LADO * PlantaCidade.QUANTOS, 1024.0, 0.1, "o mapa tem 1 km de lado")
-	for letra: String in ["l", "c", "h", "m", "g", "p", "o", "s", "f"]:
+	_checar(PlantaCidade.AREA.size == Vector2(PlantaCidade.COLUNAS, PlantaCidade.LINHAS) * PlantaCidade.LADO and PlantaCidade.AREA.size.x >= 1280.0, "o mapa tem 1,3 por 1 km")
+	for letra: String in ["l", "m", "g", "p", "o", "s"]:
 		_checar(not PlantaCidade.procurar(letra).is_empty(), "existe no mapa: " + tr(PlantaCidade.NOMES[letra]))
-	var estradas: int = 0
 	var predios: int = 0
 	var tipos: Dictionary[String, bool] = {}
-	for z: int in PlantaCidade.QUANTOS:
-		for x: int in PlantaCidade.QUANTOS:
-			var casa: Vector2i = Vector2i(x, z)
-			estradas += int(PlantaCidade.zona(casa) == "f" and PlantaCidade.ruas_de(casa).has(true))
-			for predio: Array in PlantaCidade.montar(casa).predios:
-				predios += 1
-				tipos[predio[0]] = true
-	_checar(estradas > 10, "a estrada atravessa a floresta (%d quarteirões)" % estradas)
-	_checar(predios > 200 and tipos.size() >= 14, "%d construções de %d tipos" % [predios, tipos.size()])
+	var zonas: Dictionary[String, bool] = {}
+	for casa: Vector2i in PlantaCidade.casas():
+		zonas[PlantaCidade.zona(casa)] = true
+		for predio: Array in PlantaCidade.montar(casa).predios:
+			predios += 1
+			tipos[predio[0]] = true
+	_checar(predios > 100 and tipos.size() == 12, "%d construções abertas de %d tipos" % [predios, tipos.size()])
+	_checar(zonas.size() == 6, "os seis bairros aparecem")
+	# Lugares de verdade, conferidos no mapa real.
+	_checar(PlantaCidade.endereco(Vector3(3.0, 0.0, 5.0)) == PackedStringArray(["7th Avenue", "W 45th Street"]), "o zero é a 7ª Avenida com a rua 45")
+	_checar(PlantaCidade.nome_do_lugar(Vector3(-15.0, 0.0, -90.0)) == &"LUGAR_TIMES_SQUARE", "a Times Square fica onde deve")
+	_checar(PlantaCidade.nome_do_lugar(Vector3(380.0, 0.0, 285.0)) == &"LUGAR_BRYANT_PARK", "o Bryant Park também")
+	_checar(PlantaCidade.dados().trechos.size() >= 300, "%d trechos de rua" % [PlantaCidade.dados().trechos.size() / 2.0])
 	for nome: StringName in PlantaCidade.NOMES.values():
 		_checar(tr(nome) != String(nome), "o lugar %s tem nome escrito" % nome)
 
@@ -52,10 +55,10 @@ func _testar_planta() -> void:
 func _testar_carregamento() -> void:
 	print("Quarteirões")
 	_checar(_jogador.is_on_floor(), "o jogador começa de pé no chão")
-	_checar(_blocos.blocos.size() == 49, "49 quarteirões à volta, não os 256")
+	_checar(_blocos.blocos.size() <= 49 and _blocos.blocos.size() >= 25, "%d quadras à volta, não as 320" % _blocos.blocos.size())
 	_checar(_blocos.pronto_em(_jogador.global_position), "o quarteirão da chegada está pronto")
 	# Anda três quarteirões em passos, como quem corre.
-	var aqui: Vector3 = Vector3(130.0, 0.1, 128.0)
+	var aqui: Vector3 = Vector3(130.0, 0.1, 5.5)
 	await _levar(aqui, PI * 0.5)
 	await _fisica(5)
 	_blocos.set_process(false)
@@ -82,7 +85,7 @@ func _testar_carregamento() -> void:
 
 func _testar_itens() -> void:
 	print("Itens")
-	await _levar(PlantaCidade.origem(PlantaCidade.procurar("m")[0]) + Vector3(32.0, 0.2, 52.0), 0.0)
+	await _levar(PlantaCidade.procurar("m")[1] * Vector3(0.0, 0.2, 2.0), 0.0)
 	_blocos.montar_agora()
 	var armario: Carregador.Peca = null
 	var cheios: int = 0
@@ -102,7 +105,7 @@ func _testar_itens() -> void:
 	var sobrou: int = movel.inventario.pilhas.size()
 	_checar(sobrou < tinha or movel.inventario.pilhas.is_empty(), "dá para pegar o que há dentro")
 	var onde: Vector3 = _jogador.global_position
-	await _levar(Vector3(-250.0, 0.2, 0.0), 0.0)
+	await _levar(Vector3(300.0, 0.2, 80.0), 0.0)
 	_blocos.montar_agora()
 	_checar(armario.no == null, "longe, o móvel se desmonta")
 	await _levar(onde, 0.0)
@@ -119,29 +122,24 @@ func _testar_itens() -> void:
 func _testar_interiores() -> void:
 	print("Interiores")
 	var vistos: Dictionary[String, bool] = {}
-	for letra: String in ["h", "a", "c", "m", "g", "p", "o", "s", "k"]:
-		for casa: Vector2i in PlantaCidade.procurar(letra):
-			var planta: PlantaCidade.Quarteirao = PlantaCidade.montar(casa)
-			for predio: Array in planta.predios:
-				var nome: String = predio[0]
-				var dados: DadosPredio = BlocoCidade.dados_de(nome)
-				if vistos.has(nome) or dados.tocas.is_empty():
-					continue
-				vistos[nome] = true
-				var no_mundo: Transform3D = predio[1]
-				no_mundo.origin += PlantaCidade.origem(casa)
-				var dentro: Vector3 = no_mundo * dados.tocas[0]
-				_jogador.global_position = dentro + Vector3.UP * 0.15
-				_jogador.velocity = Vector3.ZERO
-				_blocos.montar_agora()
-				await _fisica(20)
-				var tipos: Dictionary[StringName, int] = {}
-				for peca: Dictionary in dados.pecas:
-					tipos[peca["tipo"]] = tipos.get(peca["tipo"], 0) + 1
-				_checar(_jogador.is_on_floor() and _blocos.coberto(_jogador.global_position)
-					and tipos.get(&"porta", 0) > 0 and tipos.get(&"recipiente", 0) > 0,
-					"%s: chão, teto, %d portas, %d móveis" % [nome, tipos.get(&"porta", 0), tipos.get(&"recipiente", 0)])
-	_checar(vistos.size() >= 13, "%d tipos de construção com interior" % vistos.size())
+	for casa: Vector2i in PlantaCidade.casas():
+		for predio: Array in PlantaCidade.montar(casa).predios:
+			var nome: String = predio[0]
+			var dados: DadosPredio = BlocoCidade.dados_de(nome)
+			if vistos.has(nome) or dados.tocas.is_empty():
+				continue
+			vistos[nome] = true
+			_jogador.global_position = PlantaCidade.no_mundo(predio[1], casa) * dados.tocas[0] + Vector3.UP * 0.15
+			_jogador.velocity = Vector3.ZERO
+			_blocos.montar_agora()
+			await _fisica(20)
+			var tipos: Dictionary[StringName, int] = {}
+			for peca: Dictionary in dados.pecas:
+				tipos[peca["tipo"]] = tipos.get(peca["tipo"], 0) + 1
+			_checar(_jogador.is_on_floor() and _blocos.coberto(_jogador.global_position)
+				and tipos.get(&"porta", 0) > 0 and tipos.get(&"recipiente", 0) > 0,
+				"%s: chão, teto, %d portas, %d móveis" % [nome, tipos.get(&"porta", 0), tipos.get(&"recipiente", 0)])
+	_checar(vistos.size() >= 10, "%d tipos de construção com interior" % vistos.size())
 	var portas: Array[Node] = _blocos.find_children("*", "Porta", false, false)
 	if portas.is_empty():
 		portas = _blocos.get_children().filter(func(no: Node) -> bool: return no is Porta)
@@ -163,32 +161,48 @@ func _testar_caminhos() -> void:
 		await _fisica(2)
 	var mapa: RID = _jogador.get_world_3d().navigation_map
 	var bons: int = 0
-	var destinos: Array[Vector3] = [Vector3(-60.0, 0.1, 2.0), Vector3(60.0, 0.1, -2.0), Vector3(1.0, 0.1, 60.0), Vector3(-1.0, 0.1, -60.0), Vector3(62.0, 0.1, 62.0)]
+	var destinos: Array[Vector3] = [Vector3(-60.0, 0.1, 5.0), Vector3(60.0, 0.1, 5.0), Vector3(1.0, 0.1, 60.0), Vector3(-1.0, 0.1, -60.0), Vector3(50.0, 0.1, 84.0)]
 	for destino: Vector3 in destinos:
 		var rota: PackedVector3Array = NavigationServer3D.map_get_path(mapa, Vector3(1.0, 0.1, 1.0), destino, true, 3)
 		bons += int(not rota.is_empty() and rota[-1].distance_to(destino) < 1.5)
 	_checar(bons == destinos.size(), "há caminho pelas ruas entre quarteirões (%d de %d)" % [bons, destinos.size()])
+	# Uma rua residencial, com casas e lojas abertas.
+	var moradia: Transform3D = Transform3D.IDENTITY
+	var vizinhas: int = 0
+	for casa: Vector2i in PlantaCidade.casas():
+		if PlantaCidade.montar(casa).predios.size() > vizinhas:
+			vizinhas = PlantaCidade.montar(casa).predios.size()
+			moradia = PlantaCidade.no_mundo(PlantaCidade.montar(casa).predios[0][1], casa)
+	var rua: Vector3 = PlantaCidade.na_rua_mais_perto(moradia * Vector3(0.0, 0.0, 4.0)) + Vector3.UP * 0.1
+	await _levar(rua, 0.0)
+	_blocos.montar_agora()
+	for vez: int in 30:
+		OS.delay_msec(40)
+		await _fisica(2)
 	var dentro: int = 0
 	var salas: int = 0
-	for casa: Vector2i in [Vector2i(7, 7), Vector2i(8, 7), Vector2i(7, 8), Vector2i(8, 8)]:
+	for casa: Vector2i in _blocos.blocos:
 		for predio: Array in PlantaCidade.montar(casa).predios:
 			for toca: Vector3 in BlocoCidade.dados_de(predio[0]).tocas:
-				var sala: Vector3 = PlantaCidade.origem(casa) + (predio[1] as Transform3D) * toca
+				var sala: Vector3 = PlantaCidade.no_mundo(predio[1], casa) * toca
 				# Mais longe que isto as portas não existem, e a passagem é por elas.
-				if sala.length() > 40.0:
+				if sala.distance_to(rua) > 40.0:
 					continue
-				var rota: PackedVector3Array = NavigationServer3D.map_get_path(mapa, Vector3(1.0, 0.1, 1.0), sala, true, 3)
+				var rota: PackedVector3Array = NavigationServer3D.map_get_path(mapa, rua, sala, true, 3)
 				salas += 1
-				dentro += int(not rota.is_empty() and rota[-1].distance_to(sala) < 1.2)
-	_checar(salas > 5 and dentro >= salas * 0.9, "chega-se a %d de %d salas" % [dentro, salas])
+				if not rota.is_empty() and rota[-1].distance_to(sala) < 1.2:
+					dentro += 1
+				else:
+					print("    fechada: %s em %s" % [predio[0], sala])
+	_checar(salas >= 5 and dentro >= salas * 0.9, "chega-se a %d de %d salas" % [dentro, salas])
 
 
 func _testar_mapa() -> void:
 	print("Mapa e lugares")
-	await _levar(PlantaCidade.origem(PlantaCidade.procurar("s")[0]) + Vector3(4.0, 0.1, 4.0), 0.0)
+	await _levar(PlantaCidade.procurar("s")[0] * Vector3(0.0, 0.1, 5.0), 0.0)
 	_blocos.montar_agora()
 	await _fisica(5)
-	_checar(_cidade.mapa.vistos.has(PlantaCidade.procurar("s")[0]), "o mapa anota por onde se passou")
+	_checar(_cidade.mapa.vistos.has(PlantaCidade.casa_de(_jogador.global_position)), "o mapa anota por onde se passou")
 	_checar(_interface.hud._lugar.text == "LUGAR_ESCOLA", "o nome do lugar aparece na chegada")
 	_controles.oferecer(&"mapa", true)
 	_checar(_controles.botao_da_acao(&"mapa") != null and _interface.tem_mapa(), "há botão de mapa na tela")

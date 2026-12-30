@@ -33,7 +33,7 @@ Um sistema por pasta. Cada pasta guarda cenas, scripts e dados (`.tres`) daquele
 - `interface/`: controles de toque, HUD, menus, telas (`TelaModal`) e efeitos de visão
 - `mundo/`: peças de construção (`Bloco`, `Escada`) e cenários
 - `mundo/floresta/`: estrada na floresta com zumbis e jipe, à parte da história; abre pelo menu de pausa
-- `mundo/cidade/`: o mapa aberto. `PlantaCidade` (o que há em cada quarteirão; o mapa é a tabela de letras `MAPA`), `BlocoCidade` (monta um quarteirão), `Carregador` (o que está montado, portas, móveis, itens e memória), `HordaCidade`, `EventosCidade`, `ClimaCidade` (hora e tempo). `predios/`, `caminhos/`, `materiais/` e `modelos/` são **gerados**, menos `ao_longe`, `madeira_velha`, `casca`, `faixa` e `concreto_rua`
+- `mundo/cidade/`: o mapa aberto, Manhattan real. `PlantaCidade` (consulta o mapa: quadras, ruas, endereço, lugares), `BlocoCidade` (monta uma quadra de 64 m), `VistaCidade` (prédios até o horizonte), `Carregador` (o que está montado, portas, móveis, itens e memória), `HordaCidade`, `EventosCidade`, `ClimaCidade` (hora e tempo). São **gerados**: `quadras/`, `vistas/`, `caminhos/`, `predios/`, `modelos/`, `manhattan.res` e as fotos de `materiais/`
 - `mundo/cidade/saque/`: tabelas do que se acha em cada tipo de móvel; `tempos/`: um `.tres` por tempo
 - `nucleo/partida.gd`: autoload `Partida`, o que passa de um cenário ao outro e o ponto de volta
 - `veiculos/`: `Veiculo` (parado, com luzes e alarme). `veiculos/modelos/` é **gerado** por `ferramentas/gerar_veiculos.py`
@@ -76,8 +76,9 @@ Um sistema por pasta. Cada pasta guarda cenas, scripts e dados (`.tres`) daquele
 - Efeito de tela perto da câmera (chuva, borrifo, bruma) fica na camada 2, fora do reflexo das poças.
 
 ## Receitas
-- **Construção nova ou mudada na cidade:** mude `ferramentas/assar_predios.gd`, rode `godot --headless -s ferramentas/assar_predios.gd -- nome`, ponha o nome em `PlantaCidade` e refaça os caminhos com `godot --headless -s ferramentas/assar_cidade.gd`.
-- **Mudou `PlantaCidade`?** Rode `assar_cidade.gd`, ou os zumbis atravessam ou desviam do que não existe.
+- **Mapa da cidade:** `preparar_manhattan.py` (dados abertos → `ferramentas/dados/manhattan.json.gz`; raro) → `moldar_manhattan.py PASTA` (ruas, fachadas, onde fica cada coisa; precisa de numpy, shapely, mapbox_earcut e pillow) → `godot --headless -s ferramentas/assar_manhattan.gd -- PASTA` → `godot --headless -s ferramentas/assar_cidade.gd -- PASTA` (caminhos dos zumbis). PASTA fica fora do projeto.
+- **Interior novo ou mudado:** mude `ferramentas/assar_predios.gd`, rode `godot --headless -s ferramentas/assar_predios.gd -- nome` e refaça os caminhos. Objetos de rua: `assar_rua.gd`; painéis e letreiros: `gerar_anuncios.py`.
+- **Marcas reais não entram** no mapa: só nomes de ruas, praças e prédios públicos. O crédito do OpenStreetMap na tela do mapa é obrigatório.
 - **Textura ou móvel da cidade:** `ferramentas/preparar_cidade.py`, com os originais da Poly Haven.
 - **Teste que usa caminhos:** o mapa de navegação se refaz em tempo real, não em quadros; espere com `OS.delay_msec`.
 - **Item novo:** crie `itens/dados/<id>.tres` e os textos `ITEM_<ID>` e `ITEM_<ID>_DESC`; rode `ferramentas/fotografar_itens.tscn` para a imagem da mochila e importe.

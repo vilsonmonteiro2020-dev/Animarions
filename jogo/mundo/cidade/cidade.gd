@@ -2,9 +2,9 @@ class_name Cidade
 extends Node3D
 ## O mapa aberto: junta quarteirões, tempo, mortos, eventos, mapa e a passagem vinda do hospital.
 
-## Porta do hospital, para quem chega a pé.
-const CHEGADA: Vector3 = Vector3(32.0, PlantaCidade.DEGRAU, 45.5)
-const LIMITE: float = 26.0
+## Diante da porta do hospital, para quem chega a pé.
+const CHEGADA: Vector3 = Vector3(0.0, 0.0, 6.5)
+const LIMITE: float = 34.0
 
 var perto_do_fim: bool = false
 
@@ -33,8 +33,9 @@ func _ready() -> void:
 		jogador.global_position = Partida.lugar
 		carregador.memoria = Partida.copiar_mundo(Partida.mundo)
 	else:
-		jogador.global_position = PlantaCidade.origem(PlantaCidade.procurar("l")[0]) + CHEGADA
-		jogador.camera.guinada = PI
+		var hospital: Transform3D = PlantaCidade.procurar("l")[0]
+		jogador.global_position = hospital * CHEGADA
+		jogador.camera.guinada = hospital.basis.get_euler().y + PI
 	jogador.fixar_inicio()
 	Partida.guardar_na_cidade(jogador, carregador.memoria)
 	carregador.iniciar(jogador)
@@ -79,7 +80,7 @@ func _physics_process(_delta: float) -> void:
 	# Quem cair para fora do chão volta para a superfície.
 	if aqui.y < -3.0:
 		jogador.global_position.y = 0.5
-	var beirada: bool = maxf(absf(aqui.x), absf(aqui.z)) > PlantaCidade.MEIO - LIMITE
+	var beirada: bool = PlantaCidade.ate_a_borda(aqui) < LIMITE
 	if beirada and not perto_do_fim:
 		interface.hud.mostrar_aviso(&"AVISO_FIM_DO_MAPA")
 	perto_do_fim = beirada

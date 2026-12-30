@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://mundo/cidade/materiais/fachada.gdshader" id="0"]
+[ext_resource type="Texture2D" path="res://mundo/materiais/concreto_cor.png" id="1"]
+[ext_resource type="Texture2D" path="res://mundo/materiais/concreto_normal.png" id="2"]
+
+[resource]
+shader = ExtResource("0")
+shader_parameter/cor_base = ExtResource("1")
+shader_parameter/relevo = ExtResource("2")
+shader_parameter/metros = 4.0
+shader_parameter/janela = Vector2(0.95, 0.72)
+shader_parameter/fundo = 0.05
+shader_parameter/vidraca = 1.0

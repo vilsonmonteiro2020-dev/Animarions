@@ -181,9 +181,9 @@ func _ajustar_luz() -> void:
 	var ar: Environment = ambiente.environment
 	ar.ambient_light_color = cor[3].lerp(Color(0.6, 0.66, 0.72) * cor[3].get_luminance() * 1.5, nuvens * 0.5)
 	# Dentro de casa entra menos luz; de noite, quase nada, mas sem ficar um breu.
-	ar.ambient_light_energy = energia_ambiente * lerpf(lerpf(0.72, 0.62, dia), lerpf(1.0, 1.18, nuvens * dia), fora) + _clarao * 0.9 * fora
+	ar.ambient_light_energy = energia_ambiente * lerpf(lerpf(0.72, 0.62, dia), lerpf(1.75, 1.45, nuvens * dia), fora) * (1.0 + 3.2 * dia * (1.0 - dia) * fora) + _clarao * 0.9 * fora
 	ar.fog_light_color = horizonte
-	ar.fog_density = lerpf(0.004, neblina, 0.35 + 0.65 * fora)
+	ar.fog_density = lerpf(minf(0.004, neblina), neblina, 0.35 + 0.65 * fora)
 	ar.fog_height_density = 0.0
 	chao.set_shader_parameter(&"reflexo_ceu", horizonte * 0.8)
 	chao.set_shader_parameter(&"molhado", 0.08 + 0.92 * agua)

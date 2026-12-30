@@ -7,6 +7,8 @@ extends Interagivel
 enum Luzes {APAGADAS, FAROIS, GIROFLEX, PISCA_ALERTA}
 
 const PASTA: String = "res://veiculos/modelos/"
+## Mesmo carro com outra pintura.
+const PINTADOS: Dictionary[StringName, StringName] = {&"taxi": &"seda"}
 const DURACAO: float = 14.0
 const ALCANCE: float = 40.0
 const LONGE: float = 42.0
@@ -31,7 +33,7 @@ var _som: AudioStreamPlayer3D
 
 
 func _ready() -> void:
-	var cena: Node3D = (load(PASTA + modelo + ".glb") as PackedScene).instantiate()
+	var cena: Node3D = (load(PASTA + PINTADOS.get(modelo, modelo) + ".glb") as PackedScene).instantiate()
 	add_child(cena)
 	_malha = cena.find_children("*", "MeshInstance3D", true, false)[0]
 	_tinta = (load(PASTA + modelo + ".tres") as ShaderMaterial).duplicate() as ShaderMaterial
@@ -41,6 +43,12 @@ func _ready() -> void:
 	_malha.material_override = _tinta
 	_malha.visibility_range_end = some_a
 	_malha.lod_bias = 0.35
+	if modelo == &"taxi":
+		var luminoso: MeshInstance3D = MeshInstance3D.new()
+		luminoso.mesh = BlocoCidade.malha_do_movel("luminoso_taxi")
+		luminoso.position = Vector3(0.0, _malha.mesh.get_aabb().end.y - 0.03, 0.1)
+		luminoso.visibility_range_end = some_a
+		add_child(luminoso)
 	_relogio = randf() * 2.0
 	_criar_luz()
 	_iluminar()

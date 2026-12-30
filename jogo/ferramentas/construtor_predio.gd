@@ -16,6 +16,9 @@ var longe: SurfaceTool = SurfaceTool.new()
 ## Tudo o que se monta fica deslocado por aqui: andares e alas.
 var base: Vector3 = Vector3.ZERO
 var pe_direito: float = 2.8
+## O térreo de um prédio de Manhattan: só a frente (+Z) dá para a rua; o resto fica dentro do prédio.
+var embutido: bool = true
+var _escondida: bool = false
 
 
 func _init(largura: float, fundo: float) -> void:
@@ -40,12 +43,19 @@ func _lapis(grupo: Dictionary[String, SurfaceTool], nome: String) -> SurfaceTool
 ## Caixa apoiada em pos. Sem colisão quando solido é falso.
 func caixa(grupo: Dictionary[String, SurfaceTool], tinta: String, pos: Vector3, tam: Vector3, cor: Color = Color.WHITE,
 		solido: bool = false, chanfro: float = 0.0) -> void:
+	if _de_costas(grupo, pos):
+		return
 	var centro: Vector3 = base + pos + Vector3.UP * tam.y * 0.5
 	var lapis: SurfaceTool = _lapis(grupo, tinta)
 	lapis.set_color(cor)
 	PecaMalha.caixa(lapis, centro, tam, chanfro)
 	if solido:
 		colisao(centro - base, tam)
+
+
+## Do lado de fora, atrás da frente: ninguém vê num prédio embutido.
+func _de_costas(grupo: Dictionary[String, SurfaceTool], pos: Vector3) -> bool:
+	return embutido and is_same(grupo, fora) and (_escondida or (base + pos).z < dados.medida.y * 0.5 - 0.6)
 
 
 func colisao(centro: Vector3, tam: Vector3, giro: float = 0.0, rampa: float = 0.0) -> void:
@@ -55,6 +65,8 @@ func colisao(centro: Vector3, tam: Vector3, giro: float = 0.0, rampa: float = 0.
 ## Um retângulo solto. direita × cima aponta para quem olha.
 func placa(grupo: Dictionary[String, SurfaceTool], tinta: String, centro: Vector3, direita: Vector3, cima: Vector3,
 		largura: float, altura: float, cor: Color = Color.WHITE) -> void:
+	if _de_costas(grupo, centro):
+		return
 	var lapis: SurfaceTool = _lapis(grupo, tinta)
 	lapis.set_color(cor)
 	PecaMalha.face(lapis, base + centro, direita, cima, largura, altura)
@@ -72,7 +84,9 @@ static func janela(meio: float, largura: float = 1.3, tapada: bool = false) -> D
 ## Parede externa ao longo de x (ou de z). olha é para onde fica a rua: +1 ou -1.
 func fachada(ao_longo_de_x: bool, onde: float, de: float, ate: float, olha: float, tinta: String, cor: Color,
 		tinta_dentro: String, cor_dentro: Color, vaos: Array[Dictionary] = [], altura: float = -1.0) -> void:
-	_parede(ao_longo_de_x, onde, de, ate, olha, tinta, cor, tinta_dentro, cor_dentro, vaos, altura if altura > 0.0 else pe_direito)
+	_escondida = embutido and not (ao_longo_de_x and olha > 0.0)
+	_parede(ao_longo_de_x, onde, de, ate, olha, tinta, cor, tinta_dentro, cor_dentro, ([] as Array[Dictionary]) if _escondida else vaos, altura if altura > 0.0 else pe_direito)
+	_escondida = false
 
 
 func divisoria(ao_longo_de_x: bool, onde: float, de: float, ate: float, tinta: String, cor: Color, vaos: Array[Dictionary] = []) -> void:
@@ -203,57 +217,10 @@ func cobrir(x0: float, x1: float, z0: float, z1: float) -> void:
 	dados.cobertos.append(Rect2(x0, z0, x1 - x0, z1 - z0))
 
 
-## Telhado de duas águas com a cumeeira ao longo de x.
-func telhado(largura: float, fundo: float, y: float, alto: float, tinta_oitao: String, cor: Color, tinta: String = "telha", beiral: float = 0.55,
-		cor_telha: Color = Color.WHITE) -> void:
-	var meia: float = fundo * 0.5 + beiral
-	var comprido: float = largura + beiral * 1.4
-	var desce: float = alto * beiral / (fundo * 0.5)
-	for lado: float in [-1.0, 1.0]:
-		var ladeira: Vector3 = Vector3(0.0, alto + desce, -lado * meia)
-		var cima: Vector3 = ladeira.normalized()
-		var direita: Vector3 = Vector3.RIGHT * lado
-		var centro: Vector3 = Vector3(0.0, y + (alto - desce) * 0.5, lado * meia * 0.5)
-		placa(fora, tinta, centro + Vector3.UP * 0.09, direita, cima, comprido, ladeira.length(), cor_telha)
-		placa(fora, "tabuas", centro, -direita, cima, comprido, ladeira.length(), Color(0.55, 0.5, 0.46))
-		caixa(fora, "madeira_velha", Vector3(0.0, y - desce - 0.05, lado * (meia - 0.02)), Vector3(comprido, 0.17, 0.05))
-		# Oitões.
-		var lapis: SurfaceTool = _lapis(fora, tinta_oitao)
-		lapis.set_color(cor)
-		var x: float = lado * largura * 0.5
-		var pontos: Array[Vector3] = [base + Vector3(x, y, -fundo * 0.5), base + Vector3(x, y, fundo * 0.5), base + Vector3(x, y + alto, 0.0)]
-		var fora_dele: Vector3 = Vector3.RIGHT * lado
-		PecaMalha.triangulo(lapis, pontos, [fora_dele, fora_dele, fora_dele], Vector3.ZERO)
-		for agua: float in [-1.0, 1.0]:
-			var topo: Vector3 = Vector3(lado * comprido * 0.5, y + alto, 0.0)
-			var ponta: Vector3 = Vector3(lado * comprido * 0.5, y - desce, agua * meia)
-			_ripa(fora, "madeira_velha", topo, ponta, 0.13, 0.05)
-	caixa(fora, tinta, Vector3(0.0, y + alto + 0.02, 0.0), Vector3(comprido, 0.13, 0.26), cor_telha)
-	colisao(Vector3(0.0, y + alto * 0.5, 0.0), Vector3(largura, alto, fundo * 0.5))
-
-
-## Ripa inclinada entre dois pontos, no plano y-z.
-func _ripa(grupo: Dictionary[String, SurfaceTool], tinta: String, a: Vector3, b: Vector3, alta: float, grossa: float) -> void:
-	var lapis: SurfaceTool = _lapis(grupo, tinta)
-	lapis.set_color(Color.WHITE)
-	var rumo: Vector3 = (b - a).normalized()
-	var lado: Vector3 = Vector3.RIGHT
-	var cima: Vector3 = lado.cross(rumo).normalized()
-	if cima.y < 0.0:
-		cima = -cima
-	var centro: Vector3 = base + (a + b) * 0.5
-	for par: Array in [[lado, cima, grossa, alta], [cima, lado, alta, grossa]]:
-		for sinal: float in [-1.0, 1.0]:
-			var normal: Vector3 = (par[0] as Vector3) * sinal
-			var outro: Vector3 = par[1]
-			var c: Vector3 = centro + normal * float(par[2]) * 0.5
-			var d: Vector3 = rumo * a.distance_to(b) * 0.5
-			var o: Vector3 = outro * float(par[3]) * 0.5
-			PecaMalha.quadro(lapis, [c - d - o, c - d + o, c + d + o, c + d - o], [normal, normal, normal, normal], Vector3.ZERO)
-
-
 ## Laje com mureta em volta, caixa-d'água e entulho.
 func laje(largura: float, fundo: float, y: float, tinta: String, cor: Color) -> void:
+	if embutido:
+		return
 	caixa(fora, "concreto", Vector3(0.0, y, 0.0), Vector3(largura, 0.2, fundo), Color(0.8, 0.8, 0.8), true)
 	for lado: float in [-1.0, 1.0]:
 		caixa(fora, tinta, Vector3(0.0, y + 0.2, lado * (fundo * 0.5 - 0.08)), Vector3(largura, 0.6, 0.16), cor)
@@ -264,6 +231,8 @@ func laje(largura: float, fundo: float, y: float, tinta: String, cor: Color) -> 
 
 func movel(nome: String, pos: Vector3, giro: float = 0.0, cor: Color = Color.WHITE, solido: bool = true,
 		grupo: Dictionary[String, SurfaceTool] = dentro, escala: float = 1.0) -> void:
+	if _de_costas(grupo, pos):
+		return
 	var malha: Mesh = malha_do_movel(nome)
 	var onde: Transform3D = Transform3D(Basis(Vector3.UP, giro).scaled(Vector3.ONE * escala), base + pos)
 	_copiar(_lapis(grupo, "moveis"), malha, onde, cor)
@@ -336,6 +305,8 @@ func cama(x: float, z: float, giro: float) -> void:
 
 ## Volume liso para ver de longe, com faixas de janela escuras.
 func volume_longe(largura: float, y0: float, y1: float, fundo: float, cor: Color, andares: int = 0, centro: Vector2 = Vector2.ZERO) -> void:
+	if embutido:
+		return
 	longe.set_color(cor)
 	PecaMalha.caixa(longe, Vector3(centro.x, (y0 + y1) * 0.5, centro.y), Vector3(largura, y1 - y0, fundo), 0.0)
 	longe.set_color(Color(0.05, 0.06, 0.07))
@@ -348,24 +319,12 @@ func volume_longe(largura: float, y0: float, y1: float, fundo: float, cor: Color
 				PecaMalha.face(longe, Vector3(x, y, centro.y + lado * (fundo * 0.5 + 0.04)), Vector3.RIGHT * lado, Vector3.UP, 1.3, 1.2)
 
 
-func telhado_longe(largura: float, fundo: float, y: float, alto: float, cor: Color, beiral: float = 0.55) -> void:
-	var meia: float = fundo * 0.5 + beiral
-	for lado: float in [-1.0, 1.0]:
-		var ladeira: Vector3 = Vector3(0.0, alto, -lado * meia)
-		longe.set_color(cor)
-		PecaMalha.face(longe, Vector3(0.0, y + alto * 0.5, lado * meia * 0.5), Vector3.RIGHT * lado, ladeira.normalized(), largura + beiral, ladeira.length())
-		var x: float = lado * largura * 0.5
-		longe.set_color(Color(0.42, 0.4, 0.37))
-		PecaMalha.triangulo(longe, [Vector3(x, y, -fundo * 0.5), Vector3(x, y, fundo * 0.5), Vector3(x, y + alto, 0.0)],
-			[Vector3.RIGHT * lado, Vector3.RIGHT * lado, Vector3.RIGHT * lado], Vector3.ZERO)
-
-
 func terminar(nome: String) -> void:
 	dados.fora = _juntar(fora)
 	dados.dentro = _juntar(dentro)
-	var chapado: StandardMaterial3D = load(PASTA + "ao_longe.tres")
-	longe.set_material(chapado)
-	dados.longe = longe.commit()
+	if not embutido:
+		longe.set_material(load(PASTA + "ao_longe.tres") as Material)
+		dados.longe = longe.commit()
 	dados.resource_name = nome
 	var erro: Error = ResourceSaver.save(dados, "res://mundo/cidade/predios/%s.res" % nome, ResourceSaver.FLAG_COMPRESS)
 	assert(erro == OK)

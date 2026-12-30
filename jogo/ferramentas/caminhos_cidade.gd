@@ -3,16 +3,19 @@ extends RefCounted
 
 const VIZINHANCA: float = 1.6
 
+var _tudo: PackedByteArray
+var _onde: Dictionary
+
 
 func assar() -> void:
+	var pedidos: PackedStringArray = OS.get_cmdline_user_args()
+	_tudo = FileAccess.get_file_as_bytes(pedidos[0] + "/moldes.bin")
+	_onde = (JSON.parse_string(FileAccess.get_file_as_string(pedidos[0] + "/moldes.json")) as Dictionary)["navegar"]
 	var casas: Array[Vector2i] = []
-	for pedido: String in OS.get_cmdline_user_args():
+	for pedido: String in pedidos.slice(1):
 		casas.append(Vector2i(int(pedido.get_slice(",", 0)), int(pedido.get_slice(",", 1))))
 	if casas.is_empty():
-		for z: int in PlantaCidade.QUANTOS:
-			for x: int in PlantaCidade.QUANTOS:
-				if PlantaCidade.zona(Vector2i(x, z)) != "f":
-					casas.append(Vector2i(x, z))
+		casas = PlantaCidade.casas()
 	var malhas: Array[NavigationMesh] = []
 	var fontes: Array[NavigationMeshSourceGeometryData3D] = []
 	for casa: Vector2i in casas:
@@ -23,9 +26,34 @@ func assar() -> void:
 	WorkerThreadPool.wait_for_group_task_completion(grupo)
 	var soma: int = 0
 	for indice: int in casas.size():
+		_soldar(malhas[indice])
 		soma += malhas[indice].get_polygon_count()
 		ResourceSaver.save(malhas[indice], BlocoCidade.CAMINHOS % [casas[indice].x, casas[indice].y], ResourceSaver.FLAG_COMPRESS)
 	print("%d quarteirões, %d polígonos" % [casas.size(), soma])
+
+
+## Pontos quase no mesmo lugar viram um só: lascas mais finas que a célula do mapa confundem o Godot.
+func _soldar(malha: NavigationMesh) -> void:
+	var pontos: PackedVector3Array = malha.get_vertices()
+	var donos: PackedInt32Array = []
+	for indice: int in pontos.size():
+		var dono: int = indice
+		for outro: int in indice:
+			if donos[outro] == outro and pontos[outro].distance_squared_to(pontos[indice]) < 0.0099:
+				dono = outro
+				break
+		donos.append(dono)
+	var poligonos: Array[PackedInt32Array] = []
+	for qual: int in malha.get_polygon_count():
+		var limpo: PackedInt32Array = []
+		for ponto: int in malha.get_polygon(qual):
+			if donos[ponto] not in limpo:
+				limpo.append(donos[ponto])
+		if limpo.size() >= 3:
+			poligonos.append(limpo)
+	malha.clear_polygons()
+	for poligono: PackedInt32Array in poligonos:
+		malha.add_polygon(poligono)
 
 
 func _nova_malha() -> NavigationMesh:
@@ -44,22 +72,24 @@ func _nova_malha() -> NavigationMesh:
 	return malha
 
 
-## Tudo o que é sólido no quarteirão, mais uma faixa livre em volta para as bordas se encaixarem.
+## Tudo o que é sólido na quadra, mais uma faixa em volta para as bordas se encaixarem.
 func _juntar(casa: Vector2i) -> NavigationMeshSourceGeometryData3D:
 	var fonte: NavigationMeshSourceGeometryData3D = NavigationMeshSourceGeometryData3D.new()
 	var q: PlantaCidade.Quarteirao = PlantaCidade.montar(casa)
-	var l: float = PlantaCidade.LADO
-	_caixa(fonte, Transform3D(Basis.IDENTITY, Vector3(l * 0.5, -0.5 + PlantaCidade.DEGRAU, l * 0.5)), Vector3(l + 4.0, 1.0, l + 4.0))
-	for muro: Array in q.muros:
-		var tam: Vector3 = muro[1]
-		_caixa(fonte, Transform3D(Basis.IDENTITY, (muro[0] as Vector3) + Vector3.UP * tam.y * 0.5), tam)
+	# O chão livre e as paredes, com os vizinhos, já vêm calculados.
+	for pedaco: Array in _onde["%d_%d" % [casa.x, casa.y]]:
+		var triangulos: PackedVector3Array = _tudo.slice(int(pedaco[0]), int(pedaco[0]) + int(pedaco[1])).to_vector3_array()
+		if not triangulos.is_empty():
+			fonte.add_faces(triangulos, Transform3D.IDENTITY)
 	for arvore: Vector3 in q.arvores:
 		_caixa(fonte, Transform3D(Basis.IDENTITY, Vector3(arvore.x, 1.5, arvore.z)), Vector3(0.6, 3.0, 0.6))
 	for nome: String in q.enfeites:
-		var medida: Vector3 = BlocoCidade.malha_do_movel(nome).get_aabb().size
+		var medida: Vector3 = BlocoCidade.corpo_do_movel(nome)
+		# Alto o bastante para ninguém querer andar por cima de um caixote baixo.
+		medida.y = maxf(medida.y, 1.2)
 		for onde: Transform3D in q.enfeites[nome]:
-			if nome not in ["papelao", "cadeira_plastica"]:
-				_caixa(fonte, onde.translated_local(Vector3.UP * medida.y * 0.5), medida * Vector3(0.9, 1.0, 0.9))
+			if nome not in BlocoCidade.MOLES:
+				_caixa(fonte, onde.translated_local(Vector3.UP * medida.y * 0.5), medida)
 	for carro: Array in q.veiculos:
 		var moto: bool = String(carro[0]).begins_with("moto")
 		_caixa(fonte, (carro[1] as Transform3D).translated_local(Vector3.UP * 0.8), Vector3(0.5, 1.6, 2.0) if moto else Vector3(1.8, 1.6, 4.4))

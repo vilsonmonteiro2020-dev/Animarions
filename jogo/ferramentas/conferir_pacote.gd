@@ -37,8 +37,10 @@ func _initialize() -> void:
 		var predio: Resource = load("res://mundo/cidade/predios/" + arquivo)
 		predios += int(not (predio.get(&"caixas") as Array).is_empty() and predio.get(&"fora") != null)
 	var ruas: int = ResourceLoader.list_directory("res://mundo/cidade/caminhos").size()
-	var cheia: bool = fichas > 250 and blocos.size() >= 25 and predios == 16 and ruas == 76 and moveis > 0
-	print("cidade: %d mortos, %d quarteirões montados, %d construções, %d mapas de caminho, %d móveis por perto" % [fichas, blocos.size(), predios, ruas, moveis])
+	var quadras: int = ResourceLoader.list_directory("res://mundo/cidade/quadras").size()
+	var vistas: int = ResourceLoader.list_directory("res://mundo/cidade/vistas").size()
+	var cheia: bool = fichas > 250 and blocos.size() >= 20 and predios == 12 and ruas == 320 and quadras == 320 and vistas > 30 and moveis > 0
+	print("cidade: %d mortos, %d de %d quadras montadas, %d vistas, %d construções, %d mapas de caminho, %d móveis por perto" % [fichas, blocos.size(), quadras, vistas, predios, ruas, moveis])
 	var bom: bool = cheia and zumbis > 0 and sem_cor == 0 and itens >= 60 and carros == 6 and caminhos > 100 and nascimentos == 17
 	print("%s: %d zumbis, %d peças sem material, %d itens com modelo e imagem, %d veículos pintados, %d caminhos, %d zumbis no hospital" % [
 		"PACOTE BOM" if bom else "PACOTE RUIM", zumbis, sem_cor, itens, carros, caminhos, nascimentos])

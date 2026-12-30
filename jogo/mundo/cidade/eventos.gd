@@ -85,8 +85,7 @@ func _rua_por_perto(de: float, ate: float) -> Vector3:
 	var aqui: Vector3 = jogador.global_position
 	for vez: int in 60:
 		var lugar: Vector3 = PlantaCidade.na_rua_mais_perto(aqui + Vector3.FORWARD.rotated(Vector3.UP, _sorte.randf() * TAU) * _sorte.randf_range(de, ate))
-		if (PlantaCidade.urbana(PlantaCidade.casa_de(lugar)) and lugar.distance_to(aqui) > de * 0.7
-				and maxf(absf(lugar.x), absf(lugar.z)) < PlantaCidade.MEIO - 40.0):
+		if lugar.distance_to(aqui) > de * 0.7 and PlantaCidade.ate_a_borda(lugar) > 40.0:
 			return lugar
 	return PlantaCidade.esquina(_sorte)
 
@@ -216,11 +215,9 @@ static func _bola_macia() -> GradientTexture2D:
 ## Um bando atravessa a rua mais perto do jogador.
 func _bando() -> void:
 	var aqui: Vector3 = PlantaCidade.na_rua_mais_perto(jogador.global_position)
-	var na_vertical: bool = is_equal_approx(aqui.x, PlantaCidade.linha_mais_perto(aqui.x))
-	var rumo: Vector3 = (Vector3.BACK if na_vertical else Vector3.RIGHT) * (1.0 if _sorte.randf() < 0.5 else -1.0)
-	var borda: float = PlantaCidade.MEIO - 30.0
-	var de: Vector3 = (aqui - rumo * 95.0).clampf(-borda, borda)
-	var ate: Vector3 = (aqui + rumo * 190.0).clampf(-borda, borda)
+	var rumo: Vector3 = PlantaCidade.rumo_da_rua(aqui) * (1.0 if _sorte.randf() < 0.5 else -1.0)
+	var de: Vector3 = PlantaCidade.na_rua_mais_perto(aqui - rumo * 95.0)
+	var ate: Vector3 = PlantaCidade.na_rua_mais_perto(aqui + rumo * 190.0)
 	horda.juntar_bando(de, ate)
 	_soar(&"gemido1", de + Vector3.UP * 1.6)
 	aconteceu.emit(&"bando", de)

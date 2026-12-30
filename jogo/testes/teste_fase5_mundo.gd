@@ -88,9 +88,7 @@ func _testar_teto() -> void:
 	clima.definir(_tempo("chuva"), true)
 	await _fisica(90)
 	_checar(clima.fora > 0.9, "na rua se está na chuva")
-	var casa: Vector2i = PlantaCidade.procurar("s")[0]
-	var predio: Array = PlantaCidade.montar(casa).predios[0]
-	var sala: Vector3 = PlantaCidade.origem(casa) + (predio[1] as Transform3D) * BlocoCidade.dados_de(predio[0]).tocas[0]
+	var sala: Vector3 = PlantaCidade.procurar("s")[0] * BlocoCidade.dados_de("escola").tocas[0]
 	_jogador.global_position = sala + Vector3.UP * 0.1
 	_cidade.carregador.montar_agora()
 	await _fisica(120)
@@ -123,26 +121,26 @@ func _testar_bando() -> void:
 	print("Bandos")
 	var horda: HordaCidade = _cidade.horda
 	horda.marchas.clear()
-	var rota: PackedVector3Array = PlantaCidade.rota(Vector3(-190.0, 0.0, 3.0), Vector3(128.0, 0.0, 130.0))
+	var rota: PackedVector3Array = PlantaCidade.rota(Vector3(-190.0, 0.0, 5.5), Vector3(273.0, 0.0, 130.0))
 	var nas_ruas: bool = true
 	for ponto: Vector3 in rota:
-		nas_ruas = nas_ruas and (is_equal_approx(ponto.x, PlantaCidade.linha_mais_perto(ponto.x)) or is_equal_approx(ponto.z, PlantaCidade.linha_mais_perto(ponto.z)))
+		nas_ruas = nas_ruas and PlantaCidade.solo_em(ponto) == 1
 	_checar(rota.size() >= 3 and nas_ruas, "o caminho segue as ruas")
-	var bando: Array[Horda.Ficha] = horda.juntar_bando(Vector3(-190.0, 0.0, 0.0), Vector3(190.0, 0.0, 0.0))
+	var bando: Array[Horda.Ficha] = horda.juntar_bando(Vector3(-190.0, 0.0, 5.5), Vector3(190.0, 0.0, 5.5))
 	_checar(bando.size() >= 8, "um bando de %d se junta" % bando.size())
 	var antes: float = bando[0].lugar.x
 	for vez: int in 60:
 		horda.atualizar()
 	_checar(bando[0].lugar.x > antes + 15.0, "e anda pela rua sem gastar processamento de corpo")
 	# Chegando perto do jogador, ganham corpo e continuam.
-	_jogador.global_position = bando[0].lugar + Vector3(30.0, 0.1, 9.0)
+	_jogador.global_position = bando[0].lugar + Vector3(30.0, 0.1, 2.0)
 	_cidade.carregador.montar_agora()
 	horda.atualizar()
 	var com_corpo: Array[Horda.Ficha] = bando.filter(func(ficha: Horda.Ficha) -> bool: return ficha.zumbi != null)
 	_checar(com_corpo.size() > 2, "perto do jogador %d deles ganham corpo" % com_corpo.size())
 	if com_corpo.is_empty():
 		return
-	_jogador.global_position += Vector3(0.0, 0.0, 26.0)
+	_jogador.global_position += Vector3(20.0, 0.0, 0.0)
 	# O mapa de caminhos se refaz em outra linha de execução, em tempo real.
 	for vez: int in 25:
 		OS.delay_msec(40)

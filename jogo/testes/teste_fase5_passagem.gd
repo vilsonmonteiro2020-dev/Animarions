@@ -33,7 +33,7 @@ func _continuar() -> void:
 	_checar(absf(cidade.jogador.sobrevivencia.fome - 71.0) < 2.0, "e com a mesma fome")
 	_checar(cidade.jogador.is_on_floor() and cidade.carregador.pronto_em(cidade.jogador.global_position), "de pé, em frente ao hospital")
 	# Dorme noutro lugar, pega uma coisa e morre.
-	cidade.jogador.global_position = PlantaCidade.origem(PlantaCidade.procurar("m")[0]) + Vector3(32.0, 0.2, 50.0)
+	cidade.jogador.global_position = PlantaCidade.procurar("m")[0] * Vector3(0.0, 0.2, 3.0)
 	await _quadros(10)
 	var cama: Vector3 = cidade.jogador.global_position
 	cidade._ao_acordar()
