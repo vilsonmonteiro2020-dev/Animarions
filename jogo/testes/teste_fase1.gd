@@ -73,13 +73,14 @@ func _testar_camera_por_toque() -> void:
 	_checar(_jogador.velocidade_no_chao() > 1.0 and _jogador.camera.guinada > antes + 0.3,
 		"andar e olhar ao mesmo tempo, com dois dedos")
 	# O navegador manda "relative" errado quando há dois dedos na tela.
+	await _fisica(10)
 	antes = _jogador.camera.guinada
 	var torto: InputEventScreenDrag = InputEventScreenDrag.new()
 	torto.index = 1
 	torto.position = _na_tela(livre)
 	torto.relative = _na_tela(livre) - _na_tela(base)
 	Input.parse_input_event(torto)
-	await _quadros(2)
+	await _fisica(10)
 	_quase(_jogador.camera.guinada, antes, 0.001, "o dedo que anda não mexe na câmera")
 	await _tocar(0, base, false)
 	await _tocar(1, livre, false)
