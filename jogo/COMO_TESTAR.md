@@ -28,9 +28,22 @@ Precisa de Android com processador de 64 bits (quase todos desde 2017) e suporte
 | F2 | mostrar os controles de toque e usar o mouse como dedo |
 
 ## Se o jogo não instalar ou não abrir
-Use `ultimo-despertar-leve.apk`. Ele aceita celulares de 32 e 64 bits e usa o modo gráfico mais compatível (OpenGL). Instala ao lado do outro, com o nome "Último Despertar Leve". Para gerar: `godot --headless --export-debug "Android leve" saida/ultimo-despertar-leve.apk`.
+Use `ultimo-despertar-leve-0.2.2.apk` (32 e 64 bits, modo gráfico OpenGL). Precisa de Android 7 ou mais novo. APK não funciona em iPhone.
 
-Precisa de Android 7 ou mais novo. APK não funciona em iPhone.
+1. Desinstale versões antigas e apague os APKs antigos dos Downloads.
+2. Instale pelo app **Meus Arquivos** do Samsung.
+3. Se recusar, instale `teste-de-instalacao.apk`. Se ele também falhar, a causa não está no conteúdo do jogo.
+
+A versão 0.2.2 não tem o menu **Testes** da pausa, que só existe nos APKs de depuração.
+
+**Situação:** a recusa em um Samsung ("Ocorreu um problema no arquivo desse app") ainda não foi reproduzida nem explicada. A 0.2.2 elimina as suspeitas encontradas: provedores com endereço repetido, valores malformados no manifesto, modo de depuração e chave genérica.
+
+Para gerar, é preciso a chave de assinatura, que fica fora do repositório:
+```
+godot --headless --export-release "Android leve" /tmp/bruto.apk
+CHAVE_APK=... SENHA_APK=... python3 ferramentas/finalizar_apk.py /tmp/bruto.apk saida/ultimo-despertar-leve-0.2.2.apk
+```
+O `--export-release` lê a chave das variáveis `GODOT_ANDROID_KEYSTORE_RELEASE_PATH`, `_USER` e `_PASSWORD`.
 
 ## O que conferir na Fase 2
 - [ ] O personagem em terceira pessoa (botão da câmera): rosto, andar, correr, agachar

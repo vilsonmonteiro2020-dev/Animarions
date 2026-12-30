@@ -99,6 +99,9 @@ Legenda: `[x]` pronto e testado · `[~]` parcial, com o que falta descrito · `[
 - [ ] Medição de FPS em aparelhos reais
 - [ ] APK/AAB assinado para publicação; preparação para iOS
 
+## Pendência urgente
+- [ ] Confirmar que o APK 0.2.2 instala no celular do usuário (a 0.2.1 foi recusada; causa não confirmada)
+
 ## Riscos conhecidos
 
 1. **Visual realista depende de modelos prontos.** Código não substitui um personagem bem feito e animado. Veja `ASSETS_NEEDED.md`.
