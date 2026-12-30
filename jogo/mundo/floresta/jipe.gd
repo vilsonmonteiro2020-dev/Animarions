@@ -73,6 +73,12 @@ func caminho_ocupado() -> bool:
 	return absf(perto.x) < 2.2 and perto.z < 2.6 and perto.z > -freio
 
 
+## O jipe em movimento está em cima deste lugar?
+func atropela(lugar: Vector3) -> bool:
+	var perto: Vector3 = to_local(lugar)
+	return velocidade > 1.5 and absf(perto.x) < 1.35 and perto.z > -2.9 and perto.z < 2.2
+
+
 func _posicionar() -> void:
 	var aqui: Vector3 = Estrada.ponto(volta)
 	var ali: Vector3 = Estrada.ponto(volta + 1.0 / _comprimento)

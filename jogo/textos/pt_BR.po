@@ -504,6 +504,9 @@ msgstr "O calor levou você."
 msgid "MORTE_INFECCAO"
 msgstr "A infecção tomou conta."
 
+msgid "MORTE_ZUMBI"
+msgstr "Eles pegaram você."
+
 msgid "MORTE_QUEDA"
 msgstr "A queda foi alta demais."
 
@@ -787,4 +790,4 @@ msgid "MENU_IR_HOSPITAL"
 msgstr "Ir para o hospital (recomeça)"
 
 msgid "FLORESTA_DICA"
-msgstr "Cuidado com o jipe na estrada"
+msgstr "Eles são lentos, mas ouvem quem corre. Não deixe chegarem perto"

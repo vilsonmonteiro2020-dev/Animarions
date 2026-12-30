@@ -35,11 +35,13 @@ func _ready() -> void:
 	# O aviso do começo ficaria em todas as fotos.
 	_interface.hud.visible = false
 	var jipe: Jipe = _floresta.jipe
-	var rex: Vector3 = (_floresta.get_node(^"%TRex") as Node3D).global_position
-	var raptor: Node3D = _floresta.get_node(^"%Raptor")
-	await _olhar("30_inicio", _jogador.global_position, rex)
-	await _olhar("31_trex", rex.lerp(Vector3.ZERO, 0.26), rex)
-	await _olhar("32_raptor", raptor.to_global(Vector3(1.7, 0.0, 3.0)), raptor.global_position)
+	await _olhar("30_inicio", _jogador.global_position, Vector3(-15.0, 0.0, 32.0))
+	await _enfileirar("31_fila", Zumbi.Estado.PARADO, 2.7)
+	await _enfileirar("32_cacando", Zumbi.Estado.PERSEGUINDO, 2.9)
+	await _enfileirar("40_rosto", Zumbi.Estado.PARADO, 1.0)
+	await _enfileirar("41_bote", Zumbi.Estado.ATACANDO, 1.5)
+	await _enfileirar("42_costas", Zumbi.Estado.PARADO, 2.7, PI)
+	await _enfileirar("43_rosto_mulher", Zumbi.Estado.PARADO, 1.0, 0.0, 1)
 	jipe.jogador = null
 	jipe.velocidade = jipe.rapidez
 	jipe.volta = 0.2
@@ -52,9 +54,29 @@ func _ready() -> void:
 	await _olhar("37_jipe_lado", Estrada.ponto(0.225).move_toward(Vector3.ZERO, 6.5), Estrada.ponto(0.218))
 	jipe.volta = 0.2
 	await _olhar("38_borrifo", Estrada.ponto(0.185).move_toward(Vector3.ZERO, 2.6), Estrada.ponto(0.213))
-	await _olhar("39_escamas", raptor.to_global(Vector3(0.9, 0.0, 0.75)), raptor.global_position)
 	DirAccess.remove_absolute(Configuracoes.caminho)
 	get_tree().quit()
+
+
+## Põe os quatro zumbis lado a lado, parados na pose pedida, a esta distância do jogador.
+func _enfileirar(nome: String, estado: Zumbi.Estado, longe: float, giro: float = 0.0, meio: int = 0) -> void:
+	if not _quer(nome):
+		return
+	var centro: Vector3 = Estrada.ponto(0.27)
+	var rumo: Vector3 = (Estrada.ponto(0.275) - centro).normalized()
+	var lado: Vector3 = rumo.cross(Vector3.UP)
+	var linha: float = 0.0 if longe < 2.0 else 1.5
+	for indice: int in 4:
+		var zumbi: Zumbi = _floresta.horda.zumbis[indice]
+		zumbi.set_physics_process(false)
+		zumbi.global_position = centro + rumo * longe + lado * ((indice - meio) * 1.0 - linha)
+		zumbi.rotation.y = atan2(rumo.x, rumo.z) + giro
+		zumbi.estado = estado
+		zumbi._tempo = zumbi.dados.duracao - zumbi.dados.preparo
+		zumbi.velocity = Vector3.ZERO if estado != Zumbi.Estado.PERSEGUINDO else rumo * -1.2
+		zumbi.reset_physics_interpolation()
+	_jogador.sobrevivencia.process_mode = Node.PROCESS_MODE_DISABLED
+	await _olhar(nome, centro, centro + rumo)
 
 
 func _olhar(nome: String, daqui: Vector3, para: Vector3) -> void:

@@ -109,16 +109,16 @@ Legenda: `[x]` pronto e testado · `[~]` parcial, com o que falta descrito · `[
 - [ ] Baixar para 200 desenhos por quadro: na qualidade média, o corredor tem cerca de 235 e a entrada vista de longe passa de 300
 - O clima ainda é fixo: chove sempre. Clima que muda e dia/noite continuam na Fase 5.
 
-## Floresta dos dinossauros (0.2.4, pedido do usuário)
-Área à parte, aberta por Pausa > "Ir para a floresta". Fora da história e da Fase 3.
-- [x] Modelos glTF livres: T-rex, raptor e jipe velho, separados em peças com cor própria
-- [x] Fotos do Poly Haven: casca, folhas, lama, plantas e pedras; escamas miúdas na pele
-- [x] Tinta brilhante, pele molhada e poças que refletem a cena (qualidade média e alta)
-- [x] Céu de tempestade, faróis com facho, bruma entre as árvores
-- [x] Chuva inclinada, respingos e borrifo atrás das rodas
-- [ ] Dinossauros andando e atacando: hoje são cenário, só respiram, mexem a cauda e viram a cabeça
+## Floresta dos zumbis (0.2.5, pedido do usuário)
+Área à parte, aberta por Pausa > "Ir para a floresta". Fora da história. Na 0.2.4 havia dinossauros, retirados a pedido.
+- [x] Estrada de lama, mata, tempestade, poças com reflexo, bruma e jipe com faróis e borrifo
+- [x] Quatro aparências de zumbi; a principal vem da imagem enviada pelo usuário
+- [x] Zumbi lento: vaga, vê, ouve passos, persegue, contorna árvores, ataca, pode morder; o jipe derruba
+- [x] De 7 a 14 zumbis, conforme a qualidade
+- [ ] O jogador ainda não consegue ferir zumbis: combate é da Fase 3
+- [ ] Navegação de verdade, cheiro, reação a barulho do cenário e os outros quatro tipos: Fase 3
 - [ ] Dirigir o jipe (Fase 6): hoje ele anda sozinho
-- [ ] Desempenho: na média, 310 a 370 desenhos e até 355 mil triângulos por quadro; na baixa, cerca de 150 e 90 mil
+- [ ] Desempenho: na média, cerca de 330 desenhos e até 346 mil triângulos por quadro, acima do orçamento
 
 ## Pendência urgente
 - [ ] Confirmar que o APK 0.2.2 ou 0.2.3 instala no celular do usuário (a 0.2.1 foi recusada; causa não confirmada)

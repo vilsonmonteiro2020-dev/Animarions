@@ -38,7 +38,7 @@ python3 ferramentas/montar_html.py saida/web/index.html saida/ultimo-despertar.h
 O terceiro caminho é opcional: uma pasta pronta para publicar em um site.
 
 ## Se o jogo não instalar ou não abrir
-Use `ultimo-despertar-leve-0.2.4.apk` (32 e 64 bits, modo gráfico OpenGL). Precisa de Android 7 ou mais novo. APK não funciona em iPhone.
+Use `ultimo-despertar-leve-0.2.5.apk` (32 e 64 bits, modo gráfico OpenGL). Precisa de Android 7 ou mais novo. APK não funciona em iPhone.
 
 1. Desinstale versões antigas e apague os APKs antigos dos Downloads.
 2. Instale pelo app **Meus Arquivos** do Samsung.
@@ -51,16 +51,18 @@ A versão 0.2.3 não tem o menu **Testes** da pausa, que só existe nos APKs de 
 Para gerar, é preciso a chave de assinatura, que fica fora do repositório:
 ```
 godot --headless --export-release "Android leve" /tmp/bruto.apk
-CHAVE_APK=... SENHA_APK=... python3 ferramentas/finalizar_apk.py /tmp/bruto.apk saida/ultimo-despertar-leve-0.2.4.apk
+CHAVE_APK=... SENHA_APK=... python3 ferramentas/finalizar_apk.py /tmp/bruto.apk saida/ultimo-despertar-leve-0.2.5.apk
 ```
 O `--export-release` lê a chave das variáveis `GODOT_ANDROID_KEYSTORE_RELEASE_PATH`, `_USER` e `_PASSWORD`.
 
-## O que conferir na floresta (0.2.4)
+## O que conferir na floresta (0.2.5)
 1. Pausa > **Ir para a floresta**. A partida do hospital recomeça quando você voltar.
-2. Ande pela estrada até o T-rex. O raptor está na beira da estrada, do outro lado.
-3. Espere o jipe passar: veja o facho dos faróis e a água atrás das rodas. Fique na frente e ele freia.
-4. Olhe as poças: elas refletem a floresta nas qualidades média e alta.
-5. Anote o FPS do canto em cada qualidade.
+2. Ande pela estrada. Há zumbis logo à frente e em volta dela.
+3. Agache para chegar mais perto sem ser notado. Correr chama atenção de longe.
+4. Deixe um alcançar você: ele dá o bote, tira vida e às vezes morde. Afaste-se durante o bote para escapar.
+5. Fique perto da estrada quando o jipe passar: ele derruba os zumbis, que depois levantam.
+6. Ainda não dá para bater nos zumbis (Fase 3): só fugir ou se esconder.
+7. Anote o FPS do canto em cada qualidade.
 
 ## O que conferir no visual novo (0.2.3)
 1. Dentro do hospital: a chuva se ouve abafada e o trovão, ao longe.

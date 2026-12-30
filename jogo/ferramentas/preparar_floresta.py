@@ -113,26 +113,6 @@ def com_recorte(cor, recorte):
 
 
 # ---------------------------------------------------------------- peças
-def dinossauro(arquivo, saida, cabeca_z, cabeca_y, pe_y, faixa_boca, tem_dentes):
-    (p, n, u, t), (cor, _, relevo) = abrir_glb(arquivo)
-    p[:, 1] -= p[:, 1].min()
-    c, m = cor_dos_triangulos(u, t, cor), p[t].mean(1)
-    r, g, b = c.T
-    cabeca = (m[:, 2] > cabeca_z) & (m[:, 1] > cabeca_y)
-    na_boca = cabeca & (m[:, 1] > faixa_boca[0]) & (m[:, 1] < faixa_boca[1])
-    boca = na_boca & (r > g * 1.32) & (r > 70)
-    dentes = tem_dentes & na_boca & ~boca & (c.min(1) > 150) & (np.abs(m[:, 0]) < .14)
-    garras = (c.max(1) < 62) & ((m[:, 1] < pe_y) | ((m[:, 2] > .2) & ~cabeca))
-    normal = np.cross(p[t[:, 1]] - p[t[:, 0]], p[t[:, 2]] - p[t[:, 0]])
-    normal /= np.linalg.norm(normal, axis=1, keepdims=True) + 1e-12
-    resto = ~(boca | dentes | garras)
-    barriga = resto & (normal[:, 1] < -.35) & (m[:, 1] > pe_y * 2)
-    grupos = {"Pele": resto & ~barriga, "Barriga": barriga, "Boca": boca, "Dentes": dentes, "Garras": garras}
-    gravar_glb(saida + ".glb", {k: (p, n, u, t[v], (0, 0, 0)) for k, v in grupos.items() if v.any()})
-    foto(saida + "_cor", cor, 1024)
-    foto(saida + "_normal", relevo, 512, True)
-
-
 def jipe():
     (p, n, u, t), (cor, orm, relevo) = abrir_glb("muddy-off-road-4x4.glb")
     p[:, 1] -= p[:, 1].min()
@@ -194,30 +174,8 @@ def copa():
     foto("copa", com_recorte(quadro, quadro.getchannel("A")), 1024)
 
 
-def escamas():
-    """Escamas miúdas que se repetem sem emenda: R e G são o relevo, B é a altura."""
-    lado, sorte = 512, np.random.default_rng(9)
-    grade = 22
-    gx, gy = np.meshgrid(np.arange(grade), np.arange(grade))
-    pontos = np.stack([gx + .5 * (gy % 2) + sorte.uniform(-.17, .17, gx.shape), gy + sorte.uniform(-.17, .17, gx.shape)], -1).reshape(-1, 2) / grade
-    yy, xx = np.mgrid[0:lado, 0:lado] / lado
-    d = np.full((2, lado, lado), 9.0)
-    for q in pontos:
-        dx, dy = (xx - q[0] + .5) % 1 - .5, (yy - q[1] + .5) % 1 - .5
-        e = np.hypot(dx, dy)
-        d[1] = np.where(e < d[0], d[0], np.minimum(d[1], e))
-        d[0] = np.minimum(d[0], e)
-    altura = np.clip((d[1] - d[0]) * grade / .75, 0, 1) ** .55
-    fx = (np.roll(altura, -1, 1) - np.roll(altura, 1, 1)) * 2.2
-    fy = (np.roll(altura, -1, 0) - np.roll(altura, 1, 0)) * 2.2
-    k = 1 / np.sqrt(fx ** 2 + fy ** 2 + 1)
-    foto("escamas", Image.fromarray((np.dstack([-fx * k * .5 + .5, -fy * k * .5 + .5, altura]) * 255).astype(np.uint8)), 512)
-
-
 MODELOS.mkdir(parents=True, exist_ok=True)
 FOTOS.mkdir(parents=True, exist_ok=True)
-dinossauro("tyrannosaurus-rex.glb", "trex", .5, 1.0, .12, (1.12, 1.38), True)
-dinossauro("velociraptor.glb", "raptor", .5, .9, .1, (.98, 1.08), False)
 jipe()
 planta("fern_02", (2, 3), "samambaia")
 planta("shrub_03", (2, 3), "arbusto")
@@ -232,5 +190,4 @@ for nome, pasta in (("samambaia", "fern_02"), ("arbusto", "shrub_03")):
 foto("pedra_cor", PH / "rock_moss_set_01/textures/rock_moss_set_01_diff_1k.jpg", 512)
 foto("pedra_normal", PH / "rock_moss_set_01/textures/rock_moss_set_01_nor_gl_1k.jpg", 512, True)
 copa()
-escamas()
 print("floresta pronta")

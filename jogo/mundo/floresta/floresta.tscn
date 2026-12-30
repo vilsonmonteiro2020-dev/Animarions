@@ -24,15 +24,6 @@
 [ext_resource type="Texture2D" path="res://mundo/floresta/fotos/copa.png" id="r21"]
 [ext_resource type="Texture2D" path="res://mundo/floresta/fotos/samambaia.png" id="r22"]
 [ext_resource type="Texture2D" path="res://mundo/floresta/fotos/arbusto.png" id="r23"]
-[ext_resource type="Shader" path="res://mundo/floresta/pele.gdshader" id="r24"]
-[ext_resource type="Texture2D" path="res://mundo/floresta/fotos/trex_cor.png" id="r25"]
-[ext_resource type="Texture2D" path="res://mundo/floresta/fotos/trex_normal.png" id="r26"]
-[ext_resource type="Texture2D" path="res://mundo/floresta/fotos/escamas.png" id="r27"]
-[ext_resource type="Script" path="res://mundo/floresta/dinossauro.gd" id="r28"]
-[ext_resource type="PackedScene" path="res://mundo/floresta/modelos/trex.glb" id="r29"]
-[ext_resource type="Texture2D" path="res://mundo/floresta/fotos/raptor_cor.png" id="r30"]
-[ext_resource type="Texture2D" path="res://mundo/floresta/fotos/raptor_normal.png" id="r31"]
-[ext_resource type="PackedScene" path="res://mundo/floresta/modelos/raptor.glb" id="r32"]
 [ext_resource type="Script" path="res://mundo/floresta/jipe.gd" id="r33"]
 [ext_resource type="PackedScene" path="res://mundo/floresta/modelos/jipe.glb" id="r34"]
 [ext_resource type="Script" path="res://mundo/clima/clima.gd" id="r35"]
@@ -41,6 +32,8 @@
 [ext_resource type="PackedScene" path="res://jogador/jogador.tscn" id="r38"]
 [ext_resource type="PackedScene" path="res://interface/interface_jogo.tscn" id="r39"]
 [ext_resource type="Shader" path="res://mundo/floresta/lataria.gdshader" id="lataria"]
+
+[ext_resource type="Script" path="res://zumbis/horda.gd" id="horda"]
 
 [sub_resource type="ShaderMaterial" id="pintura"]
 shader = ExtResource("lataria")
@@ -138,132 +131,8 @@ riscos = Array[int]([1500, 4600, 7600])
 respingos = Array[int]([0, 900, 1600])
 energia_raio = 2.6
 
-[sub_resource type="CapsuleShape3D" id="c_perna"]
-radius = 1.0
-height = 4.6
-
-[sub_resource type="CapsuleShape3D" id="c_tronco"]
-radius = 1.3
-height = 7.6
-
-[sub_resource type="CapsuleShape3D" id="c_raptor"]
-radius = 0.38
-height = 1.5
-
-[sub_resource type="CapsuleShape3D" id="c_raptor2"]
-radius = 0.3
-height = 2.4
-
 [sub_resource type="BoxShape3D" id="c_jipe"]
 size = Vector3(2.0, 1.9, 4.0)
-
-[sub_resource type="ShaderMaterial" id="trex_Pele"]
-shader = ExtResource("r24")
-shader_parameter/foto = ExtResource("r25")
-shader_parameter/relevo = ExtResource("r26")
-shader_parameter/escamas = ExtResource("r27")
-shader_parameter/cor_base = Color(1, 1, 0.86, 1)
-shader_parameter/aspereza = 0.34
-shader_parameter/escamas_por_metro = 8.0
-shader_parameter/forca_escamas = 0.6
-shader_parameter/corpo = Vector3(1.15, 0.2, 0.75)
-shader_parameter/ritmo = 0.8
-
-[sub_resource type="ShaderMaterial" id="trex_Barriga"]
-shader = ExtResource("r24")
-shader_parameter/foto = ExtResource("r25")
-shader_parameter/relevo = ExtResource("r26")
-shader_parameter/escamas = ExtResource("r27")
-shader_parameter/cor_base = Color(0.98, 0.9, 0.74, 1)
-shader_parameter/aspereza = 0.42
-shader_parameter/escamas_por_metro = 8.0
-shader_parameter/forca_escamas = 0.45
-shader_parameter/corpo = Vector3(1.15, 0.2, 0.75)
-shader_parameter/ritmo = 0.8
-
-[sub_resource type="ShaderMaterial" id="trex_Boca"]
-shader = ExtResource("r24")
-shader_parameter/foto = ExtResource("r25")
-shader_parameter/relevo = ExtResource("r26")
-shader_parameter/escamas = ExtResource("r27")
-shader_parameter/cor_base = Color(1, 0.62, 0.62, 1)
-shader_parameter/aspereza = 0.16
-shader_parameter/escamas_por_metro = 8.0
-shader_parameter/forca_escamas = 0.0
-shader_parameter/corpo = Vector3(1.15, 0.2, 0.75)
-shader_parameter/ritmo = 0.8
-
-[sub_resource type="ShaderMaterial" id="trex_Dentes"]
-shader = ExtResource("r24")
-shader_parameter/foto = ExtResource("r25")
-shader_parameter/relevo = ExtResource("r26")
-shader_parameter/escamas = ExtResource("r27")
-shader_parameter/cor_base = Color(1, 0.97, 0.86, 1)
-shader_parameter/aspereza = 0.22
-shader_parameter/escamas_por_metro = 8.0
-shader_parameter/forca_escamas = 0.0
-shader_parameter/corpo = Vector3(1.15, 0.2, 0.75)
-shader_parameter/ritmo = 0.8
-
-[sub_resource type="ShaderMaterial" id="trex_Garras"]
-shader = ExtResource("r24")
-shader_parameter/foto = ExtResource("r25")
-shader_parameter/relevo = ExtResource("r26")
-shader_parameter/escamas = ExtResource("r27")
-shader_parameter/cor_base = Color(0.5, 0.45, 0.42, 1)
-shader_parameter/aspereza = 0.24
-shader_parameter/escamas_por_metro = 8.0
-shader_parameter/forca_escamas = 0.0
-shader_parameter/corpo = Vector3(1.15, 0.2, 0.75)
-shader_parameter/ritmo = 0.8
-
-[sub_resource type="ShaderMaterial" id="raptor_Pele"]
-shader = ExtResource("r24")
-shader_parameter/foto = ExtResource("r30")
-shader_parameter/relevo = ExtResource("r31")
-shader_parameter/escamas = ExtResource("r27")
-shader_parameter/cor_base = Color(1, 0.9, 0.76, 1)
-shader_parameter/aspereza = 0.32
-shader_parameter/escamas_por_metro = 11.0
-shader_parameter/forca_escamas = 0.55
-shader_parameter/corpo = Vector3(0.95, 0.15, 0.6)
-shader_parameter/ritmo = 1.5
-
-[sub_resource type="ShaderMaterial" id="raptor_Barriga"]
-shader = ExtResource("r24")
-shader_parameter/foto = ExtResource("r30")
-shader_parameter/relevo = ExtResource("r31")
-shader_parameter/escamas = ExtResource("r27")
-shader_parameter/cor_base = Color(0.95, 0.88, 0.78, 1)
-shader_parameter/aspereza = 0.4
-shader_parameter/escamas_por_metro = 11.0
-shader_parameter/forca_escamas = 0.4
-shader_parameter/corpo = Vector3(0.95, 0.15, 0.6)
-shader_parameter/ritmo = 1.5
-
-[sub_resource type="ShaderMaterial" id="raptor_Boca"]
-shader = ExtResource("r24")
-shader_parameter/foto = ExtResource("r30")
-shader_parameter/relevo = ExtResource("r31")
-shader_parameter/escamas = ExtResource("r27")
-shader_parameter/cor_base = Color(1, 0.6, 0.58, 1)
-shader_parameter/aspereza = 0.16
-shader_parameter/escamas_por_metro = 11.0
-shader_parameter/forca_escamas = 0.0
-shader_parameter/corpo = Vector3(0.95, 0.15, 0.6)
-shader_parameter/ritmo = 1.5
-
-[sub_resource type="ShaderMaterial" id="raptor_Garras"]
-shader = ExtResource("r24")
-shader_parameter/foto = ExtResource("r30")
-shader_parameter/relevo = ExtResource("r31")
-shader_parameter/escamas = ExtResource("r27")
-shader_parameter/cor_base = Color(0.5, 0.45, 0.42, 1)
-shader_parameter/aspereza = 0.22
-shader_parameter/escamas_por_metro = 11.0
-shader_parameter/forca_escamas = 0.0
-shader_parameter/corpo = Vector3(0.95, 0.15, 0.6)
-shader_parameter/ritmo = 1.5
 
 [node name="Floresta" type="Node3D"]
 script = ExtResource("r15")
@@ -306,77 +175,6 @@ foto_arbusto = ExtResource("r23")
 manchas = ExtResource("r12")
 clareiras = Array[Vector3]([Vector3(-15.36, 32.11, 6.5), Vector3(8.236, 20.43, 3.2)])
 
-[node name="TRex" type="StaticBody3D" parent="." node_paths=PackedStringArray("alvos")]
-unique_name_in_owner = true
-position = Vector3(-15.36, 0, 32.11)
-rotation = Vector3(0, 1.657, 0)
-collision_mask = 0
-script = ExtResource("r28")
-alvos = [NodePath("../Jogador"), NodePath("../Jipe")]
-alcance = 34.0
-
-[node name="Modelo" parent="TRex" instance=ExtResource("r29")]
-scale = Vector3(4.4, 4.4, 4.4)
-
-[node name="Pele" parent="TRex/Modelo"]
-material_override = SubResource("trex_Pele")
-
-[node name="Barriga" parent="TRex/Modelo"]
-material_override = SubResource("trex_Barriga")
-
-[node name="Boca" parent="TRex/Modelo"]
-material_override = SubResource("trex_Boca")
-
-[node name="Dentes" parent="TRex/Modelo"]
-material_override = SubResource("trex_Dentes")
-
-[node name="Garras" parent="TRex/Modelo"]
-material_override = SubResource("trex_Garras")
-
-[node name="Colisao0" type="CollisionShape3D" parent="TRex"]
-position = Vector3(0, 2.3, 0.4)
-rotation = Vector3(0, 0, 0)
-shape = SubResource("c_perna")
-
-[node name="Colisao1" type="CollisionShape3D" parent="TRex"]
-position = Vector3(0, 3.6, -0.4)
-rotation = Vector3(1.35, 0, 0)
-shape = SubResource("c_tronco")
-
-[node name="Raptor" type="StaticBody3D" parent="." node_paths=PackedStringArray("alvos")]
-unique_name_in_owner = true
-position = Vector3(8.236, 0, 20.43)
-rotation = Vector3(0, -0.7739, 0)
-collision_mask = 0
-script = ExtResource("r28")
-alvos = [NodePath("../Jogador"), NodePath("../Jipe")]
-alcance = 26.0
-
-[node name="Modelo" parent="Raptor" instance=ExtResource("r32")]
-scale = Vector3(1.5, 1.5, 1.5)
-
-[node name="Pele" parent="Raptor/Modelo"]
-material_override = SubResource("raptor_Pele")
-
-[node name="Barriga" parent="Raptor/Modelo"]
-material_override = SubResource("raptor_Barriga")
-
-[node name="Boca" parent="Raptor/Modelo"]
-material_override = SubResource("raptor_Boca")
-
-[node name="Garras" parent="Raptor/Modelo"]
-material_override = SubResource("raptor_Garras")
-
-[node name="Colisao0" type="CollisionShape3D" parent="Raptor"]
-position = Vector3(0, 0.8, 0.1)
-rotation = Vector3(0, 0, 0)
-shape = SubResource("c_raptor")
-
-[node name="Colisao1" type="CollisionShape3D" parent="Raptor"]
-position = Vector3(0, 1.05, -0.1)
-rotation = Vector3(1.45, 0, 0)
-shape = SubResource("c_raptor2")
-
 [node name="Jipe" type="AnimatableBody3D" parent="." node_paths=PackedStringArray("jogador")]
 unique_name_in_owner = true
 collision_mask = 0
@@ -415,6 +213,11 @@ material_override = SubResource("chassi")
 position = Vector3(0, 1.35, 0)
 shape = SubResource("c_jipe")
 
+[node name="Horda" type="Node3D" parent="."]
+unique_name_in_owner = true
+script = ExtResource("horda")
+lugares = Array[Vector2]([Vector2(-11.96, 25.97), Vector2(-16.90, 33.40), Vector2(23.72, 20.48), Vector2(-13.20, 34.60), Vector2(-21.88, 22.25), Vector2(-33.45, 22.00), Vector2(33.11, 17.23), Vector2(-43.78, 13.75), Vector2(47.66, 14.05), Vector2(-39.79, -2.01), Vector2(-36.32, -15.35), Vector2(-15.29, -26.46), Vector2(19.86, -25.35), Vector2(36.74, -9.66)])
+
 [node name="Clima" type="Node3D" parent="." node_paths=PackedStringArray("ambiente", "sol", "raio")]
 unique_name_in_owner = true
 script = ExtResource("r35")
@@ -445,6 +248,4 @@ rotation = Vector3(0, 1.829, 0)
 [node name="InterfaceJogo" parent="." node_paths=PackedStringArray("jogador") instance=ExtResource("r39")]
 jogador = NodePath("../Jogador")
 
-[editable path="TRex/Modelo"]
-[editable path="Raptor/Modelo"]
 [editable path="Jipe/Modelo"]

@@ -9,6 +9,11 @@ const LADOS: Array[String] = ["L", "R"]
 const CENA: String = "res://jogador/personagem/personagem.glb"
 
 var esqueleto: Skeleton3D
+## Altura do tornozelo e do quadril com o corpo em pé.
+var tornozelo: float
+var quadril_solo: float
+var _coxa: float
+var _canela: float
 var _giros: Array[Basis] = []
 
 
@@ -16,6 +21,10 @@ func _init(alvo: Skeleton3D) -> void:
 	esqueleto = alvo
 	_giros.resize(alvo.get_bone_count())
 	_giros.fill(Basis.IDENTITY)
+	_coxa = repouso("coxa_L").distance_to(repouso("canela_L"))
+	_canela = repouso("canela_L").distance_to(repouso("pe_L"))
+	tornozelo = repouso("pe_L").y
+	quadril_solo = (_coxa + _canela) * 0.985 + tornozelo + repouso("quadril").y - repouso("coxa_L").y
 
 
 ## Põe em cada malha o material de mesmo nome. Devolve as malhas pelo nome.
@@ -57,6 +66,36 @@ static func quadro(direcao: Vector3, dobra: Vector3) -> Basis:
 	var y: Vector3 = -direcao.normalized()
 	var x: Vector3 = (dobra - y * dobra.dot(y)).normalized()
 	return Basis(x, y, x.cross(y))
+
+
+## Aponta um osso para uma direção, partindo da direção que ele tem em repouso.
+func apontar(nome: String, seguinte: String, direcao: Vector3, dobra: Vector3, dobra_repouso: Vector3) -> void:
+	var antes: Vector3 = repouso(seguinte) - repouso(nome)
+	girar(nome, quadro(direcao, dobra) * quadro(antes, dobra_repouso).inverse())
+
+
+## Calcula coxa e joelho para o tornozelo alcançar o alvo, em metros a partir dos pés.
+## abre vira o joelho e a ponta do pé para fora (radianos).
+func dobrar_perna(lado: int, alvo: Vector3, sola: float, abre: float) -> void:
+	var l: String = LADOS[lado]
+	var junta: Vector3 = esqueleto.get_bone_pose_position(osso("quadril")) + giro_de("quadril") * (
+		repouso("coxa_" + l) - repouso("quadril"))
+	var ate: Vector3 = alvo - junta
+	var distancia: float = clampf(ate.length(), 0.2, (_coxa + _canela) * 0.998)
+	var direcao: Vector3 = ate.normalized()
+	var fora: float = -abre if lado == 1 else abre
+	var dobra: Vector3 = Basis(Vector3.UP, fora) * Vector3.RIGHT
+	dobra = (dobra - direcao * dobra.dot(direcao)).normalized()
+	var angulo: float = acos(clampf((_coxa * _coxa + distancia * distancia - _canela * _canela)
+		/ (2.0 * _coxa * distancia), -1.0, 1.0))
+	var coxa: Vector3 = direcao.rotated(dobra, angulo)
+	var canela: Vector3 = direcao * distancia - coxa * _coxa
+	apontar("coxa_" + l, "canela_" + l, coxa, dobra, Vector3.RIGHT)
+	apontar("canela_" + l, "pe_" + l, canela, dobra, Vector3.RIGHT)
+	var pe: Basis = Basis(Vector3.UP, fora)
+	girar("pe_" + l, pe * Basis(Vector3.RIGHT, sola))
+	# Com o calcanhar no ar, os dedos continuam no chão.
+	girar("dedos_" + l, pe * Basis(Vector3.RIGHT, sola * (0.25 if sola < 0.0 else 1.0)))
 
 
 ## Fecha os dedos: 0 é a mão relaxada do modelo, 1 é o punho fechado.

@@ -5,13 +5,13 @@
 | Godot Engine 4.8 | motor do jogo | Juan Linietsky, Ariel Manzur e colaboradores | MIT |
 | Fonte Open Sans | embutida na Godot | Steve Matteson | SIL OFL 1.1 |
 | Sons de chuva e trovão | `sons/chuva.wav`, `sons/trovao.wav`, gerados por `ferramentas/gerar_sons.py` | este projeto | obra própria |
-| T-rex | `mundo/floresta/modelos/trex.glb` e `fotos/trex_*` ([origem](https://mint.gg/free-3d-models/tyrannosaurus-rex)), separado em peças | Mint | CC0 1.0 |
-| Raptor | `mundo/floresta/modelos/raptor.glb` e `fotos/raptor_*` ([origem](https://mint.gg/free-3d-models/velociraptor)), separado em peças | Mint | CC0 1.0 |
+| Zumbis (corpos, roupas, cabelos) | `zumbis/modelos/`, gerados por `ferramentas/gerar_zumbis.py` | MakeHuman (base) e este projeto (feridas, sangue, animação) | CC0 1.0 |
+| Imagem do zumbi principal | `ferramentas/referencias/zumbi.png`, projetada em `zumbis/modelos/faminto.png` | enviada pelo dono do projeto | **origem a confirmar antes de publicar o jogo** |
+| Gemidos dos zumbis | `sons/gemido1.wav`, `gemido2.wav`, `zumbi_ataque.wav`, gerados por `ferramentas/gerar_sons.py` | este projeto | obra própria |
 | Jipe velho | `mundo/floresta/modelos/jipe.glb` e `fotos/jipe_*` ([origem](https://mint.gg/free-3d-models/muddy-off-road-4x4)), separado em peças | Mint | CC0 1.0 |
 | Casca, lama e folhas do chão | `mundo/floresta/fotos/casca_*`, `lama_*`, `folhas_*` ([casca](https://polyhaven.com/a/bark_brown_02), [lama](https://polyhaven.com/a/brown_mud_03), [folhas](https://polyhaven.com/a/forest_leaves_02)) | Poly Haven | CC0 1.0 |
 | Samambaia, arbusto e pedras | `mundo/floresta/modelos/` e `fotos/` ([samambaia](https://polyhaven.com/a/fern_02), [arbusto](https://polyhaven.com/a/shrub_03), [pedras](https://polyhaven.com/a/rock_moss_set_01)) | Poly Haven | CC0 1.0 |
 | Folhas da copa das árvores | `mundo/floresta/fotos/copa.png`, montada com ramos do [jacarandá](https://polyhaven.com/a/jacaranda_tree) | Poly Haven | CC0 1.0 |
-| Escamas | `mundo/floresta/fotos/escamas.png`, gerada por `ferramentas/preparar_floresta.py` | este projeto | obra própria |
 | Texturas do cenário | `mundo/materiais/`, geradas por `ferramentas/gerar_texturas.py` | este projeto | obra própria |
 | Sons provisórios | `sons/`, gerados por `ferramentas/gerar_sons.py` | este projeto | obra própria |
 | Textos da história | `textos/pt_BR.po` | este projeto | obra própria |

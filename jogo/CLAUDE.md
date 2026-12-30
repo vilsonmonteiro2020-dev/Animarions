@@ -26,7 +26,8 @@ Um sistema por pasta. Cada pasta guarda cenas, scripts e dados (`.tres`) daquele
 - `sons/`: efeitos em `.wav`
 - `interface/`: controles de toque, HUD, menus, telas (`TelaModal`) e efeitos de visão
 - `mundo/`: peças de construção (`Bloco`, `Escada`) e cenários
-- `mundo/floresta/`: estrada na floresta com dinossauros e jipe, à parte da história; abre pelo menu de pausa
+- `mundo/floresta/`: estrada na floresta com zumbis e jipe, à parte da história; abre pelo menu de pausa
+- `zumbis/`: `Zumbi` (comportamento), `CorpoZumbi` (animação), `Horda` (distribuição) e um `.tres` por tipo. `zumbis/modelos/` é **gerado** por `ferramentas/gerar_zumbis.py`
 - `textos/`: traduções
 - `jogador/personagem/`: modelo e texturas **gerados** por `ferramentas/gerar_personagem.py`; não edite à mão. `EsqueletoHumano` põe os ossos em pose; `CorpoPersonagem` anima
 - `ferramentas/`: scripts Python que geram texturas, sons e o hospital. Rodar `gerar_hospital.py` **apaga** mudanças feitas à mão em `hospital.tscn`
@@ -55,6 +56,7 @@ Um sistema por pasta. Cada pasta guarda cenas, scripts e dados (`.tres`) daquele
 
 - Modelos e fotos da floresta saem de `ferramentas/preparar_floresta.py`; `floresta.tscn` se edita à mão.
 - Trocar material dentro de um `.glb` instanciado exige `[editable path="..."]` no fim da cena; sem isso a exportação perde a troca.
+- A exportação já perdeu dados que o editor lê (materiais, uma lista `PackedVector2Array`). Depois de exportar para a web, rode `cp ferramentas/conferir_pacote.gd /tmp && cd /tmp && godot --headless --main-pack CAMINHO/saida/web/index.pck -s conferir_pacote.gd`.
 - Efeito de tela perto da câmera (chuva, borrifo, bruma) fica na camada 2, fora do reflexo das poças.
 
 ## Receitas

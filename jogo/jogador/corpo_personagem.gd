@@ -19,11 +19,6 @@ var _piscada: float = 3.0
 var _visivel: bool = true
 var _malhas: Array[MeshInstance3D] = []
 
-var _coxa: float
-var _canela: float
-var _tornozelo: float
-var _quadril_solo: float
-
 
 func iniciar(jogador: Jogador, guinada: float) -> void:
 	_jogador = jogador
@@ -50,11 +45,6 @@ func _ready() -> void:
 	for nome: String in ["olhos", "relogio"]:
 		malhas[nome].cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_ossos = EsqueletoHumano.new(modelo.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D)
-	_coxa = _ossos.repouso("coxa_L").distance_to(_ossos.repouso("canela_L"))
-	_canela = _ossos.repouso("canela_L").distance_to(_ossos.repouso("pe_L"))
-	_tornozelo = _ossos.repouso("pe_L").y
-	_quadril_solo = (_coxa + _canela) * 0.985 + _tornozelo + (
-		_ossos.repouso("quadril").y - _ossos.repouso("coxa_L").y)
 
 
 func _process(delta: float) -> void:
@@ -100,7 +90,7 @@ func _animar_tronco(suave: float) -> void:
 	var ritmo: float = sin(_fase * TAU) * _intensidade
 	var respiracao: float = sin(Time.get_ticks_msec() * 0.0016)
 	var esforco: float = _esforco()
-	var altura: float = _quadril_solo - 0.02
+	var altura: float = _ossos.quadril_solo - 0.02
 	altura = lerpf(altura, 0.56, _agachamento) - 0.05 * esforco
 	altura -= 0.022 * _intensidade * (1.0 + cos(_fase * TAU * 2.0))
 	# O peso passa para a perna de apoio, que no lado esquerdo é a primeira metade do passo.
@@ -153,45 +143,14 @@ func _animar_pernas() -> void:
 		var alvo: Vector3 = direcao * avanco * _passada() * 0.5 * _intensidade
 		alvo.x += LARGURA_PASSO * x * (1.0 - 0.45 * _intensidade + 0.5 * _agachamento)
 		# Com o calcanhar no ar o tornozelo sobe junto.
-		alvo.y = _tornozelo + elevacao * _intensidade + maxf(-sin(sola), 0.0) * 0.13
+		alvo.y = _ossos.tornozelo + elevacao * _intensidade + maxf(-sin(sola), 0.0) * 0.13
 		# Agachado, um pé fica à frente do outro.
 		alvo.z += _agachamento * (0.2 if lado == 1 else -0.16) * (1.0 - _intensidade)
 		if lado == 1:
 			sola -= 0.75 * _agachamento * (1.0 - _intensidade)
 			alvo.y += 0.08 * _agachamento * (1.0 - _intensidade)
 		var pulo: Vector3 = Vector3(0.1 * x, 0.32 - 0.12 * lado, -0.18 + 0.36 * lado)
-		_dobrar_perna(lado, alvo.lerp(pulo, _ar), lerpf(sola, -0.5, _ar))
-
-
-## Calcula coxa e joelho para o tornozelo alcançar o alvo, em metros a partir dos pés.
-func _dobrar_perna(lado: int, alvo: Vector3, sola: float) -> void:
-	var l: String = EsqueletoHumano.LADOS[lado]
-	var quadril: int = _ossos.osso("quadril")
-	var junta: Vector3 = _ossos.esqueleto.get_bone_pose_position(quadril) + _ossos.giro_de("quadril") * (
-		_ossos.repouso("coxa_" + l) - _ossos.repouso("quadril"))
-	var ate: Vector3 = alvo - junta
-	var distancia: float = clampf(ate.length(), 0.2, (_coxa + _canela) * 0.998)
-	var direcao: Vector3 = ate.normalized()
-	var fora: float = (-0.12 if lado == 1 else 0.12) * (1.0 + _agachamento)
-	var dobra: Vector3 = Basis(Vector3.UP, fora) * Vector3.RIGHT
-	dobra = (dobra - direcao * dobra.dot(direcao)).normalized()
-	var angulo: float = acos(clampf((_coxa * _coxa + distancia * distancia - _canela * _canela)
-		/ (2.0 * _coxa * distancia), -1.0, 1.0))
-	var coxa: Vector3 = direcao.rotated(dobra, angulo)
-	var canela: Vector3 = direcao * distancia - coxa * _coxa
-	_apontar("coxa_" + l, "canela_" + l, coxa, dobra, Vector3.RIGHT)
-	_apontar("canela_" + l, "pe_" + l, canela, dobra, Vector3.RIGHT)
-	var pe: Basis = Basis(Vector3.UP, fora)
-	_ossos.girar("pe_" + l, pe * Basis(Vector3.RIGHT, sola))
-	# Com o calcanhar no ar, os dedos continuam no chão.
-	_ossos.girar("dedos_" + l, pe * Basis(Vector3.RIGHT, sola * (0.25 if sola < 0.0 else 1.0)))
-
-
-## Aponta um osso para uma direção, partindo da direção que ele tem em repouso.
-func _apontar(nome: String, seguinte: String, direcao: Vector3, dobra: Vector3, dobra_repouso: Vector3) -> void:
-	var antes: Vector3 = _ossos.repouso(seguinte) - _ossos.repouso(nome)
-	_ossos.girar(nome, EsqueletoHumano.quadro(direcao, dobra)
-		* EsqueletoHumano.quadro(antes, dobra_repouso).inverse())
+		_ossos.dobrar_perna(lado, alvo.lerp(pulo, _ar), lerpf(sola, -0.5, _ar), 0.12 * (1.0 + _agachamento))
 
 
 func _animar_bracos() -> void:
@@ -217,8 +176,8 @@ func _animar_bracos() -> void:
 			_ossos.repouso("mao_" + l) - _ossos.repouso("antebraco_" + l)).normalized()
 		# O ombro desce um pouco: no modelo os braços estão abertos.
 		_ossos.girar("ombro_" + l, peito * Basis(Vector3.BACK, (-0.10 + 0.12 * _guarda) * x))
-		_apontar("braco_" + l, "antebraco_" + l, braco, dobra, dobra_repouso)
-		_apontar("antebraco_" + l, "mao_" + l, antebraco, dobra, dobra_repouso)
+		_ossos.apontar("braco_" + l, "antebraco_" + l, braco, dobra, dobra_repouso)
+		_ossos.apontar("antebraco_" + l, "mao_" + l, antebraco, dobra, dobra_repouso)
 		_ossos.girar("mao_" + l, _ossos.giro_de("antebraco_" + l))
 		_ossos.fechar_mao(lado, lerpf(0.22 + 0.4 * esforco, 0.95, _guarda))
 

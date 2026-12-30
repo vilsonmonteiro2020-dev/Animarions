@@ -90,3 +90,21 @@ t = eixo(5.0)
 estalo = juntar(5.0, (0.0, ruido(0.5, 200, 5000) * cai(eixo(0.5), 9)), (0.18, ruido(0.6, 120, 2500) * cai(eixo(0.6), 6)))
 ronco = ruido(5.0, 25, 190) * cai(t, 0.75) * (0.65 + 0.35 * ruido(5.0, 0.5, 5))
 salvar("trovao", ronco * np.minimum(1, t * 14) + 0.5 * estalo, 0.9)
+
+
+def garganta(segundos, grave, agudo, aspero):
+    """Voz sem fala: pulsos graves e irregulares, filtrados como por uma boca aberta."""
+    t = eixo(segundos)
+    tom = grave + (agudo - grave) * np.sin(np.pi * t / segundos) ** 2 + 9 * ruido(segundos, 1, 9)
+    pulso = np.maximum(0, np.sin(2 * np.pi * np.cumsum(tom) / T)) ** 6 * (1 + 0.6 * ruido(segundos, 8, 45))
+    f = np.fft.rfftfreq(len(t), 1 / T)
+    boca = sum(p * np.exp(-((f - c) / l) ** 2) for c, l, p in ((420, 130, 1.0), (980, 190, 0.5), (2300, 380, 0.16)))
+    som = np.fft.irfft(np.fft.rfft(pulso - pulso.mean()) * boca, len(t))
+    ar = ruido(segundos, 350, 3200) * (0.5 + 0.5 * ruido(segundos, 6, 40))
+    return (som / np.abs(som).max() + aspero * ar) * np.sin(np.pi * t / segundos) ** 0.6
+
+
+# Zumbis.
+salvar("gemido1", garganta(2.4, 62, 84, 0.22), 0.6)
+salvar("gemido2", garganta(1.7, 74, 58, 0.35), 0.6)
+salvar("zumbi_ataque", garganta(0.95, 88, 132, 0.6), 0.75)

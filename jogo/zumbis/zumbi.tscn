@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://zumbis/zumbi.gd" id="1"]
+[ext_resource type="Resource" path="res://zumbis/lento.tres" id="2"]
+
+[sub_resource type="CapsuleShape3D" id="corpo"]
+radius = 0.28
+height = 1.7
+
+[node name="Zumbi" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 23
+floor_max_angle = 0.9
+script = ExtResource("1")
+dados = ExtResource("2")
+
+[node name="Colisao" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.85, 0)
+shape = SubResource("corpo")
