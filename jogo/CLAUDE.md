@@ -21,6 +21,8 @@ Um sistema por pasta. Cada pasta guarda cenas, scripts e dados (`.tres`) daquele
 - `camera/`: câmera única que faz 1ª e 3ª pessoa
 - `sobrevivencia/`: necessidades, ferimentos, frio, vidro no chão
 - `itens/`: `DadosItem` (tipo), `PilhaItem` (unidades), `Inventario`; um `.tres` por item em `itens/dados/`
+- `combate/`: `Combate` (golpe, alcance, dano), `ArmaNaMao` e um `.tres` por arma. Arma nova = item com `lugar = 3` e `arma`
+- `itens/modelos/`: modelos e textura única **gerados** por `ferramentas/gerar_itens.py`; item novo precisa de peça lá
 - `interacao/`: tudo que o botão "interagir" aciona; herda de `Interagivel`
 - `historia/`: documentos e objetivos
 - `sons/`: efeitos em `.wav`

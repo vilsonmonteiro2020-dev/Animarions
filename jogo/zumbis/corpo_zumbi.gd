@@ -21,6 +21,8 @@ var _manco: int = 0
 var _pendor: float = 0.0
 var _pulos: int = 0
 var _acumulado: float = 0.0
+## Torção do tronco que sobra de uma pancada.
+var _pancada: float = 0.0
 
 
 func iniciar(zumbi: Zumbi, aparencia: StringName) -> void:
@@ -89,15 +91,17 @@ func _animar_tronco(caido: float) -> void:
 		Vector3(0.035 * lado * arrasto + 0.012 * _lento(0.7), altura, -0.05 * bote))
 	_ossos.girar("quadril", Basis.from_euler(Vector3(
 		(-0.08 - 0.12 * bote) * de_pe, 0.16 * cos(_fase * TAU) * _andar, 0.07 * lado * arrasto)))
-	var curva: float = (-0.30 - 0.10 * _caca - 0.2 * bote + 0.03 * _lento(0.9)) * de_pe
+	var abalo: float = _zumbi.abalo()
+	var curva: float = (-0.30 - 0.10 * _caca - 0.2 * bote + 0.55 * abalo + 0.03 * _lento(0.9)) * de_pe
 	var tomba: float = (0.10 * signf(_pendor) + 0.10 * lado * arrasto + 0.03 * _lento(0.6, 2.0)) * de_pe
-	var torce: float = 0.14 * _lento(0.45, 1.0) * (1.0 - _caca) - 0.12 * cos(_fase * TAU) * _andar
+	_pancada = lerpf(_pancada, 0.0, 0.1) if abalo <= 0.0 else abalo * 0.5 * signf(_pendor)
+	var torce: float = _pancada + 0.14 * _lento(0.45, 1.0) * (1.0 - _caca) - 0.12 * cos(_fase * TAU) * _andar
 	var partes: Array[String] = ["coluna1", "coluna2", "peito"]
 	for i: int in 3:
 		var peso: float = (i + 1) / 3.0
 		_ossos.girar(partes[i], Basis.from_euler(Vector3(curva * peso, torce * peso, tomba * peso)))
 	# Vagando, a cabeça pende para a frente; caçando, ergue e encara, ainda torta.
-	var ergue: float = lerpf(-0.42, 0.1, maxf(_caca, bote)) + 0.05 * _lento(1.1, 4.0)
+	var ergue: float = 0.5 * abalo + lerpf(-0.42, 0.1, maxf(_caca, bote)) + 0.05 * _lento(1.1, 4.0)
 	var pende: float = _pendor * lerpf(1.2, 0.75, _caca) + 0.07 * _lento(0.8, 5.0)
 	var vira: float = 0.35 * _lento(0.37, 3.0) * (1.0 - _caca)
 	_ossos.girar("pescoco", Basis.from_euler(Vector3(lerpf(curva * 0.8, ergue, 0.45), vira * 0.4, pende * 0.4)))

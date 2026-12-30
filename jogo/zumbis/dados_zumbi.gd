@@ -2,6 +2,8 @@ class_name DadosZumbi
 extends Resource
 ## Números de um tipo de zumbi. Edite o .tres para ajustar sem mexer no código.
 
+@export var vida: float = 100.0
+
 @export_group("Movimento (m/s)")
 @export var rapidez_vagando: float = 0.45
 @export var rapidez_perseguindo: float = 1.25
@@ -31,3 +33,5 @@ extends Resource
 @export_group("Queda")
 @export var tempo_caido: float = 5.0
 @export var tempo_para_levantar: float = 1.8
+## Segundos sem reação depois de um golpe forte.
+@export var tempo_atordoado: float = 0.75

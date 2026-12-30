@@ -18,6 +18,8 @@ func _ready() -> void:
 	await _testar_mapa()
 	await _testar_jipe()
 	await _testar_zumbis()
+	await _testar_golpes()
+	await _testar_maos()
 	await _testar_efeitos()
 	_testar_menu()
 	await _testar_morte()
@@ -65,7 +67,7 @@ func _duelo(longe: float) -> Zumbi:
 		outro.process_mode = Node.PROCESS_MODE_DISABLED
 	_floresta.jipe.process_mode = Node.PROCESS_MODE_DISABLED
 	_floresta.jipe.velocidade = 0.0
-	var zumbi: Zumbi = _floresta.horda.zumbis[0]
+	var zumbi: Zumbi = _floresta.horda.zumbis.filter(func(z: Zumbi) -> bool: return not z.morto())[0]
 	var centro: Vector3 = Estrada.ponto(0.27)
 	var rumo: Vector3 = (Estrada.ponto(0.275) - centro).normalized()
 	await _levar(centro + Vector3.UP * 0.1, 0.0)
@@ -143,6 +145,88 @@ func _testar_zumbis() -> void:
 	_checar(zumbi.estado != Zumbi.Estado.CAIDO, "o zumbi levanta de novo")
 	for outro: Zumbi in horda.zumbis:
 		outro.process_mode = Node.PROCESS_MODE_DISABLED
+
+
+func _golpear(vezes: int = 1) -> void:
+	for vez: int in vezes:
+		_jogador.sobrevivencia.stamina = 100.0
+		_jogador.combate.atacar()
+		await _fisica(65)
+
+
+func _testar_golpes() -> void:
+	print("Golpes")
+	var cano: DadosItem = load("res://itens/dados/cano.tres")
+	var faca: DadosItem = load("res://itens/dados/faca_cozinha.tres")
+	var zumbi: Zumbi = await _duelo(1.0)
+	zumbi.dados = zumbi.dados.duplicate() as DadosZumbi
+	zumbi.dados.dano = 0.0
+	zumbi.dados.chance_de_morder = 0.0
+	_jogador.sobrevivencia.vida = 100.0
+	var rumo: Vector3 = zumbi.global_position - _jogador.global_position
+	_jogador.camera.guinada = atan2(-rumo.x, -rumo.z)
+	var folego: float = _jogador.sobrevivencia.stamina
+	_jogador.combate.atacar()
+	await _fisica(20)
+	_checar(is_equal_approx(zumbi.vida, 86.0), "o soco machuca o zumbi (%.0f)" % zumbi.vida)
+	_checar(_jogador.sobrevivencia.stamina < folego - 3.0, "bater cansa")
+	await _fisica(40)
+
+	zumbi.global_position = _jogador.global_position - rumo
+	zumbi.estado = Zumbi.Estado.PARADO
+	zumbi.vida = 100.0
+	await _golpear()
+	_checar(zumbi.vida == 100.0, "não acerta quem está atrás")
+
+	_jogador.inventario.adicionar(PilhaItem.new(cano))
+	await _quadros(2)
+	_checar(_jogador.inventario.arma() == cano.arma, "a primeira arma vai direto para a mão, sem nível nem fase")
+	_checar(_jogador.camera.maos.find_children("*", "ArmaNaMao", true, false).size() == 1
+		and _jogador.camera.maos._arma._malha != null, "o cano aparece na mão")
+	_jogador.inventario.adicionar(PilhaItem.new(faca))
+	await _quadros(2)
+	_checar(_jogador.inventario.arma() == cano.arma, "a segunda arma espera na mochila")
+	_jogador.usar(_jogador.inventario.pilhas.filter(func(p: PilhaItem) -> bool: return p.item == faca)[0] as PilhaItem)
+	_checar(_jogador.inventario.arma() == faca.arma and _jogador.inventario.tem(&"cano"), "dá para trocar de arma na mochila")
+	_jogador.usar(_jogador.inventario.pilhas.filter(func(p: PilhaItem) -> bool: return p.item == cano)[0] as PilhaItem)
+
+	var golpes: int = 0
+	while not zumbi.morto() and golpes < 6:
+		zumbi.global_position = _jogador.global_position + rumo
+		await _golpear()
+		golpes += 1
+	_checar(golpes == 3, "o cano mata em três golpes (%d)" % golpes)
+	await _fisica(120)
+	_checar(zumbi.quanto_caido() == 1.0 and zumbi._colisao.disabled, "o morto fica no chão e não atrapalha a passagem")
+	_checar(not zumbi.is_physics_processing(), "e para de gastar processamento")
+	zumbi.derrubar(_jogador.global_position)
+	_checar(zumbi.morto(), "nem o jipe o levanta")
+
+
+func _testar_maos() -> void:
+	print("Mãos")
+	var maos: MaosPrimeiraPessoa = _jogador.camera.maos
+	await _quadros(10)
+	_checar(maos.visible, "as mãos aparecem")
+	maos.olhar(Vector2(3.0, 0.0) * 0.016, 0.016)
+	maos.animar(0.0, 0.0, 0.05)
+	var atraso: float = maos._atraso.x
+	for quadro: int in 60:
+		maos.animar(0.0, 0.0, 0.016)
+	_checar(absf(atraso) > 0.005 and absf(maos._atraso.x) < 0.002, "ficam para trás no giro e voltam ao lugar")
+	_jogador.pegou.emit(_jogador.global_position + Vector3.UP)
+	_checar(maos.gesto_atual() == MaosPrimeiraPessoa.Gesto.ALCANCAR, "a mão se estica para pegar")
+	_jogador.consumiu.emit(load("res://itens/dados/agua_limpa.tres") as DadosItem)
+	_checar(maos.gesto_atual() == MaosPrimeiraPessoa.Gesto.BOCA, "leva a bebida à boca")
+	_jogador.consumiu.emit(load("res://itens/dados/bandagem.tres") as DadosItem)
+	_checar(maos.gesto_atual() == MaosPrimeiraPessoa.Gesto.CURAR, "enrola a bandagem no braço")
+	var ossos: EsqueletoHumano = maos._ossos
+	for lado: int in 2:
+		var ponta: Vector3 = ossos._juntas_do_dedo(lado, 3, 1.0)[3]
+		var palma: Vector3 = (ossos.repouso("mao_" + EsqueletoHumano.LADOS[lado])
+			+ ossos.repouso("dedo31_" + EsqueletoHumano.LADOS[lado])) * 0.5
+		_checar(ponta.distance_to(palma) < 0.06, "com o punho fechado, os dedos encostam na palma")
+	_checar(_jogador.molhado > 0.5, "a chuva molha o personagem")
 
 
 func _testar_morte() -> void:

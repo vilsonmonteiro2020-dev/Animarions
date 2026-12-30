@@ -100,7 +100,8 @@ func gastar(id: StringName) -> bool:
 
 
 func tem_categoria(categoria: DadosItem.Categoria) -> bool:
-	return pilhas.any(func(pilha: PilhaItem) -> bool: return pilha.item.categoria == categoria)
+	return (pilhas.any(func(pilha: PilhaItem) -> bool: return pilha.item.categoria == categoria)
+		or equipados.values().any(func(item: DadosItem) -> bool: return item.categoria == categoria))
 
 
 func equipar(pilha: PilhaItem) -> void:
@@ -123,6 +124,11 @@ func desequipar(lugar: DadosItem.Lugar) -> bool:
 	pilhas.append(PilhaItem.new(item))
 	mudou.emit()
 	return true
+
+
+## Arma na mão, ou null com as mãos vazias.
+func arma() -> DadosArma:
+	return equipados[DadosItem.Lugar.MAO].arma if equipados.has(DadosItem.Lugar.MAO) else null
 
 
 func aquecimento() -> float:

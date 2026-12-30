@@ -108,3 +108,10 @@ def garganta(segundos, grave, agudo, aspero):
 salvar("gemido1", garganta(2.4, 62, 84, 0.22), 0.6)
 salvar("gemido2", garganta(1.7, 74, 58, 0.35), 0.6)
 salvar("zumbi_ataque", garganta(0.95, 88, 132, 0.6), 0.75)
+
+# Golpes: ar cortado, pancada surda no corpo e corte.
+t = eixo(0.24); salvar("golpe_ar", ruido(0.24, 350, 2600) * np.sin(np.pi * t / 0.24) ** 3, 0.5)
+t = eixo(0.3)
+pancada = np.sin(2 * np.pi * (95 - 130 * t) * t) * cai(t, 16) + 0.6 * ruido(0.3, 80, 900) * cai(t, 34)
+salvar("golpe_corpo", pancada + 0.25 * ruido(0.3, 900, 4500) * cai(t, 60), 0.8)
+t = eixo(0.28); salvar("golpe_corte", 0.7 * ruido(0.28, 1200, 7000) * cai(t, 30) + ruido(0.28, 120, 900) * cai(t, 20) * 0.7, 0.7)

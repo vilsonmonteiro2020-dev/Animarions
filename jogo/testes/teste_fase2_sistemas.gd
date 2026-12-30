@@ -17,6 +17,7 @@ func _ready() -> void:
 	await _testar_telas()
 	await _testar_morte()
 	_testar_textos()
+	_testar_modelos()
 	_terminar()
 
 
@@ -289,3 +290,13 @@ func _testar_textos() -> void:
 func _checar_silencioso(condicao: bool, erro: String) -> void:
 	if not condicao:
 		_checar(false, erro)
+
+
+func _testar_modelos() -> void:
+	print("Modelos dos itens")
+	var faltam: PackedStringArray = []
+	for arquivo: String in ResourceLoader.list_directory("res://itens/dados"):
+		var item: DadosItem = load("res://itens/dados/" + arquivo)
+		if not VisualItem.tem(item):
+			faltam.append(String(item.id))
+	_checar(faltam.is_empty(), "todo item tem modelo e textura próprios %s" % ", ".join(faltam))

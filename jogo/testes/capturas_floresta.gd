@@ -42,6 +42,9 @@ func _ready() -> void:
 	await _enfileirar("41_bote", Zumbi.Estado.ATACANDO, 1.5)
 	await _enfileirar("42_costas", Zumbi.Estado.PARADO, 2.7, PI)
 	await _enfileirar("43_rosto_mulher", Zumbi.Estado.PARADO, 1.0, 0.0, 1)
+	await _bater("44_cano", "cano")
+	await _bater("45_faca", "faca_cozinha")
+	await _bater("46_soco", "")
 	jipe.jogador = null
 	jipe.velocidade = jipe.rapidez
 	jipe.volta = 0.2
@@ -113,3 +116,19 @@ func _salvar(nome: String) -> void:
 		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
 		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)])
 	get_viewport().get_texture().get_image().save_png(_pasta.path_join(nome + ".png"))
+
+
+## O instante em que o golpe chega.
+func _bater(nome: String, arma: String) -> void:
+	if not _quer(nome):
+		return
+	_jogador.inventario.equipados.erase(DadosItem.Lugar.MAO)
+	if arma != "":
+		_jogador.inventario.equipados[DadosItem.Lugar.MAO] = load("res://itens/dados/%s.tres" % arma)
+	await _enfileirar(nome, Zumbi.Estado.ATORDOADO, 1.25)
+	for quadro: int in 60:
+		await get_tree().process_frame
+	_jogador.combate.atacar()
+	for tick: int in roundi(_jogador.combate.arma.duracao * _jogador.combate.arma.momento * 60.0):
+		await get_tree().physics_frame
+	await _salvar(nome)

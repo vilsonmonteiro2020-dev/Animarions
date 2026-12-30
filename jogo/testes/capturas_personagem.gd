@@ -49,22 +49,54 @@ func _ready() -> void:
 	await _foto("guarda", Vector3(-1.6, 1.3, -3.0), 0.95)
 	_jogador.mirando = false
 	if _quer("maos"):
-		_jogador.camera.alternar()
-		await _foto("maos", Vector3.ZERO, 0.0)
-		_jogador.mirando = true
-		await _foto("maos_guarda", Vector3.ZERO, 0.0)
+		await _fotos_das_maos()
 	get_tree().quit()
 
 
+## Mãos em primeira pessoa: cada estado e o meio de cada golpe e gesto.
+func _fotos_das_maos() -> void:
+	_jogador.camera.alternar()
+	var maos: MaosPrimeiraPessoa = _jogador.camera.maos
+	await _foto("maos", Vector3.ZERO, 0.0)
+	_jogador.mirando = true
+	await _foto("maos_guarda", Vector3.ZERO, 0.0)
+	_jogador.mirando = false
+	_jogador.correndo = true
+	_jogador.velocity = Vector3(0.0, 0.0, -5.0)
+	await _foto("maos_corrida", Vector3.ZERO, 0.0)
+	_jogador.correndo = false
+	_jogador.velocity = Vector3.ZERO
+	await _foto("maos_soco", Vector3.ZERO, 0.0, 50, _jogador.combate.atacar)
+	for gesto: MaosPrimeiraPessoa.Gesto in [MaosPrimeiraPessoa.Gesto.ALCANCAR,
+			MaosPrimeiraPessoa.Gesto.BOCA, MaosPrimeiraPessoa.Gesto.CURAR]:
+		await _foto("maos_gesto%d" % gesto, Vector3.ZERO, 0.0, 50, maos.fazer.bind(gesto, 1, Vector3(0.1, 1.3, -1.0)))
+	for id: String in ["cano", "faca_cozinha"]:
+		var item: DadosItem = load("res://itens/dados/%s.tres" % id)
+		maos.fazer(MaosPrimeiraPessoa.Gesto.NENHUM, 1)
+		_jogador.inventario.equipados[DadosItem.Lugar.MAO] = item
+		await _foto("maos_" + id, Vector3.ZERO, 0.0)
+		await _foto("maos_%s_preparo" % id, Vector3.ZERO, 0.0, 50, _jogador.combate.atacar, 0.62)
+		await _foto("maos_%s_golpe" % id, Vector3.ZERO, 0.0, 50, _jogador.combate.atacar)
+
+
 func _quer(nome: String) -> bool:
-	return _so.is_empty() or _so.has(nome.trim_suffix("_guarda") if nome.begins_with("maos") else nome)
+	return _so.is_empty() or _so.has("maos" if nome.begins_with("maos") else nome)
 
 
-func _foto(nome: String, de: Vector3, altura: float, quadros: int = 50) -> void:
+func _foto(nome: String, de: Vector3, altura: float, quadros: int = 50,
+		acao: Callable = Callable(), instante: float = 1.0) -> void:
 	if not _quer(nome):
 		return
 	for quadro: int in quadros:
 		await get_tree().process_frame
+	if acao.is_valid():
+		acao.call()
+		# Golpe: para no momento em que chega; gesto: no meio.
+		var espera: float = 0.27
+		if _jogador.combate.batendo():
+			espera = _jogador.combate.arma.duracao * _jogador.combate.arma.momento * instante + 0.03 * floorf(instante)
+		for quadro: int in maxi(roundi(espera * 60.0) - 2, 1):
+			await get_tree().process_frame
 	if nome.begins_with("maos"):
 		_jogador.camera.lente.make_current()
 	else:

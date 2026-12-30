@@ -101,8 +101,9 @@ func _testar_camera_por_toque() -> void:
 	await _tocar(1, livre, false)
 	_checar(rad_to_deg(_jogador.camera.inclinacao) <= 80.01, "a câmera não vira de cabeça para baixo")
 	await _apertar(&"atacar")
-	var aviso: Label = _interface.hud.get_node(^"Aviso")
-	_checar(aviso.text == "AVISO_SEM_ARMA" and aviso.modulate.a > 0.5, "atacar sem arma mostra aviso")
+	_checar(_jogador.combate.batendo() and _jogador.combate.arma == Combate.PUNHOS, "atacar sem arma dá um soco")
+	await _fisica(50)
+	_checar(not _jogador.combate.batendo(), "o soco termina sozinho")
 
 
 func _testar_agachar() -> void:

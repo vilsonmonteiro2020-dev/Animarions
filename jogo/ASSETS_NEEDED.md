@@ -9,7 +9,6 @@ Os sites de assets não estão liberados na internet do ambiente de desenvolvime
 | 1 | Animações: parado, andar, correr, agachar, pular, golpear, cair | calculadas por código (`jogador/corpo_personagem.gd`) | mesmo esqueleto do personagem | Quaternius, Universal Animation Library (CC0) | 2 ou 3 |
 | 2 | Texturas de parede, piso, concreto, asfalto, madeira | `mundo/materiais/` | cor, normal e rugosidade, 1024 px | ambientCG, Poly Haven (CC0) | 2 |
 | 2 | Móveis de hospital: cama, maca, armário, soro, monitor | montados por código, com peças chanfradas | até 2 mil triângulos cada | Poly Haven, Sketchfab com filtro CC0 | 2 |
-| 2 | Itens: remédios, latas, garrafas, mochilas, faca, cano | caixas coloridas (`interacao/item_no_chao.gd`) | até 500 triângulos cada | Quaternius, Kenney, Poly Haven (CC0) | 3 |
 | 2 | Portas, gavetas, monitor, gerador, ambulância | sons sintéticos e caixas | `.wav` reais e modelos | Freesound e Sketchfab com filtro CC0 | 3 a 6 |
 | 3 | Vozes das gravações | só texto, com chiado | leitura em português, com autorização de quem gravar | gravação própria | 9 |
 | 2 | Passos por tipo de piso, respiração | sem som | `.wav` ou `.ogg` | Freesound com filtro CC0, Kenney | 2 e 3 |

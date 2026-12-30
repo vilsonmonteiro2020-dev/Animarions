@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="DadosItem" format=3]
 
 [ext_resource type="Script" path="res://itens/dados_item.gd" id="1"]
+[ext_resource type="Resource" path="res://combate/faca.tres" id="2"]
 
 [resource]
 script = ExtResource("1")
@@ -9,4 +10,6 @@ categoria = 4
 peso = 0.25
 maximo_por_pilha = 1
 cor = Color(0.7, 0.72, 0.74, 1)
-tamanho = Vector3(0.3, 0.02, 0.04)
+tamanho = Vector3(0.26, 0.018, 0.035)
+lugar = 3
+arma = ExtResource("2")

@@ -2,11 +2,21 @@
 
 [ext_resource type="Texture2D" path="res://jogador/personagem/pele.png" id="1"]
 [ext_resource type="Texture2D" path="res://jogador/personagem/pele_normal.png" id="2"]
+[ext_resource type="Texture2D" path="res://jogador/personagem/poros.png" id="3"]
+[ext_resource type="Texture2D" path="res://jogador/personagem/poros_normal.png" id="4"]
+[ext_resource type="Texture2D" path="res://jogador/personagem/pele_rugosidade.png" id="5"]
 
 [resource]
 albedo_texture = ExtResource("1")
-roughness = 0.62
+roughness = 1.0
+roughness_texture = ExtResource("5")
 normal_enabled = true
 normal_texture = ExtResource("2")
-normal_scale = 0.6
+normal_scale = 0.8
 metallic_specular = 0.4
+detail_enabled = true
+detail_blend_mode = 3
+detail_uv_layer = 1
+detail_albedo = ExtResource("3")
+detail_normal = ExtResource("4")
+uv2_scale = Vector3(30, 30, 1)

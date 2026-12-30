@@ -2,9 +2,17 @@
 
 [ext_resource type="Texture2D" path="res://jogador/personagem/botas.png" id="1"]
 [ext_resource type="Texture2D" path="res://jogador/personagem/botas_normal.png" id="2"]
+[ext_resource type="Texture2D" path="res://jogador/personagem/poros.png" id="3"]
+[ext_resource type="Texture2D" path="res://jogador/personagem/poros_normal.png" id="4"]
 
 [resource]
 albedo_texture = ExtResource("1")
 roughness = 0.72
 normal_enabled = true
 normal_texture = ExtResource("2")
+detail_enabled = true
+detail_blend_mode = 3
+detail_uv_layer = 1
+detail_albedo = ExtResource("3")
+detail_normal = ExtResource("4")
+uv2_scale = Vector3(9, 9, 1)

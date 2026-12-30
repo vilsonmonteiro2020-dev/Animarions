@@ -18,6 +18,8 @@ var _olhar: float = 0.0
 var _piscada: float = 3.0
 var _visivel: bool = true
 var _malhas: Array[MeshInstance3D] = []
+var _arma: ArmaNaMao = ArmaNaMao.new()
+var _agua: Molhavel = Molhavel.new()
 
 
 func iniciar(jogador: Jogador, guinada: float) -> void:
@@ -30,6 +32,7 @@ func definir_visivel(visivel: bool) -> void:
 	if visivel == _visivel:
 		return
 	_visivel = visivel
+	_arma.visible = visivel
 	for malha: MeshInstance3D in _malhas:
 		malha.cast_shadow = (GeometryInstance3D.SHADOW_CASTING_SETTING_ON if visivel
 			else GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY)
@@ -41,10 +44,14 @@ func _ready() -> void:
 	add_child(modelo)
 	var malhas: Dictionary[String, MeshInstance3D] = EsqueletoHumano.vestir(modelo)
 	_malhas.assign(malhas.values())
+	for nome: String in ["cabeca", "bracos", "roupa", "botas", "cabelo"]:
+		if malhas.has(nome):
+			malhas[nome].material_override = _agua.juntar(malhas[nome].material_override.duplicate() as StandardMaterial3D)
 	# Olhos e relógio são pequenos demais para a sombra fazer diferença.
 	for nome: String in ["olhos", "relogio"]:
 		malhas[nome].cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_ossos = EsqueletoHumano.new(modelo.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D)
+	_arma.iniciar(_ossos)
 
 
 func _process(delta: float) -> void:
@@ -56,6 +63,9 @@ func _process(delta: float) -> void:
 	_andar(delta, suave)
 	_animar_tronco(suave)
 	_animar_pernas()
+	_arma.mostrar(_jogador.inventario.equipados.get(DadosItem.Lugar.MAO) as DadosItem)
+	_arma.molhar(_jogador.molhado)
+	_agua.molhar(_jogador.molhado)
 	_animar_bracos()
 	_piscar(delta)
 
@@ -63,7 +73,7 @@ func _process(delta: float) -> void:
 func _girar(delta: float) -> void:
 	var camera: CameraJogador = _jogador.camera
 	var alvo: float = rotation.y
-	if camera.em_primeira_pessoa() or _jogador.mirando:
+	if camera.em_primeira_pessoa() or _jogador.mirando or _jogador.combate.batendo():
 		alvo = camera.guinada
 	elif _jogador.velocidade_no_chao() > 0.3:
 		alvo = atan2(-_jogador.velocity.x, -_jogador.velocity.z)
@@ -166,6 +176,16 @@ func _animar_bracos() -> void:
 		var cotovelo: float = lerpf(lerpf(0.28 + 0.25 * maxf(balanco, 0.0), 1.45, esforco), 1.75, _guarda)
 		cotovelo += 0.35 * _agachamento * (1.0 - _guarda)
 		frente += 0.35 * _agachamento * (1.0 - _guarda)
+		var armada: bool = lado == 1 and _jogador.inventario.arma() != null
+		if armada:
+			# Carrega a arma com o antebraço erguido, sem arrastar no chão.
+			cotovelo = maxf(cotovelo, 0.75)
+		if _jogador.combate.batendo() and _jogador.combate.lado == lado:
+			var alto: bool = _jogador.combate.arma.movimento == DadosArma.Movimento.PANCADA
+			var antes: float = _jogador.combate.preparo()
+			var depois: float = _jogador.combate.golpe()
+			frente = lerpf(lerpf(frente, 2.5 if alto else 0.35, antes), 1.15 if alto else 1.5, depois)
+			cotovelo = lerpf(lerpf(cotovelo, 1.6 if alto else 2.1, antes), 0.35 if alto else 0.1, depois)
 		var giro: Basis = peito * Basis(Vector3.BACK, abre * x) * Basis(
 			Vector3.UP, lerpf(0.12, 0.45, maxf(esforco, _guarda)) * x)
 		var dobra: Vector3 = giro * Vector3.RIGHT
@@ -179,7 +199,9 @@ func _animar_bracos() -> void:
 		_ossos.apontar("braco_" + l, "antebraco_" + l, braco, dobra, dobra_repouso)
 		_ossos.apontar("antebraco_" + l, "mao_" + l, antebraco, dobra, dobra_repouso)
 		_ossos.girar("mao_" + l, _ossos.giro_de("antebraco_" + l))
-		_ossos.fechar_mao(lado, lerpf(0.22 + 0.4 * esforco, 0.95, _guarda))
+		var punho: float = EsqueletoHumano.FECHO_CABO if armada else lerpf(
+			0.22 + 0.4 * esforco, 0.95, maxf(_guarda, maxf(_jogador.combate.preparo(), _jogador.combate.golpe())))
+		_ossos.fechar_mao(lado, punho)
 
 
 func _piscar(delta: float) -> void:

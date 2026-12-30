@@ -1,0 +1,12 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://camera/manga.png" id="1"]
+[ext_resource type="Texture2D" path="res://camera/manga_normal.png" id="2"]
+
+[resource]
+albedo_texture = ExtResource("1")
+roughness = 0.95
+normal_enabled = true
+normal_texture = ExtResource("2")
+cull_mode = 2
+uv1_scale = Vector3(1.5, 1, 1)

@@ -6,9 +6,6 @@ msgstr ""
 msgid "HUD_FPS"
 msgstr "%d FPS"
 
-msgid "AVISO_SEM_ARMA"
-msgstr "Você está sem arma"
-
 msgid "AVISO_NADA_RECARREGAR"
 msgstr "Nenhuma arma para recarregar"
 
@@ -134,9 +131,6 @@ msgstr "Escada"
 
 msgid "PLACA_PULO"
 msgstr "Caixotes: pule"
-
-msgid "AVISO_ARMA_FASE_3"
-msgstr "Você tem uma arma, mas os golpes chegam na Fase 3"
 
 msgid "AVISO_FOME"
 msgstr "Você está faminto"
@@ -514,7 +508,7 @@ msgid "FIM_TITULO"
 msgstr "Você saiu do hospital"
 
 msgid "FIM_TEXTO"
-msgstr "A cidade está em silêncio. O mundo aberto chega na Fase 5. Por enquanto, a história para aqui."
+msgstr "A cidade está em silêncio. Por enquanto, a história para aqui: a cidade ainda está sendo construída."
 
 msgid "FIM_CONTINUAR"
 msgstr "Continuar explorando"
@@ -658,13 +652,13 @@ msgid "ITEM_FACA_COZINHA"
 msgstr "Faca de cozinha"
 
 msgid "ITEM_FACA_COZINHA_DESC"
-msgstr "Curta e afiada. Os golpes chegam na Fase 3."
+msgstr "Curta, leve e afiada. Golpes rápidos, mas é preciso chegar bem perto."
 
 msgid "ITEM_CANO"
 msgstr "Cano de ferro"
 
 msgid "ITEM_CANO_DESC"
-msgstr "Pesado e resistente. Os golpes chegam na Fase 3."
+msgstr "Pesado e resistente. Bate devagar, alcança longe e pode derrubar."
 
 msgid "ITEM_CHAVE_FARMACIA"
 msgstr "Chave da farmácia"

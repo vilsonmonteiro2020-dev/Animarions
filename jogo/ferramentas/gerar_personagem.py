@@ -556,6 +556,7 @@ for nome, m in malhas.items():
         "POSITION": guardar(espaco(m["p"]), "VEC3", 5126, 34962),
         "NORMAL": guardar((m["n"] * vira).astype("<f4"), "VEC3", 5126, 34962),
         "TEXCOORD_0": guardar(m["uv"].astype("<f4"), "VEC2", 5126, 34962),
+        "TEXCOORD_1": guardar(m["uv"].astype("<f4"), "VEC2", 5126, 34962),  # trama fina, repetida pelo material
         "JOINTS_0": guardar(ordem, "VEC4", 5123, 34962), "WEIGHTS_0": guardar(w, "VEC4", 5126, 34962)}
         | ({"COLOR_0": guardar(m["cor"].astype("<f4"), "VEC4", 5126, 34962)} if "cor" in m else {}),
         "indices": guardar(m["t"].astype("<u4").reshape(-1), "SCALAR", 5125, 34963)}]})
@@ -615,12 +616,37 @@ cor = cor * (1 - usa) + np.clip(frente * 1.1, 0, 1) * usa
 # Camiseta escura por baixo da camisa aberta.
 gola = suave(.0, .05, J["pescoco"][1] - .55 + .5 * P[..., 0] ** 2 - P[..., 1]) * (abs(P[..., 0]) < 1.0) * (P[..., 1] > 5)
 cor = cor * (1 - gola[..., None]) + np.array([.10, .10, .09]) * gola[..., None]
+# Braços vividos: veias, pelos, manchas de sol, arranhões e sujeira entre os dedos.
+t_, ang_, _ = membro(P, BRACO)
+no_braco = (abs(P[..., 0]) > 1.6) & (P[..., 1] < 7.2)
+antebraco = no_braco * suave(.8, 1.05, t_) * suave(2.02, 1.9, t_)
+q = P[..., 0] * 1.7 + P[..., 2] * 1.3
+veia = 1 - abs(ruido(q * 2.2 + 3 * ruido(q, P[..., 1] * 1.1, 41), P[..., 1] * 1.1, 42) * 2 - 1)
+veia = suave(.9, .99, veia) * no_braco * suave(-.2, .35, -N[..., 2] * .3 + abs(N[..., 0]))
+fio = suave(.72, .90, ruido(ang_ * 62 + t_ * 14, t_ * 34, 43)) * suave(.3, .7, ruido(ang_ * 5, t_ * 7, 52)) * antebraco * suave(-.5, .3, abs(N[..., 0]))
+mancha = suave(.66, .82, ruido(P[..., 0] * 13 + P[..., 2] * 9, P[..., 1] * 13, 44)) * no_braco
+risco = 1 - abs(ruido(P[..., 0] * 3 + P[..., 1] * 2.3, P[..., 1] * .9 - P[..., 0] * 2 + P[..., 2], 45) * 2 - 1)
+risco = suave(.975, .995, risco) * antebraco * suave(.5, .7, ruido(P[..., 1] * 3, q * 3, 46))
+suja = ruido(q * 2.3, P[..., 1] * 2.3, 47) * .55 + ruido(q * 9, P[..., 1] * 9, 48) * .3 + ruido(q * 33, P[..., 1] * 33, 49) * .15
+suja = suave(.46, .72, suja) * (no_braco * .75 + .45 * (P[..., 2] < 0) * (~no_braco))
+rubor = no_braco * suave(1.95, 2.15, t_) * .5
+for peso, tinta in ((mancha * .30, (.40, .22, .14)), (rubor * .15, (.62, .34, .26)), (veia * .22, (.40, .34, .33)),
+                    (fio * .32, (.24, .17, .12)), (risco * .55, (.42, .14, .10)), (suja * .42, (.20, .145, .10))):
+    cor = cor * (1 - peso[..., None]) + np.array(tinta) * peso[..., None]
+# A foto deixa o rosto quente; nas mãos o mesmo tom ficaria vermelho demais.
+bronze = (cor.mean(2, keepdims=True) * np.array([1.26, .97, .77]) * 1.12)
+cor = np.where(no_braco[..., None], cor * .15 + bronze * .85, cor)
+relevo_pele = veia * .22 + fio * .05 - risco * .15
 cor = sangrar(cor, cheio)
-relevo = normal_do_relevo(clara.mean(2) * .5 + cor.mean(2) * .5, 5.0, 7)
+relevo = normal_do_relevo(clara.mean(2) * .5 + cor.mean(2) * .5 + relevo_pele, 5.0, 7)
 relevo[~cheio] = (.5, .5, 1)
+# Testa, nariz e maçãs do rosto suados; sujeira e barba foscas.
+oleoso = suave(.45, .75, ruido(P[..., 0] * 5, P[..., 1] * 5, 50)) * .12 + (P[..., 1] > Y_OLHO - .3) * suave(.6, .95, N[..., 2]) * .13
+rugosa = np.where(cheio, .66 - oleoso + .22 * suja + .12 * (ruido(P[..., 0] * 40, P[..., 1] * 40, 51) - .5), .66)
+Image.fromarray((np.clip(rugosa, 0, 1) * 255).astype("u1")).resize((1024, 1024), Image.LANCZOS).save(SAIDA / "pele_rugosidade.png", optimize=True)
 reduz = lambda im, t=1024: np.asarray(Image.fromarray((np.clip(im, 0, 1) * 255).astype("u1")).resize((t, t), Image.LANCZOS), float) / 255
 salvar("pele.png", reduz(cor, 2048))
-salvar("pele_normal.png", reduz(relevo))
+salvar("pele_normal.png", relevo)
 
 # --- Textura da roupa -----------------------------------------------------------------------
 m = malhas["roupa"]
@@ -686,19 +712,60 @@ sint[(abs(dist - .165) < .012) & na_tira] *= 1.7
 sint[(dist >= .19) & (dist < .23) & (y > 2.6) & (gt == 0)] *= .7
 cinto = (abs(y - 2.42) < .17) & (gt != 1)
 sint[cinto] = (tira * dobras[..., None])[cinto]
+# Amassados de verdade: vincos finos e compridos, mais fortes na cintura, nas axilas e nas mangas.
+def vincos(a, b, sem):
+    dobra = ruido(a * .8, b * .8, sem) * 2.4
+    v1 = 1 - abs(ruido(a * .9 + dobra, b * 3.1 + dobra, sem + 1) * 2 - 1)
+    v2 = 1 - abs(ruido(a * 1.7 + dobra, b * 6.3 + dobra * 1.5, sem + 2) * 2 - 1)
+    return v1 ** 2 * .65 + v2 ** 2 * .35
+la = np.where(gt == 1, ang * 1.2, x)
+vinco = vincos(la + z * .3, np.where(gt == 1, t * 3.2, y + abs(x) * .55), 61)
+forca = np.where(gt == 1, .75, .35 + .5 * suave(1.6, .3, abs(y - 2.9)) + .45 * suave(1.0, 2.0, abs(x)) * (y > 3.5))
+amassado = (vinco - .42) * forca
+sint = sint * (1 + 1.25 * amassado)[..., None]
+# Fio gasto, desbotado de sol nos ombros e suor no meio das costas.
+desbota = suave(.40, .72, ruido(x * 2.1 + z, y * 2.1, 64)) * .5 + suave(6.0, 7.2, y) * .5
+sint = sint * (1 - .22 * desbota[..., None]) + np.array([.50, .47, .40]) * .22 * desbota[..., None]
+suor = suave(1.15, .2, abs(x) + .35 * ruido(x * 3, y * 2, 65)) * suave(2.9, 4.2, y) * suave(6.9, 5.6, y) * (gt == 0)
+sint *= (1 - .34 * suor)[..., None]
+# Costuras duplas: pala, meio das costas e laterais do painel.
+ponto = np.sin(np.where(abs(y - 5.75) < .12, x, y) * 46) > -.2
+for linha in (abs(abs(y - 5.75) - .07), np.where((y > 2.6) & (y < 5.75), abs(abs(x) - .05), 9), abs(abs(y - 2.72) - .03)):
+    pesponto = (linha < .013) & (gt == 0)
+    sint[pesponto & ponto] = np.array([.60, .52, .36])
+    sint[pesponto & ~ponto] *= .55
+# Remendo costurado à mão no ombro esquerdo das costas.
+rx, ry = (x + .75) / .42, (y - 4.75) / .36
+rem = np.maximum(abs(rx + .12 * ry), abs(ry - .08 * rx))
+remendo = (rem < 1) & (gt == 0) & (N[..., 2] < 0)
+sint[remendo] = (np.array([.33, .27, .20]) * (.8 + .5 * ruido(x * 20, y * 20, 66)[..., None]) * (1 + amassado)[..., None])[remendo]
+sint[(abs(rem - .9) < .05) & remendo & (np.sin((rx + ry) * 16) > 0)] = (.70, .64, .50)
 alto_da_manga = np.where(gt == 1, suave(.05, .32, t), 1.0)
 sujo = ruido(x * 1.3 + z, y * 1.3, 7) * .5 + ruido(x * 4 + z * 3, y * 4, 8) * .3 + ruido(x * 15 + z * 11, y * 15, 9) * .2
 terra = suave(.48, .75, sujo)[..., None] * np.array([.35, .27, .19])
 sint = sint * (1 - .35 * suave(.48, .75, sujo)[..., None]) + terra * .3
+respingo = suave(.80, .88, ruido(x * 5 + z * 3, y * 5, 67) * .6 + ruido(x * 13 + z * 9, y * 13, 68) * .4)
+graxa = suave(.62, .80, ruido(x * 2.7 - z * 2, y * 2.7, 69) * .7 + ruido(x * 11, y * 11 + z * 7, 70) * .3)
 usa = np.where(gt == 0, suave(-.05, .3, N[..., 2]), 1.0) * suave(.012, .03, frente.mean(2)) * alto_da_manga
 usa = np.where((gt == 2) & (y > .3), usa * np.clip(suave(-.05, .3, N[..., 2]) + suave(.9, .3, y), 0, 1), usa)[..., None]
 cor = frente * (.9 + .1 * dobras[..., None]) * 1.3 * usa + sint * (1 - usa)
+# Manchas por cima de tudo, também na parte que veio da imagem.
+cor = cor * (1 - .42 * graxa[..., None]) + np.array([.10, .085, .065]) * .42 * graxa[..., None]
+cor = cor * (1 - .6 * respingo[..., None]) + np.array([.24, .17, .11]) * .6 * respingo[..., None]
+barro = suave(-5.2, -8.2, y + 1.4 * ruido(x * 3 + z * 2, y * 2, 71)) * (gt == 2)
+cor = cor * (1 - .5 * barro[..., None]) + np.array([.30, .22, .15]) * .5 * barro[..., None]
 cor = sangrar(cor, cheio)
 salvar("roupa.png", cor)
+# Brilho: couro das tiras e do cinto, fivelas de metal, graxa e suor; o resto é pano fosco.
+l_ = cor.mean(2)
+fivela = suave(.45, .7, l_) * suave(.13, .06, cor.max(2) - cor.min(2)) * (gt == 0) * (N[..., 2] > 0)
+couro_ = np.maximum((na_tira | cinto) * 1.0, suave(.16, .09, l_) * (gt == 0) * (N[..., 2] > 0))
+rug = .95 - .36 * couro_ - .30 * graxa - .16 * suor * (N[..., 2] < 0) - .5 * fivela + .08 * (ruido(x * 30, y * 30, 72) - .5)
+Image.fromarray((np.clip(np.where(cheio, rug, .95), .2, 1) * 255).astype("u1")).resize((1024, 1024), Image.LANCZOS).save(SAIDA / "roupa_rugosidade.png", optimize=True)
 n1 = tex(ROUPA + "_normal.jpg", tam=(TAM, TAM)) * 2 - 1
-n2 = normal_do_relevo(cor.mean(2), 5.0, 10) * 2 - 1
+n2 = normal_do_relevo(cor.mean(2) + amassado * .35 * (1 - usa[..., 0]), 5.0, 14) * 2 - 1
 n = np.stack([n1[..., 0] * .7 + n2[..., 0], n1[..., 1] * .7 + n2[..., 1], np.ones((TAM, TAM))], 2)
-salvar("roupa_normal.png", reduz(n / np.linalg.norm(n, axis=2, keepdims=True) * .5 + .5))
+salvar("roupa_normal.png", n / np.linalg.norm(n, axis=2, keepdims=True) * .5 + .5)
 
 # --- Textura das botas e acessórios ---------------------------------------------------------
 P, N, F, _ = assar(sola, 1024)

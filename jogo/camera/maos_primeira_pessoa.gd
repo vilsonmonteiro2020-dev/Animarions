@@ -1,12 +1,78 @@
 class_name MaosPrimeiraPessoa
 extends Node3D
 ## Antebraços e mãos vistos em primeira pessoa: os mesmos do corpo do protagonista.
+##
+## A pose nasce em camadas: descanso, guarda, corrida, arma, golpe e gestos. Por cima vêm o peso
+## (as mãos atrasam quando a cabeça vira), a respiração, o frio e o susto.
 
-const POSICAO_SOLTA: Vector3 = Vector3(0.2, -0.215, -0.4)
-const POSICAO_GUARDA: Vector3 = Vector3(0.13, -0.17, -0.37)
+enum Gesto {NENHUM, ALCANCAR, BOCA, CURAR}
+
+const DURACAO_GESTO: Array[float] = [0.0, 0.6, 1.5, 1.7]
+## Onde ficam os ombros, vistos dos olhos.
+const OMBRO: Vector3 = Vector3(0.21, -0.34, 0.08)
+## Abertura da lente que desenha as mãos, em graus.
+const LENTE: float = 55.0
+const LIMITE_ATRASO: float = 0.16
+const PAREDE_LONGE: float = 0.85
+
+
+## Pose de uma mão. Valores para a direita; a esquerda usa o espelho.
+class Pose:
+	var punho: Vector3
+	## Para onde o antebraço aponta: x para cima, y para fora.
+	var rumo: Vector2
+	## 0 = palma para baixo, PI/2 = polegar para cima.
+	var rolar: float
+	## Dobra do pulso: x para cima, y para fora.
+	var pulso: Vector2
+	var dedos: float
+	var polegar: float
+
+	func _init(p: Vector3, r: Vector2, ro: float, pu: Vector2, d: float, po: float) -> void:
+		punho = p
+		rumo = r
+		rolar = ro
+		pulso = pu
+		dedos = d
+		polegar = po
+
+	func rumo_a(outra: Pose, peso: float) -> Pose:
+		return Pose.new(punho.lerp(outra.punho, peso), rumo.lerp(outra.rumo, peso),
+			lerpf(rolar, outra.rolar, peso), pulso.lerp(outra.pulso, peso),
+			lerpf(dedos, outra.dedos, peso), lerpf(polegar, outra.polegar, peso))
+
+
+var _jogador: Jogador
+var _lente: Camera3D
+var _ossos: EsqueletoHumano
+var _arma: ArmaNaMao = ArmaNaMao.new()
+var _agua: Molhavel = Molhavel.new()
+
+var _descanso: Pose = Pose.new(Vector3(0.215, -0.215, -0.42), Vector2(0.16, -0.20), 0.62, Vector2(-0.16, 0.04), 0.02, 0.0)
+var _em_guarda: Pose = Pose.new(Vector3(0.125, -0.150, -0.37), Vector2(0.62, -0.24), 1.05, Vector2(0.0, 0.0), 1.0, 1.0)
+var _correndo: Pose = Pose.new(Vector3(0.200, -0.205, -0.37), Vector2(0.52, -0.38), 1.25, Vector2(-0.08, 0.0), 0.62, 0.55)
+var _agachado: Pose = Pose.new(Vector3(0.180, -0.205, -0.42), Vector2(0.22, -0.26), 0.45, Vector2(0.10, 0.05), 0.12, 0.05)
+var _com_arma: Pose = Pose.new(Vector3(0.215, -0.205, -0.40), Vector2(0.30, -0.14), 1.25, Vector2(-0.18, 0.0), 0.80, 1.0)
+var _na_parede: Pose = Pose.new(Vector3(0.200, -0.230, -0.24), Vector2(0.75, -0.30), 0.35, Vector2(0.55, 0.0), 0.10, 0.05)
+var _susto: Pose = Pose.new(Vector3(0.120, -0.075, -0.30), Vector2(0.85, -0.45), 0.35, Vector2(0.45, 0.0), 0.18, 0.05)
 
 var _guarda: float = 0.0
-var _ossos: EsqueletoHumano
+var _corrida: float = 0.0
+var _baixo: float = 0.0
+var _armado: float = 0.0
+var _parede: float = 0.0
+var _dor: float = 0.0
+var _vida: float = 100.0
+var _respiro: float = 0.0
+var _parado: float = 0.0
+## Molas: x e y são o atraso do olhar, z é o peso da subida e da queda.
+var _atraso: Vector3 = Vector3.ZERO
+var _rapidez_atraso: Vector3 = Vector3.ZERO
+var _olhando: Vector2 = Vector2.ZERO
+var _gesto: Gesto = Gesto.NENHUM
+var _tempo_gesto: float = 0.0
+var _mao_gesto: int = 1
+var _alvo: Vector3 = Vector3.ZERO
 
 
 func _ready() -> void:
@@ -21,46 +87,306 @@ func _ready() -> void:
 		malha.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		# As mãos saem do lugar que têm no corpo; sem esta margem a Godot acharia que saíram da tela.
 		malha.extra_cull_margin = 4.0
-		malha.material_override = _de_perto(malha.material_override as StandardMaterial3D)
+		malha.material_override = _agua.juntar(de_perto(malha.material_override as StandardMaterial3D))
 	_ossos = EsqueletoHumano.new(modelo.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D)
-
-
-func balancar(fase: float, forca: float, mirando: bool, delta: float) -> void:
-	_guarda = lerpf(_guarda, 1.0 if mirando else 0.0, 1.0 - exp(-10.0 * delta))
-	var respiracao: float = sin(Time.get_ticks_msec() * 0.0016) * 0.004
+	_arma.iniciar(_ossos, true)
 	for lado: int in 2:
-		var x: float = -1.0 if lado == 0 else 1.0
-		var base: Vector3 = POSICAO_SOLTA.lerp(POSICAO_GUARDA, _guarda)
-		var passo: float = sin(fase * 0.5) * x * forca * (1.0 - 0.7 * _guarda)
-		var punho: Vector3 = Vector3(
-			base.x * x, base.y + respiracao + absf(passo) * 0.03, base.z - passo * 0.12)
-		var giro: Basis = Basis.from_euler(Vector3(
-			lerpf(0.25, 0.7, _guarda) + passo * 0.25, lerpf(0.2, 0.3, _guarda) * x, 0.0))
-		_posicionar(lado, x, punho, giro)
-		_ossos.fechar_mao(lado, lerpf(0.3, 0.95, _guarda))
+		_vestir_manga(lado)
 
 
-## Move o braço inteiro, sem dobrar, até o punho ficar na posição pedida, apontando para a frente.
-func _posicionar(lado: int, x: float, punho: Vector3, giro: Basis) -> void:
+## Manga dobrada acima do cotovelo. O modelo do braço acaba ali, e um golpe comprido mostraria o corte.
+func _vestir_manga(lado: int) -> void:
 	var l: String = EsqueletoHumano.LADOS[lado]
+	var ombro: Vector3 = _ossos.repouso("braco_" + l)
+	var cotovelo: Vector3 = _ossos.repouso("antebraco_" + l)
 	var mao: Vector3 = _ossos.repouso("mao_" + l)
-	var nos_dos_dedos: Vector3 = _ossos.repouso("dedo51_" + l) - _ossos.repouso("dedo21_" + l)
-	var antes: Basis = EsqueletoHumano.quadro(mao - _ossos.repouso("antebraco_" + l), nos_dos_dedos)
-	# As palmas olham para baixo e um pouco para dentro.
-	var palma: Vector3 = giro * Vector3(x, -0.55, 0.0)
-	var movimento: Basis = EsqueletoHumano.quadro(giro * Vector3.FORWARD, palma) * antes.inverse()
-	var braco: int = _ossos.osso("braco_" + l)
-	var repouso: Vector3 = _ossos.repouso("braco_" + l)
-	_ossos.esqueleto.set_bone_global_pose(braco,
-		Transform3D(movimento, punho + movimento * (repouso - mao)))
+	var pano: StandardMaterial3D = _agua.juntar(de_perto(load("res://camera/manga.tres") as StandardMaterial3D))
+	_pano(lado, "braco_", ombro, cotovelo + (cotovelo - ombro).normalized() * 0.02, 0.066, 0.058, pano)
+	var baixo: Vector3 = (mao - cotovelo).normalized()
+	_pano(lado, "antebraco_", cotovelo - baixo * 0.05, cotovelo + baixo * 0.055, 0.058, 0.056, pano)
+	_pano(lado, "antebraco_", cotovelo + baixo * 0.030, cotovelo + baixo * 0.075, 0.061, 0.060, pano)
 
 
-func _de_perto(material: StandardMaterial3D) -> StandardMaterial3D:
+func _pano(lado: int, nome: String, de: Vector3, ate: Vector3, raio_de: float, raio_ate: float,
+		pano: StandardMaterial3D) -> void:
+	var osso: String = nome + EsqueletoHumano.LADOS[lado]
+	var preso: BoneAttachment3D = BoneAttachment3D.new()
+	_ossos.esqueleto.add_child(preso)
+	preso.bone_name = osso
+	var tubo: CylinderMesh = CylinderMesh.new()
+	tubo.top_radius = raio_ate
+	tubo.bottom_radius = raio_de
+	tubo.height = de.distance_to(ate)
+	tubo.radial_segments = 16
+	tubo.rings = 1
+	var malha: MeshInstance3D = MeshInstance3D.new()
+	malha.mesh = tubo
+	malha.material_override = pano
+	malha.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	malha.extra_cull_margin = 4.0
+	preso.add_child(malha)
+	var giro: Basis = Basis(Quaternion(Vector3.UP, (ate - de).normalized()))
+	malha.transform = (_ossos.esqueleto.get_bone_global_rest(_ossos.osso(osso)).affine_inverse()
+		* Transform3D(giro, (de + ate) * 0.5))
+
+
+func iniciar(jogador: Jogador, lente: Camera3D) -> void:
+	_jogador = jogador
+	_lente = lente
+	_vida = jogador.sobrevivencia.vida
+	jogador.pegou.connect(_ao_pegar)
+	jogador.consumiu.connect(_ao_consumir)
+
+
+## Quanto a cabeça virou neste quadro, em radianos.
+func olhar(giro: Vector2, delta: float) -> void:
+	_olhando = giro / maxf(delta, 0.001)
+
+
+func fazer(gesto: Gesto, mao: int, alvo: Vector3 = Vector3.ZERO) -> void:
+	_gesto = gesto
+	_tempo_gesto = 0.0
+	_mao_gesto = mao
+	_alvo = alvo
+
+
+func gesto_atual() -> Gesto:
+	return _gesto
+
+
+func animar(fase: float, forca: float, delta: float) -> void:
+	_atualizar_estado(delta)
+	_atualizar_molas(delta)
+	for lado: int in 2:
+		_por_na_tela(lado, _pose(lado, fase, forca))
+
+
+func _atualizar_estado(delta: float) -> void:
+	var item: DadosItem = _jogador.inventario.equipados.get(DadosItem.Lugar.MAO)
+	_arma.mostrar(item)
+	_arma.molhar(_jogador.molhado)
+	_agua.molhar(_jogador.molhado)
+	var suave: float = 1.0 - exp(-9.0 * delta)
+	_guarda = lerpf(_guarda, 1.0 if _jogador.mirando else 0.0, suave)
+	_corrida = lerpf(_corrida, 1.0 if _jogador.correndo else 0.0, suave * 0.8)
+	_baixo = lerpf(_baixo, 1.0 if _jogador.agachado else 0.0, suave * 0.7)
+	_armado = lerpf(_armado, 1.0 if item != null else 0.0, suave)
+	_parede = lerpf(_parede, _perto_da_parede(), suave)
+	var corpo: Sobrevivencia = _jogador.sobrevivencia
+	if corpo.vida < _vida - 3.0:
+		_dor = 1.0
+	_vida = corpo.vida
+	_dor = move_toward(_dor, 0.0, delta * 1.6)
+	# Cansado, respira depressa e fundo.
+	var cansaco: float = 1.0 - corpo.stamina / 100.0
+	_respiro = fmod(_respiro + delta * lerpf(1.6, 5.2, cansaco), TAU * 10.0)
+	_parado = _parado + delta if _jogador.velocidade_no_chao() < 0.2 else 0.0
+	if _gesto != Gesto.NENHUM:
+		_tempo_gesto += delta
+		if _tempo_gesto >= DURACAO_GESTO[_gesto]:
+			_gesto = Gesto.NENHUM
+
+
+## As mãos têm peso: ficam para trás no giro, passam um pouco do ponto e voltam.
+func _atualizar_molas(delta: float) -> void:
+	var queda: float = 0.0 if _jogador.is_on_floor() else clampf(-_jogador.velocity.y * 0.02, -0.07, 0.10)
+	var alvo: Vector3 = Vector3(
+		clampf(_olhando.x * 0.045, -LIMITE_ATRASO, LIMITE_ATRASO),
+		clampf(_olhando.y * 0.045, -LIMITE_ATRASO, LIMITE_ATRASO), queda)
+	# Passos curtos: em celular lento a mola não pode explodir.
+	var resta: float = minf(delta, 0.1)
+	while resta > 0.0:
+		var passo: float = minf(resta, 0.008)
+		resta -= passo
+		_rapidez_atraso += ((alvo - _atraso) * 130.0 - _rapidez_atraso * 14.0) * passo
+		_atraso += _rapidez_atraso * passo
+	_olhando = Vector2.ZERO
+
+
+func _pose(lado: int, fase: float, forca: float) -> Pose:
+	var x: float = -1.0 if lado == 0 else 1.0
+	var pose: Pose = _descanso.rumo_a(_agachado, _baixo)
+	# Os braços seguem os passos, um de cada vez.
+	var passo: float = sin(fase * 0.5) * x * forca
+	if lado == 1:
+		pose = pose.rumo_a(_com_arma, _armado)
+	pose = pose.rumo_a(_correndo, _corrida * (0.55 if lado == 1 and _armado > 0.5 else 1.0))
+	var guarda: Pose = _em_guarda
+	if lado == 1 and _armado > 0.5:
+		guarda = _com_arma.rumo_a(_em_guarda, 0.55)
+		guarda.dedos = EsqueletoHumano.FECHO_CABO
+	pose = pose.rumo_a(guarda, _guarda)
+	pose = pose.rumo_a(_na_parede, _parede * (1.0 - 0.6 * _guarda) * (0.5 if lado == 1 and _armado > 0.5 else 1.0))
+
+	var solto: float = 1.0 - 0.75 * _guarda
+	pose.punho += Vector3(
+		cos(fase * 0.5) * 0.012 * forca * solto,
+		-absf(cos(fase * 0.5)) * lerpf(0.012, 0.03, _corrida) * forca + passo * lerpf(0.010, 0.045, _corrida) * solto,
+		-passo * lerpf(0.055, 0.12, _corrida) * solto)
+	pose.rumo.x += passo * lerpf(0.10, 0.32, _corrida) * solto
+	pose.pulso.x -= passo * 0.16 * solto
+
+	if lado == 1 and _armado > 0.5:
+		# Correndo ou com susto, a mão não larga o cabo.
+		pose.dedos = EsqueletoHumano.FECHO_CABO
+		pose.polegar = 1.0
+	pose = _aplicar_golpe(lado, pose)
+	pose = _aplicar_gesto(lado, pose)
+	pose = pose.rumo_a(_susto, smoothstep(0.0, 0.7, _dor) * (0.3 if lado == 1 and _armado > 0.5 else 0.8))
+	_dar_vida(lado, x, pose)
+	return pose
+
+
+## Respiração, atraso, frio e pequenos movimentos de quem está vivo.
+func _dar_vida(lado: int, x: float, pose: Pose) -> void:
+	var cansaco: float = 1.0 - _jogador.sobrevivencia.stamina / 100.0
+	var ar: float = sin(_respiro + lado * 0.35)
+	pose.punho.y += ar * lerpf(0.004, 0.013, cansaco)
+	pose.punho.z += cos(_respiro) * lerpf(0.002, 0.006, cansaco)
+	pose.pulso.x += ar * lerpf(0.02, 0.07, cansaco)
+	pose.punho += Vector3(_atraso.x * 0.55 * x, _atraso.y * 0.5 + _atraso.z, absf(_atraso.x) * 0.12)
+	# O pulso atrasa mais que o braço: é o que dá sensação de peso.
+	pose.rumo += Vector2(_atraso.y * 0.6 + _atraso.z * 1.5, _atraso.x * 0.7 * x)
+	pose.pulso += Vector2(_atraso.y * 1.2 + _atraso.z * 2.0, _atraso.x * 1.5 * x)
+	pose.rolar += _atraso.x * 1.1 * x
+	var agora: float = Time.get_ticks_msec() * 0.001
+	var frio: float = clampf((Sobrevivencia.FRIO - _jogador.sobrevivencia.temperatura) / 1.5, 0.0, 1.0)
+	pose.punho += Vector3(sin(agora * 61.0 + lado), sin(agora * 73.0 + lado * 2.0), 0.0) * 0.0022 * frio
+	# Parado há um tempo, mexe os dedos e ajeita os pulsos.
+	var ocio: float = smoothstep(4.0, 7.0, _parado) * (1.0 - _guarda)
+	pose.rolar += sin(agora * 0.55 + lado * 1.7) * 0.16 * ocio
+	pose.pulso.x += sin(agora * 0.8 + lado * 2.4) * 0.10 * ocio
+
+
+func _aplicar_golpe(lado: int, pose: Pose) -> Pose:
+	var combate: Combate = _jogador.combate
+	if not combate.batendo():
+		return pose
+	var antes: float = combate.preparo()
+	var depois: float = combate.golpe()
+	if lado != combate.lado:
+		# A outra mão protege o rosto.
+		if _armado < 0.5:
+			return pose.rumo_a(_em_guarda, maxf(antes, depois) * 0.8)
+		# Com arma, sai da frente dela.
+		pose.punho += Vector3(0.05, -0.07, 0.06) * maxf(antes, depois)
+		return pose
+	var recuo: Pose
+	var bate: Pose
+	match combate.arma.movimento:
+		DadosArma.Movimento.PANCADA:
+			recuo = Pose.new(Vector3(0.27, 0.02, -0.27), Vector2(1.15, 0.20), 1.45, Vector2(0.55, 0.0), 0.80, 1.0)
+			bate = Pose.new(Vector3(-0.02, -0.20, -0.50), Vector2(0.12, -0.38), 1.15, Vector2(-0.75, 0.0), 0.80, 1.0)
+		DadosArma.Movimento.CORTE:
+			recuo = Pose.new(Vector3(0.31, -0.10, -0.31), Vector2(0.42, 0.45), 0.85, Vector2(-0.1, 0.45), 0.80, 1.0)
+			bate = Pose.new(Vector3(-0.07, -0.15, -0.49), Vector2(0.24, -0.62), 0.55, Vector2(-0.35, -0.35), 0.80, 1.0)
+		_:
+			recuo = Pose.new(Vector3(0.20, -0.16, -0.25), Vector2(0.40, -0.18), 1.10, Vector2.ZERO, 1.0, 1.0)
+			bate = Pose.new(Vector3(0.035, -0.120, -0.60), Vector2(0.34, -0.22), 0.10, Vector2.ZERO, 1.0, 1.0)
+	return pose.rumo_a(recuo, antes).rumo_a(bate, depois)
+
+
+func _aplicar_gesto(lado: int, pose: Pose) -> Pose:
+	if _gesto == Gesto.NENHUM:
+		return pose
+	var parte: float = _tempo_gesto / DURACAO_GESTO[_gesto]
+	var peso: float = smoothstep(0.0, 0.3, parte) * (1.0 - smoothstep(0.62, 1.0, parte))
+	var x: float = -1.0 if lado == 0 else 1.0
+	match _gesto:
+		Gesto.ALCANCAR:
+			if lado != _mao_gesto:
+				return pose
+			var ate: Vector3 = _lente.global_transform.affine_inverse() * _alvo
+			# Estica na direção do objeto, sem o braço crescer.
+			var ponto: Vector3 = ate.normalized() * 0.58
+			ponto.x = clampf(ponto.x * x, -0.05, 0.30)
+			ponto.y = clampf(ponto.y, -0.26, 0.06)
+			ponto.z = clampf(ponto.z, -0.58, -0.42)
+			var pega: float = smoothstep(0.35, 0.6, parte)
+			return pose.rumo_a(Pose.new(ponto, Vector2(0.15, -0.15), 0.75, Vector2(-0.1, 0.0),
+				lerpf(0.05, 0.7, pega), lerpf(0.0, 0.6, pega)), peso)
+		Gesto.BOCA:
+			if lado != _mao_gesto:
+				return pose
+			var gole: float = sin(parte * TAU * 2.0) * 0.012
+			return pose.rumo_a(Pose.new(Vector3(0.05, -0.135 + gole, -0.24), Vector2(1.05, -0.75), 1.35,
+				Vector2(0.35, -0.3), 0.55, 0.45), peso)
+		Gesto.CURAR:
+			if lado == 1:
+				# Uma mão enrola em volta do outro antebraço.
+				var volta: float = parte * TAU * 2.5
+				return pose.rumo_a(Pose.new(
+					Vector3(-0.015 + cos(volta) * 0.03, -0.150 + sin(volta) * 0.035, -0.36), Vector2(0.30, -0.85),
+					0.45, Vector2(-0.3, -0.2), 0.60, 0.55), peso)
+			return pose.rumo_a(Pose.new(Vector3(0.045, -0.185, -0.45), Vector2(0.42, -0.62), 0.35,
+				Vector2(0.05, 0.0), 0.35, 0.3), peso)
+	return pose
+
+
+func _por_na_tela(lado: int, pose: Pose) -> void:
+	var l: String = EsqueletoHumano.LADOS[lado]
+	var x: float = -1.0 if lado == 0 else 1.0
+	var punho: Vector3 = Vector3(pose.punho.x * x, pose.punho.y, pose.punho.z)
+	var giro: Basis = Basis.from_euler(Vector3(pose.rumo.x, -pose.rumo.y * x, 0.0))
+	var frente: Vector3 = giro * Vector3.FORWARD
+	# Direção do indicador para o mínimo: é ela que diz como a mão está virada.
+	var minimo: Vector3 = giro * Vector3(cos(pose.rolar) * x, -sin(pose.rolar), 0.0)
+
+	var r_braco: Vector3 = _ossos.repouso("braco_" + l)
+	var r_antebraco: Vector3 = _ossos.repouso("antebraco_" + l)
+	var r_mao: Vector3 = _ossos.repouso("mao_" + l)
+	var r_minimo: Vector3 = _ossos.repouso("dedo51_" + l) - _ossos.repouso("dedo21_" + l)
+	var antebraco: Basis = (EsqueletoHumano.quadro(frente, minimo)
+		* EsqueletoHumano.quadro(r_mao - r_antebraco, r_minimo).inverse())
+	var cotovelo: Vector3 = punho - antebraco * (r_mao - r_antebraco)
+	var ombro: Vector3 = Vector3(OMBRO.x * x, OMBRO.y, OMBRO.z)
+	var braco: Basis = (EsqueletoHumano.quadro(cotovelo - ombro, minimo)
+		* EsqueletoHumano.quadro(r_antebraco - r_braco, r_minimo).inverse())
+	var pulso: Basis = (Basis(frente.cross(giro.y).normalized(), pose.pulso.x)
+		* Basis(giro.y, -pose.pulso.y * x))
+	var esqueleto: Skeleton3D = _ossos.esqueleto
+	esqueleto.set_bone_global_pose(_ossos.osso("braco_" + l),
+		Transform3D(braco, cotovelo - braco * (r_antebraco - r_braco)))
+	esqueleto.set_bone_global_pose(_ossos.osso("antebraco_" + l), Transform3D(antebraco, cotovelo))
+	esqueleto.set_bone_global_pose(_ossos.osso("mao_" + l), Transform3D(pulso * antebraco, punho))
+
+	# Mão relaxada fecha mais do lado do mínimo, e nenhum dedo se mexe junto com o outro.
+	var agora: float = Time.get_ticks_msec() * 0.001
+	var frouxo: float = 1.0 - smoothstep(0.35, 0.8, pose.dedos)
+	var dedos: Array[float] = []
+	for dedo: int in 4:
+		var onda: float = sin(agora * 0.9 - dedo * 0.55 + lado * 2.0) * lerpf(0.02, 0.06, smoothstep(4.0, 7.0, _parado))
+		dedos.append(clampf(pose.dedos + (dedo * 0.055 + onda) * frouxo, -0.12, 1.0))
+	_ossos.dobrar_dedos(lado, dedos, pose.polegar)
+
+
+## 0 com espaço livre, 1 com a parede no nariz.
+func _perto_da_parede() -> float:
+	var origem: Vector3 = _lente.global_position
+	var raio: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
+		origem, origem - _lente.global_basis.z * PAREDE_LONGE, 1, [_jogador.get_rid()])
+	var batida: Dictionary = get_world_3d().direct_space_state.intersect_ray(raio)
+	if batida.is_empty():
+		return 0.0
+	return 1.0 - smoothstep(0.35, PAREDE_LONGE, origem.distance_to(batida[&"position"] as Vector3))
+
+
+func _ao_pegar(ponto: Vector3) -> void:
+	fazer(Gesto.ALCANCAR, 0 if _jogador.inventario.arma() != null else 1, ponto)
+
+
+func _ao_consumir(item: DadosItem) -> void:
+	var pela_boca: bool = (item.categoria != DadosItem.Categoria.REMEDIO or item.horas_analgesico > 0.0
+		or item.horas_antibiotico > 0.0)
+	fazer(Gesto.BOCA if pela_boca else Gesto.CURAR, 0 if _jogador.inventario.arma() != null else 1)
+
+
+## Desenha "mais perto" do que está, para não entrar na parede, e com lente própria,
+## para não esticar quando o zoom muda.
+static func de_perto(material: StandardMaterial3D) -> StandardMaterial3D:
 	var novo: StandardMaterial3D = material.duplicate() as StandardMaterial3D
-	# Desenha as mãos "mais perto" do que estão, para não entrarem na parede,
-	# e com lente própria, para não esticarem quando o zoom muda.
 	novo.use_z_clip_scale = true
 	novo.z_clip_scale = 0.3
 	novo.use_fov_override = true
-	novo.fov_override = 55.0
+	novo.fov_override = LENTE
 	return novo

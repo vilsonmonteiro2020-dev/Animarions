@@ -34,6 +34,7 @@ var _energia_sol: float = 1.0
 
 
 func _ready() -> void:
+	add_to_group(&"clima")
 	_chuva = _criar_camada(FORMA_CHUVA)
 	_respingos = _criar_camada(FORMA_RESPINGOS)
 	_som = _criar_som(&"chuva")

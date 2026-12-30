@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="DadosArma" format=3]
+
+[ext_resource type="Script" path="res://combate/dados_arma.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+movimento = 2
+dano = 27.0
+alcance = 1.4
+abertura = 38.0
+duracao = 0.6
+momento = 0.4
+folego = 8.0
+atordoa = 0.5
+cabo = -0.072

@@ -6,6 +6,12 @@ extends RefCounted
 ## para dizer "o braço aponta para baixo" sem conhecer os eixos de cada osso.
 
 const LADOS: Array[String] = ["L", "R"]
+## Quanto cada junta do dedo dobra com o punho fechado, em radianos.
+const DOBRA_DEDO: Array[float] = [1.40, 1.75, 1.05]
+## Fechamento dos dedos em volta de um cabo; 1 é o punho.
+const FECHO_CABO: float = 0.80
+const GROSSURA_DEDO: float = 0.016
+const LIMITE_POLEGAR: Array[float] = [0.75, 0.95, 1.1]
 const CENA: String = "res://jogador/personagem/personagem.glb"
 
 var esqueleto: Skeleton3D
@@ -15,6 +21,9 @@ var quadril_solo: float
 var _coxa: float
 var _canela: float
 var _giros: Array[Basis] = []
+var _polegar_solto: Array[Array] = []
+var _polegar_no_cabo: Array[Array] = []
+var _polegar_no_punho: Array[Array] = []
 
 
 func _init(alvo: Skeleton3D) -> void:
@@ -25,6 +34,10 @@ func _init(alvo: Skeleton3D) -> void:
 	_canela = repouso("canela_L").distance_to(repouso("pe_L"))
 	tornozelo = repouso("pe_L").y
 	quadril_solo = (_coxa + _canela) * 0.985 + tornozelo + repouso("quadril").y - repouso("coxa_L").y
+	for lado: int in 2:
+		_polegar_solto.append(_soltar_polegar(lado))
+		_polegar_no_cabo.append(_fechar_polegar(lado, FECHO_CABO))
+		_polegar_no_punho.append(_fechar_polegar(lado, 1.0))
 
 
 ## Põe em cada malha o material de mesmo nome. Devolve as malhas pelo nome.
@@ -100,19 +113,105 @@ func dobrar_perna(lado: int, alvo: Vector3, sola: float, abre: float) -> void:
 
 ## Fecha os dedos: 0 é a mão relaxada do modelo, 1 é o punho fechado.
 func fechar_mao(lado: int, quanto: float) -> void:
+	dobrar_dedos(lado, [quanto, quanto, quanto, quanto], quanto)
+
+
+## Fecha cada dedo por conta própria: indicador, médio, anelar e mínimo; o polegar à parte.
+func dobrar_dedos(lado: int, dedos_fechados: Array[float], polegar_fechado: float) -> void:
+	var l: String = LADOS[lado]
+	for dedo: int in range(2, 6):
+		for junta: int in 3:
+			esqueleto.set_bone_pose_rotation(osso("dedo%d%d_%s" % [dedo, junta + 1, l]),
+				_giro_do_dedo(lado, dedo, junta, dedos_fechados[dedo - 2]))
+	# O polegar tem dois jeitos de fechar: em volta de um cabo ou por cima do punho.
+	var aperto: float = clampf(inverse_lerp(FECHO_CABO, 1.0, dedos_fechados[0]), 0.0, 1.0)
+	for junta: int in 3:
+		var no_cabo: Quaternion = _polegar_no_cabo[lado][junta]
+		var no_punho: Quaternion = _polegar_no_punho[lado][junta]
+		var solto: Quaternion = _polegar_solto[lado][junta]
+		esqueleto.set_bone_pose_rotation(osso("dedo1%d_%s" % [junta + 1, l]),
+			solto.slerp(no_cabo.slerp(no_punho, aperto), clampf(polegar_fechado, 0.0, 1.0)))
+
+
+## Lugar de um cabo dentro da mão fechada, no espaço do modelo em repouso.
+## X corre do mínimo para o indicador; Y aponta dos dedos para a palma.
+func lugar_do_cabo(lado: int) -> Transform3D:
+	var centros: Array[Vector3] = []
+	for dedo: int in range(2, 6):
+		var juntas: Array[Vector3] = _juntas_do_dedo(lado, dedo, FECHO_CABO)
+		centros.append((juntas[0] + juntas[1] + juntas[2] + juntas[3]) * 0.25)
+	var x: Vector3 = (centros[0] - centros[3]).normalized()
+	var meio: Vector3 = (centros[0] + centros[1] + centros[2] + centros[3]) * 0.25
+	var l: String = LADOS[lado]
+	var y: Vector3 = repouso("mao_" + l) - meio
+	y = (y - x * y.dot(x)).normalized()
+	return Transform3D(Basis(x, y, x.cross(y)), meio)
+
+
+func _giro_do_dedo(lado: int, dedo: int, junta: int, quanto: float) -> Quaternion:
 	var l: String = LADOS[lado]
 	var nos_dos_dedos: Vector3 = (repouso("dedo51_" + l) - repouso("dedo21_" + l)).normalized()
-	var sinal: float = 1.0 if lado == 0 else -1.0
-	for dedo: int in range(2, 6):
-		for junta: int in range(1, 4):
-			var angulo: float = quanto * ([1.25, 1.6, 1.0][junta - 1] as float) + 0.03 * dedo * (1.0 - quanto)
-			esqueleto.set_bone_pose_rotation(osso("dedo%d%d_%s" % [dedo, junta, l]),
-				Quaternion(nos_dos_dedos, angulo * sinal))
-	# O polegar deita na direção dos outros dedos e depois cruza por cima deles.
+	# Dobradiça perpendicular ao dedo: os nós são inclinados, e sem isto ele torceria em vez de fechar.
+	var reto: Vector3 = (repouso("dedo%d3_%s" % [dedo, l]) - repouso("dedo%d1_%s" % [dedo, l])).normalized()
+	var dobradica: Vector3 = (nos_dos_dedos - reto * nos_dos_dedos.dot(reto)).normalized()
+	var angulo: float = quanto * DOBRA_DEDO[junta] + 0.03 * dedo * (1.0 - quanto)
+	return Quaternion(dobradica, angulo * (1.0 if lado == 0 else -1.0))
+
+
+## As três juntas e a ponta de um dedo dobrado, com a mão em repouso.
+func _juntas_do_dedo(lado: int, dedo: int, quanto: float) -> Array[Vector3]:
+	var giros: Array[Quaternion] = []
+	for junta: int in 3:
+		giros.append(_giro_do_dedo(lado, dedo, junta, quanto))
+	return _seguir(lado, dedo, giros)
+
+
+func _seguir(lado: int, dedo: int, giros: Array[Quaternion]) -> Array[Vector3]:
+	var l: String = LADOS[lado]
+	var r: Array[Vector3] = []
+	for junta: int in 3:
+		r.append(repouso("dedo%d%d_%s" % [dedo, junta + 1, l]))
+	# O esqueleto não guarda a ponta: ela fica um pouco adiante da última junta.
+	r.append(r[2] + (r[2] - r[1]) * 0.9)
+	var saida: Array[Vector3] = [r[0]]
+	var giro: Quaternion = Quaternion.IDENTITY
+	for junta: int in 3:
+		giro = giro * giros[junta]
+		saida.append(saida[junta] + giro * (r[junta + 1] - r[junta]))
+	return saida
+
+
+## Procura como o polegar deve dobrar para a ponta pousar por fora do indicador e do médio.
+func _fechar_polegar(lado: int, quanto: float) -> Array[Quaternion]:
+	var indicador: Array[Vector3] = _juntas_do_dedo(lado, 2, quanto)
+	var medio: Array[Vector3] = _juntas_do_dedo(lado, 3, quanto)
+	var miolo: Vector3 = (indicador[0] + indicador[1] + indicador[2] + indicador[3]) * 0.25
+	var pouso: Vector3 = (indicador[2] + indicador[3]) * 0.3 + (medio[2] + medio[3]) * 0.2
+	var fora: Vector3 = ((indicador[2] + indicador[3]) * 0.5 - miolo).normalized()
+	var alvo: Vector3 = pouso + fora * GROSSURA_DEDO
+	var giros: Array[Quaternion] = [Quaternion.IDENTITY, Quaternion.IDENTITY, Quaternion.IDENTITY]
+	var parte: Array[float] = [0.35, 0.6, 0.5]
+	for vez: int in 24:
+		for junta: int in [2, 1, 0]:
+			var pontos: Array[Vector3] = _seguir(lado, 1, giros)
+			var pai: Quaternion = Quaternion.IDENTITY
+			for antes: int in junta:
+				pai = pai * giros[antes]
+			var de: Vector3 = (pai.inverse() * (pontos[3] - pontos[junta])).normalized()
+			var para: Vector3 = (pai.inverse() * (alvo - pontos[junta])).normalized()
+			var novo: Quaternion = Quaternion.IDENTITY.slerp(Quaternion(de, para), parte[junta]) * giros[junta]
+			# Cada junta tem um limite; passar dele quebraria o dedo.
+			var angulo: float = novo.get_angle()
+			if angulo > LIMITE_POLEGAR[junta]:
+				novo = Quaternion.IDENTITY.slerp(novo, LIMITE_POLEGAR[junta] / angulo)
+			giros[junta] = novo.normalized()
+	return giros
+
+
+## Mão à vontade: o polegar se afasta um pouco dos outros dedos.
+func _soltar_polegar(lado: int) -> Array[Quaternion]:
+	var l: String = LADOS[lado]
 	var polegar: Vector3 = repouso("dedo12_" + l) - repouso("dedo11_" + l)
 	var dedos: Vector3 = repouso("dedo31_" + l) - repouso("mao_" + l)
-	var cruzar: Vector3 = polegar.cross(dedos).normalized()
-	esqueleto.set_bone_pose_rotation(osso("dedo11_" + l),
-		Quaternion(nos_dos_dedos, 0.75 * quanto * sinal) * Quaternion(cruzar, 0.45 * quanto))
-	esqueleto.set_bone_pose_rotation(osso("dedo12_" + l), Quaternion(cruzar, 0.8 * quanto))
-	esqueleto.set_bone_pose_rotation(osso("dedo13_" + l), Quaternion(cruzar, 0.9 * quanto))
+	var abrir: Vector3 = dedos.cross(polegar).normalized()
+	return [Quaternion(abrir, 0.16), Quaternion(abrir, 0.14), Quaternion(abrir, 0.10)]

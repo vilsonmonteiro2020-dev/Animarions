@@ -9,6 +9,9 @@ signal aviso(chave: StringName)
 signal recipiente_aberto(recipiente: Recipiente)
 signal documento_aberto(documento: DadosDocumento)
 signal dormir_pedido
+## As mãos acompanham o que o jogador faz.
+signal pegou(ponto: Vector3)
+signal consumiu(item: DadosItem)
 
 const LIMITE_QUEDA: float = -30.0
 ## Velocidade de queda, em m/s, a partir da qual machuca e a que quebra a perna.
@@ -22,6 +25,8 @@ var correndo: bool = false
 var mirando: bool = false
 ## Verdadeiro em cenas, dormindo ou morto: o jogador não obedece aos controles.
 var bloqueado: bool = false
+## 0 seco, 1 encharcado. Só muda a aparência.
+var molhado: float = 0.0
 var inventario: Inventario = Inventario.new()
 var documentos: Array[DadosDocumento] = []
 
@@ -34,6 +39,7 @@ var _ponto_inicial: Vector3
 @onready var corpo: CorpoPersonagem = $Corpo
 @onready var sobrevivencia: Sobrevivencia = $Sobrevivencia
 @onready var detector: DetectorInteracao = $Detector
+@onready var combate: Combate = $Combate
 @onready var _colisao: CollisionShape3D = $Colisao
 @onready var _capsula: CapsuleShape3D = _colisao.shape
 
@@ -47,6 +53,7 @@ func _ready() -> void:
 	rotation.y = 0.0
 	sobrevivencia.aviso.connect(aviso.emit)
 	inventario.mudou.connect(_ao_mudar_inventario)
+	inventario.item_recebido.connect(_ao_receber_item)
 
 
 func _physics_process(delta: float) -> void:
@@ -57,6 +64,7 @@ func _physics_process(delta: float) -> void:
 		_atualizar_estados(entrada)
 	_mover(entrada, delta)
 	_pular(delta)
+	_pegar_chuva(delta)
 	if correndo:
 		sobrevivencia.gastar_correndo(delta)
 	var queda: float = -velocity.y
@@ -90,6 +98,7 @@ func usar(pilha: PilhaItem) -> void:
 	var estado: PilhaItem.Estado = pilha.estado()
 	inventario.retirar(pilha, 1)
 	sobrevivencia.aplicar(item, estado)
+	consumiu.emit(item)
 	if item.sobra != null:
 		inventario.adicionar(PilhaItem.new(item.sobra))
 	match item.categoria:
@@ -163,15 +172,14 @@ func _atualizar_estados(entrada: Vector2) -> void:
 	if correndo and agachado and not _levantar():
 		correndo = false
 
-	# Os golpes ainda não existem (Fase 3): o botão responde com a verdade.
 	if Input.is_action_just_pressed(&"atacar"):
-		aviso.emit(&"AVISO_ARMA_FASE_3" if inventario.tem_categoria(DadosItem.Categoria.ARMA)
-			else &"AVISO_SEM_ARMA")
+		combate.atacar()
 	if Input.is_action_just_pressed(&"recarregar"):
 		aviso.emit(&"AVISO_NADA_RECARREGAR")
 	if Input.is_action_just_pressed(&"interagir"):
 		detector.procurar()
 		if detector.alvo != null:
+			pegou.emit(detector.alvo.ponto_foco())
 			detector.alvo.interagir(self)
 		else:
 			aviso.emit(&"AVISO_NADA_INTERAGIR")
@@ -180,7 +188,15 @@ func _atualizar_estados(entrada: Vector2) -> void:
 		estado_mudou.emit()
 
 
+func _pegar_chuva(delta: float) -> void:
+	var clima: Clima = get_tree().get_first_node_in_group(&"clima") as Clima
+	var chuva: float = clima.fora if clima != null and clima.chovendo() else 0.0
+	# Encharca em poucos segundos e demora bem mais para secar.
+	molhado = move_toward(molhado, chuva, delta * (0.15 if chuva > molhado else 0.015))
+
+
 func _parar_acoes() -> void:
+	combate.cancelar()
 	if correndo or mirando:
 		correndo = false
 		mirando = false
@@ -198,6 +214,15 @@ func _machucar_queda(queda: float) -> void:
 
 func _ao_mudar_inventario() -> void:
 	sobrevivencia.aquecimento_roupa = inventario.aquecimento()
+
+
+## A primeira arma vai direto para a mão; as outras se trocam na mochila.
+func _ao_receber_item(item: DadosItem, _quantidade: int) -> void:
+	if item.arma != null and inventario.arma() == null:
+		for pilha: PilhaItem in inventario.pilhas:
+			if pilha.item == item:
+				inventario.equipar.call_deferred(pilha)
+				return
 
 
 func _ler_botao(acao: StringName, valor_atual: bool) -> bool:

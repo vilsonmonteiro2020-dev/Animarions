@@ -1,12 +1,11 @@
 class_name Zumbi
 extends CharacterBody3D
 ## Morto-vivo lento: vaga, percebe o jogador pela visão e pelo barulho, persegue e ataca.
-##
-## Ainda não pode ser ferido pelo jogador: os golpes chegam com o combate da Fase 3.
 
 signal acertou(mordeu: bool)
+signal morreu
 
-enum Estado {PARADO, VAGANDO, PERSEGUINDO, ATACANDO, CAIDO}
+enum Estado {PARADO, VAGANDO, PERSEGUINDO, ATACANDO, CAIDO, ATORDOADO, MORTO}
 
 const APARENCIAS: Array[StringName] = [&"faminto", &"mulher", &"operario", &"colete"]
 const GRAVIDADE: float = 18.0
@@ -18,6 +17,7 @@ const INTERVALO_SENTIDOS: float = 0.25
 var jogador: Jogador
 var jipe: Jipe
 var estado: Estado = Estado.PARADO
+var vida: float = 100.0
 
 var _casa: Vector3
 var _destino: Vector3
@@ -35,6 +35,8 @@ var _corpo: CorpoZumbi
 
 
 func _ready() -> void:
+	add_to_group(&"zumbi")
+	vida = dados.vida
 	_casa = global_position
 	_tempo = randf_range(1.0, 5.0)
 	_sentidos = randf() * INTERVALO_SENTIDOS
@@ -53,6 +55,10 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	_tempo -= delta
+	if estado == Estado.MORTO:
+		# Depois de cair, o corpo só fica ali.
+		set_physics_process(_tempo > -2.0)
+		return
 	_gemer(delta)
 	if estado != Estado.CAIDO and jipe != null and jipe.atropela(global_position):
 		derrubar(jipe.global_position)
@@ -79,6 +85,10 @@ func _physics_process(delta: float) -> void:
 				_tempo = randf_range(1.0, 3.0)
 		Estado.ATACANDO:
 			_golpear()
+		Estado.ATORDOADO:
+			if _tempo <= 0.0:
+				estado = Estado.PERSEGUINDO
+				_sem_ver = 0.01
 		Estado.CAIDO:
 			if _tempo <= 0.0:
 				_colisao.disabled = false
@@ -87,12 +97,57 @@ func _physics_process(delta: float) -> void:
 	_mover(rapidez, delta)
 
 
+func morto() -> bool:
+	return estado == Estado.MORTO
+
+
+func levar_golpe(dano: float, arma: DadosArma, de_onde: Vector3) -> void:
+	if morto():
+		return
+	vida -= dano
+	if vida <= 0.0:
+		_morrer(de_onde)
+	elif estado == Estado.CAIDO:
+		return
+	elif randf() < arma.derruba:
+		derrubar(de_onde)
+	elif randf() < arma.atordoa:
+		estado = Estado.ATORDOADO
+		_tempo = dados.tempo_atordoado
+		var longe: Vector3 = (global_position - de_onde).normalized() * 1.6
+		velocity.x = longe.x
+		velocity.z = longe.z
+	elif estado != Estado.ATACANDO:
+		# Quem apanha descobre de onde veio.
+		estado = Estado.PERSEGUINDO
+		_sem_ver = 0.01
+		_destino = de_onde
+
+
+func _morrer(de_onde: Vector3) -> void:
+	if estado != Estado.CAIDO:
+		_cair(de_onde)
+		_tempo = 0.0
+	else:
+		# Já estava no chão: continua deitado, sem cair outra vez.
+		_tempo = -1.0
+	estado = Estado.MORTO
+	velocity = Vector3.ZERO
+	morreu.emit()
+
+
 ## Vai ao chão, caindo para longe de quem bateu.
 func derrubar(de_onde: Vector3) -> void:
-	var rumo: Vector3 = de_onde - global_position
-	rotation.y = atan2(-rumo.x, -rumo.z)
+	if morto():
+		return
+	_cair(de_onde)
 	estado = Estado.CAIDO
 	_tempo = dados.tempo_caido + dados.tempo_para_levantar
+
+
+func _cair(de_onde: Vector3) -> void:
+	var rumo: Vector3 = de_onde - global_position
+	rotation.y = atan2(-rumo.x, -rumo.z)
 	# O jipe passa por cima; ninguém tropeça em quem está no chão.
 	_colisao.disabled = true
 	Sons.tocar_em(&"zumbi_ataque", global_position)
@@ -100,6 +155,8 @@ func derrubar(de_onde: Vector3) -> void:
 
 ## 0 de pé, 1 deitado.
 func quanto_caido() -> float:
+	if estado == Estado.MORTO:
+		return smoothstep(0.0, 0.6, -_tempo)
 	if estado != Estado.CAIDO:
 		return 0.0
 	var passou: float = dados.tempo_caido + dados.tempo_para_levantar - _tempo
@@ -112,6 +169,11 @@ func bote() -> float:
 		return 0.0
 	var passou: float = dados.duracao - _tempo
 	return smoothstep(0.0, dados.preparo, passou) * smoothstep(0.0, dados.duracao - dados.preparo, _tempo)
+
+
+## 1 no instante do golpe, 0 quando se recompõe.
+func abalo() -> float:
+	return smoothstep(0.0, dados.tempo_atordoado, _tempo) if estado == Estado.ATORDOADO else 0.0
 
 
 func ve_o_jogador() -> bool:
@@ -144,7 +206,7 @@ func _perceber(delta: float) -> void:
 	_sentidos -= delta
 	if estado == Estado.PERSEGUINDO:
 		_sem_ver += delta
-	if _sentidos > 0.0 or estado == Estado.CAIDO or estado == Estado.ATACANDO:
+	if _sentidos > 0.0 or estado in [Estado.CAIDO, Estado.ATACANDO, Estado.ATORDOADO]:
 		return
 	_sentidos = INTERVALO_SENTIDOS
 	if ve_o_jogador():
@@ -196,7 +258,7 @@ func _mover(rapidez: float, delta: float) -> void:
 	if estado == Estado.CAIDO:
 		return
 	var rumo: Vector3 = _destino - global_position
-	if estado != Estado.PARADO and _falta(_destino) > 0.05:
+	if estado != Estado.PARADO and estado != Estado.ATORDOADO and _falta(_destino) > 0.05:
 		_tempo_desvio -= delta
 		var alvo: float = atan2(-rumo.x, -rumo.z) + (_desvio if _tempo_desvio > 0.0 else 0.0)
 		rotation.y = rotate_toward(rotation.y, alvo, dados.giro * delta)

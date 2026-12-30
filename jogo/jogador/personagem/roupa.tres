@@ -2,10 +2,23 @@
 
 [ext_resource type="Texture2D" path="res://jogador/personagem/roupa.png" id="1"]
 [ext_resource type="Texture2D" path="res://jogador/personagem/roupa_normal.png" id="2"]
+[ext_resource type="Texture2D" path="res://jogador/personagem/trama.png" id="3"]
+[ext_resource type="Texture2D" path="res://jogador/personagem/trama_normal.png" id="4"]
+[ext_resource type="Texture2D" path="res://jogador/personagem/roupa_rugosidade.png" id="9"]
 
 [resource]
 albedo_texture = ExtResource("1")
-roughness = 0.92
+roughness = 1.0
+roughness_texture = ExtResource("9")
+rim_enabled = true
+rim = 0.12
+rim_tint = 0.6
 normal_enabled = true
 normal_texture = ExtResource("2")
 cull_mode = 2
+detail_enabled = true
+detail_blend_mode = 3
+detail_uv_layer = 1
+detail_albedo = ExtResource("3")
+detail_normal = ExtResource("4")
+uv2_scale = Vector3(22, 22, 1)

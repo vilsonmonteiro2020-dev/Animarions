@@ -11,20 +11,7 @@ func _ready() -> void:
 	if pilha == null:
 		pilha = PilhaItem.new(entrada.item, entrada.quantidade, entrada.idade_horas * 60.0)
 	foco = Vector3(0.0, pilha.item.tamanho.y * 0.5, 0.0)
-	var forma: BoxMesh = BoxMesh.new()
-	forma.size = pilha.item.tamanho
-	var material: StandardMaterial3D = StandardMaterial3D.new()
-	material.albedo_color = pilha.item.cor
-	material.roughness = 0.6
-	# Brilho leve: item precisa ser visto no escuro, numa tela pequena.
-	material.emission_enabled = true
-	material.emission = pilha.item.cor
-	material.emission_energy_multiplier = 0.12
-	var malha: MeshInstance3D = MeshInstance3D.new()
-	malha.mesh = forma
-	malha.material_override = material
-	malha.position.y = pilha.item.tamanho.y * 0.5
-	add_child(malha)
+	add_child(VisualItem.criar_para_o_chao(pilha.item))
 
 
 ## Cria no chão um item que o jogador largou.

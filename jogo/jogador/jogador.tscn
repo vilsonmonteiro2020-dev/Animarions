@@ -10,6 +10,7 @@
 [ext_resource type="Script" path="res://sobrevivencia/sobrevivencia.gd" id="7"]
 [ext_resource type="Resource" path="res://sobrevivencia/sobrevivencia_padrao.tres" id="8"]
 [ext_resource type="Script" path="res://interacao/detector_interacao.gd" id="9"]
+[ext_resource type="Script" path="res://combate/combate.gd" id="10"]
 
 [sub_resource type="CapsuleShape3D" id="capsula"]
 resource_local_to_scene = true
@@ -34,6 +35,9 @@ dados = ExtResource("8")
 
 [node name="Detector" type="Node" parent="."]
 script = ExtResource("9")
+
+[node name="Combate" type="Node" parent="."]
+script = ExtResource("10")
 
 [node name="Corpo" type="Node3D" parent="."]
 script = ExtResource("3")

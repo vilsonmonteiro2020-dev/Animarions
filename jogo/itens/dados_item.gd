@@ -5,7 +5,7 @@ extends Resource
 ## Nome e descrição vêm da tradução: ITEM_<ID> e ITEM_<ID>_DESC.
 
 enum Categoria { REMEDIO, COMIDA, BEBIDA, EQUIPAMENTO, ARMA, CHAVE, MATERIAL }
-enum Lugar { NENHUM, MOCHILA, ROUPA }
+enum Lugar { NENHUM, MOCHILA, ROUPA, MAO }
 
 @export var id: StringName
 @export var categoria: Categoria = Categoria.MATERIAL
@@ -13,7 +13,7 @@ enum Lugar { NENHUM, MOCHILA, ROUPA }
 @export var peso: float = 0.1
 @export var maximo_por_pilha: int = 1
 @export var cor: Color = Color(0.6, 0.6, 0.6)
-## Tamanho da caixa que representa o item no chão, em metros.
+## Medidas do modelo, em metros.
 @export var tamanho: Vector3 = Vector3(0.12, 0.08, 0.12)
 
 @export_group("Ao usar")
@@ -47,6 +47,8 @@ enum Lugar { NENHUM, MOCHILA, ROUPA }
 @export var capacidade: float = 0.0
 ## Quantos graus a roupa esquenta.
 @export var aquecimento: float = 0.0
+## Só para armas: como ela bate.
+@export var arma: DadosArma
 
 
 func nome() -> StringName:

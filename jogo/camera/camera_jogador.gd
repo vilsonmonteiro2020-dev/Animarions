@@ -24,6 +24,8 @@ var _distancia: float = 0.0
 var _fase_balanco: float = 0.0
 var _forca_balanco: float = 0.0
 var _afundar: float = 0.0
+## Tranco curto ao acertar ou apanhar. Só mexe na imagem, nunca na mira.
+var _tranco: Vector2 = Vector2.ZERO
 var _forma_colisao: SphereShape3D = SphereShape3D.new()
 
 @onready var lente: Camera3D = $Lente
@@ -39,6 +41,8 @@ func iniciar(jogador: Jogador, guinada_inicial: float) -> void:
 	_distancia = dados.distancia
 	_forma_colisao.radius = dados.raio_colisao
 	lente.make_current()
+	maos.iniciar(jogador, lente)
+	jogador.combate.acertou.connect(func(_zumbi: Zumbi) -> void: tranco(Vector2(-0.018, 0.012)))
 
 
 func _ready() -> void:
@@ -62,6 +66,8 @@ func _process(delta: float) -> void:
 	if peso_cena > 0.0:
 		global_transform = global_transform.interpolate_with(pose_cena, peso_cena)
 
+	_tranco = _tranco.lerp(Vector2.ZERO, 1.0 - exp(-11.0 * delta))
+	lente.rotation = Vector3(_tranco.x, 0.0, _tranco.y)
 	_atualizar_lente(peso, delta)
 	_atualizar_visibilidade(olhos)
 
@@ -91,12 +97,18 @@ func impacto_queda(velocidade: float) -> void:
 	_afundar = clampf(velocidade * 0.02, 0.0, 0.25)
 
 
+func tranco(forca: Vector2) -> void:
+	if Configuracoes.obter_bool(&"balanco_camera"):
+		_tranco += forca
+
+
 func _girar(delta: float) -> void:
 	var olhar: Vector2 = Entrada.consumir_olhar(delta)
 	if _jogador.bloqueado:
 		return
 	if _jogador.mirando:
 		olhar *= dados.fator_sensibilidade_mira
+	maos.olhar(olhar, delta)
 	guinada = wrapf(guinada - olhar.x, -PI, PI)
 	var limite: float = deg_to_rad(dados.limite_vertical)
 	inclinacao = clampf(inclinacao - olhar.y, -limite, limite)
@@ -108,7 +120,8 @@ func _calcular_balanco(delta: float) -> Vector3:
 	var alvo: float = clampf(velocidade / 5.0, 0.0, 1.0) if ligado else 0.0
 	_forca_balanco = lerpf(_forca_balanco, alvo, 1.0 - exp(-8.0 * delta))
 	_fase_balanco = fmod(_fase_balanco + velocidade * delta * dados.balanco_por_metro, TAU * 2.0)
-	maos.balancar(_fase_balanco, _forca_balanco, _jogador.mirando, delta)
+	if maos.visible:
+		maos.animar(_fase_balanco, _forca_balanco, delta)
 	return Vector3(
 		sin(_fase_balanco * 0.5) * dados.balanco_lateral,
 		sin(_fase_balanco) * dados.balanco_vertical, 0.0) * _forca_balanco

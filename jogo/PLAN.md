@@ -34,8 +34,8 @@ Legenda: `[x]` pronto e testado · `[~]` parcial, com o que falta descrito · `[
 - [x] Onze documentos: bilhetes, prontuários e gravações
 - [x] Sete objetivos, do quarto até a saída; morte com "tentar de novo"
 - [x] 141 verificações automáticas novas, incluindo uma partida completa andando pelo hospital
-- [~] Primeira arma: a faca e o cano podem ser pegos, mas os golpes chegam na Fase 3
-- [~] Mordida: funciona por inteiro, mas só o menu de testes provoca. Quem morde chega na Fase 3
+- [x] Primeira arma: a faca e o cano vão direto para a mão e batem
+- [~] Mordida: funciona por inteiro, mas só o menu de testes provoca. No hospital ainda não há quem morda; na floresta, os zumbis mordem
 - [~] Se esconder e fugir: o hospital ainda não tem inimigos (Fase 3)
 - [~] Gravações: aparecem como texto com chiado de fita. Não há vozes gravadas
 - [~] Calor e mochila militar: existem, mas nada no hospital usa ainda (Fase 5)
@@ -49,7 +49,7 @@ Legenda: `[x]` pronto e testado · `[~]` parcial, com o que falta descrito · `[
 - [ ] Navegação nos cenários
 - [ ] Cinco tipos de zumbi em `.tres`
 - [ ] Dano por parte do corpo, agarrão, esconderijos
-- [ ] Corpo a corpo com cano e faca
+- [~] Corpo a corpo: soco, cano e faca funcionam (adiantado na 0.2.6). Falta desgaste, dano por parte do corpo e golpe furtivo
 - [ ] Reaproveitamento (pooling) e limite de 25 zumbis
 - [ ] Assistência de mira opcional
 
@@ -115,10 +115,20 @@ Legenda: `[x]` pronto e testado · `[~]` parcial, com o que falta descrito · `[
 - [x] Quatro aparências de zumbi; a principal vem da imagem enviada pelo usuário
 - [x] Zumbi lento: vaga, vê, ouve passos, persegue, contorna árvores, ataca, pode morder; o jipe derruba
 - [x] De 7 a 14 zumbis, conforme a qualidade
-- [ ] O jogador ainda não consegue ferir zumbis: combate é da Fase 3
+- [x] Soco, cano e faca machucam, atordoam, derrubam e matam
 - [ ] Navegação de verdade, cheiro, reação a barulho do cenário e os outros quatro tipos: Fase 3
 - [ ] Dirigir o jipe (Fase 6): hoje ele anda sozinho
 - [ ] Desempenho: na média, cerca de 330 desenhos e até 346 mil triângulos por quadro, acima do orçamento
+
+## Mãos, pegada e texturas (0.2.6, pedido do usuário)
+- [x] Mãos com peso: atrasam no giro, acompanham passos, corrida, respiração, frio e susto; recuam da parede
+- [x] Gestos de pegar, comer, beber e enfaixar
+- [x] Punho fechado e pegada calculados: dedos em volta do cabo, polegar por cima
+- [x] A trava das armas ("golpes na Fase 3") saiu. Não existe sistema de níveis
+- [x] 23 itens com modelo, textura e brilho de metal (`ferramentas/gerar_itens.py`)
+- [x] Protagonista com trama de tecido, costuras, amassados, veias, sujeira e brilho de chuva
+- [ ] Ícones dos itens na mochila: hoje a lista é só texto
+- [ ] Item na mão ao comer ou beber: o gesto existe, o objeto não aparece
 
 ## Pendência urgente
 - [ ] Confirmar que o APK 0.2.2 ou 0.2.3 instala no celular do usuário (a 0.2.1 foi recusada; causa não confirmada)
