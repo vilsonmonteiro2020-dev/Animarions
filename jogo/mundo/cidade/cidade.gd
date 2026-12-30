@@ -113,10 +113,20 @@ func _physics_process(_delta: float) -> void:
 	# Quem cair para fora do chão volta para a superfície.
 	if aqui.y < -3.0:
 		jogador.global_position.y = 0.5
+	_tirar_do_vao(aqui)
 	var beirada: bool = PlantaCidade.ate_a_borda(aqui) < LIMITE
 	if beirada and not perto_do_fim:
 		interface.hud.mostrar_aviso(&"AVISO_FIM_DO_MAPA")
 	perto_do_fim = beirada
+
+
+## Quem foi parar dentro da parede de um prédio, até numa partida salva antiga, volta para a calçada.
+func _tirar_do_vao(aqui: Vector3) -> void:
+	if not PlantaCidade.no_oco(aqui) or hospital.dentro(aqui) or carregador.coberto(aqui):
+		return
+	jogador.global_position = PlantaCidade.chao_mais_perto(aqui)
+	jogador.velocity = Vector3.ZERO
+	jogador.reset_physics_interpolation()
 
 
 ## Entra-se e sai-se à vontade. Na primeira saída, o lugar vira ponto de volta para quem morrer antes de dormir.

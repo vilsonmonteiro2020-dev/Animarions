@@ -160,6 +160,28 @@ static func solo_em(ponto: Vector3) -> int:
 	return dados().pisos[z * int(AREA.size.x) + x]
 
 
+## Dentro do vão de um prédio, onde ninguém deveria estar: nada de chão num raio de mais de um metro e meio.
+static func no_oco(ponto: Vector3) -> bool:
+	for vez: int in 9:
+		var passo: Vector3 = Vector3.ZERO if vez == 0 else Vector3.RIGHT.rotated(Vector3.UP, vez * TAU / 8.0) * 1.6
+		if solo_em(ponto + passo) != 0:
+			return false
+	return true
+
+
+## A calçada ou rua mais próxima, com folga para não nascer dentro da parede.
+static func chao_mais_perto(ponto: Vector3) -> Vector3:
+	for raio: int in range(1, 90):
+		for vez: int in 24:
+			var ali: Vector3 = ponto + Vector3.RIGHT.rotated(Vector3.UP, vez * TAU / 24.0) * raio
+			var livre: bool = true
+			for lado: Vector3 in [Vector3.ZERO, Vector3.RIGHT, Vector3.LEFT, Vector3.BACK, Vector3.FORWARD]:
+				livre = livre and solo_em(ali + lado) in [1, 2, 3]
+			if livre:
+				return Vector3(ali.x, PISO + 0.1, ali.z)
+	return ponto
+
+
 ## O que se pisa ali, fora dos prédios.
 static func piso_em(ponto: Vector3) -> Passos.Piso:
 	return Passos.Piso.MATO if solo_em(ponto) == 3 else Passos.Piso.CONCRETO

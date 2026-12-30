@@ -42,7 +42,7 @@ python3 ferramentas/montar_html.py saida/web/index.html saida/ultimo-despertar.h
 O terceiro caminho é opcional: uma pasta pronta para publicar em um site.
 
 ## Se o jogo não instalar ou não abrir
-Use `ultimo-despertar-leve-0.5.2.apk` (32 e 64 bits, modo gráfico OpenGL). Precisa de Android 7 ou mais novo. APK não funciona em iPhone.
+Use `ultimo-despertar-leve-0.5.3.apk` (32 e 64 bits, modo gráfico OpenGL). Precisa de Android 7 ou mais novo. APK não funciona em iPhone.
 
 1. Desinstale versões antigas e apague os APKs antigos dos Downloads.
 2. Instale pelo app **Meus Arquivos** do Samsung.
@@ -55,9 +55,14 @@ A versão 0.2.3 não tem o menu **Testes** da pausa, que só existe nos APKs de 
 Para gerar, é preciso a chave de assinatura, que fica fora do repositório:
 ```
 godot --headless --export-release "Android leve" /tmp/bruto.apk
-CHAVE_APK=... SENHA_APK=... python3 ferramentas/finalizar_apk.py /tmp/bruto.apk saida/ultimo-despertar-leve-0.5.2.apk
+CHAVE_APK=... SENHA_APK=... python3 ferramentas/finalizar_apk.py /tmp/bruto.apk saida/ultimo-despertar-leve-0.5.3.apk
 ```
 O `--export-release` lê a chave das variáveis `GODOT_ANDROID_KEYSTORE_RELEASE_PATH`, `_USER` e `_PASSWORD`.
+
+## O que conferir na 0.5.3 (prédios ocos)
+
+1. Abra a partida salva. Se ela parou dentro do prédio sem chão, você aparece na calçada mais próxima.
+2. Ande espremido contra as paredes ao lado das lojas, principalmente nas quinas: não dá mais para atravessar.
 
 ## O que conferir na 0.5.2 (mundo aberto, interiores e efeitos)
 1. Saia do hospital a pé, dê uma volta na rua e entre de novo. Não há tela de viagem.

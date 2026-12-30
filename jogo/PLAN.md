@@ -167,6 +167,12 @@ O mapa é o pedaço real de Nova York entre a 5ª e a 9ª Avenida e as ruas 40 e
 - [ ] Baixar para 200 desenhos por quadro: na qualidade média, o corredor tem cerca de 235 e a entrada vista de longe passa de 300
 - O clima ainda é fixo: chove sempre. Clima que muda e dia/noite continuam na Fase 5.
 
+## Correção dos prédios ocos (0.5.3)
+
+- [x] As paredes sólidas dos prédios barravam só por um lado: em cerca de 140 pontos, ao lado das lojas, dava para entrar no vão sem piso
+- [x] Quem já estava preso no vão, até numa partida salva, volta sozinho para a calçada
+- [x] Teste novo: forçar a parede ao lado de uma loja não atravessa
+
 ## Mundo aberto, interiores e efeitos (0.5.2, pedidos do usuário, aguarda aprovação)
 - [x] Hospital e cidade são um mapa só: entra e sai a pé. Saiu a opção "Ir para a cidade"
 - [x] Ao fechar o jogo, a partida continua no mesmo lugar, com hora, tempo, mochila e zumbis por perto

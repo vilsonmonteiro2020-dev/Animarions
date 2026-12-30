@@ -158,6 +158,8 @@ func _criar_base() -> void:
 		if triangulos.is_empty():
 			continue
 		var solido: ConcavePolygonShape3D = ConcavePolygonShape3D.new()
+		# Dos dois lados: de um só, dava para escorregar pela quina de uma loja para dentro do vão do prédio.
+		solido.backface_collision = true
 		solido.set_faces(triangulos)
 		var dono: int = corpo.create_shape_owner(corpo)
 		corpo.shape_owner_add_shape(dono, solido)

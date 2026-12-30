@@ -23,6 +23,7 @@ func _ready() -> void:
 	await _testar_itens()
 	await _testar_interiores()
 	await _testar_caminhos()
+	await _testar_paredes()
 	await _testar_mapa()
 	await _testar_partida()
 	_terminar()
@@ -195,6 +196,26 @@ func _testar_caminhos() -> void:
 				else:
 					print("    fechada: %s em %s" % [predio[0], sala])
 	_checar(salas >= 4 and dentro >= salas * 0.9, "chega-se a %d de %d salas" % [dentro, salas])
+
+
+## Forçar a parede ao lado de uma loja não pode levar para dentro do vão oco do prédio.
+func _testar_paredes() -> void:
+	print("Paredes dos prédios")
+	var saguao: Transform3D = Transform3D(Basis(Vector3.UP, PI), Vector3(194.1, 0.1, -456.2))
+	var passou: int = 0
+	for lado: float in [7.5, 9.5, -7.5]:
+		await _levar(saguao * Vector3(lado, 0.1, 8.0), PI)
+		_blocos.montar_agora()
+		for rumo: float in [0.0, 0.6, -0.6]:
+			_jogador.camera.guinada = PI + rumo
+			await _segurar(&"mover_frente", 50)
+			if (saguao.affine_inverse() * _jogador.global_position).z < 5.8:
+				passou += 1
+	_checar(passou == 0, "ninguém atravessa a parede (%d vezes)" % passou)
+	var vao: Vector3 = saguao * Vector3(12.0, 0.1, -4.0)
+	_checar(PlantaCidade.no_oco(vao), "há vão oco dentro do prédio")
+	await _levar(vao, 0.0)
+	_checar(PlantaCidade.solo_em(_jogador.global_position) in [1, 2, 3], "quem estava preso lá volta para a calçada")
 
 
 func _testar_mapa() -> void:
