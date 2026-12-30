@@ -124,7 +124,7 @@ O mapa é o pedaço real de Nova York entre a 5ª e a 9ª Avenida e as ruas 40 e
 - [~] Fachadas no estilo da cidade, feitas pelo jogo: não são cópia das fachadas reais
 - [~] Painéis e lojas têm nomes inventados, por causa das marcas
 - [~] Entradas de metrô são só a escada fechada; a cidade é plana, sem as ladeiras
-- [ ] Os outros prédios e os andares de cima não têm interior
+- [x] Os outros prédios ganharam térreo na 0.5.2; os andares de cima não têm interior
 - [ ] Fora desse pedaço não há cidade para andar: barreiras fecham as ruas
 
 ## Fase 6: veículos
@@ -166,6 +166,18 @@ O mapa é o pedaço real de Nova York entre a 5ª e a 9ª Avenida e as ruas 40 e
 - [ ] Medir FPS em celular de verdade (aqui não há placa de vídeo)
 - [ ] Baixar para 200 desenhos por quadro: na qualidade média, o corredor tem cerca de 235 e a entrada vista de longe passa de 300
 - O clima ainda é fixo: chove sempre. Clima que muda e dia/noite continuam na Fase 5.
+
+## Mundo aberto, interiores e efeitos (0.5.2, pedidos do usuário, aguarda aprovação)
+- [x] Hospital e cidade são um mapa só: entra e sai a pé. Saiu a opção "Ir para a cidade"
+- [x] Ao fechar o jogo, a partida continua no mesmo lugar, com hora, tempo, mochila e zumbis por perto
+- [x] Fachadas, luz do dia, entardecer e noite refeitos; quartos aparecem pelas janelas de cima (são desenho, não se entra)
+- [x] Árvores com volume, folhas e casca de fotos reais
+- [x] Todo prédio com frente reta para a rua tem térreo com porta, móveis e saque: 927 entradas de 27 tipos, todas conferidas por script
+- [ ] Um em cada dez prédios da área segue fechado: sem frente reta de 4,8 m, sem fundo ou na beira do mapa. Andares de cima não abrem
+- [x] Vidro transparente nas vitrines; asfalto com brilho de polimento, piche, óleo e pedrinhas
+- [x] Dez opções de efeito, todas ligadas: texturas PBR, luzes dinâmicas, sombras, névoa com volume, poeira, som espacial, tremor, campo de visão, borrão e acabamento de cinema (`testes/teste_efeitos.gd`)
+- A névoa com volume é feita de véus: o modo gráfico leve não tem névoa volumétrica de verdade. Na qualidade baixa, véus, borrão e sombras ficam desligados mesmo com a opção ligada
+- [ ] Medir FPS no celular. Na praça cheia de árvores: 197 mil triângulos na baixa, 202 mil na média, 346 mil na alta; até cerca de 425 desenhos por quadro, acima do orçamento
 
 ## Floresta dos zumbis (0.2.5, pedido do usuário)
 Área à parte, aberta por Pausa > "Ir para a floresta". Fora da história. Na 0.2.4 havia dinossauros, retirados a pedido.

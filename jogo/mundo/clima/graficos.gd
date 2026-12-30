@@ -15,11 +15,18 @@ const PACIENCIA: float = 6.0
 
 @export var ambiente: WorldEnvironment
 @export var sol: DirectionalLight3D
+## A floresta tem a própria bruma.
+@export var bancos_de_nevoa: bool = true
 
 var _travado: float = 0.0
+var _ar: ArVisivel
 
 
 func _ready() -> void:
+	_ar = ArVisivel.new()
+	_ar.ambiente = ambiente
+	_ar.com_nevoa = bancos_de_nevoa
+	add_child(_ar)
 	Configuracoes.mudou.connect(aplicar)
 	aplicar()
 
@@ -46,7 +53,10 @@ func aplicar() -> void:
 	var tela: Viewport = get_viewport()
 	tela.scaling_3d_scale = (ESCALA_NAVEGADOR if OS.has_feature("web") else ESCALA)[qualidade]
 	tela.msaa_3d = Viewport.MSAA_2X if qualidade == Qualidade.ALTA else Viewport.MSAA_DISABLED
-	sol.shadow_enabled = qualidade != Qualidade.BAIXA
+	sol.shadow_enabled = qualidade != Qualidade.BAIXA and Configuracoes.obter_bool(&"sombras")
+	RenderingServer.directional_shadow_atlas_set_size(2048 if qualidade == Qualidade.ALTA else 1024, true)
+	MateriaisPbr.aplicar(Configuracoes.obter_bool(&"texturas_pbr"))
+	_ar.aplicar()
 	var ceu: Environment = ambiente.environment
 	var acabamento: bool = Configuracoes.obter_bool(&"pos_processamento")
 	ceu.glow_enabled = acabamento and qualidade != Qualidade.BAIXA

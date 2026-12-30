@@ -1,5 +1,6 @@
 shader_type spatial;
 // Lama na estrada, folhas no mato, trilhos de pneu e poças que refletem a cena.
+global uniform float relevo_das_texturas;
 uniform sampler2D lama_cor : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D lama_normal : hint_normal, repeat_enable, filter_linear_mipmap;
 uniform sampler2D folhas_cor : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
@@ -56,6 +57,7 @@ void fragment() {
 	n = mix(n, vec3(0.5, 0.5, 1.0), poca * 0.94);
 	n.xy += onda * mix(0.03, 0.2, poca);
 	NORMAL_MAP = n;
+	NORMAL_MAP_DEPTH = relevo_das_texturas;
 	ALBEDO = mix(lama, folhas, mato) * mix(1.0, 0.62, molhado) * mix(1.0, 0.72, trilho) * mix(1.0, 0.4, poca);
 	ROUGHNESS = mix(mix(0.9, mix(0.38, 0.55, mato), molhado), 0.04, poca);
 	SPECULAR = 0.5;

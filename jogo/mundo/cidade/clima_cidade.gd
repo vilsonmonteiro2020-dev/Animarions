@@ -145,6 +145,12 @@ func _process(delta: float) -> void:
 		_ajustar_luz()
 		_ajustar_chuva(camera.global_position)
 	_relampejar(delta)
+	Sons.ambientar(fora, no_fundo)
+
+
+## Névoa cheia quando o tempo pede; um resto dela de madrugada, ao amanhecer e ao cair da noite.
+func quanta_nevoa() -> float:
+	return clampf(inverse_lerp(0.011, 0.04, neblina), 0.0, 1.0) * 0.6 + 0.1 + 0.14 * (1.0 - dia) + 0.5 * dia * (1.0 - dia)
 
 
 func _relampejar(delta: float) -> void:
@@ -206,17 +212,23 @@ func _ajustar_luz() -> void:
 	var ar: Environment = ambiente.environment
 	ar.ambient_light_color = cor[3].lerp(Color(0.6, 0.66, 0.72) * cor[3].get_luminance() * 1.5, nuvens * 0.5)
 	# Dentro de casa entra menos luz; de noite, quase nada, mas sem ficar um breu.
-	ar.ambient_light_energy = energia_ambiente * lerpf(lerpf(0.72, 0.62, dia), lerpf(1.75, 1.45, nuvens * dia), fora) * (1.0 + 3.2 * dia * (1.0 - dia) * fora) + _clarao * 0.9 * fora
+	ar.ambient_light_energy = energia_ambiente * lerpf(lerpf(0.72, 0.95, dia), lerpf(1.75, 1.45, nuvens * dia), fora) * (1.0 + 3.2 * dia * (1.0 - dia) * fora) + _clarao * 0.9 * fora
 	# Lá dentro não há janela: a mesma penumbra verde de dia e de noite.
 	ar.ambient_light_color = ar.ambient_light_color.lerp(Color(0.5, 0.58, 0.62), no_fundo)
 	ar.ambient_light_energy = lerpf(ar.ambient_light_energy, 0.28, no_fundo)
 	ar.fog_light_color = horizonte
 	ar.fog_density = lerpf(minf(0.004, neblina), neblina, 0.35 + 0.65 * fora)
 	ar.fog_height_density = 0.0
+	# Névoa fechada engole o céu também; no tempo limpo, só um véu.
+	ar.fog_sky_affect = lerpf(0.2, 1.0, smoothstep(0.012, 0.03, neblina))
 	# No escuro, o asfalto molhado ainda guarda o clarão do céu: sem ele a rua vira um buraco preto.
 	chao.set_shader_parameter(&"reflexo_ceu", horizonte * 0.8 + Color(0.05, 0.07, 0.1) * (1.0 - dia))
 	chao.set_shader_parameter(&"molhado", 0.08 + 0.92 * agua)
 	sol.light_color = cor[2]
+	# Acabamento de cinema: noite fria e lavada, sol baixo mais quente e contrastado.
+	var sol_baixo: float = clampf(4.0 * dia * (1.0 - dia), 0.0, 1.0)
+	ar.adjustment_saturation = lerpf(0.82, 0.97, dia) + 0.1 * sol_baixo - 0.12 * nuvens
+	ar.adjustment_contrast = lerpf(1.09, 1.05, dia) + 0.03 * sol_baixo
 	var forca: float = energia * lerpf(1.0, 0.16, nuvens)
 	sol.light_energy = forca * (1.0 if sol.shadow_enabled else fora)
 	# Frio de madrugada, ameno à tarde. Um teto segura uns graus.
@@ -270,6 +282,6 @@ func _quanto_fora(ponto: Vector3) -> float:
 func _aplicar() -> void:
 	_sem_chuva = not Configuracoes.obter_bool(&"chuva_forte")
 	var qualidade: int = clampi(Configuracoes.obter_int(&"qualidade"), 0, dados.riscos.size() - 1)
-	_chuva.mesh = _criar_gotas(dados.riscos[qualidade], Vector3(22.0, 11.0, 22.0))
-	_respingos.mesh = _criar_gotas(dados.respingos[qualidade], Vector3(18.0, 1.0, 18.0)) if dados.respingos[qualidade] > 0 else null
+	_chuva.mesh = criar_gotas(dados.riscos[qualidade], Vector3(22.0, 11.0, 22.0))
+	_respingos.mesh = criar_gotas(dados.respingos[qualidade], Vector3(18.0, 1.0, 18.0)) if dados.respingos[qualidade] > 0 else null
 	ambiente.environment.fog_enabled = Configuracoes.obter_bool(&"neblina")

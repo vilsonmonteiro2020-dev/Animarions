@@ -19,7 +19,7 @@ void fragment() {
 	vec3 sujo = texture(manchas, vec2(mundo.x + mundo.z, mundo.y) * vec2(0.31, 0.19)).rgb;
 	float poeira = 0.05 + 0.2 * smoothstep(0.5, 0.85, sujo.g) + 0.14 * smoothstep(1.1, 0.2, mundo.y);
 	float espelho = 0.05 + 0.65 * rasante;
-	float longe = smoothstep(some.x, some.y, length(VERTEX));
+	float longe = max(smoothstep(some.x, some.y, length(VERTEX)), smoothstep(0.32, 0.21, dot(n, de_onde)));
 	ALBEDO = mix(vec3(0.34, 0.32, 0.28), vec3(0.02), max(espelho, longe)) * fundo_da_rua(mundo.y);
 	EMISSION = reflexo_da_rua(reflect(-de_onde, n), sujo.b * 0.3) * (espelho + 0.12 * longe);
 	ALPHA = clamp(poeira + espelho * 0.6 + longe, 0.0, 1.0);

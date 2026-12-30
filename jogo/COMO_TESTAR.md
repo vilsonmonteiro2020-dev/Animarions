@@ -42,7 +42,7 @@ python3 ferramentas/montar_html.py saida/web/index.html saida/ultimo-despertar.h
 O terceiro caminho é opcional: uma pasta pronta para publicar em um site.
 
 ## Se o jogo não instalar ou não abrir
-Use `ultimo-despertar-leve-0.5.1.apk` (32 e 64 bits, modo gráfico OpenGL). Precisa de Android 7 ou mais novo. APK não funciona em iPhone.
+Use `ultimo-despertar-leve-0.5.2.apk` (32 e 64 bits, modo gráfico OpenGL). Precisa de Android 7 ou mais novo. APK não funciona em iPhone.
 
 1. Desinstale versões antigas e apague os APKs antigos dos Downloads.
 2. Instale pelo app **Meus Arquivos** do Samsung.
@@ -55,12 +55,21 @@ A versão 0.2.3 não tem o menu **Testes** da pausa, que só existe nos APKs de 
 Para gerar, é preciso a chave de assinatura, que fica fora do repositório:
 ```
 godot --headless --export-release "Android leve" /tmp/bruto.apk
-CHAVE_APK=... SENHA_APK=... python3 ferramentas/finalizar_apk.py /tmp/bruto.apk saida/ultimo-despertar-leve-0.5.1.apk
+CHAVE_APK=... SENHA_APK=... python3 ferramentas/finalizar_apk.py /tmp/bruto.apk saida/ultimo-despertar-leve-0.5.2.apk
 ```
 O `--export-release` lê a chave das variáveis `GODOT_ANDROID_KEYSTORE_RELEASE_PATH`, `_USER` e `_PASSWORD`.
 
-## O que conferir na Fase 5 (0.5.1, Manhattan)
-Jeito rápido: Pausa > **Ir para a cidade**. Pela história: saia do hospital e escolha **Ir para a cidade**.
+## O que conferir na 0.5.2 (mundo aberto, interiores e efeitos)
+1. Saia do hospital a pé, dê uma volta na rua e entre de novo. Não há tela de viagem.
+2. Pare em um lugar que você reconheça, feche o jogo de verdade e abra. Você tem que estar no mesmo lugar.
+3. Olhe para dentro das vitrines, entre em vários prédios e procure saque. Um em cada dez ainda é fechado.
+4. Chegue perto das árvores do **Bryant Park** e veja se ainda parecem papel.
+5. Pausa > **Opções**: desligue e ligue cada efeito para ver a diferença. Na qualidade **baixa**, névoa com volume, borrão e sombras não aparecem; use média ou alta.
+6. Feche os olhos perto de um zumbi: dá para saber de que lado ele está? E atrás da parede, o som fica abafado?
+7. Se travar, desligue primeiro **Sombras**, depois **Névoa com volume** e **Borrão de movimento**, e me diga o FPS.
+
+## O que conferir na Fase 5 (Manhattan)
+Saia do hospital a pé: a cidade está do lado de fora.
 1. Abra o **mapa** (botão com a folha dobrada, no alto, ou tecla M). A seta é você, e o texto diz em que esquina está. Compare com um mapa de Nova York: as ruas são as mesmas. Vá até a **Times Square** (7ª Avenida com a rua 45) e ao **Bryant Park** (6ª Avenida com a rua 42). Suba a escadaria vermelha.
 2. Ande até o supermercado, o posto e a oficina. Entre, abra os móveis, saia para longe e volte: o que você pegou continua pego.
 3. Entre numa moradia e **durma**. Se morrer depois, você volta para essa cama com o que tinha na hora de dormir.

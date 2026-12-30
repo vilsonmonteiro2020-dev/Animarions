@@ -4,6 +4,13 @@
 resource_name = "Abafar"
 cutoff_hz = 9000.0
 
+[sub_resource type="AudioEffectReverb" id="eco"]
+resource_name = "Eco"
+room_size = 0.5
+damping = 0.6
+hipass = 0.25
+wet = 0.0
+
 [resource]
 bus/1/name = &"Mundo"
 bus/1/solo = false
@@ -13,6 +20,8 @@ bus/1/volume_db = 0.0
 bus/1/send = &"Master"
 bus/1/effect/0/effect = SubResource("abafar")
 bus/1/effect/0/enabled = false
+bus/1/effect/1/effect = SubResource("eco")
+bus/1/effect/1/enabled = false
 bus/2/name = &"Interface"
 bus/2/solo = false
 bus/2/mute = false

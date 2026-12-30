@@ -67,6 +67,7 @@ func _process(delta: float) -> void:
 	sol.light_energy = _energia_sol * (1.0 if sol.shadow_enabled else vento_e_agua)
 	sol.visible = (exterior == null or exterior.mostrando()) and sol.light_energy > 0.01
 	_relampejar(delta)
+	Sons.ambientar(fora, 0.0)
 
 
 ## Dispara um relâmpago agora. O trovão chega depois, conforme a distância.
@@ -95,6 +96,11 @@ func fator_visao() -> float:
 ## Quanto sobra do alcance de cada barulho na rua.
 func fator_som() -> float:
 	return Barulho.ABAFA_CHUVA if chovendo() else 1.0
+
+
+## Quanta névoa rasteira há na rua, de 0 a 1.
+func quanta_nevoa() -> float:
+	return 0.4
 
 
 func _relampejar(delta: float) -> void:
@@ -132,9 +138,9 @@ func _aplicar() -> void:
 	var chove: bool = Configuracoes.obter_bool(&"chuva_forte")
 	_chuva.visible = chove
 	_respingos.visible = chove and dados.respingos[qualidade] > 0
-	_chuva.mesh = _criar_gotas(dados.riscos[qualidade], Vector3(22.0, 11.0, 22.0))
+	_chuva.mesh = criar_gotas(dados.riscos[qualidade], Vector3(22.0, 11.0, 22.0))
 	if _respingos.visible:
-		_respingos.mesh = _criar_gotas(dados.respingos[qualidade], Vector3(18.0, 1.0, 18.0))
+		_respingos.mesh = criar_gotas(dados.respingos[qualidade], Vector3(18.0, 1.0, 18.0))
 	chao.set_shader_parameter(&"pingando", 1.0 if chove and qualidade > 0 else 0.0)
 	chao.set_shader_parameter(&"molhado", 1.0 if chove else 0.35)
 	ambiente.environment.fog_enabled = Configuracoes.obter_bool(&"neblina")
@@ -165,7 +171,7 @@ func _criar_camada(forma: Shader) -> MeshInstance3D:
 
 
 ## Quadrados soltos: os quatro cantos guardam o mesmo ponto sorteado e o shader os abre.
-func _criar_gotas(quantas: int, area: Vector3) -> ArrayMesh:
+static func criar_gotas(quantas: int, area: Vector3) -> ArrayMesh:
 	var sorte: RandomNumberGenerator = RandomNumberGenerator.new()
 	sorte.seed = 11
 	var pontos: PackedVector3Array = []

@@ -1382,3 +1382,30 @@ msgstr "Voltar à cidade"
 
 msgid "AVISO_SEM_SALVAR"
 msgstr "Este navegador não deixa salvar. Ao fechar a página, o jogo recomeça"
+
+msgid "OPCAO_TEXTURAS_PBR"
+msgstr "Texturas com relevo e brilho reais (PBR)"
+
+msgid "OPCAO_LUZ_DINAMICA"
+msgstr "Luzes dinâmicas (postes e lanterna)"
+
+msgid "OPCAO_SOMBRAS"
+msgstr "Sombras em tempo real"
+
+msgid "OPCAO_NEBLINA_VOLUMETRICA"
+msgstr "Névoa com volume"
+
+msgid "OPCAO_POEIRA"
+msgstr "Poeira no ar"
+
+msgid "OPCAO_SOM_ESPACIAL"
+msgstr "Som espacial (direção, eco e paredes)"
+
+msgid "OPCAO_TREMOR_CAMERA"
+msgstr "Tremor da câmera nos impactos"
+
+msgid "OPCAO_CAMPO_DINAMICO"
+msgstr "Campo de visão que reage (corrida e tiro)"
+
+msgid "OPCAO_BORRAO_MOVIMENTO"
+msgstr "Borrão de movimento"

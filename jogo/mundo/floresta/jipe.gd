@@ -115,7 +115,7 @@ func _acender_farois() -> void:
 		luz.distance_fade_begin = 60.0
 		add_child(luz)
 		var cone: MeshInstance3D = MeshInstance3D.new()
-		cone.mesh = _criar_cone(9.0, 0.09, 1.9)
+		cone.mesh = criar_cone(9.0, 0.09, 1.9)
 		cone.material_override = _feixe
 		cone.position = lugar
 		cone.rotation.x = -0.05
@@ -123,7 +123,7 @@ func _acender_farois() -> void:
 		add_child(cone)
 
 
-func _criar_cone(comprimento: float, inicio: float, fim: float) -> ArrayMesh:
+static func criar_cone(comprimento: float, inicio: float, fim: float) -> ArrayMesh:
 	var construtor: SurfaceTool = SurfaceTool.new()
 	construtor.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var lados: int = 20

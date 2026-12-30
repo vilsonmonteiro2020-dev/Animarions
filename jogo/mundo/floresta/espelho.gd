@@ -21,6 +21,8 @@ func _ready() -> void:
 	_tela.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	add_child(_tela)
 	_camera = Camera3D.new()
+	# Segue a câmera do jogo quadro a quadro, fora da física.
+	_camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	_camera.far = 32.0
 	_camera.cull_mask = 1
 	_tela.add_child(_camera)

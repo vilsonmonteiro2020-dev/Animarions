@@ -89,7 +89,7 @@ static func _quadro(lapis: SurfaceTool, tipo: float, cantos: Array[Vector3]) -> 
 
 
 func arrumar(camera: Camera3D) -> void:
-	var limite: int = QUANTAS[clampi(Configuracoes.obter_int(&"qualidade"), 0, QUANTAS.size() - 1)]
+	var limite: int = QUANTAS[clampi(Configuracoes.obter_int(&"qualidade"), 0, QUANTAS.size() - 1)] if Configuracoes.obter_bool(&"luz_dinamica") else 0
 	var perto: Array[Vector3] = []
 	if camera != null and noite > 0.05 and is_visible_in_tree():
 		var aqui: Vector3 = camera.global_position

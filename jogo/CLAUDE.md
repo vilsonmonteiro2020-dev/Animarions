@@ -79,7 +79,10 @@ Um sistema por pasta. Cada pasta guarda cenas, scripts e dados (`.tres`) daquele
 - **Mapa da cidade:** `preparar_manhattan.py` (dados abertos → `ferramentas/dados/manhattan.json.gz`; raro) → `moldar_manhattan.py PASTA` (ruas, fachadas, onde fica cada coisa; precisa de numpy, shapely, mapbox_earcut e pillow) → `godot --headless -s ferramentas/assar_manhattan.gd -- PASTA` → `godot --headless -s ferramentas/assar_cidade.gd -- PASTA` (caminhos dos zumbis). PASTA fica fora do projeto.
 - **Interior novo ou mudado:** mude `ferramentas/assar_predios.gd`, rode `godot --headless -s ferramentas/assar_predios.gd -- nome` e refaça os caminhos. Objetos de rua: `assar_rua.gd`; painéis e letreiros: `gerar_anuncios.py`.
 - **Marcas reais não entram** no mapa: só nomes de ruas, praças e prédios públicos. O crédito do OpenStreetMap na tela do mapa é obrigatório.
-- **Textura ou móvel da cidade:** `ferramentas/preparar_cidade.py`, com os originais da Poly Haven.
+- **Térreos novos (barbearia, bar, hotel...):** `ferramentas/assar_terreos.gd`, igual ao `assar_predios.gd`. Quem escolhe o térreo de cada prédio é `TERREOS` em `moldar_manhattan.py`.
+- **Efeito que se liga e desliga:** chave em `PADROES` (`nucleo/configuracoes.gd`), em `CHAVES` (`painel_opcoes.gd`), texto `OPCAO_*` e uma conferência em `testes/teste_efeitos.gd`. Tremor e campo de visão só em impacto ou corrida (`camera.abalar`), nunca ao andar, e nunca mexem na mira.
+- **Som no espaço:** som curto em `AudioStreamPlayer3D` chama `Sons.situar(voz, volume)` antes de tocar (`Sons.tocar_em` já faz). Sons contínuos (fogo, gerador, motor) ainda não são abafados por parede.
+- **Textura ou móvel da cidade:** `ferramentas/preparar_cidade.py`, com os originais da Poly Haven; rugosidade e sombra miúda: `preparar_rugosidade.py`.
 - **Teste que usa caminhos:** o mapa de navegação se refaz em tempo real, não em quadros; espere com `OS.delay_msec`.
 - **Item novo:** crie `itens/dados/<id>.tres` e os textos `ITEM_<ID>` e `ITEM_<ID>_DESC`; rode `ferramentas/fotografar_itens.tscn` para a imagem da mochila e importe.
 - **Objeto interativo novo:** herde de `Interagivel`; `texto_acao()` vazio significa "nada a fazer agora".

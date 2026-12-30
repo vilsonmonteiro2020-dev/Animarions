@@ -4,6 +4,8 @@ extends Node3D
 
 signal modo_mudou(primeira_pessoa: bool)
 
+const FORMA_FACHO: Shader = preload("res://mundo/floresta/feixe.gdshader")
+
 @export var dados: DadosCamera
 
 ## Ângulo horizontal, em radianos. O jogador usa para saber o que é "frente".
@@ -28,6 +30,13 @@ var _forca_balanco: float = 0.0
 var _afundar: float = 0.0
 ## Tranco curto ao acertar ou apanhar. Só mexe na imagem, nunca na mira.
 var _tranco: Vector2 = Vector2.ZERO
+## Susto da câmera, de 0 a 1: some sozinho. O tremor cresce com o quadrado dele.
+var _abalo: float = 0.0
+## Graus somados ao campo de visão por um instante, no tiro ou na pancada.
+var _chute: float = 0.0
+var _campo: float = 62.0
+var _vida: float = -1.0
+var _facho: MeshInstance3D
 var _lanterna: SpotLight3D
 var _forma_colisao: SphereShape3D = SphereShape3D.new()
 
@@ -46,7 +55,10 @@ func iniciar(jogador: Jogador, guinada_inicial: float) -> void:
 	lente.make_current()
 	maos.iniciar(jogador, lente)
 	_lanterna = _criar_lanterna()
-	jogador.combate.acertou.connect(func(_zumbi: Zumbi) -> void: tranco(Vector2(-0.018, 0.012)))
+	jogador.combate.acertou.connect(func(_zumbi: Zumbi) -> void:
+		tranco(Vector2(-0.018, 0.012))
+		abalar(0.28, -1.2))
+	jogador.tiro.atirou.connect(func() -> void: abalar(0.42, 3.2))
 
 
 func _ready() -> void:
@@ -72,7 +84,10 @@ func _process(delta: float) -> void:
 			pose_cena * Transform3D(Basis.from_euler(Vector3(_espiada.y, _espiada.x, 0.0)), Vector3.ZERO), peso_cena)
 
 	_tranco = _tranco.lerp(Vector2.ZERO, 1.0 - exp(-11.0 * delta))
-	lente.rotation = Vector3(_tranco.x, 0.0, _tranco.y)
+	if _jogador.sobrevivencia.vida < _vida - 3.0:
+		abalar(clampf((_vida - _jogador.sobrevivencia.vida) * 0.03, 0.3, 0.8), -2.0)
+	_vida = _jogador.sobrevivencia.vida
+	lente.rotation = Vector3(_tranco.x, 0.0, _tranco.y) + _tremer(delta)
 	_atualizar_lente(peso, delta)
 	_atualizar_visibilidade(olhos)
 	_iluminar(olhos, giro)
@@ -89,7 +104,26 @@ func _criar_lanterna() -> SpotLight3D:
 	luz.spot_attenuation = 0.8
 	luz.visible = false
 	add_child(luz)
+	# O facho que a névoa e a poeira deixam ver.
+	_facho = MeshInstance3D.new()
+	_facho.mesh = Jipe.criar_cone(7.0, 0.04, 2.4)
+	var tinta: ShaderMaterial = ShaderMaterial.new()
+	tinta.shader = FORMA_FACHO
+	tinta.set_shader_parameter(&"cor", Color(1.0, 0.95, 0.84))
+	_facho.material_override = tinta
+	_facho.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	luz.add_child(_facho)
+	Configuracoes.mudou.connect(_ajustar_lanterna)
+	_ajustar_lanterna.call_deferred()
 	return luz
+
+
+func _ajustar_lanterna() -> void:
+	# Sombra de lanterna é cara: só na qualidade alta.
+	_lanterna.shadow_enabled = (Configuracoes.obter_bool(&"sombras") and Configuracoes.obter_bool(&"luz_dinamica")
+		and Configuracoes.obter_int(&"qualidade") == Graficos.Qualidade.ALTA)
+	_facho.visible = Configuracoes.obter_bool(&"neblina_volumetrica")
+	(_facho.material_override as ShaderMaterial).set_shader_parameter(&"forca", 0.13)
 
 
 ## O facho sai da arma, e não da cabeça, para as sombras do cenário ficarem naturais.
@@ -123,6 +157,26 @@ func voltar_a_preferencia() -> void:
 
 func impacto_queda(velocidade: float) -> void:
 	_afundar = clampf(velocidade * 0.02, 0.0, 0.25)
+	if velocidade > 4.0:
+		abalar(clampf(velocidade * 0.05, 0.2, 0.7), 1.5)
+
+
+## Impacto: treme por um instante e abre (ou fecha) o campo de visão. Nunca acontece só por andar.
+func abalar(quanto: float, graus: float = 0.0) -> void:
+	if Configuracoes.obter_bool(&"tremor_camera"):
+		_abalo = clampf(_abalo + quanto, 0.0, 1.0)
+	if Configuracoes.obter_bool(&"campo_dinamico"):
+		_chute = clampf(_chute + graus, -5.0, 6.0)
+
+
+func _tremer(delta: float) -> Vector3:
+	_abalo = move_toward(_abalo, 0.0, delta * 1.9)
+	if _abalo <= 0.0:
+		return Vector3.ZERO
+	var t: float = Time.get_ticks_msec() * 0.001
+	# Somas de ondas que não se repetem: treme sem parecer um motor.
+	var onda: Vector3 = Vector3(sin(t * 61.0) + sin(t * 37.0 + 1.3), sin(t * 53.0 + 0.7) + sin(t * 41.0), sin(t * 47.0 + 2.1) + sin(t * 29.0))
+	return onda * Vector3(0.011, 0.011, 0.016) * _abalo * _abalo
 
 
 func tranco(forca: Vector2) -> void:
@@ -203,9 +257,12 @@ func _atualizar_lente(peso: float, delta: float) -> void:
 	var campo: float = lerpf(dados.campo_primeira, dados.campo_terceira, peso)
 	if _jogador.mirando:
 		campo -= dados.zoom_mira + _aproximacao()
-	elif _jogador.correndo:
+	elif _jogador.correndo and Configuracoes.obter_bool(&"campo_dinamico"):
 		campo += dados.abertura_corrida
-	lente.fov = lerpf(lente.fov, campo, 1.0 - exp(-10.0 * delta))
+	# O chute vem inteiro na hora e volta depressa; o resto muda com calma.
+	_campo = lerpf(_campo, campo, 1.0 - exp(-8.0 * delta))
+	_chute = lerpf(_chute, 0.0, 1.0 - exp(-13.0 * delta))
+	lente.fov = _campo + _chute
 
 
 ## A mira de ponto vermelho aproxima mais, só em primeira pessoa.

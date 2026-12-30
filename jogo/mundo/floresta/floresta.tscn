@@ -557,6 +557,7 @@ sempre_fora = true
 queda = Vector3(5.2, -15, 2.4)
 
 [node name="Graficos" type="Node" parent="." node_paths=PackedStringArray("ambiente", "sol")]
+bancos_de_nevoa = false
 unique_name_in_owner = true
 script = ExtResource("r36")
 ambiente = NodePath("../Ambiente")

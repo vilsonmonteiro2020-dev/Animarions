@@ -17,7 +17,7 @@ extends Resource
 @export var campo_primeira: float = 62.0
 @export var campo_terceira: float = 56.0
 @export var zoom_mira: float = 14.0
-@export var abertura_corrida: float = 4.0
+@export var abertura_corrida: float = 7.0
 @export_range(10.0, 89.0) var limite_vertical: float = 80.0
 
 @export_group("Sensação")

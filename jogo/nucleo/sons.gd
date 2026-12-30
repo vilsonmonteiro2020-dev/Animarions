@@ -46,9 +46,40 @@ func tocar_em(nome: StringName, posicao: Vector3, volume_db: float = 0.0) -> voi
 	_proxima_mundo = (_proxima_mundo + 1) % VOZES
 	voz.stream = obter(nome)
 	voz.global_position = posicao
-	voz.volume_db = volume_db
+	situar(voz, volume_db)
 	voz.pitch_scale = randf_range(0.94, 1.06)
 	voz.play()
+
+
+## Diz de onde o som vem: o lado, a distância e se há parede no caminho, que tira o agudo e abafa.
+func situar(voz: AudioStreamPlayer3D, volume_db: float = 0.0) -> void:
+	var ligado: bool = Configuracoes.obter_bool(&"som_espacial")
+	voz.panning_strength = 1.25 if ligado else 0.35
+	var tapado: bool = false
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	if ligado and camera != null and voz.is_inside_tree():
+		var de: Vector3 = camera.global_position
+		var ate: Vector3 = voz.global_position
+		if de.distance_squared_to(ate) > 4.0:
+			# Para um pouco antes: a própria porta ou o chão embaixo do som não contam.
+			var raio: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(de, ate + (de - ate).normalized() * 0.6 + Vector3.UP * 0.25, 1)
+			tapado = not camera.get_world_3d().direct_space_state.intersect_ray(raio).is_empty()
+	voz.attenuation_filter_cutoff_hz = 900.0 if tapado else 7000.0
+	voz.attenuation_filter_db = -30.0 if tapado else -18.0
+	voz.volume_db = volume_db - (6.0 if tapado else 0.0)
+
+
+## O eco do lugar: curto num cômodo, comprido no corredor do hospital, quase nada na rua, entre os prédios.
+func ambientar(fora: float, no_fundo: float) -> void:
+	var canal: int = AudioServer.get_bus_index(&"Mundo")
+	var ligado: bool = Configuracoes.obter_bool(&"som_espacial")
+	AudioServer.set_bus_effect_enabled(canal, 1, ligado)
+	if not ligado:
+		return
+	var eco: AudioEffectReverb = AudioServer.get_bus_effect(canal, 1)
+	eco.room_size = lerpf(lerpf(0.35, 0.72, no_fundo), 0.85, fora)
+	eco.damping = lerpf(0.55, 0.85, fora)
+	eco.wet = lerpf(lerpf(0.16, 0.24, no_fundo), 0.07, fora)
 
 
 ## Todas as gravações do nome estão na pasta?

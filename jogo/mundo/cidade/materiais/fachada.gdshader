@@ -3,6 +3,7 @@ shader_type spatial;
 // UV em metros (altura negativa para cima, zero no alto do térreo); UV2 = largura de cada vão e altura do andar;
 // COLOR = tinta da parede e, no alfa, um número sorteado por prédio.
 #include "luz_da_rua.gdshaderinc"
+global uniform float relevo_das_texturas;
 uniform sampler2D cor_base : source_color, repeat_enable, filter_linear_mipmap;
 uniform sampler2D relevo : hint_normal, repeat_enable, filter_linear_mipmap;
 uniform sampler2D manchas : repeat_enable, filter_linear_mipmap;
@@ -153,6 +154,7 @@ void fragment() {
 	}
 	ALBEDO = parede * fundo_da_rua(mundo.y);
 	NORMAL_MAP = n;
+	NORMAL_MAP_DEPTH = relevo_das_texturas;
 	ROUGHNESS = aspero;
 	SPECULAR = brilho;
 	EMISSION = luz;

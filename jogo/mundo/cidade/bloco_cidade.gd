@@ -8,11 +8,12 @@ extends Node3D
 ## Distância em que o prédio completo dá lugar à versão simples (m).
 const TROCA: float = 74.0
 ## Daqui em diante as árvores trocam folha por folha pela versão simples.
-const TROCA_ARVORE: float = 60.0
+const TROCA_ARVORE: Array[float] = [32.0, 44.0, 60.0]
 ## Só bem de perto a copa tem todos os ramos.
-const TROCA_COPA: float = 26.0
+const TROCA_COPA: Array[float] = [9.0, 16.0, 26.0]
 ## Até onde se vê o interior pelo vidro; além disso, vidro_loja já escureceu.
-const ALCANCE_DENTRO: float = 30.0
+const ALCANCE_DENTRO: Array[float] = [15.0, 22.0, 30.0]
+const VIDRO: ShaderMaterial = preload("res://mundo/cidade/materiais/vidro_loja.tres")
 const ALCANCE_ENFEITE: float = 52.0
 ## Postes e semáforos marcam a rua: aparecem até mais longe.
 const ALCANCE_POSTE: float = 120.0
@@ -46,6 +47,10 @@ var _de_perto: Node3D
 var _forma: DadosQuadra
 ## Cada interior: [desenho, do mundo para o prédio, metade das medidas].
 var _recheios: Array[Array] = []
+
+
+static func _qualidade() -> int:
+	return clampi(Configuracoes.obter_int(&"qualidade"), 0, 2)
 
 
 static func dados_de(nome: String) -> DadosPredio:
@@ -99,6 +104,7 @@ func passo() -> void:
 
 
 func aproximar(ligado: bool) -> void:
+	VIDRO.set_shader_parameter(&"some", Vector2(0.72, 0.96) * ALCANCE_DENTRO[_qualidade()])
 	if ligado == perto:
 		return
 	perto = ligado
@@ -137,7 +143,7 @@ func _criar_longe() -> void:
 		return
 	var arvores: MultiMeshInstance3D = Arvoredo.grupo(arvoredo.de_longe, null, planta.arvores, 0, 1)
 	arvores.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	arvores.visibility_range_begin = TROCA_ARVORE
+	arvores.visibility_range_begin = TROCA_ARVORE[_qualidade()]
 	add_child(arvores)
 
 
@@ -196,7 +202,7 @@ func _criar_predio(indice: int) -> void:
 	paredes.visibility_range_end = TROCA
 	if dados.dentro != null:
 		var recheio: MeshInstance3D = _mostrar(no, dados.dentro, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
-		recheio.visibility_range_end = ALCANCE_DENTRO + dados.medida.length() * 0.5
+		recheio.visibility_range_end = ALCANCE_DENTRO[_qualidade()] + dados.medida.length() * 0.5
 		if dados.longe == null:
 			_recheios.append([recheio, (Transform3D(Basis.IDENTITY, position) * no.transform).affine_inverse(), dados.medida * 0.5])
 	var corpo: StaticBody3D = StaticBody3D.new()
@@ -214,12 +220,12 @@ func _criar_predio(indice: int) -> void:
 			no.add_child(_criar_letreiro(peca, indice + casa.x * 7 + casa.y * 13))
 
 
-## Um térreo só tem vidro na frente: visto de trás ou de lado, não há por que desenhar o que tem dentro.
+## Um térreo só tem vidro na frente: visto de trás ou muito de lado, não há por que desenhar o que tem dentro.
 func espiar(de: Vector3) -> void:
 	for recheio: Array in _recheios:
 		var olho: Vector3 = (recheio[1] as Transform3D) * de
 		var meia: Vector2 = recheio[2]
-		(recheio[0] as Node3D).visible = olho.z > meia.y - 0.6 or (absf(olho.x) < meia.x + 1.0 and olho.z > -meia.y - 1.0)
+		(recheio[0] as Node3D).visible = (olho.z > meia.y - 0.6 and absf(olho.x) - meia.x < 5.0 * (olho.z - meia.y) + 3.0) or (absf(olho.x) < meia.x + 1.0 and olho.z > -meia.y - 1.0)
 
 
 func _criar_letreiro(peca: Dictionary, qual: int) -> Label3D:
@@ -295,12 +301,12 @@ func _criar_mata() -> void:
 			var perto_dela: MultiMeshInstance3D = Arvoredo.grupo(arvoredo.copas[tipo], arvoredo.copa, planta.arvores, tipo, Arvoredo.TIPOS)
 			var meio: MultiMeshInstance3D = Arvoredo.grupo(arvoredo.copas_simples[tipo], arvoredo.copa, planta.arvores, tipo, Arvoredo.TIPOS)
 			for no: MultiMeshInstance3D in [troncos, perto_dela, meio]:
-				no.visibility_range_end = TROCA_ARVORE
+				no.visibility_range_end = TROCA_ARVORE[_qualidade()]
 				if no != troncos and Configuracoes.obter_int(&"qualidade") < 2:
 					no.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				_de_perto.add_child(no)
-			perto_dela.visibility_range_end = TROCA_COPA
-			meio.visibility_range_begin = TROCA_COPA
+			perto_dela.visibility_range_end = TROCA_COPA[_qualidade()]
+			meio.visibility_range_begin = TROCA_COPA[_qualidade()]
 		var corpo: StaticBody3D = _corpo()
 		corpo.set_meta(&"piso", Passos.Piso.MATO)
 		var forma: CylinderShape3D = CylinderShape3D.new()

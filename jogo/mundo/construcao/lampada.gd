@@ -83,7 +83,7 @@ func acesa() -> bool:
 
 ## Sombra de lâmpada é o efeito mais pesado do jogo: só na qualidade alta.
 func _ajustar_sombra() -> void:
-	_luz.shadow_enabled = (tipo != Tipo.EMERGENCIA
+	_luz.shadow_enabled = (tipo != Tipo.EMERGENCIA and Configuracoes.obter_bool(&"sombras")
 		and Configuracoes.obter_int(&"qualidade") == Graficos.Qualidade.ALTA)
 
 

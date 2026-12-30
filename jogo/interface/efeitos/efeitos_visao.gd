@@ -4,6 +4,11 @@ extends Control
 
 const FORMA_DESFOQUE: Shader = preload("res://interface/efeitos/desfoque.gdshader")
 const FORMA_ACABAMENTO: Shader = preload("res://interface/efeitos/acabamento.gdshader")
+const FORMA_BORRAO: Shader = preload("res://interface/efeitos/borrao.gdshader")
+## Parte do quadro em que o obturador ficaria aberto, como no cinema (s).
+const OBTURADOR: float = 0.011
+## Giro mais lento que isto não borra (fração da tela).
+const MENOR_RASTRO: float = 0.006
 const FORMA_VINHETA: Shader = preload("res://interface/efeitos/vinheta.gdshader")
 
 ## 0 = nítido, 1 = quase cego. Usado por cenas.
@@ -14,6 +19,9 @@ var corpo: Sobrevivencia
 
 var _camada_desfoque: ColorRect
 var _camada_vinheta: ColorRect
+var _camada_borrao: ColorRect
+var _olhar_antes: Basis = Basis.IDENTITY
+var _rastro: Vector2 = Vector2.ZERO
 var _acabamento: ColorRect
 var _batida: float = 0.0
 var _sangue: SangueNaTela = SangueNaTela.new()
@@ -24,6 +32,8 @@ var _vida: float = -1.0
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_camada_desfoque = _criar(FORMA_DESFOQUE)
+	_camada_borrao = _criar(FORMA_BORRAO)
+	_camada_borrao.visible = false
 	_acabamento = _criar(FORMA_ACABAMENTO)
 	Configuracoes.mudou.connect(_ajustar)
 	_ajustar()
@@ -32,6 +42,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	_borrar(delta)
 	if corpo.vida < _vida - 3.0:
 		_sangue.bater(_vida - corpo.vida)
 	_vida = corpo.vida
@@ -48,6 +59,26 @@ func _process(delta: float) -> void:
 	material_vinheta.set_shader_parameter(&"palpebra", palpebra)
 	material_vinheta.set_shader_parameter(&"dor", dor)
 	_camada_vinheta.visible = palpebra > 0.0 or dor > 0.0
+
+
+## Mede quanto a câmera girou neste quadro e arrasta a imagem na mesma direção.
+func _borrar(delta: float) -> void:
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	if camera == null:
+		return
+	var agora: Basis = camera.global_basis.orthonormalized()
+	var frente: Vector3 = agora.inverse() * -_olhar_antes.z
+	_olhar_antes = agora
+	var alvo: Vector2 = Vector2.ZERO
+	# Virada de uma vez só é corte de cena, não movimento.
+	if (Configuracoes.obter_bool(&"borrao_movimento") and Configuracoes.obter_int(&"qualidade") > 0
+			and delta > 0.0 and frente.z < -0.8):
+		var alto: float = 2.0 * tan(deg_to_rad(camera.fov) * 0.5)
+		alvo = Vector2(frente.x / (alto * size.x / maxf(size.y, 1.0)), -frente.y / alto) / -frente.z * minf(OBTURADOR / delta, 1.0)
+	_rastro = _rastro.lerp(alvo.limit_length(0.05), 0.6)
+	_camada_borrao.visible = _rastro.length() > MENOR_RASTRO
+	if _camada_borrao.visible:
+		(_camada_borrao.material as ShaderMaterial).set_shader_parameter(&"rastro", _rastro)
 
 
 func _ajustar() -> void:

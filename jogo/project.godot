@@ -645,3 +645,7 @@ noite={
 "type": "float",
 "value": 0.0
 }
+relevo_das_texturas={
+"type": "float",
+"value": 1.0
+}

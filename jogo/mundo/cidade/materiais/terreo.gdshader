@@ -2,6 +2,7 @@ shader_type spatial;
 // A frente das lojas e portarias fechadas, um retângulo por loja.
 // UV em metros a partir do canto; UV2 = tipo (0 vitrine, 1 porta de aço, 2 portaria, 3 parede, 4 tapume) e largura.
 #include "luz_da_rua.gdshaderinc"
+global uniform float relevo_das_texturas;
 uniform sampler2D manchas : repeat_enable, filter_linear_mipmap;
 uniform sampler2D folhagem : source_color, repeat_enable, filter_linear_mipmap;
 uniform sampler2D cor_base : source_color, repeat_enable, filter_linear_mipmap;
@@ -139,6 +140,7 @@ void fragment() {
 	ALBEDO = parede * fundo_da_rua(mundo.y);
 	EMISSION = luz;
 	NORMAL_MAP = mix(n, vec3(0.5, 0.5, 1.0), max(furo, testa));
+	NORMAL_MAP_DEPTH = relevo_das_texturas;
 	ROUGHNESS = aspero;
 	SPECULAR = 0.5;
 }

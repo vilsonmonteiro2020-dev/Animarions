@@ -403,6 +403,7 @@ func _cacar() -> void:
 		estado = Estado.GRITANDO
 		_tempo = TEMPO_GRITO
 		_voz.stream = Sons.obter(&"grito")
+		Sons.situar(_voz)
 		_voz.play()
 		_proximo_gemido = 5.0
 		Barulho.fazer(global_position, dados.grito, self)
@@ -481,6 +482,7 @@ func _atacar() -> void:
 	_tempo = dados.duracao
 	_golpeou = false
 	_voz.stream = Sons.obter(&"zumbi_ataque")
+	Sons.situar(_voz)
 	_voz.play()
 	_proximo_gemido = randf_range(3.0, 7.0)
 
@@ -605,4 +607,5 @@ func _gemer(delta: float) -> void:
 	if _proximo_gemido <= 0.0 and estado != Estado.CAIDO:
 		_proximo_gemido = randf_range(3.0, 6.0) if cacando() else randf_range(6.0, 15.0)
 		_voz.stream = Sons.obter([&"gemido1", &"gemido2"].pick_random() as StringName)
+		Sons.situar(_voz)
 		_voz.play()

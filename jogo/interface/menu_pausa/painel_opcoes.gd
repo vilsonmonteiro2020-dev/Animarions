@@ -7,8 +7,10 @@ signal voltar
 const BARRAS: Array[StringName] = [
 	&"brilho", &"volume", &"sensibilidade_toque", &"sensibilidade_mouse", &"sensibilidade_controle"]
 const CHAVES: Array[StringName] = [
-	&"ajuste_automatico", &"chuva_forte", &"neblina", &"relampagos", &"sangue", &"pos_processamento",
-	&"inverter_vertical", &"vibracao", &"balanco_camera", &"correr_ao_empurrar", &"assistencia_mira", &"mostrar_fps"]
+	&"ajuste_automatico", &"texturas_pbr", &"luz_dinamica", &"sombras", &"neblina", &"neblina_volumetrica", &"poeira",
+	&"chuva_forte", &"relampagos", &"sangue", &"pos_processamento", &"borrao_movimento",
+	&"tremor_camera", &"campo_dinamico", &"balanco_camera", &"som_espacial",
+	&"inverter_vertical", &"vibracao", &"correr_ao_empurrar", &"assistencia_mira", &"mostrar_fps"]
 ## (mínimo, máximo) de cada barra.
 const FAIXAS: Dictionary[StringName, Vector2] = {
 	&"volume": Vector2(0.0, 1.0), &"brilho": Vector2(0.6, 1.8)}

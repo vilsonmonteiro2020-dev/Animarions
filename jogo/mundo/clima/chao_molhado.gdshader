@@ -1,6 +1,7 @@
 shader_type spatial;
 // Asfalto de rua velha. Seco, brilha onde os pneus poliram, no piche das emendas, no óleo e nas pedrinhas.
 // Encharcado, tem poças que refletem o céu e tremem com os pingos.
+global uniform float relevo_das_texturas;
 uniform sampler2D cor_base : source_color, repeat_enable, filter_linear_mipmap;
 uniform sampler2D relevo : hint_normal, repeat_enable, filter_linear_mipmap;
 uniform sampler2D manchas : repeat_enable, filter_linear_mipmap;
@@ -34,18 +35,18 @@ void fragment() {
 	vec2 uv = mundo.xz * 0.25;
 	// A foto do asfalto tem manchas fortes demais, que se repetiam: fica o grão, e as manchas passam a ser grandes e raras.
 	vec3 base = mix(texture(cor_base, uv).rgb, textureLod(cor_base, uv, 8.0).rgb, 0.62);
-	vec3 gasto = texture(manchas, mundo.xz * 0.019 + 0.4).rgb;
-	base *= mix(0.72, 1.35, gasto.g) * mix(1.0, 0.7, smoothstep(0.62, 0.8, texture(manchas, mundo.xz * 0.11).b));
+	vec3 gasto = textureLod(manchas, mundo.xz * 0.019 + 0.4, 3.0).rgb;
+	base *= mix(0.72, 1.35, gasto.g) * mix(1.0, 0.7, smoothstep(0.5, 0.9, textureLod(manchas, mundo.xz * 0.11, 1.5).b));
 	// Remendos de piche: as linhas de nível de uma mancha viram riscos pretos e tortos pela rua.
 	float curva = texture(manchas, mundo.xz * 0.043 + 0.17).g + (texture(manchas, mundo.xz * 0.17).r - 0.5) * 0.03;
 	float largo = max(fwidth(curva), 0.004);
 	float piche = smoothstep(largo * 2.6, largo * 0.4, abs(curva - 0.5)) * min(1.0, 0.012 / largo) * smoothstep(0.35, 0.55, gasto.b) * 0.85 * lustro;
-	float oleo = smoothstep(0.55, 0.95, texture(manchas, mundo.xz * 0.083 + 0.6).b) * lustro;
+	float oleo = smoothstep(0.55, 0.95, textureLod(manchas, mundo.xz * 0.083 + 0.6, 2.0).b) * lustro;
 	// Grão polido: só as pontas das pedras alisam; as covas ficam foscas.
 	float grao = texture(cor_base, uv * 2.0).g;
 	float polido = clamp(smoothstep(0.3, 0.62, gasto.r) * 0.75 + 0.25, 0.0, 1.0) * mix(0.88, 1.06, smoothstep(0.1, 0.7, grao)) * lustro;
 	base *= mix(1.0, 0.28, piche) * mix(1.0, 0.45, oleo);
-	float liso = clamp(max(max(polido * 0.62, piche), oleo * 0.9), 0.0, 1.0);
+	float liso = clamp(max(max(polido * 0.62, piche * 0.6), oleo * 0.9), 0.0, 1.0);
 	float nivel = texture(manchas, mundo.xz * 0.055).r;
 	float poca = smoothstep(0.52, 0.66, nivel) * molhado;
 	vec2 onda = vec2(0.0);
@@ -58,6 +59,7 @@ void fragment() {
 	n = mix(n, vec3(0.5, 0.5, 1.0), poca * 0.92);
 	n.xy += onda * mix(0.05, 0.26, poca);
 	NORMAL_MAP = n;
+	NORMAL_MAP_DEPTH = relevo_das_texturas;
 	ALBEDO = base * mix(1.0, 0.5, molhado) * mix(1.0, 0.5, poca);
 	ROUGHNESS = mix(mix(mix(0.92, 0.3, liso), 0.34, molhado), 0.05, poca);
 	SPECULAR = mix(0.5, 0.75, liso);
