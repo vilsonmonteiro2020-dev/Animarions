@@ -9,6 +9,9 @@ var _so: String = ""
 var _area: Node3D
 var _jogador: Jogador
 var _horda: Horda
+var _hospital: Hospital
+## Os lugares do hospital são medidos a partir dele.
+var _base: Transform3D = Transform3D.IDENTITY
 
 
 func _ready() -> void:
@@ -24,14 +27,18 @@ func _ready() -> void:
 	Configuracoes.definir(&"qualidade", 1)
 	Entrada.dispositivo = Entrada.Dispositivo.TOQUE
 	var floresta: bool = _so.to_int() >= 70
-	var cena: String = "res://mundo/floresta/floresta.tscn" if floresta else "res://mundo/hospital/hospital.tscn"
+	var cena: String = "res://mundo/floresta/floresta.tscn" if floresta else "res://mundo/cidade/cidade.tscn"
+	Partida.caminho = ""
+	Partida.nova()
 	_area = (load(cena) as PackedScene).instantiate()
 	add_child(_area)
 	_jogador = _area.get_node(^"Jogador")
 	_horda = _area.get_node(^"%Horda")
 	if not floresta:
-		(_area as Hospital).abertura.pular()
-		(_area as Hospital).interface.visao.desfoque = 0.0
+		_hospital = (_area as Cidade).hospital
+		_base = _hospital.global_transform
+		_hospital.abertura.pular()
+		(_area as Cidade).interface.visao.desfoque = 0.0
 	_jogador.sobrevivencia.vida = 100.0
 	_jogador.sobrevivencia.fraqueza = 0.0
 	await _esperar(6)
@@ -40,21 +47,15 @@ func _ready() -> void:
 		"60":
 			await _foto(Vector3(9.3, 0.1, 1.2), Vector3(12.9, 0.7, 2.2))
 		"61":
-			await _tipos(Vector3(37.0, 0.1, 27.5), Vector3(37.0, 0.0, 23.6), 0.95)
+			await _tipos(Vector3(37.0, 0.1, 10.5), Vector3(37.0, 0.0, 6.6), 0.95)
 		"62":
 			await _agarrao()
 		"63":
 			await _esconder(^"Corredor/ArmarioVestiario", Vector3(3.0, 0.1, 0.9))
 		"64":
 			await _esconder(^"Enfermaria/SobACama2", Vector3(15.5, 0.1, -2.6))
-		"65":
-			await _foto(Vector3(40.0, 0.1, 21.4), Vector3(45.0, 0.8, 25.0))
-		"66":
-			await _foto(Vector3(35.0, 0.1, 21.6), Vector3(32.4, 0.9, 27.5))
-		"67":
-			await _foto(Vector3(47.8, 0.1, 22.6), Vector3(51.0, 0.9, 19.0))
 		"68":
-			RedeEletrica.de(_area).ligada = true
+			RedeEletrica.de(_hospital).ligada = true
 			await _foto(Vector3(20.0, 0.1, 5.4), Vector3(14.9, 1.1, 9.0))
 		"69":
 			await _foto(Vector3(3.4, 0.1, 0.8), Vector3(2.0, 1.0, 2.6))
@@ -90,7 +91,8 @@ func _esperar(quantos: int) -> void:
 
 
 func _foto(de: Vector3, alvo: Vector3, espera: int = 60) -> void:
-	_jogador.global_position = de
+	alvo = _base * alvo
+	_jogador.global_position = _base * de
 	_jogador.reset_physics_interpolation()
 	await _esperar(2)
 	var ate: Vector3 = alvo - _jogador.global_position - Vector3.UP * _jogador.altura_dos_olhos()
@@ -109,7 +111,7 @@ func _salvar() -> void:
 
 func _novo(tipo: DadosZumbi, lugar: Vector3, estado: Zumbi.Estado, indice: int = 0) -> Zumbi:
 	var ficha: Horda.Ficha = Horda.Ficha.new()
-	ficha.lugar = lugar
+	ficha.lugar = _base * lugar
 	ficha.tipo = tipo
 	ficha.aparencia = tipo.aparencias[indice % tipo.aparencias.size()]
 	ficha.estado = estado
@@ -137,19 +139,19 @@ func _rosto(nome: String) -> void:
 	for zumbi: Zumbi in _horda.zumbis:
 		zumbi.global_position.y = -60.0
 		zumbi.process_mode = Node.PROCESS_MODE_DISABLED
-	var centro: Vector3 = Vector3(37.0, 0.05, 24.0)
+	var centro: Vector3 = Vector3(37.0, 0.05, 6.0)
 	for i: int in 3:
 		var zumbi: Zumbi = _novo(load("res://zumbis/%s.tres" % nome) as DadosZumbi, centro + Vector3((i - 1) * 1.1, 0.0, 0.0), Zumbi.Estado.PARADO)
 		zumbi.rotation.y = PI + (i - 1) * 1.2
 		zumbi.jogador = null
 		zumbi.set_physics_process(false)
-	(_area as Hospital).interface.visible = false
+	(_area as Cidade).interface.visible = false
 	_jogador.camera.maos.scale = Vector3.ONE * 0.001
 	await _foto(centro + Vector3(0.0, 0.1, 1.9), centro + Vector3.UP * (0.4 if nome == "rastejante" else 1.0))
 
 
 func _agarrao() -> void:
-	_jogador.global_position = Vector3(4.6, 0.1, 1.5)
+	_jogador.global_position = _base * Vector3(4.6, 0.1, 1.5)
 	var zumbi: Zumbi = _novo(load("res://zumbis/lento.tres") as DadosZumbi, Vector3(5.45, 0.1, 1.5), Zumbi.Estado.PERSEGUINDO)
 	zumbi.rotation.y = PI * 0.5
 	await _esperar(5)
@@ -162,11 +164,11 @@ func _agarrao() -> void:
 
 
 func _esconder(caminho: NodePath, onde_zumbi: Vector3) -> void:
-	var lugar: Esconderijo = _area.get_node(caminho)
+	var lugar: Esconderijo = _hospital.get_node(caminho)
 	_jogador.global_position = lugar.to_global(Vector3(0.0, 0.05, 1.2))
 	await _esperar(8)
 	if not _so == "63":
-		(_area.get_node(^"Corredor/Porta3") as Porta)._mover(_jogador, 0.0)
+		(_hospital.get_node(^"Corredor/Porta3") as Porta)._mover(_jogador, 0.0)
 	_novo(load("res://zumbis/lento.tres") as DadosZumbi, onde_zumbi, Zumbi.Estado.PARADO, 2).rotation.y = 0.8
 	lugar.interagir(_jogador)
 	await _esperar(70)

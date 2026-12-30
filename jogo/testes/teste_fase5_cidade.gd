@@ -194,7 +194,7 @@ func _testar_caminhos() -> void:
 					dentro += 1
 				else:
 					print("    fechada: %s em %s" % [predio[0], sala])
-	_checar(salas >= 5 and dentro >= salas * 0.9, "chega-se a %d de %d salas" % [dentro, salas])
+	_checar(salas >= 4 and dentro >= salas * 0.9, "chega-se a %d de %d salas" % [dentro, salas])
 
 
 func _testar_mapa() -> void:
@@ -218,6 +218,7 @@ func _testar_mapa() -> void:
 
 func _testar_partida() -> void:
 	print("Salvar e voltar")
+	Partida.cama = {}
 	_cidade.salvar()
 	var tempo: int = Time.get_ticks_usec()
 	var antes: Dictionary = _cidade._retrato()

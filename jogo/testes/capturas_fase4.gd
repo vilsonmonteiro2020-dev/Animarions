@@ -15,24 +15,26 @@ func _ready() -> void:
 		elif argumento.begins_with("--lugar="):
 			lugar = argumento.trim_prefix("--lugar=")
 	DirAccess.make_dir_recursive_absolute(_pasta)
-	await _preparar(load("res://mundo/%s/%s.tscn" % [lugar, lugar]) as PackedScene)
+	if lugar == "hospital":
+		await _preparar_hospital()
+	else:
+		await _preparar(load("res://mundo/floresta/floresta.tscn") as PackedScene)
 	Configuracoes.definir(&"ajuste_automatico", false)
 	for zumbi: Node in get_tree().get_nodes_in_group(&"zumbi"):
 		zumbi.process_mode = Node.PROCESS_MODE_DISABLED
 	if lugar == "hospital":
-		await _hospital()
+		await _fotos_do_hospital()
 	else:
 		await _floresta()
 	DirAccess.remove_absolute(Configuracoes.caminho)
 	get_tree().quit()
 
 
-func _hospital() -> void:
-	(_area as Hospital).abertura.pular()
+func _fotos_do_hospital() -> void:
+	_hospital.abertura.pular()
 	_equipar("lanterna_na_pistola")
 	await _olhar("50_garagem", Vector3(20.6, 0.05, 9.6), Vector3(19.6, 0.8, 12.6))
 	await _olhar("51_armario", Vector3(25.4, 0.05, 8.6), Vector3(27.7, 1.0, 9.2))
-	await _olhar("52_viatura", Vector3(55.6, 0.05, 23.6), Vector3(53.0, 0.5, 20.6))
 	await _olhar("53_balcao", Vector3(34.0, 0.05, 11.6), Vector3(31.4, 0.4, 9.4))
 
 

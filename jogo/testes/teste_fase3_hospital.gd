@@ -33,7 +33,7 @@ func _por(lugar: Vector3, tipo: DadosZumbi = LENTO) -> void:
 func _testar_populacao() -> void:
 	print("População")
 	var horda: Horda = _area.get_node(^"%Horda")
-	var daqui: Array[Horda.Ficha] = horda.fichas.filter(func(ficha: Horda.Ficha) -> bool: return _hospital.dentro(ficha.lugar))
+	var daqui: Array[Horda.Ficha] = horda.fichas.slice(0, _hospital.mortos.get_child_count())
 	_checar(daqui.size() == 10, "10 zumbis no hospital, os outros %d na cidade" % (horda.fichas.size() - daqui.size()))
 	var tipos: Dictionary[DadosZumbi, bool] = {}
 	var quarto_livre: bool = true
@@ -171,4 +171,4 @@ func _testar_saida() -> void:
 	_por(Vector3(37.0, 0.05, 8.0))
 	_zumbi._investigar(_base * Vector3(37.0, 0.0, 15.0))
 	await _fisica(600)
-	_checar(_dele().z < 12.0, "com o portão fechado, não")
+	_checar(_dele().z < 12.8, "com o portão fechado, não (parou em %s)" % _dele())

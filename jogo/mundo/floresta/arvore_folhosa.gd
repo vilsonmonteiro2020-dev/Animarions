@@ -2,6 +2,7 @@ class_name ArvoreFolhosa
 extends RefCounted
 ## Desenha uma árvore de rua: raiz larga, tronco torto, galhos que se dividem e ramos com folha de verdade.
 
+const RELEVO: Texture2D = preload("res://mundo/floresta/fotos/ramo_normal.png")
 const MIOLO: Vector3 = Vector3(0.0, 6.3, 0.0)
 
 var _sorte: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -52,7 +53,8 @@ func _galho(de: Vector3, rumo: Vector3, comprido: float, grosso: float, nivel: i
 				_galho(ponto, (rumo * 0.7 + fora * _sorte.randf_range(0.6, 1.0) + Vector3.UP * _sorte.randf_range(-0.2, 0.35)).normalized(),
 					comprido * _sorte.randf_range(0.34, 0.5), grosso * 0.42, 1)
 		elif nivel == 1:
-			_ramos.append([ponto - rumo * 0.25, (rumo + _solto(0.9)).normalized()])
+			for vez: int in 2:
+				_ramos.append([ponto - rumo * (0.1 + 0.45 * vez), (rumo + _solto(1.1)).normalized()])
 	_ramos.append([ponto - rumo * 0.3, rumo])
 	_galhos.append([eixo, raios])
 
@@ -71,14 +73,16 @@ func tronco() -> ArrayMesh:
 	return lapis.commit()
 
 
-func copa() -> ArrayMesh:
+## De perto, muitos ramos pequenos e encurvados. "simples": a metade deles, maiores, para a meia distância.
+func copa(simples: bool = false) -> ArrayMesh:
 	var lapis: SurfaceTool = SurfaceTool.new()
 	lapis.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for ramo: PackedVector3Array in _ramos:
-		var tamanho: float = _sorte.randf_range(1.9, 2.7)
+	for indice: int in range(0, _ramos.size(), 2 if simples else 1):
+		var ramo: PackedVector3Array = _ramos[indice]
+		var tamanho: float = _sorte.randf_range(1.25, 1.85) * (1.4 if simples else 1.0)
 		var giro: float = _sorte.randf() * PI
-		_folhas(lapis, ramo[0], ramo[1], tamanho, giro)
-		_folhas(lapis, ramo[0], ramo[1], tamanho, giro + PI * 0.5, 1)
+		_folhas(lapis, ramo[0], ramo[1], tamanho, giro, 1 if simples else 2)
+		_folhas(lapis, ramo[0], ramo[1], tamanho, giro + PI * 0.5, 1 if simples else 2)
 	return lapis.commit()
 
 
@@ -91,31 +95,35 @@ func de_longe(casca: Material, folha: Material) -> ArrayMesh:
 	var malha: ArrayMesh = lapis.commit()
 	lapis = SurfaceTool.new()
 	lapis.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for indice: int in range(0, _ramos.size(), 3):
+	for indice: int in range(0, _ramos.size(), 6):
 		var ramo: PackedVector3Array = _ramos[indice]
 		_folhas(lapis, ramo[0] - ramo[1] * 0.8, ramo[1], 4.2, indice * 1.3)
 	lapis.set_material(folha)
 	return lapis.commit(malha)
 
 
-## Uma placa com a foto do ramo: nasce no galho e cresce no rumo dele, dobrada no meio para cair um pouco.
-func _folhas(lapis: SurfaceTool, de: Vector3, rumo: Vector3, tamanho: float, giro: float, dobras: int = 2) -> void:
+## Um ramo: nasce no galho, cresce no rumo dele, cai na ponta e se fecha dos lados, como uma concha.
+func _folhas(lapis: SurfaceTool, de: Vector3, rumo: Vector3, tamanho: float, giro: float, dobras: int = 1) -> void:
 	var lado: Vector3 = rumo.cross(Vector3.UP if absf(rumo.y) < 0.95 else Vector3.RIGHT).normalized().rotated(rumo, giro)
+	var cima: Vector3 = lado.cross(rumo)
+	if cima.y < 0.0:
+		cima = -cima
 	var tom: float = _sorte.randf()
-	var fileiras: Array[Vector3] = [de, de + rumo * tamanho * 0.52, de + rumo * tamanho * 0.98 + Vector3.DOWN * tamanho * 0.16]
-	if dobras == 1:
-		fileiras.remove_at(1)
-	for trecho: int in dobras:
-		for canto: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(1, 1), Vector2i(0, 0), Vector2i(1, 1), Vector2i(0, 1)]:
-			var linha: int = trecho + canto.y
-			var ponto: Vector3 = fileiras[linha] + lado * (canto.x - 0.5) * tamanho
-			var fora: Vector3 = ponto - MIOLO
-			# No miolo chega pouco céu; em cima e nas pontas, muito.
-			var ceu: float = clampf(0.45 + fora.length() * 0.15 + fora.y * 0.05, 0.45, 1.0)
-			lapis.set_uv(Vector2(canto.x, 1.0 - linha / float(dobras)))
-			lapis.set_color(Color(linha / float(dobras), ceu, tom))
-			lapis.set_normal((fora + Vector3.UP * 3.2).normalized())
-			lapis.add_vertex(ponto)
+	for linha: int in dobras:
+		for coluna: int in dobras:
+			for canto: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(1, 1), Vector2i(0, 0), Vector2i(1, 1), Vector2i(0, 1)]:
+				var u: float = (coluna + canto.x) / float(dobras)
+				var v: float = (linha + canto.y) / float(dobras)
+				var ponto: Vector3 = (de + rumo * tamanho * 0.98 * v + lado * (u - 0.5) * tamanho
+					- cima * tamanho * absf(u - 0.5) * 0.42 * float(dobras > 1) + Vector3.DOWN * tamanho * 0.2 * v * v)
+				var fora: Vector3 = ponto - MIOLO
+				# No miolo chega pouco céu; em cima e nas pontas, muito.
+				var ceu: float = clampf(0.5 + fora.length() * 0.15 + fora.y * 0.05, 0.5, 1.0)
+				lapis.set_uv(Vector2(u, 1.0 - v))
+				lapis.set_color(Color(v, ceu, tom))
+				lapis.set_normal((fora + Vector3.UP * 2.6).normalized())
+				lapis.set_tangent(Plane(lado, 1.0))
+				lapis.add_vertex(ponto)
 
 
 func _tubo(lapis: SurfaceTool, eixo: PackedVector3Array, raios: PackedFloat32Array, lados: int) -> void:

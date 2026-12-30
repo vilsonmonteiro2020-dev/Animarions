@@ -2,6 +2,8 @@ extends RefCounted
 ## A conta de verdade de assar_cidade.gd. Fica separada porque usa classes que dependem dos autoloads.
 
 const VIZINHANCA: float = 1.6
+## O hospital por dentro tem caminhos próprios (assar_caminhos.gd): aqui, o lugar dele é um buraco até o portão.
+const HOSPITAL: Rect2 = Rect2(-0.4, -7.4, 45.0, 20.5)
 
 var _tudo: PackedByteArray
 var _onde: Dictionary
@@ -81,6 +83,7 @@ func _juntar(casa: Vector2i) -> NavigationMeshSourceGeometryData3D:
 		var triangulos: PackedVector3Array = _tudo.slice(int(pedaco[0]), int(pedaco[0]) + int(pedaco[1])).to_vector3_array()
 		if not triangulos.is_empty():
 			fonte.add_faces(triangulos, Transform3D.IDENTITY)
+	_furar_hospital(fonte, casa)
 	for arvore: Vector3 in q.arvores:
 		_caixa(fonte, Transform3D(Basis.IDENTITY, Vector3(arvore.x, 1.5, arvore.z)), Vector3(0.6, 3.0, 0.6))
 	for nome: String in q.enfeites:
@@ -113,6 +116,14 @@ func _juntar(casa: Vector2i) -> NavigationMeshSourceGeometryData3D:
 				&"veiculo":
 					_caixa(fonte, aqui.translated_local(Vector3.UP * 0.8), Vector3(1.8, 1.6, 4.4))
 	return fonte
+
+
+func _furar_hospital(fonte: NavigationMeshSourceGeometryData3D, casa: Vector2i) -> void:
+	var predio: Transform3D = PlantaCidade.procurar("l")[0].translated_local(Hospital.RECUO)
+	var cantos: PackedVector3Array = []
+	for canto: Vector2 in [HOSPITAL.position, Vector2(HOSPITAL.end.x, HOSPITAL.position.y), HOSPITAL.end, Vector2(HOSPITAL.position.x, HOSPITAL.end.y)]:
+		cantos.append(predio * Vector3(canto.x, 0.0, canto.y) - PlantaCidade.origem(casa))
+	fonte.add_projected_obstruction(cantos, -0.5, 6.0, true)
 
 
 func _caixa(fonte: NavigationMeshSourceGeometryData3D, onde: Transform3D, tamanho: Vector3) -> void:

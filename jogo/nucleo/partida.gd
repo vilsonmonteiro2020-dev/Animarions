@@ -47,8 +47,13 @@ func carregar() -> void:
 	var arquivo: FileAccess = FileAccess.open(caminho, FileAccess.READ)
 	if arquivo == null:
 		return
-	var tudo: Variant = arquivo.get_var()
+	# Os primeiros oito números conferem o resto: arquivo cortado ou estragado é ignorado.
+	var conferencia: int = arquivo.get_64() if arquivo.get_length() > 8 else 0
+	var bruto: PackedByteArray = arquivo.get_buffer(arquivo.get_length() - 8) if arquivo.get_length() > 8 else PackedByteArray()
 	arquivo.close()
+	if bruto.is_empty() or conferencia != hash(bruto):
+		return
+	var tudo: Variant = bytes_to_var(bruto)
 	if tudo is not Dictionary or (tudo as Dictionary).get("versao") != VERSAO:
 		return
 	semente = tudo["semente"]
@@ -66,7 +71,9 @@ func guardar(retrato: Dictionary) -> void:
 	if arquivo == null:
 		push_warning("não deu para gravar o jogo: %s" % error_string(FileAccess.get_open_error()))
 		return
-	arquivo.store_var({"versao": VERSAO, "semente": semente, "agora": agora, "cama": cama})
+	var bruto: PackedByteArray = var_to_bytes({"versao": VERSAO, "semente": semente, "agora": agora, "cama": cama})
+	arquivo.store_64(hash(bruto))
+	arquivo.store_buffer(bruto)
 	arquivo.close()
 	DirAccess.rename_absolute(rascunho, caminho)
 

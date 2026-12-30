@@ -59,7 +59,7 @@ func _continuar() -> void:
 	jogador = cidade.jogador
 	_checar(jogador.global_position.distance_to(onde) < 0.3 and absf(angle_difference(jogador.camera.guinada, 1.1)) < 0.05, "volta ao mesmo lugar, olhando para o mesmo lado")
 	_checar(not hospital.abertura.acontecendo() and not jogador.bloqueado and cidade.interface.hud.visible, "sem repetir a abertura")
-	_checar(jogador.inventario.contar(&"bandagem") == 2 and _pilha(jogador, &"cano") != null and absf(_pilha(jogador, &"cano").durabilidade - 41.0) < 0.1, "com a mochila, e o gasto de cada coisa")
+	_checar(jogador.inventario.contar(&"bandagem") == 2 and jogador.inventario.na_mao() != null and absf(jogador.inventario.na_mao().durabilidade - 41.0) < 0.1, "com a mochila, e o gasto de cada coisa")
 	_checar(absf(jogador.sobrevivencia.fome - 71.0) < 1.0 and absf(TempoJogo.minutos - minutos) < 5.0, "a mesma fome e a mesma hora")
 	_checar(cidade.clima.tempo == tempo, "e o mesmo tempo lá fora")
 	_checar((hospital.get_node(^"Corredor/Porta") as Porta).aberta and hospital.portao.fechado() and hospital.rede.ligada, "portas, portão e gerador ficam como estavam")
@@ -71,7 +71,7 @@ func _continuar() -> void:
 	hospital.portao.por(true)
 	jogador.global_position = hospital.to_global(Vector3(37.0, 0.1, 9.0))
 	await _fisica(5)
-	jogador.global_position = hospital.to_global(Vector3(37.0, 0.1, 15.0))
+	jogador.global_position = hospital.to_global(Vector3(37.0, 0.1, 16.6))
 	await _fisica(5)
 	_checar(not Partida.cama.is_empty() and cidade.objetivos.feitos.has(&"escapar"), "a primeira saída do hospital vira ponto de volta")
 	var saida: Vector3 = jogador.global_position
@@ -143,13 +143,6 @@ func _abrir() -> Cidade:
 
 func _item(id: String) -> DadosItem:
 	return load("res://itens/dados/%s.tres" % id) as DadosItem
-
-
-func _pilha(jogador: Jogador, id: StringName) -> PilhaItem:
-	for pilha: PilhaItem in jogador.inventario.pilhas:
-		if pilha.item.id == id:
-			return pilha
-	return null
 
 
 func _checar(condicao: bool, descricao: String) -> void:

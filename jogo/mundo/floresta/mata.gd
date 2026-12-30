@@ -32,6 +32,8 @@ func montar() -> void:
 	_eixo = Estrada.eixo()
 	var copa: ShaderMaterial = folha(foto_copa, Color(0.75, 0.7, 0.72), 0.08)
 	copa.set_shader_parameter(&"vira", false)
+	copa.set_shader_parameter(&"relevo", ArvoreFolhosa.RELEVO)
+	copa.set_shader_parameter(&"volume", 1.3)
 	copa.set_shader_parameter(&"vivo", 0.72)
 	var limite: float = Terreno.LADO * 0.5 - 6.0
 	var troncos: Array[Transform3D] = _semear(400, 3.4, LEITO, limite, Vector2(1.15, 1.75))

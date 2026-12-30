@@ -8,7 +8,9 @@ extends Node3D
 ## Distância em que o prédio completo dá lugar à versão simples (m).
 const TROCA: float = 74.0
 ## Daqui em diante as árvores trocam folha por folha pela versão simples.
-const TROCA_ARVORE: float = 44.0
+const TROCA_ARVORE: float = 60.0
+## Só bem de perto a copa tem todos os ramos.
+const TROCA_COPA: float = 26.0
 const ALCANCE_DENTRO: float = 42.0
 const ALCANCE_ENFEITE: float = 52.0
 ## Postes e semáforos marcam a rua: aparecem até mais longe.
@@ -275,12 +277,15 @@ func _criar_mata() -> void:
 	if not planta.arvores.is_empty():
 		for tipo: int in Arvoredo.TIPOS:
 			var troncos: MultiMeshInstance3D = Arvoredo.grupo(arvoredo.troncos[tipo], Arvoredo.CASCA, planta.arvores, tipo, Arvoredo.TIPOS)
-			var copas: MultiMeshInstance3D = Arvoredo.grupo(arvoredo.copas[tipo], arvoredo.copa, planta.arvores, tipo, Arvoredo.TIPOS)
-			if Configuracoes.obter_int(&"qualidade") < 2:
-				copas.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			for no: MultiMeshInstance3D in [troncos, copas]:
+			var perto_dela: MultiMeshInstance3D = Arvoredo.grupo(arvoredo.copas[tipo], arvoredo.copa, planta.arvores, tipo, Arvoredo.TIPOS)
+			var meio: MultiMeshInstance3D = Arvoredo.grupo(arvoredo.copas_simples[tipo], arvoredo.copa, planta.arvores, tipo, Arvoredo.TIPOS)
+			for no: MultiMeshInstance3D in [troncos, perto_dela, meio]:
 				no.visibility_range_end = TROCA_ARVORE
+				if no != troncos and Configuracoes.obter_int(&"qualidade") < 2:
+					no.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				_de_perto.add_child(no)
+			perto_dela.visibility_range_end = TROCA_COPA
+			meio.visibility_range_begin = TROCA_COPA
 		var corpo: StaticBody3D = _corpo()
 		corpo.set_meta(&"piso", Passos.Piso.MATO)
 		var forma: CylinderShape3D = CylinderShape3D.new()

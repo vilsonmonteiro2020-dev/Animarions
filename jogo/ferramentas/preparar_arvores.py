@@ -1,7 +1,7 @@
 """Monta o ramo de folhas e a casca das árvores, com fotos do Poly Haven (CC0).
 
 Uso: python3 -I ferramentas/preparar_arvores.py PASTA
-PASTA/island_tree_01_leaves_diff_1k.jpg, PASTA/island_tree_01_a.png (alpha) e PASTA/tex/bark_platanus/{cor,normal}.jpg
+PASTA/island_tree_01_leaves_diff_1k.jpg, PASTA/island_tree_01_a.png (alpha), PASTA/folha_n.jpg (relevo) e PASTA/tex/bark_platanus/{cor,normal}.jpg
 """
 import sys
 from pathlib import Path
@@ -18,6 +18,7 @@ sorte = np.random.default_rng(11)
 def folhas():
     """As oito folhas da foto, separadas, com o cabinho para baixo."""
     cor = Image.open(ORIGEM / "island_tree_01_leaves_diff_1k.jpg").convert("RGB")
+    relevo = Image.open(ORIGEM / "folha_n.jpg").convert("RGB")
     recorte = Image.open(ORIGEM / "island_tree_01_a.png").convert("L")
     # Tira os riscos finos do recorte original.
     recorte = recorte.filter(ImageFilter.MinFilter(9)).filter(ImageFilter.MaxFilter(9))
@@ -27,13 +28,14 @@ def folhas():
                            (15, 635, 195, 1010), (220, 585, 370, 1022), (430, 610, 590, 1022)):
         img = cor.crop((x0, y0, x1, y1))
         img.putalpha(recorte.crop((x0, y0, x1, y1)))
-        lista.append(img)
+        lista.append((img, relevo.crop((x0, y0, x1, y1))))
     return lista
 
 
 def ramo():
     modelos = folhas()
     quadro = Image.new("RGBA", (LADO, LADO))
+    fundos = Image.new("RGB", (LADO, LADO), (128, 128, 255))
     pincel = ImageDraw.Draw(quadro)
     ponteiras = []
 
@@ -58,9 +60,17 @@ def ramo():
     ordem = sorte.permutation(len(ponteiras))
     for vez, qual in enumerate(ordem):
         p, rumo = ponteiras[qual]
-        img = modelos[sorte.integers(len(modelos))]
+        img, rel = modelos[sorte.integers(len(modelos))]
         alto = sorte.uniform(105, 165)
         img = img.resize((int(img.width * alto / img.height * sorte.uniform(.8, 1.1)), int(alto)), Image.LANCZOS)
+        n = np.asarray(rel.resize(img.size, Image.LANCZOS)).astype(float) / 127.5 - 1
+        # Cada folha virada para um lado, e arqueada em volta da nervura: é isso que a luz mostra como volume.
+        meio = np.linspace(-1, 1, img.width)[None, :]
+        n[..., 0] = n[..., 0] * 1.4 + meio * .55 + sorte.normal(0, .34)
+        n[..., 1] = n[..., 1] * 1.4 + sorte.normal(.1, .34)
+        giro = np.radians(np.degrees(rumo))
+        n = np.dstack([n[..., 0] * np.cos(giro) + n[..., 1] * np.sin(giro), -n[..., 0] * np.sin(giro) + n[..., 1] * np.cos(giro), n[..., 2]])
+        n /= np.linalg.norm(n, axis=2, keepdims=True)
         a = np.asarray(img).astype(float)
         # As de trás na sombra; umas amareladas, a maioria bem verde.
         luz = (.5 + .6 * vez / len(ordem)) * sorte.uniform(.85, 1.15)
@@ -69,8 +79,12 @@ def ramo():
         roda = Image.new("RGBA", (int(alto * 2), int(alto * 2)))
         roda.paste(Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), "RGBA"), (int(alto - img.width / 2), 0))
         roda = roda.rotate(-np.degrees(rumo), resample=Image.BICUBIC)
+        roda_n = Image.new("RGB", roda.size, (128, 128, 255))
+        roda_n.paste(Image.fromarray(((n + 1) * 127.5).astype(np.uint8)), (int(alto - img.width / 2), 0))
+        roda_n = roda_n.rotate(-np.degrees(rumo), resample=Image.BICUBIC)
         canto = (int(p[0] - alto), int(p[1] - alto))
         inicio = (max(-canto[0], 0), max(-canto[1], 0))
+        fundos.paste(roda_n, canto, roda.getchannel("A"))
         quadro.alpha_composite(roda, (max(canto[0], 0), max(canto[1], 0)), inicio)
     a = quadro.getchannel("A")
     print("fora do quadro:", max(np.asarray(a)[0].max(), np.asarray(a)[:, 0].max(), np.asarray(a)[:, -1].max()))
@@ -81,6 +95,7 @@ def ramo():
     fundo.paste((52, 70, 30), mask=Image.fromarray((peso < 128).astype(np.uint8) * 255))
     fundo.putalpha(a)
     fundo.resize((1024, 1024), Image.LANCZOS).save(FOTOS / "ramo.png", optimize=True)
+    fundos.resize((1024, 1024), Image.LANCZOS).save(FOTOS / "ramo_normal.png", optimize=True)
 
 
 ramo()

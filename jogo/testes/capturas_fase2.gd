@@ -2,8 +2,6 @@ extends Node
 ## Fotos do hospital, para conferir o visual sem abrir o editor.
 ## Uso: godot --path . --fixed-fps 60 res://testes/capturas_fase2.tscn -- --toque --pasta=/caminho --so=01,08 --qualidade=2
 
-const HOSPITAL: PackedScene = preload("res://mundo/hospital/hospital.tscn")
-
 var _pasta: String = "user://capturas"
 var _qualidade: int = Graficos.Qualidade.MEDIA
 var _so: PackedStringArray = []
@@ -27,11 +25,14 @@ func _ready() -> void:
 	# Sem placa de vídeo a foto é lenta e o jogo baixaria a qualidade sozinho.
 	Configuracoes.definir(&"ajuste_automatico", false)
 	Configuracoes.definir(&"qualidade", _qualidade)
-	_hospital = HOSPITAL.instantiate()
-	_hospital.process_mode = Node.PROCESS_MODE_PAUSABLE
-	add_child(_hospital)
-	_jogador = _hospital.jogador
-	_interface = _hospital.interface
+	Partida.caminho = ""
+	Partida.nova()
+	var cidade: Cidade = (load("res://mundo/cidade/cidade.tscn") as PackedScene).instantiate()
+	cidade.process_mode = Node.PROCESS_MODE_PAUSABLE
+	add_child(cidade)
+	_hospital = cidade.hospital
+	_jogador = cidade.jogador
+	_interface = cidade.interface
 	if _quer("01"):
 		_hospital.abertura._animacao.custom_step(8.6)
 		await _salvar("01_abertura")
@@ -47,10 +48,8 @@ func _ready() -> void:
 	await _foto("08_garagem", Vector2(19, 5.0), PI - 0.5, true)
 	await _foto("09_recepcao", Vector2(36, 4.5), PI)
 	await _foto("10_farmacia", Vector2(30, -1.0), 0.5)
-	await _foto("11_saida", Vector2(37, 15.5), PI)
-	await _foto("17_patio", Vector2(33, 22.5), PI + 0.75)
-	await _foto("18_entrada", Vector2(38.5, 29.5), 0.1, true)
-	await _foto("19_carro", Vector2(42.0, 23.0), -2.3)
+	await _foto("11_saida", Vector2(37, 11.0), PI)
+	await _foto("18_entrada", Vector2(38.5, 24.0), 0.1, true)
 	await _foto("20_ambulancia", Vector2(18.5, 5.2), PI + 0.8)
 	await _foto("16_enfermaria_luz", Vector2(18, -1.0), 0.0)
 	var corpo: Sobrevivencia = _jogador.sobrevivencia
@@ -82,7 +81,7 @@ func _quer(nome: String) -> bool:
 func _foto(nome: String, posicao: Vector2, guinada: float, terceira: bool = false) -> void:
 	if not _quer(nome):
 		return
-	_jogador.global_position = Vector3(posicao.x, 0.02, posicao.y)
+	_jogador.global_position = _hospital.to_global(Vector3(posicao.x, 0.02, posicao.y))
 	_jogador.reset_physics_interpolation()
 	_jogador.camera.guinada = guinada
 	_jogador.camera.inclinacao = -0.1

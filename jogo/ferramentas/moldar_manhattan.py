@@ -403,6 +403,11 @@ for b, g in predios:
             vista.chao('ao_longe', p, h, (tom, tom * 0.97, tom * 0.93, 1))
             if v['y'] > TERREO:
                 vista.chao('ao_longe', p, v['y'], (0.2, 0.2, 0.2, 1), True)
+            else:
+                # O andar de cima avança sobre a calçada: sem o forro, via-se o céu por baixo dele.
+                for sobra in partes(p.difference(solido)):
+                    if sobra.area > 0.2:
+                        vista.chao('ao_longe', sobra, y0, (0.3, 0.29, 0.28, 1), True)
             # Casa de máquinas e caixa-d'água de madeira.
             if p.area > 110 and MUNDO.buffer(90).contains(c) and h == max(w['h'] for w in b['v']):
                 m = p.buffer(-3.2)
@@ -456,7 +461,9 @@ for k, (a, b, l, n, de_rua) in enumerate(paredes):
         continue
     casa_dono = dono(*ponto(l / 2, -1.5)) or dono(*ponto(l / 2, -0.5)) or baixos[0][0]
     e = estilo(casa_dono, Point(meio))
-    alto = min(TERREO, max(casa_dono['h'], 2.6))
+    # Uma parede reta pode servir a vários prédios: vale o mais alto, senão sobra fresta embaixo dos andares dele.
+    donos = [dono(*ponto(l * t, -1.0)) for t in (0.04, 0.25, 0.5, 0.75, 0.96)]
+    alto = min(TERREO, max([casa_dono['h'], 2.6] + [o['h'] for o in donos if o]))
     vista = vistas[vista_de(*meio)]
     dentro_do_mapa = MUNDO.contains(Point(meio))
     furos = sorted((i, f, h, nome) for nome, _, _, _, kk, i, f, h in escolhidos if kk == k)

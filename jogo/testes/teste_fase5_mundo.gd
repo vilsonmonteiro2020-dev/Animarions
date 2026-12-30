@@ -9,6 +9,9 @@ var _cidade: Cidade
 func _ready() -> void:
 	await _preparar(CENA)
 	(_area as Cidade).hospital.abertura.pular()
+	await _levar(Vector3(3.0, 0.2, 30.0), 0.0)
+	(_area as Cidade).carregador.montar_agora()
+	await _fisica(90)
 	Configuracoes.definir(&"ajuste_automatico", false)
 	Configuracoes.definir(&"qualidade", Graficos.Qualidade.MEDIA)
 	_cidade = _area as Cidade

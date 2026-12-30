@@ -6,6 +6,8 @@ extends Node
 var _pasta: String = "user://capturas"
 var _so: String = ""
 var _hospital: Hospital
+var _interface: InterfaceJogo
+var _horda: Horda
 var _jogador: Jogador
 
 
@@ -23,17 +25,22 @@ func _ready() -> void:
 	Configuracoes.definir(&"qualidade", 1)
 	Entrada.dispositivo = Entrada.Dispositivo.TOQUE
 	seed(7)
-	_hospital = (load("res://mundo/hospital/hospital.tscn") as PackedScene).instantiate()
-	_hospital.process_mode = Node.PROCESS_MODE_PAUSABLE
-	add_child(_hospital)
-	_jogador = _hospital.jogador
+	Partida.caminho = ""
+	Partida.nova()
+	var cidade: Cidade = (load("res://mundo/cidade/cidade.tscn") as PackedScene).instantiate()
+	cidade.process_mode = Node.PROCESS_MODE_PAUSABLE
+	add_child(cidade)
+	_hospital = cidade.hospital
+	_jogador = cidade.jogador
+	_interface = cidade.interface
+	_horda = cidade.horda
 	_hospital.abertura.pular()
-	_hospital.interface.visao.desfoque = 0.0
+	_interface.visao.desfoque = 0.0
 	RedeEletrica.de(_hospital).ligada = true
 	_jogador.sobrevivencia.vida = 100.0
 	_jogador.sobrevivencia.fraqueza = 0.0
 	await _esperar(6)
-	(_hospital.get_node(^"%Horda") as Horda).set_physics_process(false)
+	_horda.set_physics_process(false)
 	_por(Vector3(24.0, 0.1, 1.6), -PI * 0.5, -0.05)
 	await _esperar(20)
 	var nome: String = _so.get_slice("_", 0)
@@ -49,9 +56,9 @@ func _ready() -> void:
 				_jogador.inventario.adicionar(PilhaItem.new(_item(id), 3 if id in ["bandagem", "maca"] else 1))
 			_equipar("mochila_media")
 			_equipar("cano")
-			_hospital.interface.inventario.mostrar(
+			_interface.inventario.mostrar(
 				_hospital.get_node(^"Cozinha/Despensa") as Recipiente if nome == "armario" else null)
-			_hospital.interface.inventario._selecionar(_jogador.inventario.pilhas[0])
+			_interface.inventario._selecionar(_jogador.inventario.pilhas[0])
 			await _esperar(6)
 		"faixa":
 			_jogador.sobrevivencia.sangrar()
@@ -101,7 +108,7 @@ func _instantes(partes: PackedStringArray) -> void:
 	var maos: MaosPrimeiraPessoa = _jogador.camera.maos
 	for i: int in range(2, partes.size()):
 		maos._tempo_gesto = MaosPrimeiraPessoa.DURACAO_GESTO[maos.gesto_atual()] * partes[i].to_int() / 100.0
-		_hospital.process_mode = Node.PROCESS_MODE_PAUSABLE
+		_horda.get_parent().process_mode = Node.PROCESS_MODE_PAUSABLE
 		for quadro: int in 2:
 			await get_tree().process_frame
 		await RenderingServer.frame_post_draw
@@ -124,7 +131,7 @@ func _brigar(nome: String, quadros: int) -> void:
 	ficha.aparencia = &"faminto"
 	ficha.estado = Zumbi.Estado.PERSEGUINDO
 	ficha.vida = 500.0
-	(_hospital.get_node(^"%Horda") as Horda)._dar_corpo(ficha)
+	_horda._dar_corpo(ficha)
 	var zumbi: Zumbi = ficha.zumbi
 	zumbi.look_at(_jogador.global_position)
 	await _esperar(20)
@@ -178,7 +185,7 @@ func _equipar(id: String) -> void:
 
 
 func _por(lugar: Vector3, guinada: float, inclinacao: float) -> void:
-	_jogador.global_position = lugar
+	_jogador.global_position = _hospital.to_global(lugar)
 	_jogador.reset_physics_interpolation()
 	_jogador.camera.guinada = guinada
 	_jogador.camera.inclinacao = inclinacao

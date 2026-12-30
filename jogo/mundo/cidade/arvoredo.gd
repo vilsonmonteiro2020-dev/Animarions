@@ -10,6 +10,8 @@ const FOLHA_MOITA: Texture2D = preload("res://mundo/floresta/fotos/arbusto.png")
 
 var troncos: Array[Mesh] = []
 var copas: Array[Mesh] = []
+## Para a meia distância: a mesma forma com um quarto dos triângulos.
+var copas_simples: Array[Mesh] = []
 ## Versão de longe: a mesma copa com poucos ramos, maiores.
 var de_longe: ArrayMesh
 var moita: Mesh
@@ -19,17 +21,20 @@ var folha_moita: ShaderMaterial
 
 func _init() -> void:
 	var mata: Mata = Mata.new()
-	copa = mata.folha(COPA, Color(0.8, 0.72, 0.8), 0.05)
+	copa = mata.folha(COPA, Color(1.0, 0.98, 0.9), 0.05)
 	folha_moita = mata.folha(FOLHA_MOITA, Color(0.62, 0.68, 0.46), 0.05)
 	# Sob o sol forte da cidade, menos brilho nas folhas.
 	copa.set_shader_parameter(&"brilho", 0.08)
 	copa.set_shader_parameter(&"vivo", 0.72)
 	copa.set_shader_parameter(&"vira", false)
+	copa.set_shader_parameter(&"relevo", ArvoreFolhosa.RELEVO)
+	copa.set_shader_parameter(&"volume", 1.3)
 	folha_moita.set_shader_parameter(&"brilho", 0.05)
 	for tipo: int in TIPOS:
 		var arvore: ArvoreFolhosa = ArvoreFolhosa.new(40 + tipo * 7)
 		troncos.append(arvore.tronco())
 		copas.append(arvore.copa())
+		copas_simples.append(arvore.copa(true))
 	de_longe = ArvoreFolhosa.new(47).de_longe(CASCA, copa)
 	var cena: Node = MOITA.instantiate()
 	moita = (cena.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh
