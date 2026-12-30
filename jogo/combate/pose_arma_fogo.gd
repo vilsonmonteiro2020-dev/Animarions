@@ -5,8 +5,8 @@ extends RefCounted
 ## Serve às duas câmeras: tudo é medido na arma, e quem usa só diz onde ela está. "pega" é o lugar do
 ## objeto na mão, como em Pegada: X do mínimo para o indicador, Y saindo da palma.
 
-## A palma direita encosta no lado do punho; o resto fica atrás, na curva do polegar.
-const TOMBO_DA_PALMA: float = 1.22
+## A mão de apoio também cruza a madeira na diagonal, com os dedos um pouco para a frente.
+const CRUZA_NO_APOIO: float = 0.30
 
 var mirando: float = 0.0
 ## 0 fechado, 1 todo para trás. Também é a bomba da escopeta.
@@ -43,11 +43,12 @@ func _init(dados: DadosArmaFogo) -> void:
 	_dados = dados
 	var cima: Vector3 = Vector3(sin(dados.punho_inclina), cos(dados.punho_inclina), 0.0)
 	var frente: Vector3 = Vector3(cima.y, -cima.x, 0.0)
-	_punho = _quadro(cima, frente * cos(TOMBO_DA_PALMA) + Vector3.FORWARD * sin(TOMBO_DA_PALMA), dados.punho)
+	_punho = _quadro(cima, frente * cos(dados.punho_tombo) + Vector3.FORWARD * sin(dados.punho_tombo), dados.punho)
 	if curta():
 		_apoio = _quadro(cima, frente * 0.42 + Vector3.BACK * 0.91, dados.apoio)
 	else:
-		_apoio = _quadro(Vector3.RIGHT, Vector3.UP * 0.92 + Vector3.BACK * 0.38, dados.apoio)
+		_apoio = _quadro(Vector3(cos(CRUZA_NO_APOIO), 0.0, -sin(CRUZA_NO_APOIO)),
+			Vector3.UP * 0.92 + Vector3.BACK * 0.38, dados.apoio)
 	_bolso = _quadro(Vector3(0.75, 0.65, 0.0), Vector3(0.5, -0.4, 0.75), dados.apoio + Vector3(-0.12, -0.34, -0.10))
 
 
@@ -59,6 +60,14 @@ func curta() -> bool:
 ## A mão direita no punho, sem nenhum gesto.
 func direita_parada() -> Transform3D:
 	return _punho
+
+
+## A madeira vista por cada palma: serve para os dedos fecharem em volta dela, e não da mão.
+func madeira_na_palma(lado: int) -> Basis:
+	if lado == 0:
+		return _apoio.basis.inverse() * _quadro(Vector3.RIGHT, Vector3.UP, Vector3.ZERO).basis
+	var eixo: Vector3 = Vector3(sin(_dados.coronha_eixo), cos(_dados.coronha_eixo), 0.0)
+	return _punho.basis.inverse() * _quadro(eixo, Vector3.FORWARD, Vector3.ZERO).basis
 
 
 static func _quadro(x: Vector3, palma: Vector3, lugar: Vector3) -> Transform3D:

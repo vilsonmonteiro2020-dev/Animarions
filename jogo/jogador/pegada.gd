@@ -11,6 +11,8 @@ const DEDO: Array[float] = [0.0088, 0.0078, 0.0066]
 const POLEGAR: Array[float] = [0.0115, 0.0100, 0.0085]
 const PASSO: float = 0.05
 const LIMITE: Array[float] = [1.50, 1.80, 1.15]
+## Quanto os dedos se juntam ao segurar; em repouso eles nascem abertos em leque.
+const JUNTA_DEDOS: float = 0.75
 
 ## Do espaço do objeto (centro, X comprido, Y para fora da palma) para a mão em repouso.
 var lugar: Transform3D
@@ -21,15 +23,22 @@ var _ossos: EsqueletoHumano
 var _lado: int
 var _forma: Forma
 var _meio: Vector3
+## Como o objeto está virado em relação à palma: a coronha cruza a mão na diagonal.
+var _para_objeto: Transform3D
+var _quina: float = 0.003
+var _une: Array[Quaternion] = []
 
 
 ## meio: metade das medidas. X corre do mínimo para o indicador, Y sai da palma, Z segue os dedos.
 ## recuo: quanto o centro fica para trás da base dos dedos, em direção ao pulso.
-func _init(ossos: EsqueletoHumano, lado: int, forma: Forma, meio: Vector3, recuo: float = 0.010) -> void:
+## virado: giro do objeto visto pela palma. quina: raio da quina da caixa. unidos: dedos lado a lado.
+func _init(ossos: EsqueletoHumano, lado: int, forma: Forma, meio: Vector3, recuo: float = 0.010,
+		virado: Basis = Basis.IDENTITY, quina: float = 0.003, unidos: bool = false) -> void:
 	_ossos = ossos
 	_lado = lado
 	_forma = forma
 	_meio = meio
+	_quina = quina
 	var l: String = EsqueletoHumano.LADOS[lado]
 	var base: Vector3 = (ossos.repouso("dedo21_" + l) + ossos.repouso("dedo31_" + l)
 		+ ossos.repouso("dedo41_" + l) + ossos.repouso("dedo51_" + l)) * 0.25
@@ -40,7 +49,17 @@ func _init(ossos: EsqueletoHumano, lado: int, forma: Forma, meio: Vector3, recuo
 	if fora.dot(ossos.lugar_do_cabo(lado).origin - base) < 0.0:
 		fora = -fora
 	# Eixos de mão direita ou esquerda: Z muda de sinal para a base continuar destra.
-	lugar = Transform3D(Basis(x, fora, x.cross(fora)), base - frente * recuo + fora * (PALMA + meio.y))
+	var espessura: float = meio.y
+	if virado != Basis.IDENTITY:
+		# Quanto a caixa virada avança na direção da palma, já com as quinas redondas.
+		var rumo: Vector3 = (virado.inverse() * Vector3.UP).abs()
+		espessura = rumo.dot(meio - Vector3(meio.x, quina, quina)) + quina
+	lugar = Transform3D(Basis(x, fora, x.cross(fora)), base - frente * recuo + fora * (PALMA + espessura))
+	_para_objeto = (lugar * Transform3D(virado, Vector3.ZERO)).affine_inverse()
+	for dedo: int in range(2, 6):
+		var reto: Vector3 = ossos.repouso("dedo%d3_%s" % [dedo, l]) - ossos.repouso("dedo%d1_%s" % [dedo, l])
+		reto = (reto - fora * reto.dot(fora)).normalized()
+		_une.append(Quaternion.IDENTITY.slerp(Quaternion(reto, frente), JUNTA_DEDOS if unidos else 0.0))
 	for dedo: int in range(2, 6):
 		dedos.append(_fechar(dedo))
 	polegar = _fechar_polegar(frente, fora)
@@ -68,13 +87,13 @@ func agora() -> Transform3D:
 
 ## Distância até a superfície do objeto; negativa dentro dele.
 func distancia(ponto: Vector3) -> float:
-	var p: Vector3 = (lugar.affine_inverse() * ponto).abs()
+	var p: Vector3 = (_para_objeto * ponto).abs()
 	if _forma == Forma.CILINDRO:
 		return maxf(Vector2(p.y, p.z).length() - _meio.y, p.x - _meio.x)
 	# Quina arredondada, como a de uma caixa de papelão usada.
-	var fora: Vector3 = p - _meio + Vector3.ONE * 0.003
+	var fora: Vector3 = p - _meio + Vector3.ONE * _quina
 	return Vector3(maxf(fora.x, 0.0), maxf(fora.y, 0.0), maxf(fora.z, 0.0)).length() + minf(
-		maxf(fora.x, maxf(fora.y, fora.z)), 0.0) - 0.003
+		maxf(fora.x, maxf(fora.y, fora.z)), 0.0) - _quina
 
 
 func _fechar(dedo: int) -> Array[Quaternion]:
@@ -95,7 +114,8 @@ func _fechar(dedo: int) -> Array[Quaternion]:
 
 
 func _giro(dedo: int, junta: int, angulo: float) -> Quaternion:
-	return _ossos.giro_do_dedo(_lado, dedo, junta, angulo / EsqueletoHumano.DOBRA_DEDO[junta])
+	var giro: Quaternion = _ossos.giro_do_dedo(_lado, dedo, junta, angulo / EsqueletoHumano.DOBRA_DEDO[junta])
+	return _une[dedo - 2] * giro if junta == 0 else giro
 
 
 func _encosta(dedo: int, de_junta: int, giros: Array[Quaternion]) -> bool:

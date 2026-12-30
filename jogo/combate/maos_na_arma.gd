@@ -10,6 +10,13 @@ const PONTA_DO_DEDO: Array[Vector3] = [Vector3(0.034, 0.024, 0.021), Vector3(0.0
 ## Que parte da torção da mão cada pedaço do braço acompanha. O resto fica no pulso.
 const TORCE_BRACO: float = 0.30
 const TORCE_ANTEBRACO: float = 0.80
+## Quanto a madeira fica para dentro da mão, a partir da base dos dedos da mão de apoio.
+const RECUO_DO_APOIO: float = 0.010
+const QUINA: float = 0.012
+## Força com que o cotovelo se desloca para o pulso ficar reto.
+const PULSO_RETO: float = 1.0
+## De corpo inteiro o ombro não sai do lugar: puxar mais que isto levantaria o cotovelo acima dele.
+const PULSO_RETO_NO_CORPO: float = 0.15
 const MEDIDA_BALA: Vector3 = Vector3(0.022, 0.0075, 0.0075)
 
 var modelo: ModeloArma
@@ -44,8 +51,14 @@ func mostrar(pilha: PilhaItem) -> bool:
 		modelo = ModeloArma.new(pilha, _perto)
 		_ossos.esqueleto.add_child(modelo)
 		pose = PoseArmaFogo.new(modelo.dados)
-		_pegadas = [Pegada.new(_ossos, 0, Pegada.Forma.CAIXA, modelo.dados.apoio_medidas, 0.014 if pose.curta() else 0.006),
-			Pegada.new(_ossos, 1, Pegada.Forma.CAIXA, _de_lado(modelo.dados.punho_medidas), 0.022)]
+		if pose.curta():
+			_pegadas = [Pegada.new(_ossos, 0, Pegada.Forma.CAIXA, modelo.dados.apoio_medidas, 0.014),
+				Pegada.new(_ossos, 1, Pegada.Forma.CAIXA, _de_lado(modelo.dados.punho_medidas), modelo.dados.punho_recuo)]
+		else:
+			_pegadas = [Pegada.new(_ossos, 0, Pegada.Forma.CAIXA, modelo.dados.apoio_medidas, RECUO_DO_APOIO,
+					pose.madeira_na_palma(0), QUINA, true),
+				Pegada.new(_ossos, 1, Pegada.Forma.CAIXA, _de_lado(modelo.dados.punho_medidas), modelo.dados.punho_recuo,
+					pose.madeira_na_palma(1), QUINA, true)]
 		_indicador.clear()
 		var arma_na_mao: Transform3D = _pegadas[1].lugar * pose.direita_parada().affine_inverse()
 		for ponta: Vector3 in PONTA_DO_DEDO:
@@ -110,7 +123,7 @@ func levar_braco(lado: int, ombro: Vector3, mao: Transform3D) -> void:
 	var l: String = EsqueletoHumano.LADOS[lado]
 	var x: float = -1.0 if lado == 0 else 1.0
 	# Arma comprida: o cotovelo direito sobe para o lado, e o pulso fica reto atrás da mão.
-	var abre: float = 0.55 if lado == 0 or pose.curta() else lerpf(1.1, 1.8, pose.mirando)
+	var abre: float = 0.55 if lado == 0 or pose.curta() else lerpf(1.1, 1.8, pose.mirando) if _perto else lerpf(0.6, 1.0, pose.mirando)
 	var ate: Vector3 = mao.origin - ombro
 	var inteiro: float = alcance()
 	if ate.length() > inteiro:
@@ -120,6 +133,14 @@ func levar_braco(lado: int, ombro: Vector3, mao: Transform3D) -> void:
 	var longe: float = ate.length()
 	var rumo: Vector3 = ate / longe
 	var fora: Vector3 = Vector3(abre * x, -1.0, 0.25)
+	if not pose.curta():
+		# O cotovelo procura o lugar em que o pulso dobra menos.
+		var osso_da_mao: int = _ossos.osso("mao_" + l)
+		var virou: Basis = mao.basis * _ossos.esqueleto.get_bone_global_rest(osso_da_mao).basis.inverse()
+		var reto: Vector3 = virou * (_ossos.repouso("antebraco_" + l) - _ossos.repouso("mao_" + l))
+		var livre: Vector3 = ate + reto
+		livre -= rumo * livre.dot(rumo)
+		fora = fora.normalized() + livre.normalized() * (PULSO_RETO if _perto else PULSO_RETO_NO_CORPO)
 	fora = (fora - rumo * fora.dot(rumo)).normalized()
 	var cosseno: float = clampf((_bracos[0] * _bracos[0] + longe * longe - _bracos[1] * _bracos[1]) / (2.0 * _bracos[0] * longe), -1.0, 1.0)
 	var cotovelo: Vector3 = ombro + rumo * _bracos[0] * cosseno + fora * _bracos[0] * sqrt(1.0 - cosseno * cosseno)

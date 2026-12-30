@@ -44,6 +44,12 @@ enum Familia {PISTOLA, REVOLVER, BOMBA, FERROLHO}
 @export var punho_medidas: Vector3 = Vector3(0.042, 0.020, 0.0155)
 ## Quanto o punho tomba para trás, em radianos.
 @export var punho_inclina: float = 0.25
+## Coronha comprida: para onde a madeira aponta, em radianos a partir da vertical. Zero é punho de pistola.
+@export var coronha_eixo: float = 0.0
+## Quanto a palma direita encosta de lado: 1,57 é só de lado; menos que isso, também por cima e por trás.
+@export var punho_tombo: float = 1.22
+## Quanto do punho fica para dentro da mão, a partir da base dos dedos.
+@export var punho_recuo: float = 0.022
 @export var gatilho: Vector3
 ## Meio do lugar da mão esquerda e metade das medidas: comprimento, altura e lado.
 @export var apoio: Vector3
