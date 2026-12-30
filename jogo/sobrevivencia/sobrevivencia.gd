@@ -37,7 +37,11 @@ var infectado: bool = false
 ## 1 = acabou de sair do coma; 0 = recuperado.
 var fraqueza: float = 0.0
 
-var temperatura_ambiente: float = AMBIENTE_PADRAO
+## A do tempo lá fora. Um lugar muito frio ou quente manda mais que ela.
+var temperatura_ambiente: float = AMBIENTE_PADRAO:
+	get:
+		return temperatura_ambiente if temperatura_do_lugar == INF else temperatura_do_lugar
+var temperatura_do_lugar: float = INF
 var aquecimento_roupa: float = 0.0
 
 var minutos_analgesico: float = 0.0

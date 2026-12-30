@@ -29,7 +29,10 @@ void vertex() {
 
 void fragment() {
 	vec2 uv = mundo.xz * 0.25;
-	vec3 base = texture(cor_base, uv).rgb;
+	// A foto do asfalto tem manchas fortes demais, que se repetiam: fica o grão, e as manchas passam a ser grandes e raras.
+	vec3 base = mix(texture(cor_base, uv).rgb, textureLod(cor_base, uv, 8.0).rgb, 0.62);
+	vec3 gasto = texture(manchas, mundo.xz * 0.019 + 0.4).rgb;
+	base *= mix(0.72, 1.35, gasto.g) * mix(1.0, 0.7, smoothstep(0.62, 0.8, texture(manchas, mundo.xz * 0.11).b));
 	float nivel = texture(manchas, mundo.xz * 0.055).r;
 	float poca = smoothstep(0.52, 0.66, nivel) * molhado;
 	vec2 onda = vec2(0.0);

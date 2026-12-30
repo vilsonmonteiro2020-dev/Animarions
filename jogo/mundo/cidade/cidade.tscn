@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://mundo/cidade/clima_cidade.gd" id="clima"]
 [ext_resource type="Script" path="res://mundo/cidade/horda_cidade.gd" id="horda"]
 [ext_resource type="Script" path="res://mundo/cidade/eventos.gd" id="eventos"]
+[ext_resource type="Script" path="res://mundo/cidade/luzes_da_rua.gd" id="luzes"]
 [ext_resource type="Script" path="res://mundo/clima/graficos.gd" id="graficos"]
 [ext_resource type="Script" path="res://mundo/construcao/rede_eletrica.gd" id="rede"]
 [ext_resource type="Script" path="res://historia/objetivos.gd" id="objetivos"]
@@ -14,6 +15,7 @@
 [ext_resource type="Shader" path="res://mundo/cidade/ceu_dia.gdshader" id="ceu"]
 [ext_resource type="Texture2D" path="res://mundo/materiais/manchas_clima.png" id="manchas"]
 [ext_resource type="Material" path="res://mundo/clima/chao_molhado.tres" id="chao"]
+[ext_resource type="PackedScene" path="res://mundo/hospital/hospital.tscn" id="hospital"]
 [ext_resource type="PackedScene" path="res://jogador/jogador.tscn" id="jogador"]
 [ext_resource type="PackedScene" path="res://interface/interface_jogo.tscn" id="interface"]
 [ext_resource type="Resource" path="res://mundo/cidade/tempos/limpo.tres" id="t_limpo"]
@@ -56,6 +58,36 @@ riscos = Array[int]([1500, 4400, 7400])
 respingos = Array[int]([0, 900, 1600])
 energia_raio = 2.6
 
+[sub_resource type="Resource" id="o_bilhete"]
+script = ExtResource("do")
+id = &"bilhete"
+condicao = 2
+alvo = &"documento_lido"
+
+[sub_resource type="Resource" id="o_remedios"]
+script = ExtResource("do")
+id = &"remedios"
+condicao = 1
+categorias = Array[int]([0])
+
+[sub_resource type="Resource" id="o_comida"]
+script = ExtResource("do")
+id = &"comida"
+condicao = 1
+categorias = Array[int]([1, 2])
+
+[sub_resource type="Resource" id="o_arma"]
+script = ExtResource("do")
+id = &"arma"
+condicao = 1
+categorias = Array[int]([4])
+
+[sub_resource type="Resource" id="o_escapar"]
+script = ExtResource("do")
+id = &"escapar"
+condicao = 2
+alvo = &"saiu_do_hospital"
+
 [sub_resource type="Resource" id="o_mercado"]
 script = ExtResource("do")
 id = &"mercado"
@@ -92,6 +124,12 @@ id = &"escola"
 condicao = 2
 alvo = &"LUGAR_ESCOLA"
 
+[sub_resource type="Resource" id="o_gerador"]
+script = ExtResource("do")
+id = &"gerador"
+condicao = 2
+alvo = &"gerador_ligado"
+
 [node name="Cidade" type="Node3D"]
 script = ExtResource("cidade")
 
@@ -113,6 +151,9 @@ sky_mode = 1
 [node name="Carregador" type="Node3D" parent="."]
 unique_name_in_owner = true
 script = ExtResource("carregador")
+
+[node name="Hospital" parent="." instance=ExtResource("hospital")]
+unique_name_in_owner = true
 
 [node name="Jogador" parent="." instance=ExtResource("jogador")]
 
@@ -139,6 +180,10 @@ raio = NodePath("../Raio")
 chao = ExtResource("chao")
 sempre_fora = true
 
+[node name="LuzesDaRua" type="Node3D" parent="."]
+unique_name_in_owner = true
+script = ExtResource("luzes")
+
 [node name="Rede" type="Node" parent="."]
 script = ExtResource("rede")
 
@@ -150,7 +195,7 @@ sol = NodePath("../Sol")
 
 [node name="Objetivos" type="Node" parent="." node_paths=PackedStringArray("jogador")]
 script = ExtResource("objetivos")
-lista = Array[ExtResource("do")]([SubResource("o_mercado"), SubResource("o_oficina"), SubResource("o_delegacia"), SubResource("o_abrigo"), SubResource("o_posto"), SubResource("o_escola")])
+lista = Array[ExtResource("do")]([SubResource("o_bilhete"), SubResource("o_remedios"), SubResource("o_comida"), SubResource("o_arma"), SubResource("o_escapar"), SubResource("o_mercado"), SubResource("o_oficina"), SubResource("o_delegacia"), SubResource("o_abrigo"), SubResource("o_posto"), SubResource("o_escola"), SubResource("o_gerador")])
 jogador = NodePath("../Jogador")
 
 [node name="InterfaceJogo" parent="." node_paths=PackedStringArray("jogador") instance=ExtResource("interface")]

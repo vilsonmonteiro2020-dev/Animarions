@@ -276,7 +276,7 @@ func _testar_textos() -> void:
 	var padrao_id: RegEx = RegEx.create_from_string("id = &\"(\\w+)\"")
 	var padrao_som: RegEx = RegEx.create_from_string("(?:tocar|tocar_em|obter)\\(&\"(\\w+)\"")
 	for pasta: String in ["interface", "interface/hud", "interface/telas", "interface/menu_pausa",
-			"jogador", "interacao", "sobrevivencia", "mundo/hospital"]:
+			"jogador", "interacao", "sobrevivencia", "mundo/hospital", "mundo/cidade"]:
 		for arquivo: String in DirAccess.get_files_at("res://" + pasta):
 			if arquivo.get_extension() not in ["gd", "tscn"]:
 				continue
@@ -285,7 +285,7 @@ func _testar_textos() -> void:
 				chaves.append(achado.get_string(1))
 			for achado: RegExMatch in padrao_som.search_all(texto):
 				_checar_silencioso(Sons.existe(achado.get_string(1)), "falta o som " + achado.get_string(1))
-			if arquivo == "hospital.tscn":
+			if arquivo in ["hospital.tscn", "cidade.tscn"]:
 				for achado: RegExMatch in padrao_id.search_all(texto):
 					var id: String = achado.get_string(1).to_upper()
 					# O mesmo padrão pega documentos e objetivos; um dos dois precisa existir.

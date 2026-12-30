@@ -77,6 +77,15 @@ func escancarar() -> void:
 	_atualizar_passagem()
 
 
+## Volta a ser como estava num jogo salvo.
+func refazer(estava_aberta: bool, com_chave: StringName) -> void:
+	chave = com_chave
+	if estava_aberta:
+		escancarar()
+	else:
+		_atualizar_passagem()
+
+
 ## Fechada e parada: nada do outro lado pode ser visto.
 func fechada() -> bool:
 	return not aberta and not _movendo

@@ -1,18 +1,14 @@
 extends TesteBase
 ## Fase 4 no hospital: bancada, conserto, fabricação, traje e onde estão as armas.
 
-const CENA: PackedScene = preload("res://mundo/hospital/hospital.tscn")
-
 var _bolsa: Inventario
 
 
 func _ready() -> void:
-	await _preparar(CENA)
-	for zumbi: Node in get_tree().get_nodes_in_group(&"zumbi"):
-		zumbi.process_mode = Node.PROCESS_MODE_DISABLED
+	await _preparar_hospital()
+	_sem_zumbis()
 	# Sem a cena de abertura: o jogador já começa de pé.
-	(_area.get_node(^"Abertura") as Node).queue_free()
-	_jogador.bloqueado = false
+	_hospital.abertura.pular()
 	_bolsa = _jogador.inventario
 	_testar_receitas()
 	_testar_conserto()
@@ -110,7 +106,7 @@ func _testar_bancada() -> void:
 	_dar("pistola").durabilidade = 30.0
 	_dar("silenciador")
 	_dar("sucata", 5)
-	(_area.get_node(^"Garagem/Bancada") as Bancada).interagir(_jogador)
+	(_hospital.get_node(^"Garagem/Bancada") as Bancada).interagir(_jogador)
 	await _quadros(3)
 	var tela: TelaBancada = _interface.bancada
 	_checar(tela.visible and get_tree().paused, "a bancada abre e pausa o jogo")
@@ -126,7 +122,7 @@ func _testar_bancada() -> void:
 func _testar_mapa() -> void:
 	print("Onde as coisas estão")
 	var achados: Dictionary[StringName, bool] = {}
-	for no: Node in _area.find_children("*", "Node3D", true, false):
+	for no: Node in _hospital.find_children("*", "Node3D", true, false):
 		if no is Recipiente:
 			for entrada: ItemQuantidade in (no as Recipiente).conteudo:
 				achados[entrada.item.id] = true

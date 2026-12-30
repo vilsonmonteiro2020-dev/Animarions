@@ -2,9 +2,9 @@ class_name MenuPausa
 extends Control
 ## Pausa, opções e editor de botões. Funciona por toque, mouse, teclado e controle.
 
-signal voltar_ao_inicio_pedido
+## Abriu o menu: boa hora de salvar.
+signal pausou
 
-const HOSPITAL: String = "res://mundo/hospital/hospital.tscn"
 const CIDADE: String = "res://mundo/cidade/cidade.tscn"
 const FLORESTA: String = "res://mundo/floresta/floresta.tscn"
 
@@ -15,6 +15,8 @@ var jogador: Jogador
 
 var _tela: Tela = Tela.FECHADO
 var _simulava_toque: bool = false
+## "Novo jogo" só vale no segundo toque.
+var _confirmando: bool = false
 
 @onready var _fundo: ColorRect = $Fundo
 @onready var _pausa: Control = $Margem/Area/Pausa
@@ -32,7 +34,7 @@ func _ready() -> void:
 	_continuar.pressed.connect(_abrir.bind(Tela.FECHADO))
 	(%BotaoOpcoes as Button).pressed.connect(_abrir.bind(Tela.OPCOES))
 	(%EditarBotoes as Button).pressed.connect(_abrir.bind(Tela.EDITOR))
-	(%Reiniciar as Button).pressed.connect(_reiniciar)
+	(%NovoJogo as Button).pressed.connect(_novo_jogo)
 	_criar_viagens()
 	(%Sair as Button).pressed.connect(_sair)
 	# No navegador quem fecha o jogo é a aba.
@@ -94,6 +96,7 @@ func _abrir(nova: Tela) -> void:
 		controles.editando = false
 		Input.emulate_touch_from_mouse = _simulava_toque
 	_tela = nova
+	_confirmar(false)
 	Entrada.soltar_tudo()
 	get_tree().paused = nova != Tela.FECHADO
 	if nova == Tela.EDITOR:
@@ -104,6 +107,8 @@ func _abrir(nova: Tela) -> void:
 		_opacidade.set_value_no_signal(Configuracoes.obter_float(&"opacidade_botoes"))
 	_mostrar_tela()
 	Entrada.atualizar_mouse()
+	if nova == Tela.PAUSA:
+		pausou.emit()
 
 
 func _mostrar_tela() -> void:
@@ -177,40 +182,30 @@ func _criar_testes() -> void:
 		_testes.add_child(botao)
 
 
-func _reiniciar() -> void:
-	voltar_ao_inicio_pedido.emit()
+## Apaga o jogo salvo, então pergunta antes.
+func _novo_jogo() -> void:
+	if not _confirmando:
+		_confirmar(true)
+		return
+	Partida.nova()
 	_abrir(Tela.FECHADO)
+	get_tree().change_scene_to_file(CIDADE)
 
 
-## Um botão para cada lugar em que não se está.
+func _confirmar(ligado: bool) -> void:
+	_confirmando = ligado
+	(%NovoJogo as Button).text = &"MENU_NOVO_JOGO_CERTEZA" if ligado else &"MENU_NOVO_JOGO"
+
+
+## A cidade é um mundo só. A floresta é um passeio à parte: o jogo salvo da cidade fica esperando.
 func _criar_viagens() -> void:
-	var modelo: Button = %Viajar
-	var onde: Node = owner.get_parent() if owner != null else null
-	var destinos: Dictionary[StringName, String] = {}
-	if onde is not Cidade:
-		destinos[&"MENU_IR_CIDADE"] = CIDADE
-	if onde is not Floresta:
-		destinos[&"MENU_IR_FLORESTA"] = FLORESTA
-	if onde is not Hospital:
-		destinos[&"MENU_IR_HOSPITAL"] = HOSPITAL
-	for chave: StringName in destinos:
-		var botao: Button = modelo.duplicate(0) as Button
-		botao.name = String(chave)
-		botao.unique_name_in_owner = false
-		botao.text = chave
-		botao.pressed.connect(viajar.bind(destinos[chave]))
-		modelo.add_sibling(botao)
-	modelo.visible = false
+	var na_floresta: bool = owner != null and owner.get_parent() is Floresta
+	var botao: Button = %Viajar
+	botao.text = &"MENU_VOLTAR_CIDADE" if na_floresta else &"MENU_IR_FLORESTA"
+	botao.pressed.connect(viajar.bind(CIDADE if na_floresta else FLORESTA))
 
 
-## O hospital e a floresta recomeçam na volta: salvar a partida é da Fase 8.
-## Quem vai à cidade leva o que tem na mochila; ir pelo menu é um atalho.
 func viajar(destino: String) -> void:
-	if destino == CIDADE:
-		Partida.nova()
-		Partida.guardar(jogador)
-	else:
-		Partida.nova()
 	_abrir(Tela.FECHADO)
 	get_tree().change_scene_to_file(destino)
 

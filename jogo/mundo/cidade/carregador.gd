@@ -172,7 +172,7 @@ func telhados_perto(ponto: Vector3, raio: float) -> Array[Array]:
 				continue
 			for predio: Array in PlantaCidade.montar(qual).predios:
 				var onde: Transform3D = PlantaCidade.no_mundo(predio[1], qual)
-				if Vector2(onde.origin.x, onde.origin.z).distance_to(aqui) > raio + 26.0:
+				if Vector2(onde.origin.x, onde.origin.z).distance_to(aqui) > raio + 40.0:
 					continue
 				var dados: DadosPredio = BlocoCidade.dados_de(predio[0])
 				for area: Rect2 in dados.cobertos:
@@ -230,13 +230,42 @@ func _soltar_pecas(casa: Vector2i) -> void:
 
 func _soltar(peca: Peca) -> void:
 	if is_instance_valid(peca.no):
-		if peca.no is Porta:
-			if (peca.no as Porta).aberta:
-				memoria[peca.chave] = true
-			else:
-				memoria.erase(peca.chave)
+		_anotar(peca)
 		peca.no.queue_free()
 	peca.no = null
+
+
+func _anotar(peca: Peca) -> void:
+	if peca.no is Porta:
+		if (peca.no as Porta).aberta:
+			memoria[peca.chave] = true
+		else:
+			memoria.erase(peca.chave)
+
+
+## A memória inteira, com as portas de agora, em números e textos.
+func retrato() -> Dictionary:
+	for casa: Vector2i in _pecas:
+		for peca: Peca in _pecas[casa]:
+			if peca.no != null and is_instance_valid(peca.no):
+				_anotar(peca)
+	var copia: Dictionary = {}
+	for chave: String in memoria:
+		var valor: Variant = memoria[chave]
+		if valor is Array:
+			var pilhas: Array[PilhaItem] = []
+			pilhas.assign(valor as Array)
+			copia[chave] = PilhaItem.guardar_varias(pilhas)
+		else:
+			copia[chave] = valor
+	return copia
+
+
+## Vem antes de iniciar: os armários já nascem como ficaram.
+func restaurar(antes: Dictionary) -> void:
+	memoria = {}
+	for chave: String in antes:
+		memoria[chave] = PilhaItem.refazer_varias(antes[chave] as Array) if antes[chave] is Array else antes[chave]
 
 
 func _criar_peca(peca: Peca) -> void:

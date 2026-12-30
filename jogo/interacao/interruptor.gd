@@ -27,8 +27,12 @@ func interagir(jogador: Jogador) -> void:
 	if not RedeEletrica.de(self).ligada:
 		jogador.aviso.emit(&"AVISO_SEM_ENERGIA")
 		return
-	ligado = not ligado
+	por(not ligado)
+
+
+func por(aceso: bool) -> void:
+	ligado = aceso
 	for no: Node in get_tree().get_nodes_in_group(&"lampadas"):
 		var lampada: Lampada = no
-		if lampada.circuito == circuito:
+		if lampada.circuito == circuito and RedeEletrica.de(lampada) == RedeEletrica.de(self):
 			lampada.alternar_circuito(ligado)

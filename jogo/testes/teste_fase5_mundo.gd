@@ -7,8 +7,8 @@ var _cidade: Cidade
 
 
 func _ready() -> void:
-	Partida.nova()
 	await _preparar(CENA)
+	(_area as Cidade).hospital.abertura.pular()
 	Configuracoes.definir(&"ajuste_automatico", false)
 	Configuracoes.definir(&"qualidade", Graficos.Qualidade.MEDIA)
 	_cidade = _area as Cidade

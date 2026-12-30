@@ -35,7 +35,6 @@ func _ready() -> void:
 	jogador.tiro.mudou.connect(_ao_mudar_arma)
 	_ao_mudar_arma.call_deferred()
 	menu.iniciar(controles, jogador)
-	menu.voltar_ao_inicio_pedido.connect(jogador.voltar_ao_inicio)
 	jogador.aviso.connect(hud.mostrar_aviso)
 	jogador.estado_mudou.connect(_ao_mudar_estado)
 	jogador.recipiente_aberto.connect(inventario.mostrar)
@@ -87,20 +86,6 @@ func acompanhar_objetivos(objetivos: Objetivos) -> void:
 	hud.acompanhar_objetivos(objetivos)
 
 
-func mostrar_fim() -> void:
-	mensagem.pode_voltar = true
-	mensagem.mostrar(&"FIM_TITULO", &"FIM_TEXTO", {
-		&"FIM_CIDADE": ir_para_a_cidade, &"FIM_CONTINUAR": mensagem.fechar})
-
-
-## Leva mochila, roupa, ferimentos e hora para o mapa aberto.
-func ir_para_a_cidade() -> void:
-	Partida.nova()
-	Partida.guardar(jogador)
-	get_tree().paused = false
-	get_tree().change_scene_to_file(MenuPausa.CIDADE)
-
-
 func _dormir() -> void:
 	jogador.bloqueado = true
 	controles.oculto = true
@@ -131,7 +116,8 @@ func _ao_morrer(causa: StringName) -> void:
 
 
 func _recomecar() -> void:
-	Partida.aliviar()
+	if tem_mapa():
+		Partida.voltar_a_cama()
 	get_tree().paused = false
 	get_tree().reload_current_scene()
 

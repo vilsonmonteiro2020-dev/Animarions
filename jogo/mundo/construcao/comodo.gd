@@ -67,7 +67,8 @@ func mostrando() -> bool:
 
 
 func contem(ponto: Vector3) -> bool:
-	return area.grow(0.15).has_point(Vector2(ponto.x, ponto.z))
+	var local: Vector3 = to_local(ponto)
+	return area.grow(0.15).has_point(Vector2(local.x, local.z))
 
 
 func alguma_porta_aberta() -> bool:

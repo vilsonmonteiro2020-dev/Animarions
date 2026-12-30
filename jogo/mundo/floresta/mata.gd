@@ -30,18 +30,20 @@ var _bruma: Node3D
 func montar() -> void:
 	_sorte.seed = 21
 	_eixo = Estrada.eixo()
-	var copa: ShaderMaterial = folha(foto_copa, Color(0.5, 0.52, 0.4), 0.16)
+	var copa: ShaderMaterial = folha(foto_copa, Color(0.75, 0.7, 0.72), 0.08)
+	copa.set_shader_parameter(&"vira", false)
+	copa.set_shader_parameter(&"vivo", 0.72)
 	var limite: float = Terreno.LADO * 0.5 - 6.0
-	var troncos: Array[Transform3D] = _semear(400, 3.4, LEITO, limite, Vector2(0.85, 1.35))
+	var troncos: Array[Transform3D] = _semear(400, 3.4, LEITO, limite, Vector2(1.15, 1.75))
 	arvores = troncos.size()
 	for forma: int in 3:
 		var parte: Array[Transform3D] = []
 		for indice: int in troncos.size():
 			if indice % 3 == forma:
 				parte.append(troncos[indice])
-		var modelo: Dictionary[StringName, Mesh] = criar_arvore()
-		_plantar(modelo[&"tronco"], casca, parte, 46.0, true)
-		_plantar(modelo[&"copa"], copa, parte, 46.0, false)
+		var modelo: ArvoreFolhosa = ArvoreFolhosa.new(21 + forma * 5)
+		_plantar(modelo.tronco(), casca, parte, 46.0, true)
+		_plantar(modelo.copa(), copa, parte, 46.0, false)
 	_criar_colisao(troncos)
 	_espalhar(modelo_samambaia, folha(foto_samambaia, Color(0.75, 0.8, 0.7), 0.05), 900, 0.9, 3.3, Vector2(2.2, 4.4), 14.0)
 	_espalhar(modelo_arbusto, folha(foto_arbusto, Color(0.6, 0.72, 0.5), 0.05), 260, 1.6, 3.7, Vector2(2.4, 4.6), 14.0)
@@ -133,62 +135,6 @@ func _plantar(malha: Mesh, material: Material, lugares: Array[Transform3D], alca
 		# Só troncos e copas aparecem no reflexo das poças.
 		no.layers = 1 if alcance == 46.0 else 2
 		add_child(no)
-
-
-func criar_arvore() -> Dictionary[StringName, Mesh]:
-	var tronco: SurfaceTool = SurfaceTool.new()
-	tronco.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var copa: SurfaceTool = SurfaceTool.new()
-	copa.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var altura: float = _sorte.randf_range(13.0, 17.0)
-	var tombo: Vector3 = Vector3(_sorte.randf_range(-0.7, 0.7), 0.0, _sorte.randf_range(-0.7, 0.7))
-	var espinha: PackedVector3Array = []
-	var grossura: PackedFloat32Array = []
-	for no: float in [0.0, 0.06, 0.1, 0.25, 0.5, 0.75, 1.0]:
-		espinha.append(Vector3(0.0, altura * no - 0.8, 0.0) + tombo * no * no)
-		grossura.append(0.33 * (1.0 - no * 0.8) + 0.3 * exp(-maxf(no - 0.05, 0.0) * 40.0))
-	tubo(tronco, espinha, grossura, 9)
-	for galho: int in 9:
-		var parte: float = _sorte.randf_range(0.38, 0.95)
-		var giro: float = galho * 2.4
-		var inicio: Vector3 = Vector3(0.0, altura * parte - 0.8, 0.0) + tombo * parte * parte
-		var rumo: Vector3 = Vector3(cos(giro), _sorte.randf_range(0.15, 0.6), sin(giro))
-		var fim: Vector3 = inicio + rumo * _sorte.randf_range(1.6, 3.0) * (1.25 - parte * 0.5)
-		tubo(tronco, [inicio, fim], [0.085, 0.025], 5)
-		cacho(copa, fim, _sorte.randf_range(2.9, 4.0))
-		cacho(copa, inicio.lerp(fim, 0.35), _sorte.randf_range(2.2, 3.0))
-	cacho(copa, espinha[-1], 3.8)
-	tronco.generate_tangents()
-	return {&"tronco": tronco.commit(), &"copa": copa.commit()}
-
-
-func tubo(construtor: SurfaceTool, eixo: PackedVector3Array, raios: PackedFloat32Array, lados: int) -> void:
-	var volta: float = 0.0
-	for trecho: int in eixo.size() - 1:
-		var rumo: Vector3 = (eixo[trecho + 1] - eixo[trecho]).normalized()
-		var lado_x: Vector3 = rumo.cross(Vector3.FORWARD).normalized()
-		var lado_z: Vector3 = lado_x.cross(rumo)
-		var comprimento: float = eixo[trecho].distance_to(eixo[trecho + 1])
-		for lado: int in lados:
-			for canto: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(1, 1), Vector2i(0, 0), Vector2i(1, 1), Vector2i(0, 1)]:
-				var giro: float = TAU * (lado + canto.x) / lados
-				var fora: Vector3 = lado_x * cos(giro) + lado_z * sin(giro)
-				construtor.set_normal(fora)
-				construtor.set_uv(Vector2(2.0 * float(lado + canto.x) / lados, (volta + comprimento * canto.y) * 0.5))
-				construtor.add_vertex(eixo[trecho + canto.y] + fora * raios[trecho + canto.y])
-		volta += comprimento
-
-
-## Três folhas cruzadas com a foto dos ramos. A normal aponta para fora, para a luz ficar macia.
-func cacho(construtor: SurfaceTool, centro: Vector3, tamanho: float) -> void:
-	for folha: int in 3:
-		var base: Basis = Basis.from_euler(Vector3(_sorte.randf_range(-0.9, 0.9), _sorte.randf() * TAU, _sorte.randf() * TAU))
-		for canto: Vector2 in [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 0), Vector2(1, 1), Vector2(0, 1)]:
-			var ponto: Vector3 = base * Vector3((canto.x - 0.5) * tamanho, (canto.y - 0.5) * tamanho, 0.0)
-			construtor.set_uv(canto)
-			construtor.set_color(Color(0.5 + 0.5 * canto.y, 0.0, 0.0))
-			construtor.set_normal((ponto + Vector3.UP * tamanho * 0.4).normalized())
-			construtor.add_vertex(centro + ponto)
 
 
 func _criar_colisao(troncos: Array[Transform3D]) -> void:

@@ -118,6 +118,13 @@ func voltar_ao_inicio() -> void:
 	reset_physics_interpolation()
 
 
+## Começa agachado, sem animação: quem saiu do jogo embaixo de uma mesa volta embaixo dela.
+func ja_agachado() -> void:
+	agachado = true
+	_ajustar_capsula(dados.altura_agachado)
+	estado_mudou.emit()
+
+
 func usar(pilha: PilhaItem) -> void:
 	var item: DadosItem = pilha.item
 	if item.lugar != DadosItem.Lugar.NENHUM:
@@ -166,7 +173,7 @@ func largar(pilha: PilhaItem) -> void:
 
 
 func guardar_documento(documento: DadosDocumento) -> void:
-	if not documentos.has(documento):
+	if not documentos.any(func(papel: DadosDocumento) -> bool: return papel.id == documento.id):
 		documentos.append(documento)
 
 

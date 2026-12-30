@@ -37,6 +37,42 @@ func copiar(nova_quantidade: int = quantidade) -> PilhaItem:
 	return copia
 
 
+## A pilha em números e textos, para o arquivo do jogo salvo.
+func em_dados() -> Dictionary:
+	return {"item": String(item.id), "quantidade": quantidade, "criado_em": criado_em, "durabilidade": durabilidade,
+		"municao": municao, "emperrada": emperrada, "pecas": guardar_varias(pecas)}
+
+
+## Desfaz em_dados. null se o item não existe mais nesta versão do jogo.
+static func de_dados(dados: Dictionary) -> PilhaItem:
+	var caminho: String = "res://itens/dados/%s.tres" % dados["item"]
+	if not ResourceLoader.exists(caminho):
+		return null
+	var pilha: PilhaItem = PilhaItem.new(load(caminho) as DadosItem, dados["quantidade"])
+	pilha.criado_em = dados["criado_em"]
+	pilha.durabilidade = dados["durabilidade"]
+	pilha.municao = dados["municao"]
+	pilha.emperrada = dados["emperrada"]
+	pilha.pecas = refazer_varias(dados["pecas"] as Array)
+	return pilha
+
+
+static func guardar_varias(quais: Array[PilhaItem]) -> Array[Dictionary]:
+	var lista: Array[Dictionary] = []
+	for pilha: PilhaItem in quais:
+		lista.append(pilha.em_dados())
+	return lista
+
+
+static func refazer_varias(dados: Array) -> Array[PilhaItem]:
+	var lista: Array[PilhaItem] = []
+	for ficha: Dictionary in dados:
+		var pilha: PilhaItem = de_dados(ficha)
+		if pilha != null:
+			lista.append(pilha)
+	return lista
+
+
 func peso() -> float:
 	var total: float = item.peso * quantidade
 	for instalada: PilhaItem in pecas:

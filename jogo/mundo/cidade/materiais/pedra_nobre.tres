@@ -3,6 +3,8 @@
 [ext_resource type="Shader" path="res://mundo/cidade/materiais/fachada.gdshader" id="0"]
 [ext_resource type="Texture2D" path="res://mundo/cidade/materiais/reboco.png" id="1"]
 [ext_resource type="Texture2D" path="res://mundo/cidade/materiais/reboco_normal.png" id="2"]
+[ext_resource type="Texture2D" path="res://mundo/materiais/manchas_clima.png" id="m"]
+[ext_resource type="Texture2D" path="res://mundo/cidade/materiais/grama.png" id="f"]
 
 [resource]
 shader = ExtResource("0")
@@ -13,3 +15,6 @@ shader_parameter/janela = Vector2(0.48, 0.6)
 shader_parameter/fundo = 0.26
 shader_parameter/vidraca = 0.0
 shader_parameter/escuro = 0.6
+shader_parameter/manchas = ExtResource("m")
+shader_parameter/folhagem = ExtResource("f")
+shader_parameter/blocos = Vector2(1.5, 0.62)

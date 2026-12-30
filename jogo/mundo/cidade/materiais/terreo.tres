@@ -7,6 +7,8 @@
 [ext_resource type="Texture2D" path="res://mundo/cidade/materiais/tabuas.png" id="4"]
 [ext_resource type="Texture2D" path="res://mundo/cidade/materiais/grafite.png" id="5"]
 [ext_resource type="Texture2D" path="res://mundo/cidade/materiais/anuncios.png" id="6"]
+[ext_resource type="Texture2D" path="res://mundo/materiais/manchas_clima.png" id="m"]
+[ext_resource type="Texture2D" path="res://mundo/cidade/materiais/grama.png" id="f"]
 
 [resource]
 shader = ExtResource("0")
@@ -16,3 +18,5 @@ shader_parameter/aco = ExtResource("3")
 shader_parameter/tabuas = ExtResource("4")
 shader_parameter/grafite = ExtResource("5")
 shader_parameter/anuncios = ExtResource("6")
+shader_parameter/manchas = ExtResource("m")
+shader_parameter/folhagem = ExtResource("f")

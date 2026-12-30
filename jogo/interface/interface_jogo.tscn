@@ -312,11 +312,11 @@ custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
 text = "MENU_EDITAR_BOTOES"
 
-[node name="Reiniciar" type="Button" parent="MenuPausa/Margem/Area/Pausa/Lista"]
+[node name="NovoJogo" type="Button" parent="MenuPausa/Margem/Area/Pausa/Lista"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
-text = "MENU_VOLTAR_INICIO"
+text = "MENU_NOVO_JOGO"
 
 [node name="Viajar" type="Button" parent="MenuPausa/Margem/Area/Pausa/Lista"]
 unique_name_in_owner = true

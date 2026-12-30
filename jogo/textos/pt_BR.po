@@ -36,8 +36,8 @@ msgstr "Opções"
 msgid "MENU_EDITAR_BOTOES"
 msgstr "Editar botões"
 
-msgid "MENU_VOLTAR_INICIO"
-msgstr "Voltar ao ponto inicial"
+msgid "MENU_NOVO_JOGO"
+msgstr "Novo jogo"
 
 msgid "MENU_SAIR"
 msgstr "Sair do jogo"
@@ -192,9 +192,6 @@ msgstr "O tanque está seco. Falta gasolina"
 msgid "AVISO_ENERGIA_VOLTOU"
 msgstr "A energia voltou"
 
-msgid "AVISO_PORTAO_SEM_ENERGIA"
-msgstr "O portão é elétrico. Sem energia, não abre"
-
 msgid "AVISO_DORMIR_SANGRANDO"
 msgstr "Dormir sangrando seria não acordar mais"
 
@@ -238,7 +235,7 @@ msgid "ACAO_EXAMINAR_GERADOR"
 msgstr "Examinar gerador"
 
 msgid "ACAO_ABRIR_PORTAO"
-msgstr "Abrir portão"
+msgstr "Levantar portão"
 
 msgid "ACAO_DORMIR"
 msgstr "Dormir"
@@ -450,9 +447,6 @@ msgstr "Garagem"
 msgid "PLACA_RECEPCAO"
 msgstr "Recepção"
 
-msgid "PLACA_ABAIXE"
-msgstr "ABAIXE"
-
 msgid "OBJ_BILHETE"
 msgstr "Descubra onde você está. Há papéis no quarto"
 
@@ -465,14 +459,11 @@ msgstr "Encontre algo para comer ou beber"
 msgid "OBJ_ARMA"
 msgstr "Ache algo que sirva de arma. A cozinha é um bom começo"
 
-msgid "OBJ_CHAVE"
-msgstr "Encontre a chave da garagem. Procure no necrotério"
-
 msgid "OBJ_GERADOR"
-msgstr "Abasteça e ligue o gerador na garagem"
+msgstr "Ligue a luz do hospital: o gerador fica na garagem, e a chave no necrotério"
 
 msgid "OBJ_ESCAPAR"
-msgstr "Abra o portão da recepção e saia do hospital"
+msgstr "Saia pela recepção quando quiser. Dá para voltar ao hospital"
 
 msgid "MORTE_TITULO"
 msgstr "Você morreu"
@@ -503,15 +494,6 @@ msgstr "Eles pegaram você."
 
 msgid "MORTE_QUEDA"
 msgstr "A queda foi alta demais."
-
-msgid "FIM_TITULO"
-msgstr "Você saiu do hospital"
-
-msgid "FIM_TEXTO"
-msgstr "A cidade está em silêncio. O que você carrega vai com você. Depois de sair, a entrada fica bloqueada: não dá para voltar ao hospital a pé."
-
-msgid "FIM_CONTINUAR"
-msgstr "Continuar explorando"
 
 msgid "TESTE_TITULO"
 msgstr "Testes"
@@ -778,10 +760,7 @@ msgid "AVISO_QUALIDADE"
 msgstr "Qualidade reduzida para o jogo não travar"
 
 msgid "MENU_IR_FLORESTA"
-msgstr "Ir para a floresta"
-
-msgid "MENU_IR_HOSPITAL"
-msgstr "Ir para o hospital (recomeça)"
+msgstr "Passeio na floresta"
 
 msgid "FLORESTA_DICA"
 msgstr "Eles ouvem quem corre, e alguns correm também. Agache para não ser notado"
@@ -1206,12 +1185,6 @@ msgstr "Kevlar"
 msgid "PROTECAO_TATICO"
 msgstr "Tático"
 
-msgid "FIM_CIDADE"
-msgstr "Ir para a cidade"
-
-msgid "MENU_IR_CIDADE"
-msgstr "Ir para a cidade"
-
 msgid "BOTAO_MAPA"
 msgstr "Mapa"
 
@@ -1394,3 +1367,18 @@ msgstr "Midtown"
 
 msgid "MAPA_CREDITO"
 msgstr "Ruas e prédios: © colaboradores do OpenStreetMap e Overture Maps (licença ODbL)"
+
+msgid "ACAO_FECHAR_PORTAO"
+msgstr "Baixar portão"
+
+msgid "AVISO_PORTAO_OCUPADO"
+msgstr "Há alguém embaixo do portão"
+
+msgid "MENU_NOVO_JOGO_CERTEZA"
+msgstr "Apagar tudo? Toque de novo"
+
+msgid "MENU_VOLTAR_CIDADE"
+msgstr "Voltar à cidade"
+
+msgid "AVISO_SEM_SALVAR"
+msgstr "Este navegador não deixa salvar. Ao fechar a página, o jogo recomeça"

@@ -3,6 +3,8 @@
 [ext_resource type="Shader" path="res://mundo/cidade/materiais/fachada.gdshader" id="0"]
 [ext_resource type="Texture2D" path="res://mundo/cidade/materiais/tijolo.png" id="1"]
 [ext_resource type="Texture2D" path="res://mundo/cidade/materiais/tijolo_normal.png" id="2"]
+[ext_resource type="Texture2D" path="res://mundo/materiais/manchas_clima.png" id="m"]
+[ext_resource type="Texture2D" path="res://mundo/cidade/materiais/grama.png" id="f"]
 
 [resource]
 shader = ExtResource("0")
@@ -13,3 +15,5 @@ shader_parameter/janela = Vector2(0.44, 0.56)
 shader_parameter/fundo = 0.2
 shader_parameter/vidraca = 0.0
 shader_parameter/escuro = 1.0
+shader_parameter/manchas = ExtResource("m")
+shader_parameter/folhagem = ExtResource("f")

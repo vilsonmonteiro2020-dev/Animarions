@@ -1,5 +1,7 @@
 """Monta mundo/hospital/hospital.tscn a partir da planta abaixo.
 
+É só o lado de dentro: a cena vive dentro de mundo/cidade/cidade.tscn, no lugar do hospital de verdade.
+
 ATENÇÃO: rodar de novo apaga qualquer mudança feita à mão no editor.
 Uso: python3 ferramentas/gerar_hospital.py
 
@@ -200,15 +202,8 @@ def esconderijo(c, x, z, giro=0, sob_a_cama=False):
 
 def zumbi(x, z, tipo="lento", aparencia="", estado=0, giro=0):
     """estado: 0 parado, 1 vagando, 8 comendo. Olha para -z quando giro = 0."""
-    no("Nascimento", "Marker3D", "Horda", lugar((x, .05, z), giro), f"script = {script('zumbis/nascimento')}",
+    no("Nascimento", "Marker3D", "Mortos", lugar((x, .05, z), giro), f"script = {script('zumbis/nascimento')}",
        f'tipo = {recurso(f"res://zumbis/{tipo}.tres", "Resource")}', f'aparencia = &"{aparencia}"' if aparencia else "", f"estado = {estado}" if estado else "")
-
-
-def poste(c, x, z, lado):
-    bloco(c, "Poste", (x, 0, z), (.16, 6.2, .16), "metal_escuro", eixo=Y)
-    enfeite(c, "PosteBraco", (x + lado * .75, 6.05, z), (1.6, .09, .09), "metal_escuro", eixo=X)
-    enfeite(c, "PosteCabeca", (x + lado * 1.5, 5.97, z), (.6, .13, .26), "metal", chanfro=.04)
-    enfeite(c, "PosteLente", (x + lado * 1.5, 5.95, z), (.42, .03, .18), "lente_farol", chanfro=.01)
 
 
 def cortina(c, x, z0, z1):
@@ -255,13 +250,10 @@ for z, r, m in ((.35, .11, "metal"), (.52, .06, "metal_escuro"), (2.62, .08, "me
     enfeite(c, "Cano", (21.9, 2.6, z), (43.9, r, r), m, eixo=X)
     for x in range(2, 44, 6):
         enfeite(c, "Abracadeira", (x, 2.58, z), (.04, r + .05, r + .05), "metal_escuro")
-# Barricada: só passa quem se agacha.
-bloco(c, "Barricada", (23.4, 0, 0.55), (0.9, 2.1, 0.9), "metal_escuro")
-bloco(c, "Barricada", (23.4, 0, 2.6), (0.9, 1.9, 0.6), "tinta_porta")
-bloco(c, "BarricadaTampo", (23.4, 1.3, 1.65), (0.8, 0.14, 1.35), "madeira", chanfro=.02)
-bloco(c, "BarricadaTopo", (23.4, 1.44, 1.65), (0.6, 0.75, 1.3), "metal")
-bloco(c, "BarricadaTopo", (23.4, 2.19, 1.5), (0.5, 0.6, 2.8), "lencol", chanfro=.12)
-placa(c, "PLACA_ABAIXE", (22.93, 1.75, 1.65), -pi / 2)
+# Barricada desfeita: os móveis foram empurrados para os lados e sobra passagem em pé.
+bloco(c, "Barricada", (23.4, 0, 0.5), (0.9, 2.1, 0.8), "metal_escuro")
+bloco(c, "Barricada", (23.4, 0, 2.66), (0.9, 1.9, 0.5), "tinta_porta")
+enfeite(c, "BarricadaLona", (24.3, 0, 0.4), (0.7, 0.16, 0.6), "lencol", chanfro=.05)
 bloco(c, "Maca", (10.4, 0.55, 2.4), (1.9, 0.12, 0.65), "lencol", chanfro=.04)
 bloco(c, "MacaPe", (10.4, 0.3, 2.4), (1.5, 0.25, 0.4), "metal_escuro")
 for dx in (-.75, .75):
@@ -511,72 +503,18 @@ for z in (6, 8, 10):
     bloco(c, "CadeiraPe", (41.8, 0, z), (2.0, 0.38, 0.1), "metal_escuro")
 recip(c, "Gaveteiro", 1, (31.0, 0, 8.3), pi / 2, (0.6, 0.8, 0.5), "metal", ["pistola", ("municao_pistola", 16), "barra_cereal", "bandagem"])
 solto(c, "taco", (31.6, 0, 10.4), 1.3)
+recip(c, "Armas", 2, (31.6, 0, 12.6), pi, (1.1, 0.5, 0.55), "metal_escuro", ["escopeta", ("cartucho_escopeta", 12), "colete_tatico", "gola_kevlar", "mira_ponto"])
 recip(c, "Maquina", 0, (43.6, 0, 4.4), -pi / 2, (1.0, 1.9, 0.75), "lataria", [("agua_limpa", 1), ("barra_cereal", 2)])
 doc(c, "recepcao", 0, (32.6, 1.102, 6.4), 1.2)
 bloco(c, "Mancha", (37.5, 0.001, 10.6), (2.2, 0.006, 1.2), "sangue_seco")
-no("Portao", "Node3D", c, lugar((37, 0, 13.0)), f"script = {script('interacao/portao_eletrico')}", f"tamanho = {v3(3.0, 2.15, 0.08)}", f"material = {mat('metal')}")
+no("Portao", "Node3D", c, lugar((37, 0, 13.0)), f"script = {script('interacao/portao_eletrico')}", f"tamanho = {v3(3.0, 2.15, 0.08)}", f"material = {mat('metal')}", "aberto = true")
 esconderijo(c, 43.5, 11.8, -pi / 2)
 lampada(c, 34, 8, energia=1.75, alcance=7)
 lampada(c, 40, 8, energia=1.75, alcance=7)
 lampada(c, 37, 12.85, 1, energia=1.05, alcance=6.5, y=2.45)
 
-# --------------------------------------------------------------- lado de fora
-c = comodo("Exterior")
-bloco(c, "Chao", (37, -0.1, 24), (40, 0.1, 21.6), "chao_molhado", estrutural=True)
-bloco(c, "Calcada", (37, -0.1, 14.2), (14, 0.16, 2), "concreto", estrutural=True)
-for x, l in ((31.6, 3.2), (42.4, 3.2)):
-    bloco(c, "MeioFio", (x, 0, 15.26), (l, .13, .16), "concreto")
-for pos, tam in (((37, 0, 34.6), (40, 1.1, 0.4)), ((17.2, 0, 24), (0.4, 2.6, 21.6)), ((56.8, 0, 24), (0.4, 2.6, 21.6)),
-                 ((23.6, 0, 13.4), (12.6, 3.4, 0.4)), ((50.5, 0, 13.4), (12.6, 3.4, 0.4))):
-    bloco(c, "Muro", pos, tam, "concreto", estrutural=True)
-# Marquise da entrada, com colunas e calha.
-bloco(c, "Marquise", (37, 2.95, 14.35), (10, .28, 2.5), "concreto", chanfro=.03)
-bloco(c, "Fachada", (37, 3.2, 13.3), (14.4, 4.6, .3), "concreto")
-for x in (32.5, 41.5):
-    bloco(c, "ColunaMarquise", (x, 0, 15.2), (.3, 2.95, .3), "concreto", chanfro=.04)
-enfeite(c, "Calha", (37, 2.92, 15.62), (10, .12, .1), "metal_escuro")
-enfeite(c, "LetreiroFundo", (37, 4.3, 13.52), (1.5, 1.5, .12), "lataria_branca")
-for dx in (-.36, .36):
-    enfeite(c, "LetraH", (37 + dx, 4.5, 13.6), (.26, 1.1, .08), "lataria_azul")
-enfeite(c, "LetraH", (37, 4.93, 13.6), (.6, .24, .08), "lataria_azul")
-for i, (x, z, l, a, p) in enumerate([(14, 52, 13, 17, 10), (30, 60, 15, 28, 12), (45, 54, 10, 13, 9), (58, 62, 16, 22, 12), (76, 50, 12, 15, 12), (-4, 58, 14, 21, 12)]):
-    enfeite(c, "PredioLonge", (x, -2, z), (l, a, p), "predio_longe", chanfro=.2)
-    enfeite(c, "PredioCaixa", (x + l * .2, a - 2, z), (l * .3, 2.4, p * .3), "concreto")
-    enfeite(c, "Antena", (x - l * .3, a - 2, z), (.12, 4.5, .12), "metal_escuro", eixo=Y)
-# Carros e motos largados na fuga. A picape ficou de farol aceso, virada para a entrada.
-veiculo(c, "seda", 29.4, 20.5, .1)
-veiculo(c, "carro_popular", 45, 25.5, pi - .25, alarme=True, barro=.45)
-veiculo(c, "viatura", 51.2, 19.8, .15, luzes=2, barro=.4)
-recip(c, "Armas", 2, (53.7, 0, 21.0), -pi / 2, (1.1, 0.5, 0.55), "metal_escuro", ["escopeta", ("cartucho_escopeta", 12), "colete_tatico", "gola_kevlar", "mira_ponto"])
-veiculo(c, "picape_velha", 33.4, 28.2, -.28, luzes=1, barro=.9)
-veiculo(c, "carro_enferrujado", 22.4, 23.6, pi / 2 + .2, barro=.9)
-veiculo(c, "moto_policia", 47.6, 17.6, .7, luzes=2, barro=.3)
-veiculo(c, "moto_popular", 26.2, 16.8, -.6, barro=.5)
-for x, lado in ((23, 1), (51.5, -1)):
-    poste(c, x, 27, lado)
-bloco(c, "Cacamba", (20.2, .12, 17.2), (2.3, 1.1, 1.3), "tinta_porta", chanfro=.04)
-enfeite(c, "CacambaTampa", (20.2, 1.22, 17.2), (2.36, .07, 1.36), "borracha", rot=(.06, 0, .03))
-for i in range(5):  # faixa de contenção
-    x = 34.6 + i * 1.7
-    bloco(c, "Barreira", (x, 0, 31), (1.6, .82, .5), "concreto", perfil=[(-.28, 0), (-.28, .08), (-.12, .34), (-.08, .82), (.08, .82), (.12, .34), (.28, .08), (.28, 0)], afina=0)
-for x, z in ((41, 21), (47.5, 21.8)):
-    for r, y, m in ((.3, .03, "lataria"), (.22, .2, "plastico"), (.13, .38, "lataria")):
-        enfeite(c, "Cone", (x, y, z), (r, .2, r), m, eixo=Y)
-    enfeite(c, "ConeBase", (x, 0, z), (.36, .035, .36), "borracha")
-for x, z, a in ((19.2, 31.5, 5.2), (55, 32, 4.6)):  # árvores secas
-    bloco(c, "Tronco", (x, 0, z), (.26, a * .55, .26), "madeira", eixo=Y)
-    for i in range(7):
-        g = i * 2.4
-        inc = .45 + (i % 3) * .16
-        enfeite(c, "Galho", (x, a * (.3 + i * .035), z), (.09 - i * .006, a * (.5 - i * .03), .09 - i * .006), "madeira", eixo=Y, rot=(inc * cos(g), 0, inc * sin(g)))
-for z in (31.8, 32.1):
-    enfeite(c, "Fio", (37, 6.3, z - 5), (39, .025, .025), "borracha", eixo=X)
-saida = sub("BoxShape3D", f"size = {v3(8, 3, 2)}")
-z = no("Saida", "Area3D", c, lugar((37, 1.5, 18)), "collision_layer = 0", "collision_mask = 2", unico=True)
-no("Forma", "CollisionShape3D", z, f"shape = {saida}")
-
 # ---------------------------------------------------------------- zumbis
-no("Horda", "Node3D", ".", f"script = {script('zumbis/horda')}", unico=True)
+no("Mortos", "Node3D", ".", unico=True)
 zumbi(12.9, 2.2, "lento", "mulher", 8, -pi / 2)          # comendo no corredor, de costas para quem vem do quarto
 zumbi(21.2, 1.2, "lento", "operario", 1, pi / 2)
 zumbi(20.6, -1.6, "lento", "faminto", 0, .6)             # enfermaria
@@ -587,109 +525,22 @@ zumbi(39.4, 6.2, "blindado", "", 1, 2.8)                 # recepção
 zumbi(34.6, 10.8, "lento", "faminto", 0, 3.6)
 zumbi(37.4, 10.4, "lento", "mulher", 8, .4)
 zumbi(42.6, 1.4, "lento", "colete", 1, pi / 2)
-zumbi(31.4, 23.6, "lento", "operario", 0, .5)            # pátio
-zumbi(43.2, 21.4, "corredor", "", 1, 1.0)
-zumbi(49.4, 23.6, "gritador", "", 0, 2.4)
-zumbi(26.6, 20.6, "lento", "faminto", 8, 1.6)
-zumbi(39.6, 28.6, "rastejante", "", 0, .2)
-zumbi(24.6, 28.4, "corredor", "", 0, 2.0)
-zumbi(52.6, 27.4, "blindado", "", 1, 1.8)
 
 # ---------------------------------------------------------------- sistemas
 no("Caminhos", "NavigationRegion3D", ".", f'navigation_mesh = {recurso("res://mundo/hospital/caminhos.tres", "NavigationMesh")}')
-nos.append(f'''[node name="Visibilidade" type="Node" parent="." node_paths=PackedStringArray("portao", "exterior")]
+nos.append(f'''[node name="Visibilidade" type="Node" parent="." node_paths=PackedStringArray("portao")]
+unique_name_in_owner = true
 script = {script("mundo/construcao/visibilidade")}
-portao = NodePath("../Recepcao/Portao")
-exterior = NodePath("../Exterior")''')
-no("LuzPoste", "OmniLight3D", ".", f"position = {v3(24.5, 5.7, 27)}", "light_color = Color(1, 0.72, 0.42, 1)", "light_energy = 5.0",
-   "omni_range = 15.0", "omni_attenuation = 1.1", "distance_fade_enabled = true", "distance_fade_begin = 32.0", f"script = {script('mundo/construcao/luz_falhando')}")
-no("LuzEntrada", "OmniLight3D", ".", f"position = {v3(37, 2.75, 14.9)}", "light_color = Color(1, 0.8, 0.58, 1)", "light_energy = 1.6",
-   "omni_range = 8.0", "distance_fade_enabled = true", "distance_fade_begin = 28.0")
-no("RedeEletrica", "Node", ".", f"script = {script('mundo/construcao/rede_eletrica')}")
-ambiente = recurso("res://sons/ambiente.wav", "AudioStream")
-no("SomAmbiente", "AudioStreamPlayer", ".", f"stream = {ambiente}", "volume_db = -10.0", "autoplay = true", 'bus = &"Mundo"')
+portao = NodePath("../Recepcao/Portao")''')
+no("RedeEletrica", "Node", ".", f"script = {script('mundo/construcao/rede_eletrica')}", unico=True)
 no("PoseDeitado", "Marker3D", ".", f"position = {v3(0.72, 0.92, -5.4)}", f"rotation = {v3(0.6, -pi / 2, 0)}")
-
-OBJ = [("bilhete", 2, "documento_lido", ""), ("remedios", 1, "", "0"), ("comida", 1, "", "1, 2"), ("arma", 1, "", "4"),
-       ("chave", 0, "chave_garagem", ""), ("gerador", 2, "gerador_ligado", ""), ("escapar", 2, "saiu_do_hospital", "")]
-objs = [sub("Resource", f"script = {script('historia/dados_objetivo')}", f'id = &"{i}"', f"condicao = {k}",
-            f'alvo = &"{a}"' if a else "", f"categorias = Array[int]([{cat}])" if cat else "") for i, k, a, cat in OBJ]
-
-jog = recurso("res://jogador/jogador.tscn", "PackedScene")
-inter = recurso("res://interface/interface_jogo.tscn", "PackedScene")
-fim = f'''[node name="Jogador" parent="." instance={jog}]
-position = {v3(2.9, 0.02, -4.4)}
-rotation = {v3(0, -2.75, 0)}
-
-[node name="InterfaceJogo" parent="." node_paths=PackedStringArray("jogador") instance={inter}]
-jogador = NodePath("../Jogador")
-
-[node name="Objetivos" type="Node" parent="." node_paths=PackedStringArray("jogador")]
-script = {script("historia/objetivos")}
-lista = Array[{script("historia/dados_objetivo")}]([{", ".join(objs)}])
-jogador = NodePath("../Jogador")
-
-[node name="Abertura" type="Node" parent="." node_paths=PackedStringArray("jogador", "interface", "monitor", "pose_deitado")]
+nos.append(f'''[node name="Abertura" type="Node" parent="." node_paths=PackedStringArray("monitor", "pose_deitado")]
+unique_name_in_owner = true
 script = {script("mundo/hospital/abertura")}
-jogador = NodePath("../Jogador")
-interface = NodePath("../InterfaceJogo")
 monitor = NodePath("../Quarto/Monitor")
-pose_deitado = NodePath("../PoseDeitado")
-'''
-AMB = f'''[sub_resource type="ShaderMaterial" id="ceu"]
-shader = {recurso("res://mundo/clima/ceu_tempestade.gdshader", "Shader")}
-shader_parameter/manchas = {recurso("res://mundo/materiais/manchas_clima.png", "Texture2D")}
+pose_deitado = NodePath("../PoseDeitado")''')
 
-[sub_resource type="Sky" id="sky"]
-sky_material = SubResource("ceu")
-radiance_size = 1
-
-[sub_resource type="Environment" id="amb"]
-background_mode = 2
-sky = SubResource("sky")
-ambient_light_source = 2
-ambient_light_color = Color(0.5, 0.58, 0.64, 1)
-ambient_light_energy = 0.42
-reflected_light_source = 1
-tonemap_mode = 3
-glow_enabled = true
-glow_intensity = 0.7
-glow_strength = 1.05
-glow_bloom = 0.04
-glow_blend_mode = 1
-glow_hdr_threshold = 0.95
-fog_enabled = true
-fog_light_color = Color(0.2, 0.235, 0.235, 1)
-fog_density = 0.011
-fog_sky_affect = 0.45
-fog_height = 0.6
-adjustment_enabled = true
-adjustment_contrast = 1.03
-adjustment_saturation = 0.9'''
-clima = f'''[node name="Clima" type="Node3D" parent="." node_paths=PackedStringArray("ambiente", "sol", "exterior", "raio", "portao")]
-unique_name_in_owner = true
-script = {script("mundo/clima/clima")}
-dados = {recurso("res://mundo/clima/tempestade.tres", "Resource")}
-ambiente = NodePath("../Ambiente")
-sol = NodePath("../Sol")
-exterior = NodePath("../Exterior")
-raio = NodePath("../Raio")
-portao = NodePath("../Recepcao/Portao")
-chao = {mat("chao_molhado")}
-
-[node name="Graficos" type="Node" parent="." node_paths=PackedStringArray("ambiente", "sol")]
-unique_name_in_owner = true
-script = {script("mundo/clima/graficos")}
-ambiente = NodePath("../Ambiente")
-sol = NodePath("../Sol")'''
 raiz = script("mundo/hospital/hospital")
 cab = ["[gd_scene format=3]", "\n".join(f'[ext_resource type="{t}" path="{p}" id="{i}"]' for p, (i, t) in ext.items())]
-corpo = [AMB, *subs, f'[node name="Hospital" type="Node3D"]\nscript = {raiz}',
-         '[node name="Ambiente" type="WorldEnvironment" parent="."]\nenvironment = SubResource("amb")',
-         '[node name="Sol" type="DirectionalLight3D" parent="."]\nrotation = Vector3(-0.95, 0.5, 0)\nlight_color = Color(0.72, 0.81, 0.92, 1)\n'
-         'light_energy = 1.0\nshadow_enabled = true\nshadow_blur = 2.0\ndirectional_shadow_mode = 0\ndirectional_shadow_max_distance = 32.0',
-         '[node name="Raio" type="DirectionalLight3D" parent="."]\nrotation = Vector3(-0.6, -2.2, 0)\nlight_color = Color(0.78, 0.86, 1, 1)\nlight_energy = 0.0\nsky_mode = 1',
-         *nos, clima, fim]
-texto = "\n\n".join(cab + corpo)
-(RAIZ / "mundo/hospital/hospital.tscn").write_text("\n".join(l for l in texto.split("\n")))
+(RAIZ / "mundo/hospital/hospital.tscn").write_text("\n\n".join([*cab, *subs, f'[node name="Hospital" type="Node3D"]\nscript = {raiz}', *nos]) + "\n")
 print(len(nos), "nós")

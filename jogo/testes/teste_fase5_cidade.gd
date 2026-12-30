@@ -8,8 +8,8 @@ var _blocos: Carregador
 
 
 func _ready() -> void:
-	Partida.nova()
 	await _preparar(CENA)
+	(_area as Cidade).hospital.abertura.pular()
 	Configuracoes.definir(&"ajuste_automatico", false)
 	Configuracoes.definir(&"qualidade", Graficos.Qualidade.MEDIA)
 	_cidade = _area as Cidade
@@ -217,19 +217,15 @@ func _testar_mapa() -> void:
 
 
 func _testar_partida() -> void:
-	print("Dormir e voltar")
-	_jogador.sobrevivencia.sono = 20.0
-	var cama: Vector3 = _jogador.global_position
-	_jogador.sobrevivencia.vida = 60.0
+	print("Salvar e voltar")
+	_cidade.salvar()
+	var tempo: int = Time.get_ticks_usec()
+	var antes: Dictionary = _cidade._retrato()
+	var levou: float = (Time.get_ticks_usec() - tempo) / 1000.0
+	_checar(Partida.tem_salvo() and Partida.cama.is_empty(), "salvar guarda o lugar de agora, sem mexer na cama")
+	_checar(levou < 25.0, "sem travar o jogo: %.1f ms" % levou)
+	_checar(((antes["mundo"] as Dictionary).values()[0] as Variant) != null, "com o que já foi aberto na cidade")
 	_cidade._ao_acordar()
-	_checar(Partida.lugar.distance_to(cama) < 0.1 and Partida.guardada, "dormir marca o ponto de volta")
-	var quantos: int = Partida.mundo.size()
-	_checar(quantos > 0, "e guarda o que já foi aberto (%d anotações)" % quantos)
-	var peso: float = _jogador.inventario.peso()
-	_jogador.inventario.pilhas.clear()
-	Partida.aliviar()
-	Partida.devolver(_jogador)
-	_quase(_jogador.inventario.peso(), peso, 0.01, "a mochila volta como estava na hora de dormir")
-	_quase(_jogador.sobrevivencia.vida, 60.0, 0.1, "e a saúde também")
+	_checar(not Partida.cama.is_empty(), "dormir marca o ponto de volta")
 	Partida.nova()
-	_checar(not Partida.guardada and Partida.mundo.is_empty(), "partida nova começa do zero")
+	_checar(not Partida.tem_salvo() and Partida.cama.is_empty(), "partida nova começa do zero")

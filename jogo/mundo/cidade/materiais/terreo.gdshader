@@ -1,6 +1,9 @@
 shader_type spatial;
 // A frente das lojas e portarias fechadas, um retângulo por loja.
 // UV em metros a partir do canto; UV2 = tipo (0 vitrine, 1 porta de aço, 2 portaria, 3 parede, 4 tapume) e largura.
+#include "luz_da_rua.gdshaderinc"
+uniform sampler2D manchas : repeat_enable, filter_linear_mipmap;
+uniform sampler2D folhagem : source_color, repeat_enable, filter_linear_mipmap;
 uniform sampler2D cor_base : source_color, repeat_enable, filter_linear_mipmap;
 uniform sampler2D relevo : hint_normal, repeat_enable, filter_linear_mipmap;
 uniform sampler2D aco : source_color, repeat_enable, filter_linear_mipmap;
@@ -12,9 +15,11 @@ float sorteio(float p) { return fract(sin(p * 78.233 + 1.7) * 43758.5453); }
 
 // Iguais no retângulo inteiro: sem isso, o sorteio treme de um ponto da tela para outro.
 varying flat vec4 ficha;
+varying vec3 mundo;
 
 void vertex() {
 	ficha = vec4(UV2, COLOR.a, 0.0);
+	mundo = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	TANGENT = normalize(cross(vec3(0.0, 1.0, 0.0), NORMAL));
 	BINORMAL = vec3(0.0, 1.0, 0.0);
 }
@@ -30,9 +35,15 @@ void fragment() {
 	float s = ficha.z;
 	float fio = max(fwidth(m.x), fwidth(m.y)) * 0.75 + 0.001;
 	vec3 parede = texture(cor_base, UV * 0.4).rgb * COLOR.rgb * 0.62;
-	parede *= mix(0.55, 1.0, smoothstep(0.0, 1.1, m.y + sorteio(floor(m.x * 1.3)) * 0.4));
+	vec3 sujo = texture(manchas, vec2(mundo.x + mundo.z, mundo.y) * vec2(0.23, 0.05)).rgb;
+	// Respingo da calçada embaixo, escorrido de cima.
+	parede *= mix(0.5, 1.0, smoothstep(0.0, 1.3, m.y + sujo.r * 0.9)) * mix(1.0, 0.66, smoothstep(0.5, 0.85, sujo.g));
+	// Rodapé de granito.
+	parede = mix(parede, vec3(0.10, 0.095, 0.09) * mix(0.7, 1.2, sujo.b), step(m.y, 0.55) * 0.8);
+	parede *= 1.0 - 0.5 * smoothstep(0.03 + fio, 0.03 - fio, abs(m.y - 0.57));
 	vec3 n = texture(relevo, UV * 0.4).rgb;
 	float aspero = 0.88;
+	float espelho = 0.0;
 	vec3 olho = vec3(dot(VIEW, TANGENT), dot(VIEW, BINORMAL), max(dot(VIEW, NORMAL), 0.15));
 	float fundura = tipo == 2 ? 0.45 : 0.16;
 	vec2 g = m - olho.xy / olho.z * fundura;
@@ -75,6 +86,7 @@ void fragment() {
 		vec3 madeira = mix(vec3(0.10, 0.10, 0.11), COLOR.rgb * vec3(0.18, 0.24, 0.2), step(0.5, sorteio(s * 13.0)));
 		cor = mix(cor, madeira, max(montante, mureta));
 		liso = mix(liso, 0.6, max(montante, mureta));
+		espelho = (1.0 - max(montante, mureta)) * (1.0 - quebrado) * (1.0 - jornal * 0.4);
 	} else if (tipo == 1) {
 		cor = texture(aco, vec2(g.x, -g.y) * 0.5).rgb * mix(vec3(0.6), vec3(0.85, 0.82, 0.76), sorteio(s * 7.0));
 		cor *= 0.75 + 0.25 * smoothstep(0.0, 0.2, fract(g.y * 9.0));
@@ -93,6 +105,7 @@ void fragment() {
 		cor = mix(vec3(0.10, 0.075, 0.05), vec3(0.012), vidro);
 		cor = mix(cor, vec3(0.05), folha);
 		liso = mix(0.5, 0.08, vidro);
+		espelho = vidro;
 	} else if (tipo == 4) {
 		cor = texture(tabuas, vec2(g.y, g.x) * 0.5).rgb * vec3(0.9, 0.82, 0.7);
 		liso = 0.9;
@@ -117,7 +130,18 @@ void fragment() {
 	// Faixa do letreiro.
 	float testa = step(3.15, m.y) * step(m.y, 4.1) * float(tipo < 2);
 	parede = mix(parede, COLOR.rgb * mix(vec3(0.14, 0.13, 0.12), vec3(0.22, 0.2, 0.17), s), testa);
-	ALBEDO = parede;
+	vec3 no_mundo = normalize((INV_VIEW_MATRIX * vec4(NORMAL + TANGENT * (s - 0.5) * 0.04, 0.0)).xyz);
+	vec3 de_onde = normalize((INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz);
+	float rasante = pow(1.0 - clamp(dot(no_mundo, de_onde), 0.0, 1.0), 4.0);
+	vec3 luz = reflexo_da_rua(reflect(-de_onde, no_mundo), s * 5.0) * (0.22 + 0.6 * rasante) * espelho * furo * no_fundo * mix(0.7, 1.0, sujo.b);
+	float verde = hera(manchas, mundo) * (1.0 - 0.55 * furo);
+	if (verde > 0.01) {
+		vec3 folha = texture(folhagem, vec2(mundo.x + mundo.z, mundo.y) * 0.42).rgb;
+		parede = mix(parede, mix(vec3(0.015, 0.03, 0.008), vec3(0.16, 0.22, 0.05), smoothstep(0.1, 0.55, dot(folha, vec3(0.33)))), verde);
+		luz *= 1.0 - verde;
+	}
+	ALBEDO = parede * fundo_da_rua(mundo.y);
+	EMISSION = luz;
 	NORMAL_MAP = mix(n, vec3(0.5, 0.5, 1.0), max(furo, testa));
 	ROUGHNESS = aspero;
 	SPECULAR = 0.5;

@@ -8,17 +8,30 @@ const PISCADAS: Array[Vector2] = [
 	# (quanto o olho abre, por quantos segundos)
 	Vector2(0.18, 0.9), Vector2(0.0, 0.7), Vector2(0.45, 1.3), Vector2(0.05, 0.4), Vector2(0.7, 1.4)]
 
-@export var jogador: Jogador
-@export var interface: InterfaceJogo
 @export var monitor: MonitorCardiaco
 ## Onde fica a cabeça no travesseiro, olhando para o teto.
 @export var pose_deitado: Marker3D
 
+var jogador: Jogador
+var interface: InterfaceJogo
+
 var _animacao: Tween
-var _acabou: bool = false
+var _acabou: bool = true
 
 
-func iniciar() -> void:
+func _ready() -> void:
+	set_process(false)
+
+
+func acontecendo() -> bool:
+	return not _acabou
+
+
+func iniciar(quem: Jogador, telas: InterfaceJogo) -> void:
+	jogador = quem
+	interface = telas
+	_acabou = false
+	set_process(true)
 	jogador.bloqueado = true
 	jogador.camera.impor_primeira_pessoa()
 	jogador.camera.pose_cena = pose_deitado.global_transform

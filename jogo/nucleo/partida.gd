@@ -1,86 +1,138 @@
 extends Node
-## O que passa de um lugar para o outro: mochila, corpo, papéis e hora. Autoload "Partida".
+## O jogo salvo. Autoload "Partida".
 ##
-## Fica só na memória. Gravar no aparelho é da Fase 8.
+## São dois retratos no mesmo arquivo: "agora", de onde se parou, e "cama", para onde se volta ao morrer.
+## Quem tira e devolve o retrato da cidade é a Cidade; aqui ficam o jogador, o arquivo e a sorte dos itens.
 
+const VERSAO: int = 1
 const DO_CORPO: Array[StringName] = [&"vida", &"fome", &"sede", &"sono", &"temperatura", &"infeccao", &"sangrando", &"fratura",
 	&"fratura_imobilizada", &"mordida", &"infectado", &"fraqueza", &"minutos_analgesico", &"minutos_antibiotico", &"minutos_doente"]
 
+## Vazio = não grava nada. Os testes usam outro arquivo.
+var caminho: String = "user://partida.dat"
 ## Muda a sorte dos itens da cidade a cada partida.
 var semente: int = 1
-var guardada: bool = false
-## Onde acordar na cidade, e o que já foi aberto por lá.
-var lugar: Vector3 = Vector3.INF
-var mundo: Dictionary[String, Variant] = {}
-
-var _corpo: Dictionary[StringName, Variant] = {}
-var _pilhas: Array[PilhaItem] = []
-var _vestido: Dictionary[DadosItem.Lugar, PilhaItem] = {}
-var _papeis: Array[DadosDocumento] = []
-var _minutos: float = 0.0
+var agora: Dictionary = {}
+var cama: Dictionary = {}
 
 
+func _ready() -> void:
+	carregar()
+
+
+## Começa do zero, na cama do hospital, e apaga o jogo salvo.
 func nova() -> void:
-	guardada = false
-	lugar = Vector3.INF
-	mundo = {}
+	agora = {}
+	cama = {}
 	semente = randi()
+	if caminho != "" and FileAccess.file_exists(caminho):
+		DirAccess.remove_absolute(caminho)
 
 
-## Tira um retrato do jogador. Ao morrer, a cidade volta a este ponto.
-func guardar(jogador: Jogador) -> void:
-	guardada = true
-	_minutos = TempoJogo.minutos
-	for estado: StringName in DO_CORPO:
-		_corpo[estado] = jogador.sobrevivencia.get(estado)
-	_pilhas = []
-	for pilha: PilhaItem in jogador.inventario.pilhas:
-		_pilhas.append(pilha.copiar())
-	_vestido = {}
-	for parte: DadosItem.Lugar in jogador.inventario.equipados:
-		_vestido[parte] = jogador.inventario.equipados[parte].copiar()
-	_papeis = jogador.documentos.duplicate()
+func tem_salvo() -> bool:
+	return not agora.is_empty()
 
 
-## Também guarda a cidade: o lugar da cama e os armários como estão agora.
-func guardar_na_cidade(jogador: Jogador, memoria: Dictionary[String, Variant]) -> void:
-	guardar(jogador)
-	lugar = jogador.global_position
-	mundo = copiar_mundo(memoria)
+## O navegador pode não deixar guardar nada (janela anônima, por exemplo).
+func dura() -> bool:
+	return caminho != "" and OS.is_userfs_persistent()
 
 
-static func copiar_mundo(memoria: Dictionary[String, Variant]) -> Dictionary[String, Variant]:
-	var copia: Dictionary[String, Variant] = {}
-	for chave: String in memoria:
-		var valor: Variant = memoria[chave]
-		copia[chave] = (valor as Array).map(func(pilha: PilhaItem) -> PilhaItem: return pilha.copiar()) if valor is Array else valor
-	return copia
-
-
-## Depois de morrer: volta em condição de lutar, para ninguém ficar preso morrendo na mesma cama.
-func aliviar() -> void:
-	if not guardada:
+func carregar() -> void:
+	agora = {}
+	cama = {}
+	semente = randi()
+	if caminho == "" or not FileAccess.file_exists(caminho):
 		return
+	var arquivo: FileAccess = FileAccess.open(caminho, FileAccess.READ)
+	if arquivo == null:
+		return
+	var tudo: Variant = arquivo.get_var()
+	arquivo.close()
+	if tudo is not Dictionary or (tudo as Dictionary).get("versao") != VERSAO:
+		return
+	semente = tudo["semente"]
+	agora = tudo["agora"]
+	cama = tudo["cama"]
+
+
+## Escreve num arquivo ao lado e só depois troca: se a bateria acabar no meio, o antigo continua inteiro.
+func guardar(retrato: Dictionary) -> void:
+	agora = retrato
+	if caminho == "":
+		return
+	var rascunho: String = caminho + ".novo"
+	var arquivo: FileAccess = FileAccess.open(rascunho, FileAccess.WRITE)
+	if arquivo == null:
+		push_warning("não deu para gravar o jogo: %s" % error_string(FileAccess.get_open_error()))
+		return
+	arquivo.store_var({"versao": VERSAO, "semente": semente, "agora": agora, "cama": cama})
+	arquivo.close()
+	DirAccess.rename_absolute(rascunho, caminho)
+
+
+## Dormiu: além do lugar de agora, este vira o ponto de volta de quem morre.
+func guardar_na_cama(retrato: Dictionary) -> void:
+	cama = retrato
+	guardar(retrato)
+
+
+## Morreu: volta à última cama, em condição de lutar, para ninguém ficar preso morrendo no mesmo lugar.
+func voltar_a_cama() -> void:
+	if cama.is_empty():
+		nova()
+		return
+	var volta: Dictionary = cama.duplicate(true)
+	var corpo: Dictionary = volta["jogador"]["corpo"]
 	for estado: StringName in [&"vida", &"fome", &"sede", &"sono", &"temperatura"]:
-		_corpo[estado] = maxf(_corpo[estado], 45.0 if estado != &"temperatura" else 36.0)
-	_corpo[&"sangrando"] = false
-	_corpo[&"infeccao"] = minf(_corpo[&"infeccao"], 40.0)
+		corpo[estado] = maxf(corpo[estado] as float, 45.0 if estado != &"temperatura" else 36.0)
+	corpo[&"sangrando"] = false
+	corpo[&"infeccao"] = minf(corpo[&"infeccao"] as float, 40.0)
+	guardar(volta)
 
 
-func devolver(jogador: Jogador) -> void:
-	if not guardada:
-		return
-	TempoJogo.minutos = _minutos
+# --- Jogador -----------------------------------------------------------------
+
+func retrato_do_jogador(jogador: Jogador) -> Dictionary:
+	var corpo: Dictionary = {}
 	for estado: StringName in DO_CORPO:
-		jogador.sobrevivencia.set(estado, _corpo[estado])
+		corpo[estado] = jogador.sobrevivencia.get(estado)
+	var vestido: Dictionary = {}
+	for parte: DadosItem.Lugar in jogador.inventario.equipados:
+		vestido[int(parte)] = jogador.inventario.equipados[parte].em_dados()
+	return {
+		"corpo": corpo,
+		"mochila": PilhaItem.guardar_varias(jogador.inventario.pilhas),
+		"vestido": vestido,
+		"papeis": jogador.documentos.map(func(papel: DadosDocumento) -> Array: return [String(papel.id), int(papel.tipo)]),
+		"lugar": jogador.global_position,
+		"guinada": jogador.camera.guinada,
+		"inclinacao": jogador.camera.inclinacao,
+		"agachado": jogador.agachado,
+	}
+
+
+func devolver_ao_jogador(jogador: Jogador, antes: Dictionary) -> void:
+	for estado: StringName in DO_CORPO:
+		jogador.sobrevivencia.set(estado, antes["corpo"][estado])
 	jogador.sobrevivencia.stamina = jogador.sobrevivencia.stamina_maxima()
 	var mochila: Inventario = jogador.inventario
 	mochila.equipados = {}
-	for parte: DadosItem.Lugar in _vestido:
-		mochila.equipados[parte] = _vestido[parte].copiar()
-	mochila.pilhas = []
-	for pilha: PilhaItem in _pilhas:
-		mochila.pilhas.append(pilha.copiar())
-	jogador.documentos = _papeis.duplicate()
+	for parte: int in antes["vestido"]:
+		var peca: PilhaItem = PilhaItem.de_dados(antes["vestido"][parte] as Dictionary)
+		if peca != null:
+			mochila.equipados[parte as DadosItem.Lugar] = peca
+	mochila.pilhas = PilhaItem.refazer_varias(antes["mochila"] as Array)
+	jogador.documentos = []
+	for papel: Array in antes["papeis"]:
+		var documento: DadosDocumento = DadosDocumento.new()
+		documento.id = StringName(papel[0] as String)
+		documento.tipo = papel[1]
+		jogador.documentos.append(documento)
+	jogador.global_position = antes["lugar"]
+	jogador.camera.guinada = antes["guinada"]
+	jogador.camera.inclinacao = antes["inclinacao"]
+	if antes["agachado"]:
+		jogador.ja_agachado()
 	mochila.mudou.emit()
 	jogador.sobrevivencia.mudou.emit()

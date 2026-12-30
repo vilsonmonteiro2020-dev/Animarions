@@ -7,6 +7,8 @@ extends Node3D
 
 ## Distância em que o prédio completo dá lugar à versão simples (m).
 const TROCA: float = 74.0
+## Daqui em diante as árvores trocam folha por folha pela versão simples.
+const TROCA_ARVORE: float = 44.0
 const ALCANCE_DENTRO: float = 42.0
 const ALCANCE_ENFEITE: float = 52.0
 ## Postes e semáforos marcam a rua: aparecem até mais longe.
@@ -129,7 +131,7 @@ func _criar_longe() -> void:
 		return
 	var arvores: MultiMeshInstance3D = Arvoredo.grupo(arvoredo.de_longe, null, planta.arvores, 0, 1)
 	arvores.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	arvores.visibility_range_begin = TROCA + 8.0
+	arvores.visibility_range_begin = TROCA_ARVORE
 	add_child(arvores)
 
 
@@ -248,6 +250,27 @@ func _criar_enfeites() -> void:
 		_de_perto.add_child(no)
 
 
+	_acender_postes()
+
+
+func _acender_postes() -> void:
+	var acesos: Array[Transform3D] = LuzesDaRua.acesos(planta)
+	if acesos.is_empty():
+		return
+	var grupo: MultiMesh = MultiMesh.new()
+	grupo.transform_format = MultiMesh.TRANSFORM_3D
+	grupo.mesh = LuzesDaRua.malha()
+	grupo.instance_count = acesos.size()
+	for indice: int in acesos.size():
+		grupo.set_instance_transform(indice, acesos[indice])
+	var no: MultiMeshInstance3D = MultiMeshInstance3D.new()
+	no.multimesh = grupo
+	no.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	no.visibility_range_end = ALCANCE_POSTE + 40.0
+	no.add_to_group(&"clarao")
+	_de_perto.add_child(no)
+
+
 func _criar_mata() -> void:
 	if not planta.arvores.is_empty():
 		for tipo: int in Arvoredo.TIPOS:
@@ -256,7 +279,7 @@ func _criar_mata() -> void:
 			if Configuracoes.obter_int(&"qualidade") < 2:
 				copas.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			for no: MultiMeshInstance3D in [troncos, copas]:
-				no.visibility_range_end = TROCA + 8.0
+				no.visibility_range_end = TROCA_ARVORE
 				_de_perto.add_child(no)
 		var corpo: StaticBody3D = _corpo()
 		corpo.set_meta(&"piso", Passos.Piso.MATO)

@@ -1,14 +1,9 @@
 extends TesteBase
 ## Chuva, neblina, relâmpago, qualidade e o que fica escondido atrás das portas.
 
-const HOSPITAL: PackedScene = preload("res://mundo/hospital/hospital.tscn")
-
-var _hospital: Hospital
-
 
 func _ready() -> void:
-	await _preparar(HOSPITAL)
-	_hospital = _area as Hospital
+	await _preparar_hospital()
 	_hospital.abertura.pular()
 	await _fisica(60)
 	await _testar_clima()
@@ -19,15 +14,15 @@ func _ready() -> void:
 
 func _testar_clima() -> void:
 	print("Clima")
-	var clima: Clima = _hospital.get_node(^"%Clima")
+	var clima: ClimaCidade = (_area as Cidade).clima
 	var ceu: Environment = clima.ambiente.environment
 	_checar(clima.chovendo(), "chove desde o começo")
 	_quase(clima.fora, 0.0, 0.01, "dentro do quarto não é lado de fora")
-	var dentro: float = ceu.fog_density
-	await _levar(Vector3(37, 0.05, 22), PI)
+	_checar(clima.no_fundo > 0.95, "no fundo do hospital é penumbra")
+	await _levar(Vector3(37, 0.05, 17), PI)
 	await _fisica(90)
-	_quase(clima.fora, 1.0, 0.01, "no pátio é lado de fora")
-	_checar(ceu.fog_density > dentro * 2.0, "a neblina engrossa na rua")
+	_quase(clima.fora, 1.0, 0.01, "na calçada é lado de fora")
+	_checar(clima.no_fundo < 0.05, "e a claridade é a do dia")
 	clima.trovejar()
 	await _quadros(5)
 	_checar(clima.raio.visible and clima.raio.light_energy > 0.2, "o relâmpago ilumina")
@@ -45,8 +40,8 @@ func _testar_comodos() -> void:
 	print("Cômodos escondidos")
 	var quarto: Comodo = _hospital.get_node(^"Quarto")
 	var corredor: Comodo = _hospital.get_node(^"Corredor")
-	var patio: Comodo = _hospital.get_node(^"Exterior")
-	_checar(not quarto.mostrando(), "do pátio não se desenha o quarto")
+	var ruas: Carregador = (_area as Cidade).carregador
+	_checar(not quarto.mostrando(), "da rua não se desenha o quarto")
 	await _levar(Vector3(4.5, 0.05, -1.2), PI)
 	await _quadros(5)
 	_checar(quarto.mostrando() and not corredor.mostrando(), "com a porta fechada, só o quarto")
@@ -54,18 +49,30 @@ func _testar_comodos() -> void:
 	porta.interagir(_jogador)
 	await _quadros(5)
 	_checar(corredor.mostrando(), "ao abrir a porta, o corredor aparece")
-	var clima: Clima = _hospital.get_node(^"%Clima")
+	var clima: ClimaCidade = (_area as Cidade).clima
 	_checar(not clima.sol.visible, "o sol não atravessa as paredes")
-	_checar(not patio.mostrando(), "com o portão fechado, o pátio não é desenhado")
+	_checar(not ruas.visible, "dali não se vê a rua, e ela não é desenhada")
 	await _fisica(60)
 	await _levar(Vector3(4.5, 0.05, 1.5), 0.0)
 	await _quadros(5)
 	_checar(quarto.mostrando(), "do corredor se vê o quarto aberto")
+	await _levar(Vector3(37.0, 0.05, 6.0), PI)
+	await _quadros(12)
+	_checar(ruas.visible, "da recepção se vê a rua pela porta")
+	var vao: VaoDaPorta = _area.find_children("*", "VaoDaPorta", true, false)[0]
+	_checar(vao._fora.size() > 10, "mas só a fatia que cabe nela (%d peças de fora)" % vao._fora.size())
+	_hospital.portao.por(false)
+	await _quadros(3)
+	_checar(not ruas.visible, "com o portão fechado, a rua não é desenhada")
+	_hospital.portao.por(true)
+	await _levar(Vector3(37.0, 0.05, 17.0), 0.0)
+	await _quadros(12)
+	_checar(vao._fora.is_empty() and _hospital.visible, "na calçada, volta tudo")
 
 
 func _testar_graficos() -> void:
 	print("Qualidade")
-	var graficos: Graficos = _hospital.get_node(^"%Graficos")
+	var graficos: Graficos = _area.get_node(^"%Graficos")
 	var ceu: Environment = graficos.ambiente.environment
 	Configuracoes.definir(&"qualidade", Graficos.Qualidade.ALTA)
 	_checar(ceu.glow_enabled and graficos.sol.shadow_enabled, "a qualidade alta liga brilho e sombra")

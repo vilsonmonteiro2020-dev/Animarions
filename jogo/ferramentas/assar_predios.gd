@@ -567,15 +567,23 @@ func _escola(nome: String) -> void:
 
 ## O hospital visto da rua. A entrada ficou bloqueada quando o jogador saiu.
 ## A entrada do hospital de onde o jogador saiu, trancada por dentro.
+## Só a fachada: o hospital por dentro é mundo/hospital/hospital.tscn, encostado atrás desta parede.
 func _hospital(nome: String) -> void:
 	var c: ConstrutorPredio = ConstrutorPredio.new(22.0, 3.0)
-	var cor: Color = Color(1.0, 0.95, 0.95)
+	var cor: Color = Color(0.6, 0.66, 0.7)
 	c.pe_direito = 3.6
-	c.fachada(true, 1.4, -11.0, 11.0, 1.0, "reboco_mofado", cor, "reboco_mofado", cor,
-		_vaos([c.vao(0.0, 5.0, 0.0, 2.9, "vitrine"), c.janela(-7.4, 2.2, true), c.janela(7.4, 2.2)]), 3.6)
-	c.caixa(c.dentro, "metal_escuro", Vector3(0.0, 0.0, 0.9), Vector3(22.0, 3.6, 0.1), Color(0.2, 0.2, 0.2))
+	c.fachada(true, 1.4, -11.0, 11.0, 1.0, "pedra", cor, "reboco_mofado", cor,
+		_vaos([c.vao(0.0, 3.4, 0.0, 2.5), c.janela(-7.4, 2.2, true), c.janela(7.4, 2.2)]), 3.6)
+	# Atrás das janelas, escuro.
+	for lado: float in [-7.4, 7.4]:
+		c.caixa(c.dentro, "metal_escuro", Vector3(lado, 0.8, 1.27), Vector3(2.4, 1.5, 0.04), Color(0.2, 0.2, 0.2))
+	c.caixa(c.fora, "concreto", Vector3(0.0, 0.0, 1.62), Vector3(3.4, 0.004, 0.3), BRANCO)
+	c.colisao(Vector3(0.0, -0.1, 1.4), Vector3(3.6, 0.2, 0.7))
+	c.caixa(c.dentro, "concreto", Vector3(0.0, -0.1, 1.35), Vector3(3.6, 0.1, 0.5), BRANCO)
 	c.caixa(c.fora, "concreto", Vector3(0.0, 3.0, 3.0), Vector3(10.0, 0.3, 3.2), BRANCO, false, 0.03)
-	c.cobrir(-5.0, 5.0, 1.5, 4.6)
+	c.cobrir(-5.0, 5.0, 1.3, 4.6)
+	# O teto do hospital inteiro.
+	c.cobrir(-37.3, 7.3, -19.1, 1.4)
 	c.dados.teto = 3.0
 	for x: float in [-4.6, 4.6]:
 		c.caixa(c.fora, "concreto", Vector3(x, 0.0, 4.3), Vector3(0.4, 3.0, 0.4), BRANCO, true, 0.04)
@@ -584,8 +592,6 @@ func _hospital(nome: String) -> void:
 		c.caixa(c.fora, "lataria_azul", Vector3(lado, 2.4, 1.56), Vector3(0.28, 1.0, 0.08))
 		c.caixa(c.fora, "lataria_azul", Vector3(lado, 2.76, 1.56), Vector3(1.0, 0.28, 0.08))
 	c.letreiro("HOSPITAL", Vector3(0.0, 3.52, 4.62), 0.0, 0.5, Color(0.8, 0.84, 0.86))
-	for vez: int in 6:
-		c.caixa(c.fora, "tabuas", Vector3((vez % 2) * 0.12, 0.35 + vez * 0.42, 1.64), Vector3(5.6, 0.22, 0.05))
 	c.peca(&"lampada", Vector3(0.0, 2.9, 2.8), 0.0, {"luz": 1, "alcance": 8.0})
 	c.terminar(nome)
 

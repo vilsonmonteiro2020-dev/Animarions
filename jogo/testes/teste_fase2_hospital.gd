@@ -1,17 +1,15 @@
 extends TesteBase
 ## Fase 2, parte 2: joga o hospital do começo ao fim, andando de verdade.
 
-const HOSPITAL: PackedScene = preload("res://mundo/hospital/hospital.tscn")
-
-var _hospital: Hospital
+var _objetivos: Objetivos
 
 
 func _ready() -> void:
-	await _preparar(HOSPITAL)
-	_hospital = _area as Hospital
+	await _preparar_hospital()
+	_objetivos = (_area as Cidade).objetivos
 	Entrada.dispositivo = Entrada.Dispositivo.TECLADO_MOUSE
 	# O percurso confere o cenário; os zumbis têm teste próprio.
-	(_hospital.get_node(^"%Horda") as Node3D).free()
+	_sem_zumbis()
 	await _testar_abertura()
 	await _testar_sons()
 	await _testar_oeste()
@@ -35,7 +33,7 @@ func _testar_abertura() -> void:
 	_checar(not _jogador.bloqueado, "a abertura termina sozinha em %.0f segundos" % (espera / 60.0))
 	_checar(_interface.hud.visible and _interface.visao.palpebra == 0.0, "a HUD aparece e os olhos abrem")
 	_quase(_jogador.camera.global_position.y, 1.67, 0.1, "o jogador fica de pé")
-	_checar(_hospital.objetivos.atual().id == &"bilhete", "o primeiro objetivo é descobrir onde está")
+	_checar(_objetivos.atual().id == &"bilhete", "o primeiro objetivo é descobrir onde está")
 
 
 ## Abrir e fechar têm gravações próprias, e a batida cai quando a folha encosta.
@@ -68,7 +66,7 @@ func _testar_oeste() -> void:
 	await _usar("Quarto/Doc_ficha_rasgada", Vector2(4.6, -4.4))
 	_checar(_interface.documento.visible, "a ficha abre na tela")
 	_interface.documento.fechar()
-	_checar(_hospital.objetivos.atual().id == &"remedios", "ler cumpre o primeiro objetivo")
+	_checar(_objetivos.atual().id == &"remedios", "ler cumpre o primeiro objetivo")
 	await _abrir("Quarto/Criado", Vector2(1.3, -4.0))
 	var agua: PilhaItem = _jogador.inventario.pilhas[0]
 	await _usar("Quarto/Item_pistola", Vector2(1.3, -4.2))
@@ -92,7 +90,7 @@ func _testar_oeste() -> void:
 	await _usar("Corredor/Porta", Vector2(4.3, -0.95))
 	await _fisica(45)
 	await _ir(Vector2(4.5, 1.5))
-	_checar(_jogador.global_position.z > 1.0, "sai do quarto pela porta")
+	_checar(_aqui().z > 1.0, "sai do quarto pela porta")
 	# Contorna a maca e depois o vidro.
 	await _ir(Vector2(8.0, 1.2))
 	await _ir(Vector2(12.0, 1.1))
@@ -110,7 +108,7 @@ func _testar_oeste() -> void:
 	await _abrir("Enfermaria/Armario2", Vector2(19.5, -5.75))
 	_equipar(&"mochila_pequena")
 	_checar(_jogador.inventario.capacidade() == 15.0, "a mochila pequena está no armário")
-	_checar(_hospital.objetivos.feitos.has(&"remedios"), "o objetivo dos remédios foi cumprido")
+	_checar(_objetivos.feitos.has(&"remedios"), "o objetivo dos remédios foi cumprido")
 	await _ir(Vector2(20.4, -5.0))
 	await _ir(Vector2(20.4, -3.4))
 	await _ir(Vector2(18, -2.8))
@@ -145,12 +143,8 @@ func _testar_leste() -> void:
 	await _ir(Vector2(12.6, 2.6))
 	await _ir(Vector2(15.8, 2.6))
 	await _ir(Vector2(21.8, 1.65))
-	await _ir(Vector2(24.6, 1.65), 150)
-	_checar(_jogador.global_position.x < 23.2, "em pé a barricada bloqueia o corredor")
-	await _acao(&"agachar")
 	await _ir(Vector2(24.8, 1.65))
-	_checar(_jogador.global_position.x > 24.4, "agachado dá para passar")
-	await _acao(&"agachar")
+	_checar(_aqui().x > 24.4, "a barricada já foi afastada: passa-se em pé")
 	await _usar("Corredor/Porta4", Vector2(27.5, 0.95))
 	await _fisica(45)
 	_checar(not _jogador.inventario.tem(&"chave_farmacia"), "a chave destranca a farmácia")
@@ -169,7 +163,7 @@ func _testar_leste() -> void:
 	await _fisica(45)
 	await _ir(Vector2(34.0, -2.2))
 	await _usar("Cozinha/Item_faca_cozinha", Vector2(36.1, -2.6))
-	_checar(_hospital.objetivos.feitos.has(&"arma"), "a faca cumpre o objetivo da arma")
+	_checar(_objetivos.feitos.has(&"arma"), "a faca cumpre o objetivo da arma")
 	await _ir(Vector2(33.6, -2.4))
 	await _ir(Vector2(33.6, -5.0))
 	await _usar("Cozinha/PiaUso", Vector2(35.2, -5.9))
@@ -185,15 +179,18 @@ func _testar_garagem_e_saida() -> void:
 	print("Garagem, energia e saída")
 	var rede: RedeEletrica = RedeEletrica.de(_hospital)
 	await _ir(Vector2(36.6, 2.0))
-	await _ir(Vector2(37, 11.6))
-	await _usar("Recepcao/Portao", Vector2(37, 11.9))
-	_checar(not (_hospital.get_node(^"Recepcao/Portao") as PortaoEletrico).aberto, "sem energia o portão não abre")
+	await _ir(Vector2(37.6, 10.8))
+	var portao: PortaoEletrico = _hospital.portao
+	_checar(portao.aberto, "o portão da rua começa aberto: entra e sai quem quer")
+	await _usar("Recepcao/Portao", Vector2(37.8, 10.9))
+	await _fisica(300)
+	_checar(portao.fechado() and _hospital.visibilidade.rua_a_vista == false, "dá para fechar por dentro, à mão, e a rua some")
+	await _usar("Recepcao/Portao", Vector2(37.8, 10.9))
+	await _fisica(300)
+	_checar(portao.aberto and not rede.ligada, "e abrir de novo, mesmo sem energia")
 	await _ir(Vector2(36, 5.0))
 	await _ir(Vector2(36, 1.5))
-	await _ir(Vector2(24.8, 1.65))
-	await _acao(&"agachar")
 	await _ir(Vector2(21.8, 1.65))
-	await _acao(&"agachar")
 	await _usar("Corredor/Porta7", Vector2(20, 1.95))
 	await _fisica(45)
 	await _ir(Vector2(20, 6.0))
@@ -207,28 +204,30 @@ func _testar_garagem_e_saida() -> void:
 	await _fisica(200)
 	_checar(rede.ligada, "com gasolina a energia volta")
 	var acesas: int = 0
+	var total: int = 0
 	for no: Node in get_tree().get_nodes_in_group(&"lampadas"):
-		acesas += 1 if (no as Lampada).acesa() else 0
-	_checar(acesas == get_tree().get_nodes_in_group(&"lampadas").size(), "todas as %d lâmpadas acendem" % acesas)
+		if _hospital.is_ancestor_of(no):
+			total += 1
+			acesas += int((no as Lampada).acesa())
+	_checar(acesas == total and total > 5, "todas as %d lâmpadas acendem" % acesas)
 	(_hospital.get_node(^"Enfermaria/Interruptor") as Interruptor).interagir(_jogador)
 	_checar(not (_hospital.get_node(^"Enfermaria/Lampada") as Lampada).acesa()
 		and (_hospital.get_node(^"Cozinha/Lampada") as Lampada).acesa(), "o interruptor apaga só o cômodo dele")
 	await _ir(Vector2(20, 5.0))
 	await _ir(Vector2(20, 1.6))
-	await _ir(Vector2(21.8, 1.65))
-	await _acao(&"agachar")
-	await _ir(Vector2(24.8, 1.65))
-	await _acao(&"agachar")
 	await _ir(Vector2(36, 1.6))
-	await _ir(Vector2(37, 11.6))
-	await _usar("Recepcao/Portao", Vector2(37, 11.9))
-	await _fisica(200)
-	await _ir(Vector2(37, 18), 900)
+	await _ir(Vector2(37, 10.6))
+	_checar(not _objetivos.feitos.has(&"escapar"), "ainda falta sair")
+	await _ir(Vector2(37, 14.4))
 	await _quadros(3)
-	_checar(_interface.mensagem.visible, "sair do hospital mostra o fim da fase")
-	_checar(_hospital.objetivos.atual() == null, "todos os objetivos foram cumpridos")
-	_interface.mensagem.fechar()
-	_checar(not _jogador.sobrevivencia.morto(), "dá para terminar sem morrer")
+	_checar(not _hospital.dentro(_jogador.global_position) and _jogador.is_on_floor(), "sai andando para a calçada")
+	_checar(_objetivos.feitos.has(&"escapar") and not _interface.mensagem.visible, "o objetivo se cumpre, sem tela de fim")
+	_checar(not Partida.cama.is_empty(), "a primeira saída vira ponto de volta")
+	_checar((_area as Cidade).carregador.visible and _hospital.visible, "da calçada se vê a rua e a recepção")
+	await _ir(Vector2(37, 9.0))
+	await _ir(Vector2(36, 5.0))
+	_checar(_hospital.dentro(_jogador.global_position), "e volta a entrar quando quiser")
+	_checar(not _jogador.sobrevivencia.morto(), "dá para fazer tudo sem morrer")
 
 
 ## Tudo que dá para usar precisa ter lugar para ficar em pé por perto.
@@ -239,12 +238,14 @@ func _testar_alcance() -> void:
 	var total: int = 0
 	for no: Node in get_tree().get_nodes_in_group(&"interagivel"):
 		var alvo: Interagivel = no
+		if not _hospital.is_ancestor_of(alvo):
+			continue
 		total += 1
 		var achou: bool = false
 		for distancia: float in [0.7, 1.0, 1.3]:
 			for passo: int in 16:
 				var lado: Vector3 = Vector3.FORWARD.rotated(Vector3.UP, TAU * passo / 16.0) * distancia
-				var pes: Vector3 = Vector3(alvo.ponto_foco().x, 0.02, alvo.ponto_foco().z) + lado
+				var pes: Vector3 = Vector3(alvo.ponto_foco().x, _base.origin.y + 0.02, alvo.ponto_foco().z) + lado
 				var consulta: PhysicsShapeQueryParameters3D = PhysicsShapeQueryParameters3D.new()
 				var forma: CapsuleShape3D = CapsuleShape3D.new()
 				forma.radius = 0.29
@@ -266,7 +267,8 @@ func _ir(destino: Vector2, limite: int = 1500) -> void:
 	var tempo: int = 0
 	Input.action_press(&"mover_frente")
 	while tempo < limite:
-		var falta: Vector2 = destino - Vector2(_jogador.global_position.x, _jogador.global_position.z)
+		var ate: Vector3 = _base * Vector3(destino.x, 0.0, destino.y) - _jogador.global_position
+		var falta: Vector2 = Vector2(ate.x, ate.z)
 		if falta.length() < 0.12:
 			break
 		_jogador.camera.guinada = atan2(-falta.x, -falta.y)
@@ -275,7 +277,7 @@ func _ir(destino: Vector2, limite: int = 1500) -> void:
 	Input.action_release(&"mover_frente")
 	await _fisica(8)
 	if tempo >= limite and limite == 1500:
-		_checar(false, "ficou preso indo para %s, parou em %s" % [destino, _jogador.global_position])
+		_checar(false, "ficou preso indo para %s, parou em %s" % [destino, _aqui()])
 		# O resto do percurso falharia em cascata.
 		_terminar()
 		process_mode = Node.PROCESS_MODE_DISABLED

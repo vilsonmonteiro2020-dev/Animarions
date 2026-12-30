@@ -12,8 +12,8 @@ config_version=5
 
 config/name="Último Despertar"
 config/description="Sobrevivência ao apocalipse zumbi em mundo aberto, offline."
-config/version="0.5.1"
-run/main_scene="res://mundo/hospital/hospital.tscn"
+config/version="0.5.2"
+run/main_scene="res://mundo/cidade/cidade.tscn"
 config/quit_on_go_back=false
 config/features=PackedStringArray("4.8", "Mobile")
 boot_splash/bg_color=Color(0.05, 0.06, 0.065, 1)
@@ -630,3 +630,18 @@ anti_aliasing/quality/msaa_3d=1
 anti_aliasing/screen_space_roughness_limiter/enabled=false
 anti_aliasing/quality/msaa_3d.web=0
 scaling_3d/scale.web=0.7
+
+[shader_globals]
+
+ceu_alto={
+"type": "color",
+"value": Color(0.17, 0.31, 0.53, 1)
+}
+ceu_baixo={
+"type": "color",
+"value": Color(0.62, 0.68, 0.71, 1)
+}
+noite={
+"type": "float",
+"value": 0.0
+}

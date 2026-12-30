@@ -35,7 +35,7 @@ INTERIORES = {'escola': (42, 18, 3.3, 1, 200), 'mercado': (30, 22, 4.2, 5, 230),
               'mercearia': (12, 14, 3.3, 24, 75), 'lanchonete': (12, 14, 3.3, 24, 70), 'roupas': (12, 14, 3.3, 18, 90)}
 # Onde cada lugar especial precisa ficar perto de algo que existe de verdade.
 PERTO_DE = {'escola': (150, -35, 90), 'delegacia': (60, 230, 160)}
-HOSPITAL = (-444, -431)
+HOSPITAL = (-439, -402.6)      # o portão da recepção
 POSTO = (-392, 392.5)
 ESCADARIA = (-21, -129)
 
@@ -150,6 +150,12 @@ for b in D['predios']:
 baixos = [(b, g) for b, g in predios if min(v['y'] for v in b['v']) < TERREO]
 solido = set_precision(unary_union([g for _, g in baixos]).buffer(0.35, join_style='mitre').buffer(-0.35, join_style='mitre').difference(rua.buffer(1.8)), 0.01).simplify(0.12)
 solido = MultiPolygon([Polygon(p.exterior, [i for i in p.interiors if Polygon(i).area > 12]) for p in partes(solido) if p.area > 9])
+# O hospital por dentro é uma cena à parte, de 44 por 20 m: o vão dele é reservado aqui, sem pátio no meio.
+x, z = HOSPITAL
+beira = max(p[1] for q in partes(solido) if q.buffer(1).contains(Point(x, z - 1)) for p in q.intersection(box(x - 16, z - 6, x + 16, z + 6)).exterior.coords)
+LOTE_HOSPITAL = box(x - 37.7, beira - 20.9, x + 7.7, beira - 0.25)
+patio_coberto = LOTE_HOSPITAL.difference(solido)
+solido = unary_union([solido, LOTE_HOSPITAL])
 livre = AMPLO.difference(solido).difference(rua)
 pracas = unary_union([poli(a['p']) for a in D['areas'] if a['c'] in ('pedestrian', 'plaza')]
                      + [LineString(r['p']).buffer(12) for r in D['ruas'] if r['c'] == 'pedestrian' and r['n'] == 'Broadway'])
@@ -286,8 +292,9 @@ def tentar(nome, k, inicio, larga, fundo, alto):
 
 lotes = []
 retas = [k for k, (a, b, l, n, r) in enumerate(paredes) if r and l > 12.5 and min(abs(n[0]), abs(n[1])) < 0.03]
-hospital = min((k for k in retas if paredes[k][2] > 24 and paredes[k][3][1] > 0.9), key=lambda k: math.dist(HOSPITAL, paredes[k][0]) + math.dist(HOSPITAL, paredes[k][1]))
-assert tentar('hospital', hospital, paredes[hospital][2] / 2 - 11, 22, 3, 3.6), 'o hospital não coube'
+hospital = min((k for k in retas if paredes[k][2] > 24 and paredes[k][3][1] > 0.9), key=lambda k: LineString(paredes[k][:2]).distance(Point(HOSPITAL)))
+assert tentar('hospital', hospital, abs(paredes[hospital][0][0] - HOSPITAL[0]) - 11, 22, 3, 3.6), 'o hospital não coube'
+lotes[-1] = LOTE_HOSPITAL
 for nome, (larga, fundo, alto, quantos, longe) in INTERIORES.items():
     opcoes = [(k, i) for k in retas for i in np.arange(0.4, paredes[k][2] - larga - 0.4, 6.5)]
     R.shuffle(opcoes)
@@ -351,6 +358,8 @@ def tapada(x, z, y0, y1):
 
 
 sorte = random.Random(77)
+for p in partes(patio_coberto):
+    vistas[vista_de(p.centroid.x, p.centroid.y)].chao('ao_longe', p, TERREO, (0.24, 0.23, 0.22, 1))
 for b, g in predios:
     tipo, cor, (vao, andar) = estilo(b, g)
     for v in b['v']:
@@ -807,7 +816,7 @@ for i, j in arestas:
             continue
         modelo = R.choice(CARROS) if R.random() > 0.08 else 'moto_popular'
         carro(modelo, x, z, math.atan2(d[0], d[1]) + torto + (math.pi if R.random() < 0.3 else 0))
-for x, z, m, g in ((-28, 40, 'ambulancia', 0.5), (18, -60, 'viatura', 2.4), (HOSPITAL[0] + 14, -391, 'ambulancia', 1.5), (-420, 372, 'viatura', 0.8), (300, 262, 'moto_policia', 1.0)):
+for x, z, m, g in ((-28, 40, 'ambulancia', 0.5), (18, -60, 'viatura', 2.4), (HOSPITAL[0] - 8, -392.5, 'ambulancia', 1.5), (-420, 372, 'viatura', 0.8), (300, 262, 'moto_policia', 1.0)):
     if True:
         carro(m, x, z, g)
 

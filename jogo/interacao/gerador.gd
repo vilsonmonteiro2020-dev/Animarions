@@ -41,6 +41,14 @@ func interagir(jogador: Jogador) -> void:
 	Sons.tocar_em(&"gerador_partida", global_position, 4.0)
 	Entrada.vibrar(200, 0.4)
 	await get_tree().create_timer(2.5, false).timeout
+	ligar_ja()
+	jogador.aviso.emit(&"AVISO_ENERGIA_VOLTOU")
+	ligou.emit()
+
+
+## Funcionando, sem gastar gasolina: usado também ao voltar a um jogo salvo.
+func ligar_ja() -> void:
+	ligando = true
 	var motor: AudioStreamPlayer3D = AudioStreamPlayer3D.new()
 	motor.stream = Sons.obter(&"gerador")
 	motor.bus = &"Mundo"
@@ -50,5 +58,3 @@ func interagir(jogador: Jogador) -> void:
 	motor.play()
 	RedeEletrica.de(self).ligada = true
 	set_physics_process(true)
-	jogador.aviso.emit(&"AVISO_ENERGIA_VOLTOU")
-	ligou.emit()

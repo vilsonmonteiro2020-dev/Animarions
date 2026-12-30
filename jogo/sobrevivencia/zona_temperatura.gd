@@ -14,5 +14,4 @@ func _ready() -> void:
 
 func _trocar(corpo: Node3D, dentro: bool) -> void:
 	if corpo is Jogador:
-		(corpo as Jogador).sobrevivencia.temperatura_ambiente = (
-			graus if dentro else Sobrevivencia.AMBIENTE_PADRAO)
+		(corpo as Jogador).sobrevivencia.temperatura_do_lugar = graus if dentro else INF

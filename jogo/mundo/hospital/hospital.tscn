@@ -80,69 +80,21 @@
 [ext_resource type="Resource" path="res://itens/dados/mochila_media.tres" id="r78"]
 [ext_resource type="Script" path="res://interacao/gerador.gd" id="r79"]
 [ext_resource type="Resource" path="res://itens/dados/taco.tres" id="r80"]
-[ext_resource type="Script" path="res://interacao/portao_eletrico.gd" id="r81"]
-[ext_resource type="Material" path="res://mundo/clima/chao_molhado.tres" id="r82"]
-[ext_resource type="Material" path="res://mundo/materiais/predio_longe.tres" id="r83"]
-[ext_resource type="Resource" path="res://itens/dados/escopeta.tres" id="r84"]
-[ext_resource type="Resource" path="res://itens/dados/cartucho_escopeta.tres" id="r85"]
-[ext_resource type="Resource" path="res://itens/dados/colete_tatico.tres" id="r86"]
-[ext_resource type="Resource" path="res://itens/dados/gola_kevlar.tres" id="r87"]
-[ext_resource type="Resource" path="res://itens/dados/mira_ponto.tres" id="r88"]
-[ext_resource type="Material" path="res://mundo/materiais/lente_farol.tres" id="r89"]
-[ext_resource type="Script" path="res://zumbis/horda.gd" id="r90"]
-[ext_resource type="Script" path="res://zumbis/nascimento.gd" id="r91"]
-[ext_resource type="Resource" path="res://zumbis/lento.tres" id="r92"]
-[ext_resource type="Resource" path="res://zumbis/rastejante.tres" id="r93"]
-[ext_resource type="Resource" path="res://zumbis/blindado.tres" id="r94"]
-[ext_resource type="Resource" path="res://zumbis/corredor.tres" id="r95"]
-[ext_resource type="Resource" path="res://zumbis/gritador.tres" id="r96"]
-[ext_resource type="NavigationMesh" path="res://mundo/hospital/caminhos.tres" id="r97"]
-[ext_resource type="Script" path="res://mundo/construcao/visibilidade.gd" id="r98"]
-[ext_resource type="Script" path="res://mundo/construcao/luz_falhando.gd" id="r99"]
-[ext_resource type="Script" path="res://mundo/construcao/rede_eletrica.gd" id="r100"]
-[ext_resource type="AudioStream" path="res://sons/ambiente.wav" id="r101"]
-[ext_resource type="Script" path="res://historia/dados_objetivo.gd" id="r102"]
-[ext_resource type="PackedScene" path="res://jogador/jogador.tscn" id="r103"]
-[ext_resource type="PackedScene" path="res://interface/interface_jogo.tscn" id="r104"]
-[ext_resource type="Script" path="res://historia/objetivos.gd" id="r105"]
-[ext_resource type="Script" path="res://mundo/hospital/abertura.gd" id="r106"]
-[ext_resource type="Shader" path="res://mundo/clima/ceu_tempestade.gdshader" id="r107"]
-[ext_resource type="Texture2D" path="res://mundo/materiais/manchas_clima.png" id="r108"]
-[ext_resource type="Script" path="res://mundo/clima/clima.gd" id="r109"]
-[ext_resource type="Resource" path="res://mundo/clima/tempestade.tres" id="r110"]
-[ext_resource type="Script" path="res://mundo/clima/graficos.gd" id="r111"]
-[ext_resource type="Script" path="res://mundo/hospital/hospital.gd" id="r112"]
-
-[sub_resource type="ShaderMaterial" id="ceu"]
-shader = ExtResource("r107")
-shader_parameter/manchas = ExtResource("r108")
-
-[sub_resource type="Sky" id="sky"]
-sky_material = SubResource("ceu")
-radiance_size = 1
-
-[sub_resource type="Environment" id="amb"]
-background_mode = 2
-sky = SubResource("sky")
-ambient_light_source = 2
-ambient_light_color = Color(0.5, 0.58, 0.64, 1)
-ambient_light_energy = 0.42
-reflected_light_source = 1
-tonemap_mode = 3
-glow_enabled = true
-glow_intensity = 0.7
-glow_strength = 1.05
-glow_bloom = 0.04
-glow_blend_mode = 1
-glow_hdr_threshold = 0.95
-fog_enabled = true
-fog_light_color = Color(0.2, 0.235, 0.235, 1)
-fog_density = 0.011
-fog_sky_affect = 0.45
-fog_height = 0.6
-adjustment_enabled = true
-adjustment_contrast = 1.03
-adjustment_saturation = 0.9
+[ext_resource type="Resource" path="res://itens/dados/escopeta.tres" id="r81"]
+[ext_resource type="Resource" path="res://itens/dados/cartucho_escopeta.tres" id="r82"]
+[ext_resource type="Resource" path="res://itens/dados/colete_tatico.tres" id="r83"]
+[ext_resource type="Resource" path="res://itens/dados/gola_kevlar.tres" id="r84"]
+[ext_resource type="Resource" path="res://itens/dados/mira_ponto.tres" id="r85"]
+[ext_resource type="Script" path="res://interacao/portao_eletrico.gd" id="r86"]
+[ext_resource type="Script" path="res://zumbis/nascimento.gd" id="r87"]
+[ext_resource type="Resource" path="res://zumbis/lento.tres" id="r88"]
+[ext_resource type="Resource" path="res://zumbis/rastejante.tres" id="r89"]
+[ext_resource type="Resource" path="res://zumbis/blindado.tres" id="r90"]
+[ext_resource type="NavigationMesh" path="res://mundo/hospital/caminhos.tres" id="r91"]
+[ext_resource type="Script" path="res://mundo/construcao/visibilidade.gd" id="r92"]
+[ext_resource type="Script" path="res://mundo/construcao/rede_eletrica.gd" id="r93"]
+[ext_resource type="Script" path="res://mundo/hospital/abertura.gd" id="r94"]
+[ext_resource type="Script" path="res://mundo/hospital/hospital.gd" id="r95"]
 
 [sub_resource type="Resource" id="s1"]
 script = ExtResource("r19")
@@ -565,20 +517,21 @@ idade_horas = 0
 
 [sub_resource type="Resource" id="s73"]
 script = ExtResource("r22")
-item = ExtResource("r27")
+item = ExtResource("r81")
 quantidade = 1
 idade_horas = 0
 
 [sub_resource type="Resource" id="s74"]
 script = ExtResource("r22")
-item = ExtResource("r23")
-quantidade = 2
+item = ExtResource("r82")
+quantidade = 12
 idade_horas = 0
 
 [sub_resource type="Resource" id="s75"]
-script = ExtResource("r19")
-id = &"recepcao"
-tipo = 0
+script = ExtResource("r22")
+item = ExtResource("r83")
+quantidade = 1
+idade_horas = 0
 
 [sub_resource type="Resource" id="s76"]
 script = ExtResource("r22")
@@ -589,99 +542,28 @@ idade_horas = 0
 [sub_resource type="Resource" id="s77"]
 script = ExtResource("r22")
 item = ExtResource("r85")
-quantidade = 12
+quantidade = 1
 idade_horas = 0
 
 [sub_resource type="Resource" id="s78"]
 script = ExtResource("r22")
-item = ExtResource("r86")
+item = ExtResource("r27")
 quantidade = 1
 idade_horas = 0
 
 [sub_resource type="Resource" id="s79"]
 script = ExtResource("r22")
-item = ExtResource("r87")
-quantidade = 1
+item = ExtResource("r23")
+quantidade = 2
 idade_horas = 0
 
 [sub_resource type="Resource" id="s80"]
-script = ExtResource("r22")
-item = ExtResource("r88")
-quantidade = 1
-idade_horas = 0
-
-[sub_resource type="BoxShape3D" id="s81"]
-size = Vector3(8, 3, 2)
-
-[sub_resource type="Resource" id="s82"]
-script = ExtResource("r102")
-id = &"bilhete"
-condicao = 2
-alvo = &"documento_lido"
-
-
-[sub_resource type="Resource" id="s83"]
-script = ExtResource("r102")
-id = &"remedios"
-condicao = 1
-
-categorias = Array[int]([0])
-
-[sub_resource type="Resource" id="s84"]
-script = ExtResource("r102")
-id = &"comida"
-condicao = 1
-
-categorias = Array[int]([1, 2])
-
-[sub_resource type="Resource" id="s85"]
-script = ExtResource("r102")
-id = &"arma"
-condicao = 1
-
-categorias = Array[int]([4])
-
-[sub_resource type="Resource" id="s86"]
-script = ExtResource("r102")
-id = &"chave"
-condicao = 0
-alvo = &"chave_garagem"
-
-
-[sub_resource type="Resource" id="s87"]
-script = ExtResource("r102")
-id = &"gerador"
-condicao = 2
-alvo = &"gerador_ligado"
-
-
-[sub_resource type="Resource" id="s88"]
-script = ExtResource("r102")
-id = &"escapar"
-condicao = 2
-alvo = &"saiu_do_hospital"
-
+script = ExtResource("r19")
+id = &"recepcao"
+tipo = 0
 
 [node name="Hospital" type="Node3D"]
-script = ExtResource("r112")
-
-[node name="Ambiente" type="WorldEnvironment" parent="."]
-environment = SubResource("amb")
-
-[node name="Sol" type="DirectionalLight3D" parent="."]
-rotation = Vector3(-0.95, 0.5, 0)
-light_color = Color(0.72, 0.81, 0.92, 1)
-light_energy = 1.0
-shadow_enabled = true
-shadow_blur = 2.0
-directional_shadow_mode = 0
-directional_shadow_max_distance = 32.0
-
-[node name="Raio" type="DirectionalLight3D" parent="."]
-rotation = Vector3(-0.6, -2.2, 0)
-light_color = Color(0.78, 0.86, 1, 1)
-light_energy = 0.0
-sky_mode = 1
+script = ExtResource("r95")
 
 [node name="Corredor" type="Node3D" parent="."]
 script = ExtResource("r1")
@@ -1713,54 +1595,30 @@ chanfro = 0.012
 solido = false
 
 [node name="Barricada" type="StaticBody3D" parent="Corredor"]
-position = Vector3(23.4, 0, 0.55)
+position = Vector3(23.4, 0, 0.5)
 collision_mask = 0
 script = ExtResource("r2")
-tamanho = Vector3(0.9, 2.1, 0.9)
+tamanho = Vector3(0.9, 2.1, 0.8)
 material = ExtResource("r8")
 chanfro = 0.012
 
 [node name="Barricada2" type="StaticBody3D" parent="Corredor"]
-position = Vector3(23.4, 0, 2.6)
+position = Vector3(23.4, 0, 2.66)
 collision_mask = 0
 script = ExtResource("r2")
-tamanho = Vector3(0.9, 1.9, 0.6)
+tamanho = Vector3(0.9, 1.9, 0.5)
 material = ExtResource("r7")
 chanfro = 0.012
 
-[node name="BarricadaTampo" type="StaticBody3D" parent="Corredor"]
-position = Vector3(23.4, 1.3, 1.65)
+[node name="BarricadaLona" type="StaticBody3D" parent="Corredor"]
+position = Vector3(24.3, 0, 0.4)
 collision_mask = 0
+collision_layer = 0
 script = ExtResource("r2")
-tamanho = Vector3(0.8, 0.14, 1.35)
-material = ExtResource("r12")
-chanfro = 0.02
-
-[node name="BarricadaTopo" type="StaticBody3D" parent="Corredor"]
-position = Vector3(23.4, 1.44, 1.65)
-collision_mask = 0
-script = ExtResource("r2")
-tamanho = Vector3(0.6, 0.75, 1.3)
-material = ExtResource("r9")
-chanfro = 0.012
-
-[node name="BarricadaTopo2" type="StaticBody3D" parent="Corredor"]
-position = Vector3(23.4, 2.19, 1.5)
-collision_mask = 0
-script = ExtResource("r2")
-tamanho = Vector3(0.5, 0.6, 2.8)
+tamanho = Vector3(0.7, 0.16, 0.6)
 material = ExtResource("r13")
-chanfro = 0.12
-
-[node name="Placa8" type="Label3D" parent="Corredor"]
-position = Vector3(22.93, 1.75, 1.65)
-rotation = Vector3(0, -1.5708, 0)
-pixel_size = 0.005
-text = "PLACA_ABAIXE"
-font_size = 40
-outline_size = 6
-shaded = true
-modulate = Color(0.85, 0.88, 0.85, 1)
+chanfro = 0.05
+solido = false
 
 [node name="Maca" type="StaticBody3D" parent="Corredor"]
 position = Vector3(10.4, 0.55, 2.4)
@@ -7589,6 +7447,16 @@ rotation = Vector3(0, 1.3, 0)
 script = ExtResource("r21")
 entrada = SubResource("s72")
 
+[node name="Armas" type="Node3D" parent="Recepcao"]
+position = Vector3(31.6, 0, 12.6)
+rotation = Vector3(0, 3.1416, 0)
+script = ExtResource("r28")
+tipo = 2
+tamanho = Vector3(1.1, 0.5, 0.55)
+material = ExtResource("r8")
+nome = &"RECIPIENTE_ARMAS"
+conteudo = Array[ExtResource("r22")]([SubResource("s73"), SubResource("s74"), SubResource("s75"), SubResource("s76"), SubResource("s77")])
+
 [node name="Maquina" type="Node3D" parent="Recepcao"]
 position = Vector3(43.6, 0, 4.4)
 rotation = Vector3(0, -1.5708, 0)
@@ -7597,13 +7465,13 @@ tipo = 0
 tamanho = Vector3(1, 1.9, 0.75)
 material = ExtResource("r40")
 nome = &"RECIPIENTE_MAQUINA"
-conteudo = Array[ExtResource("r22")]([SubResource("s73"), SubResource("s74")])
+conteudo = Array[ExtResource("r22")]([SubResource("s78"), SubResource("s79")])
 
 [node name="Doc_recepcao" type="Node3D" parent="Recepcao"]
 position = Vector3(32.6, 1.102, 6.4)
 rotation = Vector3(0, 1.2, 0)
 script = ExtResource("r20")
-dados = SubResource("s75")
+dados = SubResource("s80")
 
 [node name="Mancha" type="StaticBody3D" parent="Recepcao"]
 position = Vector3(37.5, 0.001, 10.6)
@@ -7615,9 +7483,10 @@ chanfro = 0.012
 
 [node name="Portao" type="Node3D" parent="Recepcao"]
 position = Vector3(37, 0, 13)
-script = ExtResource("r81")
+script = ExtResource("r86")
 tamanho = Vector3(3, 2.15, 0.08)
 material = ExtResource("r9")
+aberto = true
 
 [node name="ArmarioVestiario" type="Node3D" parent="Recepcao"]
 position = Vector3(43.5, 0, 11.8)
@@ -7645,1028 +7514,101 @@ tipo = 1
 energia = 1.05
 alcance = 6.5
 
-[node name="Exterior" type="Node3D" parent="."]
-script = ExtResource("r1")
-
-[node name="Chao" type="StaticBody3D" parent="Exterior"]
-position = Vector3(37, -0.1, 24)
-collision_mask = 0
-script = ExtResource("r2")
-tamanho = Vector3(40, 0.1, 21.6)
-material = ExtResource("r82")
-estrutural = true
-desloca_textura = Vector3(37, -0.1, 24)
-
-[node name="Calcada" type="StaticBody3D" parent="Exterior"]
-position = Vector3(37, -0.1, 14.2)
-collision_mask = 0
-script = ExtResource("r2")
-tamanho = Vector3(14, 0.16, 2)
-material = ExtResource("r63")
-estrutural = true
-desloca_textura = Vector3(37, -0.1, 14.2)
-
-[node name="MeioFio" type="StaticBody3D" parent="Exterior"]
-position = Vector3(31.6, 0, 15.26)
-collision_mask = 0
-script = ExtResource("r2")
-tamanho = Vector3(3.2, 0.13, 0.16)
-material = ExtResource("r63")
-chanfro = 0.012
-
-[node name="MeioFio2" type="StaticBody3D" parent="Exterior"]
-position = Vector3(42.4, 0, 15.26)
-collision_mask = 0
-script = ExtResource("r2")
-tamanho = Vector3(3.2, 0.13, 0.16)
-material = ExtResource("r63")
-chanfro = 0.012
-
-[node name="Muro" type="StaticBody3D" parent="Exterior"]
-position = Vector3(37, 0, 34.6)
-collision_mask = 0
-script = ExtResource("r2")
-tamanho = Vector3(40, 1.1, 0.4)
-material = ExtResource("r63")
-estrutural = true
-desloca_textura = Vector3(37, 0, 34.6)
-
-[node name="Muro2" type="StaticBody3D" parent="Exterior"]
-position = Vector3(17.2, 0, 24)
-collision_mask = 0
-script = ExtResource("r2")
-tamanho = Vector3(0.4, 2.6, 21.6)
-material = ExtResource("r63")
-estrutural = true
-desloca_textura = Vector3(17.2, 0, 24)
-
-[node name="Muro3" type="StaticBody3D" parent="Exterior"]
-position = Vector3(56.8, 0, 24)
-collision_mask = 0
-script = ExtResource("r2")
-tamanho = Vector3(0.4, 2.6, 21.6)
-material = ExtResource("r63")
-estrutural = true
-desloca_textura = Vector3(56.8, 0, 24)
-
-[node name="Muro4" type="StaticBody3D" parent="Exterior"]
-position = Vector3(23.6, 0, 13.4)
-collision_mask = 0
-script = ExtResource("r2")
-tamanho = Vector3(12.6, 3.4, 0.4)
-material = ExtResource("r63")
-estrutural = true
-desloca_textura = Vector3(23.6, 0, 13.4)
-
-[node name="Muro5" type="StaticBody3D" parent="Exterior"]
-position = Vector3(50.5, 0, 13.4)
-collision_mask = 0
-script = ExtResource("r2")
-tamanho = Vector3(12.6, 3.4, 0.4)
-material = ExtResource("r63")
-estrutural = true
-desloca_textura = Vector3(50.5, 0, 13.4)
-
-[node name="Marquise" type="StaticBody3D" parent="Exterior"]
-position = Vector3(37, 2.95, 14.35)
-collision_mask = 0
-script = ExtResource("r2")
-tamanho = Vector3(10, 0.28, 2.5)
-material = ExtResource("r63")
-chanfro = 0.03
-
-[node name="Fachada" type="StaticBody3D" parent="Exterior"]
-position = Vector3(37, 3.2, 13.3)
-collision_mask = 0
-script = ExtResource("r2")
-tamanho = Vector3(14.4, 4.6, 0.3)
-material = ExtResource("r63")
-chanfro = 0.012
-
-[node name="ColunaMarquise" type="StaticBody3D" parent="Exterior"]
-position = Vector3(32.5, 0, 15.2)
-collision_mask = 0
-script = ExtResource("r2")
-tamanho = Vector3(0.3, 2.95, 0.3)
-material = ExtResource("r63")
-chanfro = 0.04
-
-[node name="ColunaMarquise2" type="StaticBody3D" parent="Exterior"]
-position = Vector3(41.5, 0, 15.2)
-collision_mask = 0
-script = ExtResource("r2")
-tamanho = Vector3(0.3, 2.95, 0.3)
-material = ExtResource("r63")
-chanfro = 0.04
-
-[node name="Calha" type="StaticBody3D" parent="Exterior"]
-position = Vector3(37, 2.92, 15.62)
-collision_mask = 0
-collision_layer = 0
-script = ExtResource("r2")
-tamanho = Vector3(10, 0.12, 0.1)
-material = ExtResource("r8")
-chanfro = 0.012
-solido = false
-
-[node name="LetreiroFundo" type="StaticBody3D" parent="Exterior"]
-position = Vector3(37, 4.3, 13.52)
-collision_mask = 0
-collision_layer = 0
-script = ExtResource("r2")
-tamanho = Vector3(1.5, 1.5, 0.12)
-material = ExtResource("r46")
-chanfro = 0.012
-solido = false
-
-[node name="LetraH" type="StaticBody3D" parent="Exterior"]
-position = Vector3(36.64, 4.5, 13.6)
-collision_mask = 0
-collision_layer = 0
-script = ExtResource("r2")
-tamanho = Vector3(0.26, 1.1, 0.08)
-material = ExtResource("r45")
-chanfro = 0.012
-solido = false
-
-[node name="LetraH2" type="StaticBody3D" parent="Exterior"]
-position = Vector3(37.36, 4.5, 13.6)
-collision_mask = 0
-collision_layer = 0
-script = ExtResource("r2")
-tamanho = Vector3(0.26, 1.1, 0.08)
-material = ExtResource("r45")
-chanfro = 0.012
-solido = false
-
-[node name="LetraH3" type="StaticBody3D" parent="Exterior"]
-position = Vector3(37, 4.93, 13.6)
-collision_mask = 0
-collision_layer = 0
-script = ExtResource("r2")
-tamanho = Vector3(0.6, 0.24, 0.08)
-material = ExtResource("r45")
-chanfro = 0.012
-solido = false
-
-[node name="PredioLonge" type="StaticBody3D" parent="Exterior"]
-position = Vector3(14, -2, 52)
-collision_mask = 0
-collision_layer = 0
-script = ExtResource("r2")
-tamanho = Vector3(13, 17, 10)
-material = ExtResource("r83")
-chanfro = 0.2
-solido = false
-
-[node name="PredioCaixa" type="StaticBody3D" parent="Exterior"]
-position = Vector3(16.6, 15, 52)
-collision_mask = 0
-collision_layer = 0
-script = ExtResource("r2")
-tamanho = Vector3(3.9, 2.4, 3)
-material = ExtResource("r63")
-chanfro = 0.012
-solido = false
-
-[node name="Antena" type="StaticBody3D" parent="Exterior"]
-position = Vector3(10.1, 15, 52)
-collision_mask = 0
-collision_layer = 0
-script = ExtResource("r2")
-tamanho = Vector3(0.12, 4.5, 0.12)
-material = ExtResource("r8")
-forma = 2
-solido = false
-
-[node name="PredioLonge2" type="StaticBody3D" parent="Exterior"]
-position = Vector3(30, -2, 60)
-collision_mask = 0
-collision_layer = 0
-script = ExtResource("r2")
-tamanho = Vector3(15, 28, 12)
-material = ExtResource("r83")
-chanfro = 0.2
-solido = false
-
-[node name="PredioCaixa2" type="StaticBody3D" parent="Exterior"]
-position = Vector3(33, 26, 60)
-collision_mask = 0
-collision_layer = 0
-script = ExtResource("r2")
-tamanho = Vector3(4.5, 2.4, 3.6)
-material = ExtResource("r63")
-chanfro = 0.012
-solido = false
-
-[node name="Antena2" type="StaticBody3D" parent="Exterior"]
-position = Vector3(25.5, 26, 60)
-collision_mask = 0
-collision_layer = 0
-script = ExtResource("r2")
-tamanho = Vector3(0.12, 4.5, 0.12)
-material = ExtResource("r8")
-forma = 2
-solido = false
-
-[node name="PredioLonge3" type="StaticBody3D" parent="Exterior"]
-position = Vector3(45, -2, 54)
-collision_mask = 0
-collision_layer = 0
-script = ExtResource("r2")
-tamanho = Vector3(10, 13, 9)
-material = ExtResource("r83")
-chanfro = 0.2
-solido = false
-
-[node name="PredioCaixa3" type="StaticBody3D" parent="Exterior"]
-position = Vector3(47, 11, 54)
-collision_mask = 0
-collision_layer = 0
-script = ExtResource("r2")
-tamanho = Vector3(3, 2.4, 2.7)
-material = ExtResource("r63")
-chanfro = 0.012
-solido = false
-
-[node name="Antena3" type="StaticBody3D" parent="Exterior"]
-position = Vector3(42, 11, 54)
-collision_mask = 0
-collision_layer = 0
-script = ExtResource("r2")
-tamanho = Vector3(0.12, 4.5, 0.12)
-material = ExtResource("r8")
-forma = 2
-solido = false
-
-[node name="PredioLonge4" type="StaticBody3D" parent="Exterior"]
-position = Vector3(58, -2, 62)
-collision_mask = 0
-collision_layer = 0
-script = ExtResource("r2")
-tamanho = Vector3(16, 22, 12)
-material = ExtResource("r83")
-chanfro = 0.2
-solido = false
-
-[node name="PredioCaixa4" type="StaticBody3D" parent="Exterior"]
-position = Vector3(61.2, 20, 62)
-collision_mask = 0
-collision_layer = 0
-script = ExtResource("r2")
-tamanho = Vector3(4.8, 2.4, 3.6)
-material = ExtResource("r63")
-chanfro = 0.012
-solido = false
-
-[node name="Antena4" type="StaticBody3D" parent="Exterior"]
-position = Vector3(53.2, 20, 62)
-collision_mask = 0
-collision_layer = 0
-script = ExtResource("r2")
-tamanho = Vector3(0.12, 4.5, 0.12)
-material = ExtResource("r8")
-forma = 2
-solido = false
-
-[node name="PredioLonge5" type="StaticBody3D" parent="Exterior"]
-position = Vector3(76, -2, 50)
-collision_mask = 0
-collision_layer = 0
-script = ExtResource("r2")
-tamanho = Vector3(12, 15, 12)
-material = ExtResource("r83")
-chanfro = 0.2
-solido = false
-
-[node name="PredioCaixa5" type="StaticBody3D" parent="Exterior"]
-position = Vector3(78.4, 13, 50)
-collision_mask = 0
-collision_layer = 0
-script = ExtResource("r2")
-tamanho = Vector3(3.6, 2.4, 3.6)
-material = ExtResource("r63")
-chanfro = 0.012
-solido = false
-
-[node name="Antena5" type="StaticBody3D" parent="Exterior"]
-position = Vector3(72.4, 13, 50)
-collision_mask = 0
-collision_layer = 0
-script = ExtResource("r2")
-tamanho = Vector3(0.12, 4.5, 0.12)
-material = ExtResource("r8")
-forma = 2
-solido = false
-
-[node name="PredioLonge6" type="StaticBody3D" parent="Exterior"]
-position = Vector3(-4, -2, 58)
-collision_mask = 0
-collision_layer = 0
-script = ExtResource("r2")
-tamanho = Vector3(14, 21, 12)
-material = ExtResource("r83")
-chanfro = 0.2
-solido = false
-
-[node name="PredioCaixa6" type="StaticBody3D" parent="Exterior"]
-position = Vector3(-1.2, 19, 58)
-collision_mask = 0
-collision_layer = 0
-script = ExtResource("r2")
-tamanho = Vector3(4.2, 2.4, 3.6)
-material = ExtResource("r63")
-chanfro = 0.012
-solido = false
-
-[node name="Antena6" type="StaticBody3D" parent="Exterior"]
-position = Vector3(-8.2, 19, 58)
-collision_mask = 0
-collision_layer = 0
-script = ExtResource("r2")
-tamanho = Vector3(0.12, 4.5, 0.12)
-material = ExtResource("r8")
-forma = 2
-solido = false
-
-[node name="Veiculo_seda" type="Node3D" parent="Exterior"]
-position = Vector3(29.4, 0, 20.5)
-rotation = Vector3(0, 0.1, 0)
-script = ExtResource("r64")
-modelo = &"seda"
-barro = 0.6
-
-[node name="Veiculo_carro_popular" type="Node3D" parent="Exterior"]
-position = Vector3(45, 0, 25.5)
-rotation = Vector3(0, 2.8916, 0)
-script = ExtResource("r64")
-modelo = &"carro_popular"
-tem_alarme = true
-barro = 0.45
-
-[node name="Veiculo_viatura" type="Node3D" parent="Exterior"]
-position = Vector3(51.2, 0, 19.8)
-rotation = Vector3(0, 0.15, 0)
-script = ExtResource("r64")
-modelo = &"viatura"
-luzes = 2
-barro = 0.4
-
-[node name="Armas" type="Node3D" parent="Exterior"]
-position = Vector3(53.7, 0, 21)
-rotation = Vector3(0, -1.5708, 0)
-script = ExtResource("r28")
-tipo = 2
-tamanho = Vector3(1.1, 0.5, 0.55)
-material = ExtResource("r8")
-nome = &"RECIPIENTE_ARMAS"
-conteudo = Array[ExtResource("r22")]([SubResource("s76"), SubResource("s77"), SubResource("s78"), SubResource("s79"), SubResource("s80")])
-
-[node name="Veiculo_picape_velha" type="Node3D" parent="Exterior"]
-position = Vector3(33.4, 0, 28.2)
-rotation = Vector3(0, -0.28, 0)
-script = ExtResource("r64")
-modelo = &"picape_velha"
-luzes = 1
-barro = 0.9
-
-[node name="Veiculo_carro_enferrujado" type="Node3D" parent="Exterior"]
-position = Vector3(22.4, 0, 23.6)
-rotation = Vector3(0, 1.7708, 0)
-script = ExtResource("r64")
-modelo = &"carro_enferrujado"
-barro = 0.9
-
-[node name="Veiculo_moto_policia" type="Node3D" parent="Exterior"]
-position = Vector3(47.6, 0, 17.6)
-rotation = Vector3(0, 0.7, 0)
-script = ExtResource("r64")
-modelo = &"moto_policia"
-luzes = 2
-barro = 0.3
-
-[node name="Veiculo_moto_popular" type="Node3D" parent="Exterior"]
-position = Vector3(26.2, 0, 16.8)
-rotation = Vector3(0, -0.6, 0)
-script = ExtResource("r64")
-modelo = &"moto_popular"
-barro = 0.5
-
-[node name="Poste" type="StaticBody3D" parent="Exterior"]
-position = Vector3(23, 0, 27)
-collision_mask = 0
-script = ExtResource("r2")
-tamanho = Vector3(0.16, 6.2, 0.16)
-material = ExtResource("r8")
-forma = 2
-
-[node name="PosteBraco" type="StaticBody3D" parent="Exterior"]
-position = Vector3(23.75, 6.05, 27)
-collision_mask = 0
-collision_layer = 0
-script = ExtResource("r2")
-tamanho = Vector3(1.6, 0.09, 0.09)
-material = ExtResource("r8")
-forma = 1
-solido = false
-
-[node name="PosteCabeca" type="StaticBody3D" parent="Exterior"]
-position = Vector3(24.5, 5.97, 27)
-collision_mask = 0
-collision_layer = 0
-script = ExtResource("r2")
-tamanho = Vector3(0.6, 0.13, 0.26)
-material = ExtResource("r9")
-chanfro = 0.04
-solido = false
-
-[node name="PosteLente" type="StaticBody3D" parent="Exterior"]
-position = Vector3(24.5, 5.95, 27)
-collision_mask = 0
-collision_layer = 0
-script = ExtResource("r2")
-tamanho = Vector3(0.42, 0.03, 0.18)
-material = ExtResource("r89")
-chanfro = 0.01
-solido = false
-
-[node name="Poste2" type="StaticBody3D" parent="Exterior"]
-position = Vector3(51.5, 0, 27)
-collision_mask = 0
-script = ExtResource("r2")
-tamanho = Vector3(0.16, 6.2, 0.16)
-material = ExtResource("r8")
-forma = 2
-
-[node name="PosteBraco2" type="StaticBody3D" parent="Exterior"]
-position = Vector3(50.75, 6.05, 27)
-collision_mask = 0
-collision_layer = 0
-script = ExtResource("r2")
-tamanho = Vector3(1.6, 0.09, 0.09)
-material = ExtResource("r8")
-forma = 1
-solido = false
-
-[node name="PosteCabeca2" type="StaticBody3D" parent="Exterior"]
-position = Vector3(50, 5.97, 27)
-collision_mask = 0
-collision_layer = 0
-script = ExtResource("r2")
-tamanho = Vector3(0.6, 0.13, 0.26)
-material = ExtResource("r9")
-chanfro = 0.04
-solido = false
-
-[node name="PosteLente2" type="StaticBody3D" parent="Exterior"]
-position = Vector3(50, 5.95, 27)
-collision_mask = 0
-collision_layer = 0
-script = ExtResource("r2")
-tamanho = Vector3(0.42, 0.03, 0.18)
-material = ExtResource("r89")
-chanfro = 0.01
-solido = false
-
-[node name="Cacamba" type="StaticBody3D" parent="Exterior"]
-position = Vector3(20.2, 0.12, 17.2)
-collision_mask = 0
-script = ExtResource("r2")
-tamanho = Vector3(2.3, 1.1, 1.3)
-material = ExtResource("r7")
-chanfro = 0.04
-
-[node name="CacambaTampa" type="StaticBody3D" parent="Exterior"]
-position = Vector3(20.2, 1.22, 17.2)
-rotation = Vector3(0.06, 0, 0.03)
-collision_mask = 0
-collision_layer = 0
-script = ExtResource("r2")
-tamanho = Vector3(2.36, 0.07, 1.36)
-material = ExtResource("r15")
-chanfro = 0.012
-solido = false
-
-[node name="Barreira" type="StaticBody3D" parent="Exterior"]
-position = Vector3(34.6, 0, 31)
-collision_mask = 0
-script = ExtResource("r2")
-tamanho = Vector3(1.6, 0.82, 0.5)
-material = ExtResource("r63")
-forma = 4
-contorno = PackedVector2Array(-0.28, 0, -0.28, 0.08, -0.12, 0.34, -0.08, 0.82, 0.08, 0.82, 0.12, 0.34, 0.28, 0.08, 0.28, 0)
-
-[node name="Barreira2" type="StaticBody3D" parent="Exterior"]
-position = Vector3(36.3, 0, 31)
-collision_mask = 0
-script = ExtResource("r2")
-tamanho = Vector3(1.6, 0.82, 0.5)
-material = ExtResource("r63")
-forma = 4
-contorno = PackedVector2Array(-0.28, 0, -0.28, 0.08, -0.12, 0.34, -0.08, 0.82, 0.08, 0.82, 0.12, 0.34, 0.28, 0.08, 0.28, 0)
-
-[node name="Barreira3" type="StaticBody3D" parent="Exterior"]
-position = Vector3(38, 0, 31)
-collision_mask = 0
-script = ExtResource("r2")
-tamanho = Vector3(1.6, 0.82, 0.5)
-material = ExtResource("r63")
-forma = 4
-contorno = PackedVector2Array(-0.28, 0, -0.28, 0.08, -0.12, 0.34, -0.08, 0.82, 0.08, 0.82, 0.12, 0.34, 0.28, 0.08, 0.28, 0)
-
-[node name="Barreira4" type="StaticBody3D" parent="Exterior"]
-position = Vector3(39.7, 0, 31)
-collision_mask = 0
-script = ExtResource("r2")
-tamanho = Vector3(1.6, 0.82, 0.5)
-material = ExtResource("r63")
-forma = 4
-contorno = PackedVector2Array(-0.28, 0, -0.28, 0.08, -0.12, 0.34, -0.08, 0.82, 0.08, 0.82, 0.12, 0.34, 0.28, 0.08, 0.28, 0)
-
-[node name="Barreira5" type="StaticBody3D" parent="Exterior"]
-position = Vector3(41.4, 0, 31)
-collision_mask = 0
-script = ExtResource("r2")
-tamanho = Vector3(1.6, 0.82, 0.5)
-material = ExtResource("r63")
-forma = 4
-contorno = PackedVector2Array(-0.28, 0, -0.28, 0.08, -0.12, 0.34, -0.08, 0.82, 0.08, 0.82, 0.12, 0.34, 0.28, 0.08, 0.28, 0)
-
-[node name="Cone" type="StaticBody3D" parent="Exterior"]
-position = Vector3(41, 0.03, 21)
-collision_mask = 0
-collision_layer = 0
-script = ExtResource("r2")
-tamanho = Vector3(0.3, 0.2, 0.3)
-material = ExtResource("r40")
-forma = 2
-solido = false
-
-[node name="Cone2" type="StaticBody3D" parent="Exterior"]
-position = Vector3(41, 0.2, 21)
-collision_mask = 0
-collision_layer = 0
-script = ExtResource("r2")
-tamanho = Vector3(0.22, 0.2, 0.22)
-material = ExtResource("r18")
-forma = 2
-solido = false
-
-[node name="Cone3" type="StaticBody3D" parent="Exterior"]
-position = Vector3(41, 0.38, 21)
-collision_mask = 0
-collision_layer = 0
-script = ExtResource("r2")
-tamanho = Vector3(0.13, 0.2, 0.13)
-material = ExtResource("r40")
-forma = 2
-solido = false
-
-[node name="ConeBase" type="StaticBody3D" parent="Exterior"]
-position = Vector3(41, 0, 21)
-collision_mask = 0
-collision_layer = 0
-script = ExtResource("r2")
-tamanho = Vector3(0.36, 0.035, 0.36)
-material = ExtResource("r15")
-chanfro = 0.012
-solido = false
-
-[node name="Cone4" type="StaticBody3D" parent="Exterior"]
-position = Vector3(47.5, 0.03, 21.8)
-collision_mask = 0
-collision_layer = 0
-script = ExtResource("r2")
-tamanho = Vector3(0.3, 0.2, 0.3)
-material = ExtResource("r40")
-forma = 2
-solido = false
-
-[node name="Cone5" type="StaticBody3D" parent="Exterior"]
-position = Vector3(47.5, 0.2, 21.8)
-collision_mask = 0
-collision_layer = 0
-script = ExtResource("r2")
-tamanho = Vector3(0.22, 0.2, 0.22)
-material = ExtResource("r18")
-forma = 2
-solido = false
-
-[node name="Cone6" type="StaticBody3D" parent="Exterior"]
-position = Vector3(47.5, 0.38, 21.8)
-collision_mask = 0
-collision_layer = 0
-script = ExtResource("r2")
-tamanho = Vector3(0.13, 0.2, 0.13)
-material = ExtResource("r40")
-forma = 2
-solido = false
-
-[node name="ConeBase2" type="StaticBody3D" parent="Exterior"]
-position = Vector3(47.5, 0, 21.8)
-collision_mask = 0
-collision_layer = 0
-script = ExtResource("r2")
-tamanho = Vector3(0.36, 0.035, 0.36)
-material = ExtResource("r15")
-chanfro = 0.012
-solido = false
-
-[node name="Tronco" type="StaticBody3D" parent="Exterior"]
-position = Vector3(19.2, 0, 31.5)
-collision_mask = 0
-script = ExtResource("r2")
-tamanho = Vector3(0.26, 2.86, 0.26)
-material = ExtResource("r12")
-forma = 2
-
-[node name="Galho" type="StaticBody3D" parent="Exterior"]
-position = Vector3(19.2, 1.56, 31.5)
-rotation = Vector3(0.45, 0, 0)
-collision_mask = 0
-collision_layer = 0
-script = ExtResource("r2")
-tamanho = Vector3(0.09, 2.6, 0.09)
-material = ExtResource("r12")
-forma = 2
-solido = false
-
-[node name="Galho2" type="StaticBody3D" parent="Exterior"]
-position = Vector3(19.2, 1.742, 31.5)
-rotation = Vector3(-0.4498, 0, 0.412)
-collision_mask = 0
-collision_layer = 0
-script = ExtResource("r2")
-tamanho = Vector3(0.084, 2.444, 0.084)
-material = ExtResource("r12")
-forma = 2
-solido = false
-
-[node name="Galho3" type="StaticBody3D" parent="Exterior"]
-position = Vector3(19.2, 1.924, 31.5)
-rotation = Vector3(0.0674, 0, -0.767)
-collision_mask = 0
-collision_layer = 0
-script = ExtResource("r2")
-tamanho = Vector3(0.078, 2.288, 0.078)
-material = ExtResource("r12")
-forma = 2
-solido = false
-
-[node name="Galho4" type="StaticBody3D" parent="Exterior"]
-position = Vector3(19.2, 2.106, 31.5)
-rotation = Vector3(0.2738, 0, 0.3572)
-collision_mask = 0
-collision_layer = 0
-script = ExtResource("r2")
-tamanho = Vector3(0.072, 2.132, 0.072)
-material = ExtResource("r12")
-forma = 2
-solido = false
-
-[node name="Galho5" type="StaticBody3D" parent="Exterior"]
-position = Vector3(19.2, 2.288, 31.5)
-rotation = Vector3(-0.6007, 0, -0.1063)
-collision_mask = 0
-collision_layer = 0
-script = ExtResource("r2")
-tamanho = Vector3(0.066, 1.976, 0.066)
-material = ExtResource("r12")
-forma = 2
-solido = false
-
-[node name="Galho6" type="StaticBody3D" parent="Exterior"]
-position = Vector3(19.2, 2.47, 31.5)
-rotation = Vector3(0.6498, 0, -0.4132)
-collision_mask = 0
-collision_layer = 0
-script = ExtResource("r2")
-tamanho = Vector3(0.06, 1.82, 0.06)
-material = ExtResource("r12")
-forma = 2
-solido = false
-
-[node name="Galho7" type="StaticBody3D" parent="Exterior"]
-position = Vector3(19.2, 2.652, 31.5)
-rotation = Vector3(-0.1169, 0, 0.4345)
-collision_mask = 0
-collision_layer = 0
-script = ExtResource("r2")
-tamanho = Vector3(0.054, 1.664, 0.054)
-material = ExtResource("r12")
-forma = 2
-solido = false
-
-[node name="Tronco2" type="StaticBody3D" parent="Exterior"]
-position = Vector3(55, 0, 32)
-collision_mask = 0
-script = ExtResource("r2")
-tamanho = Vector3(0.26, 2.53, 0.26)
-material = ExtResource("r12")
-forma = 2
-
-[node name="Galho8" type="StaticBody3D" parent="Exterior"]
-position = Vector3(55, 1.38, 32)
-rotation = Vector3(0.45, 0, 0)
-collision_mask = 0
-collision_layer = 0
-script = ExtResource("r2")
-tamanho = Vector3(0.09, 2.3, 0.09)
-material = ExtResource("r12")
-forma = 2
-solido = false
-
-[node name="Galho9" type="StaticBody3D" parent="Exterior"]
-position = Vector3(55, 1.541, 32)
-rotation = Vector3(-0.4498, 0, 0.412)
-collision_mask = 0
-collision_layer = 0
-script = ExtResource("r2")
-tamanho = Vector3(0.084, 2.162, 0.084)
-material = ExtResource("r12")
-forma = 2
-solido = false
-
-[node name="Galho10" type="StaticBody3D" parent="Exterior"]
-position = Vector3(55, 1.702, 32)
-rotation = Vector3(0.0674, 0, -0.767)
-collision_mask = 0
-collision_layer = 0
-script = ExtResource("r2")
-tamanho = Vector3(0.078, 2.024, 0.078)
-material = ExtResource("r12")
-forma = 2
-solido = false
-
-[node name="Galho11" type="StaticBody3D" parent="Exterior"]
-position = Vector3(55, 1.863, 32)
-rotation = Vector3(0.2738, 0, 0.3572)
-collision_mask = 0
-collision_layer = 0
-script = ExtResource("r2")
-tamanho = Vector3(0.072, 1.886, 0.072)
-material = ExtResource("r12")
-forma = 2
-solido = false
-
-[node name="Galho12" type="StaticBody3D" parent="Exterior"]
-position = Vector3(55, 2.024, 32)
-rotation = Vector3(-0.6007, 0, -0.1063)
-collision_mask = 0
-collision_layer = 0
-script = ExtResource("r2")
-tamanho = Vector3(0.066, 1.748, 0.066)
-material = ExtResource("r12")
-forma = 2
-solido = false
-
-[node name="Galho13" type="StaticBody3D" parent="Exterior"]
-position = Vector3(55, 2.185, 32)
-rotation = Vector3(0.6498, 0, -0.4132)
-collision_mask = 0
-collision_layer = 0
-script = ExtResource("r2")
-tamanho = Vector3(0.06, 1.61, 0.06)
-material = ExtResource("r12")
-forma = 2
-solido = false
-
-[node name="Galho14" type="StaticBody3D" parent="Exterior"]
-position = Vector3(55, 2.346, 32)
-rotation = Vector3(-0.1169, 0, 0.4345)
-collision_mask = 0
-collision_layer = 0
-script = ExtResource("r2")
-tamanho = Vector3(0.054, 1.472, 0.054)
-material = ExtResource("r12")
-forma = 2
-solido = false
-
-[node name="Fio" type="StaticBody3D" parent="Exterior"]
-position = Vector3(37, 6.3, 26.8)
-collision_mask = 0
-collision_layer = 0
-script = ExtResource("r2")
-tamanho = Vector3(39, 0.025, 0.025)
-material = ExtResource("r15")
-forma = 1
-solido = false
-
-[node name="Fio2" type="StaticBody3D" parent="Exterior"]
-position = Vector3(37, 6.3, 27.1)
-collision_mask = 0
-collision_layer = 0
-script = ExtResource("r2")
-tamanho = Vector3(39, 0.025, 0.025)
-material = ExtResource("r15")
-forma = 1
-solido = false
-
-[node name="Saida" type="Area3D" parent="Exterior"]
+[node name="Mortos" type="Node3D" parent="."]
 unique_name_in_owner = true
-position = Vector3(37, 1.5, 18)
-collision_layer = 0
-collision_mask = 2
 
-[node name="Forma" type="CollisionShape3D" parent="Exterior/Saida"]
-shape = SubResource("s81")
-
-[node name="Horda" type="Node3D" parent="."]
-unique_name_in_owner = true
-script = ExtResource("r90")
-
-[node name="Nascimento" type="Marker3D" parent="Horda"]
+[node name="Nascimento" type="Marker3D" parent="Mortos"]
 position = Vector3(12.9, 0.05, 2.2)
 rotation = Vector3(0, -1.5708, 0)
-script = ExtResource("r91")
-tipo = ExtResource("r92")
+script = ExtResource("r87")
+tipo = ExtResource("r88")
 aparencia = &"mulher"
 estado = 8
 
-[node name="Nascimento2" type="Marker3D" parent="Horda"]
+[node name="Nascimento2" type="Marker3D" parent="Mortos"]
 position = Vector3(21.2, 0.05, 1.2)
 rotation = Vector3(0, 1.5708, 0)
-script = ExtResource("r91")
-tipo = ExtResource("r92")
+script = ExtResource("r87")
+tipo = ExtResource("r88")
 aparencia = &"operario"
 estado = 1
 
-[node name="Nascimento3" type="Marker3D" parent="Horda"]
+[node name="Nascimento3" type="Marker3D" parent="Mortos"]
 position = Vector3(20.6, 0.05, -1.6)
 rotation = Vector3(0, 0.6, 0)
-script = ExtResource("r91")
-tipo = ExtResource("r92")
+script = ExtResource("r87")
+tipo = ExtResource("r88")
 aparencia = &"faminto"
 
-[node name="Nascimento4" type="Marker3D" parent="Horda"]
+[node name="Nascimento4" type="Marker3D" parent="Mortos"]
 position = Vector3(8.4, 0.05, 9)
 rotation = Vector3(0, 2.2, 0)
-script = ExtResource("r91")
-tipo = ExtResource("r93")
+script = ExtResource("r87")
+tipo = ExtResource("r89")
 
-[node name="Nascimento5" type="Marker3D" parent="Horda"]
+[node name="Nascimento5" type="Marker3D" parent="Mortos"]
 position = Vector3(39.4, 0.05, -4.6)
 rotation = Vector3(0, 2.6, 0)
-script = ExtResource("r91")
-tipo = ExtResource("r92")
+script = ExtResource("r87")
+tipo = ExtResource("r88")
 aparencia = &"colete"
 
-[node name="Nascimento6" type="Marker3D" parent="Horda"]
+[node name="Nascimento6" type="Marker3D" parent="Mortos"]
 position = Vector3(23.4, 0.05, 7.6)
 rotation = Vector3(0, 1.2, 0)
-script = ExtResource("r91")
-tipo = ExtResource("r92")
+script = ExtResource("r87")
+tipo = ExtResource("r88")
 aparencia = &"operario"
 estado = 1
 
-[node name="Nascimento7" type="Marker3D" parent="Horda"]
+[node name="Nascimento7" type="Marker3D" parent="Mortos"]
 position = Vector3(39.4, 0.05, 6.2)
 rotation = Vector3(0, 2.8, 0)
-script = ExtResource("r91")
-tipo = ExtResource("r94")
+script = ExtResource("r87")
+tipo = ExtResource("r90")
 estado = 1
 
-[node name="Nascimento8" type="Marker3D" parent="Horda"]
+[node name="Nascimento8" type="Marker3D" parent="Mortos"]
 position = Vector3(34.6, 0.05, 10.8)
 rotation = Vector3(0, 3.6, 0)
-script = ExtResource("r91")
-tipo = ExtResource("r92")
+script = ExtResource("r87")
+tipo = ExtResource("r88")
 aparencia = &"faminto"
 
-[node name="Nascimento9" type="Marker3D" parent="Horda"]
+[node name="Nascimento9" type="Marker3D" parent="Mortos"]
 position = Vector3(37.4, 0.05, 10.4)
 rotation = Vector3(0, 0.4, 0)
-script = ExtResource("r91")
-tipo = ExtResource("r92")
+script = ExtResource("r87")
+tipo = ExtResource("r88")
 aparencia = &"mulher"
 estado = 8
 
-[node name="Nascimento10" type="Marker3D" parent="Horda"]
+[node name="Nascimento10" type="Marker3D" parent="Mortos"]
 position = Vector3(42.6, 0.05, 1.4)
 rotation = Vector3(0, 1.5708, 0)
-script = ExtResource("r91")
-tipo = ExtResource("r92")
+script = ExtResource("r87")
+tipo = ExtResource("r88")
 aparencia = &"colete"
-estado = 1
-
-[node name="Nascimento11" type="Marker3D" parent="Horda"]
-position = Vector3(31.4, 0.05, 23.6)
-rotation = Vector3(0, 0.5, 0)
-script = ExtResource("r91")
-tipo = ExtResource("r92")
-aparencia = &"operario"
-
-[node name="Nascimento12" type="Marker3D" parent="Horda"]
-position = Vector3(43.2, 0.05, 21.4)
-rotation = Vector3(0, 1, 0)
-script = ExtResource("r91")
-tipo = ExtResource("r95")
-estado = 1
-
-[node name="Nascimento13" type="Marker3D" parent="Horda"]
-position = Vector3(49.4, 0.05, 23.6)
-rotation = Vector3(0, 2.4, 0)
-script = ExtResource("r91")
-tipo = ExtResource("r96")
-
-[node name="Nascimento14" type="Marker3D" parent="Horda"]
-position = Vector3(26.6, 0.05, 20.6)
-rotation = Vector3(0, 1.6, 0)
-script = ExtResource("r91")
-tipo = ExtResource("r92")
-aparencia = &"faminto"
-estado = 8
-
-[node name="Nascimento15" type="Marker3D" parent="Horda"]
-position = Vector3(39.6, 0.05, 28.6)
-rotation = Vector3(0, 0.2, 0)
-script = ExtResource("r91")
-tipo = ExtResource("r93")
-
-[node name="Nascimento16" type="Marker3D" parent="Horda"]
-position = Vector3(24.6, 0.05, 28.4)
-rotation = Vector3(0, 2, 0)
-script = ExtResource("r91")
-tipo = ExtResource("r95")
-
-[node name="Nascimento17" type="Marker3D" parent="Horda"]
-position = Vector3(52.6, 0.05, 27.4)
-rotation = Vector3(0, 1.8, 0)
-script = ExtResource("r91")
-tipo = ExtResource("r94")
 estado = 1
 
 [node name="Caminhos" type="NavigationRegion3D" parent="."]
-navigation_mesh = ExtResource("r97")
+navigation_mesh = ExtResource("r91")
 
-[node name="Visibilidade" type="Node" parent="." node_paths=PackedStringArray("portao", "exterior")]
-script = ExtResource("r98")
+[node name="Visibilidade" type="Node" parent="." node_paths=PackedStringArray("portao")]
+unique_name_in_owner = true
+script = ExtResource("r92")
 portao = NodePath("../Recepcao/Portao")
-exterior = NodePath("../Exterior")
-
-[node name="LuzPoste" type="OmniLight3D" parent="."]
-position = Vector3(24.5, 5.7, 27)
-light_color = Color(1, 0.72, 0.42, 1)
-light_energy = 5.0
-omni_range = 15.0
-omni_attenuation = 1.1
-distance_fade_enabled = true
-distance_fade_begin = 32.0
-script = ExtResource("r99")
-
-[node name="LuzEntrada" type="OmniLight3D" parent="."]
-position = Vector3(37, 2.75, 14.9)
-light_color = Color(1, 0.8, 0.58, 1)
-light_energy = 1.6
-omni_range = 8.0
-distance_fade_enabled = true
-distance_fade_begin = 28.0
 
 [node name="RedeEletrica" type="Node" parent="."]
-script = ExtResource("r100")
-
-[node name="SomAmbiente" type="AudioStreamPlayer" parent="."]
-stream = ExtResource("r101")
-volume_db = -10.0
-autoplay = true
-bus = &"Mundo"
+unique_name_in_owner = true
+script = ExtResource("r93")
 
 [node name="PoseDeitado" type="Marker3D" parent="."]
 position = Vector3(0.72, 0.92, -5.4)
 rotation = Vector3(0.6, -1.5708, 0)
 
-[node name="Clima" type="Node3D" parent="." node_paths=PackedStringArray("ambiente", "sol", "exterior", "raio", "portao")]
+[node name="Abertura" type="Node" parent="." node_paths=PackedStringArray("monitor", "pose_deitado")]
 unique_name_in_owner = true
-script = ExtResource("r109")
-dados = ExtResource("r110")
-ambiente = NodePath("../Ambiente")
-sol = NodePath("../Sol")
-exterior = NodePath("../Exterior")
-raio = NodePath("../Raio")
-portao = NodePath("../Recepcao/Portao")
-chao = ExtResource("r82")
-
-[node name="Graficos" type="Node" parent="." node_paths=PackedStringArray("ambiente", "sol")]
-unique_name_in_owner = true
-script = ExtResource("r111")
-ambiente = NodePath("../Ambiente")
-sol = NodePath("../Sol")
-
-[node name="Jogador" parent="." instance=ExtResource("r103")]
-position = Vector3(2.9, 0.02, -4.4)
-rotation = Vector3(0, -2.75, 0)
-
-[node name="InterfaceJogo" parent="." node_paths=PackedStringArray("jogador") instance=ExtResource("r104")]
-jogador = NodePath("../Jogador")
-
-[node name="Objetivos" type="Node" parent="." node_paths=PackedStringArray("jogador")]
-script = ExtResource("r105")
-lista = Array[ExtResource("r102")]([SubResource("s82"), SubResource("s83"), SubResource("s84"), SubResource("s85"), SubResource("s86"), SubResource("s87"), SubResource("s88")])
-jogador = NodePath("../Jogador")
-
-[node name="Abertura" type="Node" parent="." node_paths=PackedStringArray("jogador", "interface", "monitor", "pose_deitado")]
-script = ExtResource("r106")
-jogador = NodePath("../Jogador")
-interface = NodePath("../InterfaceJogo")
+script = ExtResource("r94")
 monitor = NodePath("../Quarto/Monitor")
 pose_deitado = NodePath("../PoseDeitado")

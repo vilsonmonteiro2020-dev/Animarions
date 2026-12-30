@@ -5,6 +5,9 @@ extends Node
 const OPCOES_TESTE: String = "user://opcoes_teste_%d.cfg"
 
 var _area: Node3D
+## Só nos testes do hospital: ele mora dentro da cidade, e os lugares dele são medidos a partir da base.
+var _hospital: Hospital
+var _base: Transform3D = Transform3D.IDENTITY
 var _jogador: Jogador
 var _interface: InterfaceJogo
 var _controles: ControlesToque
@@ -18,6 +21,9 @@ func _preparar(cenario: PackedScene) -> void:
 	# Um arquivo por processo: os testes podem rodar ao mesmo tempo.
 	Configuracoes.caminho = OPCOES_TESTE % OS.get_process_id()
 	Configuracoes.restaurar_padroes()
+	# Nenhum teste mexe na partida salva de quem joga.
+	Partida.caminho = ""
+	Partida.nova()
 	_area = cenario.instantiate()
 	_area.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(_area)
@@ -25,6 +31,26 @@ func _preparar(cenario: PackedScene) -> void:
 	_interface = _area.get_node(^"InterfaceJogo")
 	_controles = _interface.controles
 	await _fisica(30)
+
+
+func _preparar_hospital() -> void:
+	await _preparar(load("res://mundo/cidade/cidade.tscn") as PackedScene)
+	_hospital = (_area as Cidade).hospital
+	_base = _hospital.global_transform
+
+
+## O jogador, medido de dentro do hospital.
+func _aqui() -> Vector3:
+	return _base.affine_inverse() * _jogador.global_position
+
+
+## Tira os zumbis do caminho de quem só confere o cenário.
+func _sem_zumbis() -> void:
+	var horda: Horda = _area.get_node(^"%Horda")
+	horda.set_physics_process(false)
+	for zumbi: Zumbi in horda.zumbis:
+		zumbi.process_mode = Node.PROCESS_MODE_DISABLED
+		zumbi.global_position.y = -50.0
 
 
 func _terminar() -> void:
@@ -61,10 +87,10 @@ func _distancia_camera() -> float:
 
 
 func _levar(posicao: Vector3, guinada: float) -> void:
-	_jogador.global_position = posicao
+	_jogador.global_position = _base * posicao
 	_jogador.velocity = Vector3.ZERO
 	_jogador.reset_physics_interpolation()
-	_jogador.camera.guinada = guinada
+	_jogador.camera.guinada = guinada + _base.basis.get_euler().y
 	_jogador.camera.inclinacao = 0.0
 	await _fisica(15)
 

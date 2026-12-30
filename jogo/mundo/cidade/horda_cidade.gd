@@ -29,6 +29,9 @@ class Marcha:
 	var chegou: bool = false
 
 
+## Ao voltar a um jogo salvo, ninguém fica a menos disto do jogador (m).
+const FOLGA_NA_VOLTA: float = 14.0
+
 var carregador: Carregador
 ## Ficha → por onde está andando.
 var marchas: Dictionary[Ficha, Marcha] = {}
@@ -40,19 +43,33 @@ var _turno: int = 0
 var _ate_bando: float = 150.0
 
 
-func povoar(quem: Jogador, blocos: Carregador) -> void:
+## Os mortos do hospital têm lugar marcado; os da rua são sorteados, sempre iguais na mesma partida.
+func povoar(quem: Jogador, blocos: Carregador, do_hospital: Array[Node] = [], ja_mortos: Dictionary = {}) -> void:
 	carregador = blocos
-	_sorte.randomize()
+	_sorte.seed = Partida.semente
+	for no: Node in do_hospital:
+		var nasce: Nascimento = no
+		_fichar(nasce.global_position, nasce.global_rotation.y, nasce.tipo, nasce.aparencia, nasce.estado)
 	for casa: Vector2i in PlantaCidade.casas():
 		var planta: PlantaCidade.Quarteirao = PlantaCidade.montar(casa)
 		for lugar: Vector3 in planta.zumbis:
-			_por(PlantaCidade.origem(casa) + lugar, "", quem)
+			_por(PlantaCidade.origem(casa) + lugar, "")
 		for predio: Array in planta.predios:
 			var nome: String = predio[0]
 			var onde: Transform3D = PlantaCidade.no_mundo(predio[1], casa)
 			for toca: Vector3 in BlocoCidade.dados_de(nome).tocas:
 				if _sorte.randf() < PlantaCidade.NA_TOCA.get(nome, PlantaCidade.NA_LOJA):
-					_por(onde * toca, nome, quem)
+					_por(onde * toca, nome)
+	for qual: int in ja_mortos:
+		if qual < fichas.size():
+			fichas[qual].lugar = ja_mortos[qual]
+			fichas[qual].estado = Zumbi.Estado.MORTO
+			fichas[qual].vida = 0.0
+	_sorte.randomize()
+	for ficha: Ficha in fichas:
+		if ficha.estado != Zumbi.Estado.MORTO and ficha.lugar.distance_to(quem.global_position) < FOLGA_NA_VOLTA and Partida.tem_salvo():
+			ficha.lugar = _longe_de(quem.global_position)
+			ficha.estado = Zumbi.Estado.PARADO
 	Barulho.aconteceu.connect(_ouvir_de_longe)
 	montar(quem)
 
@@ -63,6 +80,26 @@ func _physics_process(delta: float) -> void:
 	if _ate_bando <= 0.0:
 		_ate_bando = _sorte.randf_range(ENTRE_BANDOS.x, ENTRE_BANDOS.y)
 		juntar_bando(PlantaCidade.esquina(_sorte), PlantaCidade.esquina(_sorte))
+
+
+## Quem já caiu, e onde: ficha → lugar.
+func caidos() -> Dictionary:
+	var lista: Dictionary = {}
+	for qual: int in fichas.size():
+		var ficha: Ficha = fichas[qual]
+		if ficha.zumbi != null and ficha.zumbi.morto():
+			lista[qual] = ficha.zumbi.global_position
+		elif ficha.zumbi == null and ficha.estado == Zumbi.Estado.MORTO:
+			lista[qual] = ficha.lugar
+	return lista
+
+
+func _longe_de(ponto: Vector3) -> Vector3:
+	for vez: int in 20:
+		var esquina: Vector3 = PlantaCidade.esquina(_sorte)
+		if esquina.distance_to(ponto) > alcance_de_sumir:
+			return esquina + Vector3(_sorte.randf_range(-3.0, 3.0), 0.03, _sorte.randf_range(-3.0, 3.0))
+	return ponto + Vector3(alcance_de_sumir, 0.0, 0.0)
 
 
 func atualizar() -> void:
@@ -160,10 +197,7 @@ func _tem_chao(lugar: Vector3) -> bool:
 
 
 ## Quem está na rua fica em y = 0; dentro dos prédios, no piso, mais alto.
-func _por(lugar: Vector3, predio: String, quem: Jogador) -> void:
-	# Ninguém em cima do jogador na chegada.
-	if lugar.distance_to(quem.global_position) < 24.0:
-		return
+func _por(lugar: Vector3, predio: String) -> void:
 	var sorte: float = _sorte.randf()
 	var tipo: DadosZumbi = LENTO
 	if predio == "delegacia" and sorte < 0.3:
