@@ -27,6 +27,11 @@ Precisa de Android com processador de 64 bits (quase todos desde 2017) e suporte
 | Esc | pausar |
 | F2 | mostrar os controles de toque e usar o mouse como dedo |
 
+## Se o jogo não instalar ou não abrir
+Use `ultimo-despertar-leve.apk`. Ele aceita celulares de 32 e 64 bits e usa o modo gráfico mais compatível (OpenGL). Instala ao lado do outro, com o nome "Último Despertar Leve". Para gerar: `godot --headless --export-debug "Android leve" saida/ultimo-despertar-leve.apk`.
+
+Precisa de Android 7 ou mais novo. APK não funciona em iPhone.
+
 ## O que conferir na Fase 2
 - [ ] O personagem em terceira pessoa (botão da câmera): rosto, andar, correr, agachar
 - [ ] A abertura: ela prende? Está longa? (dá para pular)
