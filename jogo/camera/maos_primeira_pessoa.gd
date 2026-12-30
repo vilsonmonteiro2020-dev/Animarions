@@ -5,9 +5,12 @@ extends Node3D
 ## A pose nasce em camadas: descanso, guarda, corrida, arma, golpe e gestos. Por cima vêm o peso
 ## (as mãos atrasam quando a cabeça vira), a respiração, o frio e o susto.
 
-enum Gesto {NENHUM, ALCANCAR, BOCA, CURAR}
+enum Gesto {NENHUM, ALCANCAR, BOCA, ENFAIXAR, COMPRIMIDO, TALA}
 
-const DURACAO_GESTO: Array[float] = [0.0, 0.6, 1.5, 1.7]
+const DURACAO_GESTO: Array[float] = [0.0, 0.6, 2.0, 4.8, 3.8, 3.6]
+## Ocupam as duas mãos: a arma é guardada enquanto isso.
+const DUAS_MAOS: Array[Gesto] = [Gesto.ENFAIXAR, Gesto.COMPRIMIDO, Gesto.TALA]
+const SUJA_POR_GOLPE: Array[float] = [0.16, 0.10, 0.14]
 ## Onde ficam os ombros, vistos dos olhos.
 const OMBRO: Vector3 = Vector3(0.21, -0.34, 0.08)
 ## Abertura da lente que desenha as mãos, em graus.
@@ -47,6 +50,12 @@ var _lente: Camera3D
 var _ossos: EsqueletoHumano
 var _arma: ArmaNaMao = ArmaNaMao.new()
 var _agua: Molhavel = Molhavel.new()
+var _cuidados: Cuidados = Cuidados.new()
+var _pele: Feridas
+var _corte: Feridas.Ferida
+## Sangue dos zumbis nas mãos e na arma, de 0 a 1.
+var _sujeira: float = 0.0
+var _sujeira_seca: float = 0.0
 
 var _descanso: Pose = Pose.new(Vector3(0.215, -0.215, -0.42), Vector2(0.16, -0.20), 0.62, Vector2(-0.16, 0.04), 0.02, 0.0)
 var _em_guarda: Pose = Pose.new(Vector3(0.125, -0.150, -0.37), Vector2(0.62, -0.24), 1.05, Vector2(0.0, 0.0), 1.0, 1.0)
@@ -82,6 +91,7 @@ func _ready() -> void:
 	var modelo: Node = (load(EsqueletoHumano.CENA) as PackedScene).instantiate()
 	add_child(modelo)
 	var malhas: Dictionary[String, MeshInstance3D] = EsqueletoHumano.vestir(modelo)
+	var bracos: MeshInstance3D = malhas["bracos"]
 	for nome: String in malhas:
 		if nome != "bracos" and nome != "relogio":
 			malhas[nome].queue_free()
@@ -93,6 +103,10 @@ func _ready() -> void:
 		malha.material_override = _agua.juntar(de_perto(malha.material_override as StandardMaterial3D))
 	_ossos = EsqueletoHumano.new(modelo.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D)
 	_arma.iniciar(_ossos, true)
+	add_child(_cuidados)
+	_cuidados.iniciar(_ossos, bracos)
+	_pele = Feridas.new(_ossos.esqueleto, [bracos])
+	_pele.material.set_shader_parameter(&"lente", LENTE)
 	for lado: int in 2:
 		_vestir_manga(lado)
 
@@ -139,6 +153,8 @@ func iniciar(jogador: Jogador, lente: Camera3D) -> void:
 	_vida = jogador.sobrevivencia.vida
 	jogador.pegou.connect(_ao_pegar)
 	jogador.consumiu.connect(_ao_consumir)
+	jogador.combate.comecou.connect(_parar_gesto)
+	jogador.combate.acertou.connect(_ao_acertar)
 
 
 ## Quanto a cabeça virou neste quadro, em radianos.
@@ -146,7 +162,11 @@ func olhar(giro: Vector2, delta: float) -> void:
 	_olhando = giro / maxf(delta, 0.001)
 
 
-func fazer(gesto: Gesto, mao: int, alvo: Vector3 = Vector3.ZERO) -> void:
+func fazer(gesto: Gesto, mao: int, alvo: Vector3 = Vector3.ZERO, item: DadosItem = null) -> void:
+	if _gesto != Gesto.NENHUM:
+		_cuidados.terminar(_gesto)
+	if gesto >= Gesto.BOCA:
+		_cuidados.comecar(gesto, item, mao)
 	_gesto = gesto
 	_tempo_gesto = 0.0
 	_mao_gesto = mao
@@ -162,6 +182,9 @@ func animar(fase: float, forca: float, delta: float) -> void:
 	_atualizar_molas(delta)
 	for lado: int in 2:
 		_por_na_tela(lado, _pose(lado, fase, forca))
+		_cuidados.fechar_mao(_gesto, lado, _parte_do_gesto())
+	_cuidados.arrumar(_gesto, _parte_do_gesto())
+	_atualizar_sangue(delta)
 
 
 func _atualizar_estado(delta: float) -> void:
@@ -169,6 +192,11 @@ func _atualizar_estado(delta: float) -> void:
 	_arma.mostrar(item)
 	_arma.molhar(_jogador.molhado)
 	_agua.molhar(_jogador.molhado)
+	_cuidados.molhar(_jogador.molhado)
+	var duas_maos: bool = _gesto in DUAS_MAOS
+	_arma.visible = not duas_maos or _parte_do_gesto() < 0.05 or _parte_do_gesto() > 0.95
+	if duas_maos and _jogador.agarrao.ativo():
+		_parar_gesto()
 	var suave: float = 1.0 - exp(-9.0 * delta)
 	_guarda = lerpf(_guarda, 1.0 if _jogador.mirando else 0.0, suave)
 	_corrida = lerpf(_corrida, 1.0 if _jogador.correndo else 0.0, suave * 0.8)
@@ -188,7 +216,7 @@ func _atualizar_estado(delta: float) -> void:
 	if _gesto != Gesto.NENHUM:
 		_tempo_gesto += delta
 		if _tempo_gesto >= DURACAO_GESTO[_gesto]:
-			_gesto = Gesto.NENHUM
+			_parar_gesto()
 
 
 ## As mãos têm peso: ficam para trás no giro, passam um pouco do ponto e voltam.
@@ -301,38 +329,71 @@ func _aplicar_golpe(lado: int, pose: Pose) -> Pose:
 func _aplicar_gesto(lado: int, pose: Pose) -> Pose:
 	if _gesto == Gesto.NENHUM:
 		return pose
-	var parte: float = _tempo_gesto / DURACAO_GESTO[_gesto]
+	var parte: float = _parte_do_gesto()
+	if _gesto in DUAS_MAOS:
+		# Baixa as mãos, guarda a arma e volta com o curativo.
+		var largo: float = Cuidados.peso(parte)
+		var baixa: float = maxf(1.0 - absf(parte - 0.045) / 0.05, 0.0) + maxf(1.0 - absf(parte - 0.955) / 0.05, 0.0)
+		var tratando: Pose = pose.rumo_a(_cuidados.pose(_gesto, lado, parte), largo)
+		tratando.punho.y -= 0.16 * minf(baixa, 1.0) * _armado
+		return tratando
+	if lado != _mao_gesto:
+		return pose
 	var peso: float = smoothstep(0.0, 0.3, parte) * (1.0 - smoothstep(0.62, 1.0, parte))
 	var x: float = -1.0 if lado == 0 else 1.0
-	match _gesto:
-		Gesto.ALCANCAR:
-			if lado != _mao_gesto:
-				return pose
-			var ate: Vector3 = _lente.global_transform.affine_inverse() * _alvo
-			# Estica na direção do objeto, sem o braço crescer.
-			var ponto: Vector3 = ate.normalized() * 0.58
-			ponto.x = clampf(ponto.x * x, -0.05, 0.30)
-			ponto.y = clampf(ponto.y, -0.26, 0.06)
-			ponto.z = clampf(ponto.z, -0.58, -0.42)
-			var pega: float = smoothstep(0.35, 0.6, parte)
-			return pose.rumo_a(Pose.new(ponto, Vector2(0.15, -0.15), 0.75, Vector2(-0.1, 0.0),
-				lerpf(0.05, 0.7, pega), lerpf(0.0, 0.6, pega)), peso)
-		Gesto.BOCA:
-			if lado != _mao_gesto:
-				return pose
-			var gole: float = sin(parte * TAU * 2.0) * 0.012
-			return pose.rumo_a(Pose.new(Vector3(0.05, -0.135 + gole, -0.24), Vector2(1.05, -0.75), 1.35,
-				Vector2(0.35, -0.3), 0.55, 0.45), peso)
-		Gesto.CURAR:
-			if lado == 1:
-				# Uma mão enrola em volta do outro antebraço.
-				var volta: float = parte * TAU * 2.5
-				return pose.rumo_a(Pose.new(
-					Vector3(-0.015 + cos(volta) * 0.03, -0.150 + sin(volta) * 0.035, -0.36), Vector2(0.30, -0.85),
-					0.45, Vector2(-0.3, -0.2), 0.60, 0.55), peso)
-			return pose.rumo_a(Pose.new(Vector3(0.045, -0.185, -0.45), Vector2(0.42, -0.62), 0.35,
-				Vector2(0.05, 0.0), 0.35, 0.3), peso)
-	return pose
+	if _gesto == Gesto.ALCANCAR:
+		var ate: Vector3 = _lente.global_transform.affine_inverse() * _alvo
+		# Estica na direção do objeto, sem o braço crescer.
+		var ponto: Vector3 = ate.normalized() * 0.58
+		ponto.x = clampf(ponto.x * x, -0.05, 0.30)
+		ponto.y = clampf(ponto.y, -0.26, 0.06)
+		ponto.z = clampf(ponto.z, -0.58, -0.42)
+		var pega: float = smoothstep(0.35, 0.6, parte)
+		return pose.rumo_a(Pose.new(ponto, Vector2(0.15, -0.15), 0.75, Vector2(-0.1, 0.0),
+			lerpf(0.05, 0.7, pega), lerpf(0.0, 0.6, pega)), peso)
+	# Traz para a frente, leva à boca e inclina a cada gole ou mordida.
+	var perto: float = smoothstep(0.24, 0.42, parte) * (1.0 - smoothstep(0.72, 0.84, parte))
+	var gole: float = absf(sin(clampf((parte - 0.36) / 0.38, 0.0, 1.0) * PI * 2.0))
+	var mostra: Pose = Pose.new(Vector3(0.10, -0.165, -0.38), Vector2(0.55, -0.45), 1.35, Vector2(0.0, 0.0), 0.50, 0.6)
+	var bebe: Pose = Pose.new(Vector3(0.150, -0.110 + 0.020 * gole, -0.31), Vector2(0.38, -1.15),
+		0.45 - 0.80 * gole, Vector2(0.05, 0.0), 0.50, 0.6)
+	return pose.rumo_a(mostra.rumo_a(bebe, perto), smoothstep(0.0, 0.16, parte) * (1.0 - smoothstep(0.82, 1.0, parte)))
+
+
+func _parte_do_gesto() -> float:
+	return 0.0 if _gesto == Gesto.NENHUM else clampf(_tempo_gesto / DURACAO_GESTO[_gesto], 0.0, 1.0)
+
+
+func _parar_gesto() -> void:
+	if _gesto != Gesto.NENHUM:
+		_cuidados.terminar(_gesto)
+		_gesto = Gesto.NENHUM
+
+
+## Corte aberto no braço, faixa que ensopa e sangue dos zumbis que a chuva lava.
+func _atualizar_sangue(delta: float) -> void:
+	var sangrando: bool = _jogador.sobrevivencia.sangrando
+	if sangrando and _corte == null:
+		_corte = _pele.abrir(_ossos.osso("antebraco_L"), _cuidados.lugar_do_corte(), 0.026)
+		# Machucou de novo por baixo da faixa velha: ela não segura mais.
+		_cuidados.sangue_na_faixa = maxf(_cuidados.sangue_na_faixa, 0.3)
+	elif not sangrando and _corte != null and _gesto != Gesto.ENFAIXAR:
+		_pele.limpar()
+		_corte = null
+	if _corte != null:
+		_corte.idade = minf(_corte.idade, 11.0)
+	if _gesto == Gesto.ENFAIXAR and _corte != null:
+		# O pano puxa o sangue enquanto aperta.
+		_cuidados.sangue_na_faixa = 0.34 * smoothstep(0.2, 0.9, _parte_do_gesto())
+	elif sangrando:
+		_cuidados.ensopar(delta * 0.02)
+	_sujeira = maxf(_sujeira - delta * (0.03 * _jogador.molhado + 0.0006), 0.0)
+	_sujeira_seca = minf(_sujeira_seca + delta / 60.0, 1.0)
+	_pele.atualizar(delta)
+	_pele.material.set_shader_parameter(&"sujeira", _sujeira)
+	_pele.material.set_shader_parameter(&"sujeira_seca", _sujeira_seca)
+	_pele.mostrar(_corte != null or _sujeira > 0.02)
+	_arma.sujar(_sujeira if Sangue.ligado() else 0.0)
 
 
 func _por_na_tela(lado: int, pose: Pose) -> void:
@@ -387,10 +448,20 @@ func _ao_pegar(ponto: Vector3) -> void:
 	fazer(Gesto.ALCANCAR, 0 if _jogador.inventario.arma() != null else 1, ponto)
 
 
+func _ao_acertar(_zumbi: Zumbi) -> void:
+	_sujeira = minf(_sujeira + SUJA_POR_GOLPE[_jogador.combate.arma.movimento], 0.85)
+	_sujeira_seca = 0.0
+
+
 func _ao_consumir(item: DadosItem) -> void:
-	var pela_boca: bool = (item.categoria != DadosItem.Categoria.REMEDIO or item.horas_analgesico > 0.0
-		or item.horas_antibiotico > 0.0)
-	fazer(Gesto.BOCA if pela_boca else Gesto.CURAR, 0 if _jogador.inventario.arma() != null else 1)
+	var gesto: Gesto = Gesto.BOCA
+	if item.estanca_sangramento:
+		gesto = Gesto.ENFAIXAR
+	elif item.imobiliza_fratura:
+		gesto = Gesto.TALA
+	elif item.horas_analgesico > 0.0 or item.horas_antibiotico > 0.0:
+		gesto = Gesto.COMPRIMIDO
+	fazer(gesto, 0 if _jogador.inventario.arma() != null else 1, Vector3.ZERO, item)
 
 
 ## Desenha "mais perto" do que está, para não entrar na parede, e com lente própria,

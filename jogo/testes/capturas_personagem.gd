@@ -68,7 +68,7 @@ func _fotos_das_maos() -> void:
 	_jogador.velocity = Vector3.ZERO
 	await _foto("maos_soco", Vector3.ZERO, 0.0, 50, _jogador.combate.atacar)
 	for gesto: MaosPrimeiraPessoa.Gesto in [MaosPrimeiraPessoa.Gesto.ALCANCAR,
-			MaosPrimeiraPessoa.Gesto.BOCA, MaosPrimeiraPessoa.Gesto.CURAR]:
+			MaosPrimeiraPessoa.Gesto.BOCA, MaosPrimeiraPessoa.Gesto.ENFAIXAR]:
 		await _foto("maos_gesto%d" % gesto, Vector3.ZERO, 0.0, 50, maos.fazer.bind(gesto, 1, Vector3(0.1, 1.3, -1.0)))
 	for id: String in ["cano", "faca_cozinha"]:
 		var item: DadosItem = load("res://itens/dados/%s.tres" % id)

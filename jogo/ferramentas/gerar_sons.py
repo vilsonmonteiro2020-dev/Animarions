@@ -141,3 +141,20 @@ t = eixo(0.8)
 nota = np.where(t < 0.4, 2 * np.pi * 880 * t, 2 * np.pi * 660 * t)
 salvar("alarme", np.tanh(2.5 * np.sin(nota)) + 0.3 * np.sin(2 * nota), 0.6, True)
 t = eixo(0.5); salvar("mordida", juntar(0.5, (0, ruido(0.2, 300, 3800) * cai(eixo(0.2), 18)), (0.12, np.sin(2 * np.pi * 80 * eixo(0.3)) * cai(eixo(0.3), 14)), (0.16, ruido(0.3, 150, 1500) * cai(eixo(0.3), 12))), 0.8)
+
+# --- Sangue e curativos ----------------------------------------------------
+# Batida molhada: pancada grave, estalo de líquido e gotas caindo depois.
+bolha = lambda f, s=0.05: np.sin(2 * np.pi * (f + f * 6 * eixo(s)) * eixo(s)) * cai(eixo(s), 60)
+salvar("respingo", juntar(0.5, (0, ruido(0.12, 250, 2600) * cai(eixo(0.12), 34)), (0.02, 0.8 * ruido(0.2, 1200, 7000) * cai(eixo(0.2), 22)),
+                          *[(rng.uniform(0.08, 0.4), bolha(rng.uniform(350, 900)) * rng.uniform(0.15, 0.5)) for _ in range(9)]), 0.6)
+salvar("pingo", juntar(0.12, (0, bolha(620, 0.06)), (0.012, 0.35 * ruido(0.05, 900, 5000) * cai(eixo(0.05), 90))), 0.5)
+# Comprimidos batendo dentro da caixa.
+grao = lambda: ruido(0.03, 1800, 8000) * cai(eixo(0.03), 160) + 0.4 * np.sin(2 * np.pi * rng.uniform(900, 1500) * eixo(0.03)) * cai(eixo(0.03), 140)
+salvar("comprimido", juntar(0.75, *[(rng.uniform(0, 0.25), grao() * rng.uniform(0.3, 1)) for _ in range(12)],
+                            *[(0.4 + rng.uniform(0, 0.2), grao() * rng.uniform(0.3, 1)) for _ in range(9)]), 0.5)
+t = eixo(0.4); salvar("engolir", np.sin(2 * np.pi * (150 + 170 * suave_((t - 0.1) / 0.15)) * t) * np.sin(np.pi * t / 0.4) ** 3
+                     + juntar(0.4, (0.06, 0.5 * ruido(0.05, 300, 1800) * cai(eixo(0.05), 60)), (0.24, 0.6 * ruido(0.06, 200, 1400) * cai(eixo(0.06), 50))), 0.5)
+# Faixa saindo do rolo: um chiado de pano por volta e um puxão no fim.
+volta = lambda: ruido(0.34, 900, 6500) * np.sin(np.pi * eixo(0.34) / 0.34) ** 2
+salvar("faixa", juntar(3.2, *[(k * 0.40, volta() * rng.uniform(0.55, 1)) for k in range(7)],
+                       (2.86, 1.2 * ruido(0.16, 500, 5000) * cai(eixo(0.16), 16))), 0.42)

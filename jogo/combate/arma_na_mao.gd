@@ -21,6 +21,11 @@ func molhar(quanto: float) -> void:
 		_material.set_shader_parameter(&"molhado", quanto)
 
 
+func sujar(quanto: float) -> void:
+	if _malha != null:
+		_material.set_shader_parameter(&"sangue", quanto)
+
+
 func mostrar(item: DadosItem) -> void:
 	if item == _item:
 		return
@@ -33,6 +38,8 @@ func mostrar(item: DadosItem) -> void:
 	_malha = VisualItem.criar(item)
 	_material = VisualItem.MATERIAL.duplicate() as ShaderMaterial
 	_malha.set_surface_override_material(0, _material)
+	_material.set_shader_parameter(&"manchas", Feridas.MANCHAS)
+	_material.set_shader_parameter(&"cabo", item.arma.cabo)
 	if _perto:
 		_material.set_shader_parameter(&"lente", MaosPrimeiraPessoa.LENTE)
 		_malha.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

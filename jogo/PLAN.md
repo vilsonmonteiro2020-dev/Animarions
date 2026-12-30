@@ -60,6 +60,18 @@ Legenda: `[x]` pronto e testado · `[~]` parcial, com o que falta descrito · `[
 - [ ] Atirar objetos para distrair: Fase 4. O alarme dos carros já distrai
 - [ ] Desempenho: não medido em celular. Na média, a floresta passa de 300 desenhos por quadro, acima do orçamento
 
+## Sangue, curativos, pegada e mochila (0.3.1, pedido do usuário)
+- [x] Sangue líquido: gotas com peso, respingos, escorridos na parede e poças que crescem, secam e somem na chuva (`sangue/`)
+- [x] Feridas que mancham e escorrem no zumbi; sangue na mão e na arma, que a chuva lava
+- [x] Jogador ferido: corte no braço, rastro de pingos e gotas na vista. Opção **Sangue** desliga tudo
+- [x] Em primeira pessoa: faixa enrolada volta por volta, comprimidos na palma, tala, garrafa e comida na mão (`camera/cuidados.gd`)
+- [x] `Pegada`: cada dedo dobra até tocar o objeto; serve para item novo sem ajuste à mão
+- [x] Mochila em quadrinhos com imagem, nome pequeno em cima, quantidade e estado da arma
+- [ ] Em terceira pessoa o corpo ainda não faz esses gestos
+- [ ] O efeito do remédio vale na hora, antes de o gesto acabar; interromper não desfaz
+- [ ] A fratura não tem tala visível na perna depois do gesto
+- [ ] FPS do sangue não medido em celular
+
 ## Veículos no cenário (0.3.0, pedido do usuário)
 - [x] Seis carros e quatro motos realistas, sem marca: 10 no hospital e 6 na floresta
 - [x] Pintura com verniz, reflexo, gotas de chuva, barro e poeira; faróis, giroflex e pisca-alerta acesos

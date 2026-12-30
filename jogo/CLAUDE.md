@@ -30,6 +30,8 @@ Um sistema por pasta. Cada pasta guarda cenas, scripts e dados (`.tres`) daquele
 - `mundo/`: peças de construção (`Bloco`, `Escada`) e cenários
 - `mundo/floresta/`: estrada na floresta com zumbis e jipe, à parte da história; abre pelo menu de pausa
 - `veiculos/`: `Veiculo` (parado, com luzes e alarme). `veiculos/modelos/` é **gerado** por `ferramentas/gerar_veiculos.py`
+- `sangue/`: `Sangue.de(no)` (gotas e manchas em lotes), `Feridas` (pele de um corpo) e `Sangramento` (jogador). `sangue.png` é **gerado** por `ferramentas/gerar_sangue.py`
+- `camera/cuidados.gd`: gestos de curar, comer e beber; `jogador/pegada.gd` calcula os dedos pelo tamanho do modelo
 - `nucleo/barulho.gd`: tudo que faz barulho chama `Barulho.fazer(lugar, alcance, quem)`; som sem isso não é ouvido por zumbi
 - `zumbis/`: `Zumbi` (sentidos e comportamento), `CorpoZumbi` (animação), `Horda` (fichas, reserva de corpos e limite), `Nascimento` (lugar de cada um) e um `.tres` por tipo. `zumbis/modelos/` é **gerado** por `ferramentas/gerar_zumbis.py`
 - `textos/`: traduções
@@ -66,7 +68,7 @@ Um sistema por pasta. Cada pasta guarda cenas, scripts e dados (`.tres`) daquele
 - Efeito de tela perto da câmera (chuva, borrifo, bruma) fica na camada 2, fora do reflexo das poças.
 
 ## Receitas
-- **Item novo:** crie `itens/dados/<id>.tres` e os textos `ITEM_<ID>` e `ITEM_<ID>_DESC`.
+- **Item novo:** crie `itens/dados/<id>.tres` e os textos `ITEM_<ID>` e `ITEM_<ID>_DESC`; rode `ferramentas/fotografar_itens.tscn` para a imagem da mochila e importe.
 - **Objeto interativo novo:** herde de `Interagivel`; `texto_acao()` vazio significa "nada a fazer agora".
 - **Tela nova:** herde de `TelaModal`, que pausa o jogo e cuida do botão voltar.
 - **Cômodo novo:** ponha os `Bloco` como filhos diretos de um `Comodo`, que junta as malhas ao carregar.

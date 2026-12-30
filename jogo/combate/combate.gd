@@ -11,6 +11,8 @@ const PUNHOS: DadosArma = preload("res://combate/punhos.tres")
 ## Sem fôlego o golpe ainda sai, só que lento e fraco.
 const CANSADO_DANO: float = 0.5
 const CANSADO_TEMPO: float = 1.45
+## Quanto sangue sai com soco, pancada e corte.
+const FORCA_DO_SANGUE: Array[float] = [0.3, 0.65, 1.0]
 const RAIO_DA_CABECA: float = 0.14
 const AJUDA_DA_MIRA: float = 0.08
 const ALTURA_DAS_PERNAS: float = 0.75
@@ -23,7 +25,6 @@ var lado: int = 1
 var ultima_parte: Zumbi.Parte = Zumbi.Parte.TRONCO
 var ultimo_furtivo: bool = false
 
-var _sangue: CPUParticles3D
 var _passou: float = 0.0
 var _dura: float = 0.0
 var _batendo: bool = false
@@ -32,11 +33,6 @@ var _fator: float = 1.0
 var _outro: bool = false
 
 @onready var _jogador: Jogador = get_parent()
-
-
-func _ready() -> void:
-	_sangue = _criar_sangue()
-	add_child(_sangue)
 
 
 func atacar() -> bool:
@@ -118,7 +114,7 @@ func _acertar() -> void:
 		alvo.global_position + Vector3.UP * (0.5 if parte == Zumbi.Parte.PERNAS or alvo.dados.rasteja else 1.2))
 	Sons.tocar_em(&"golpe_corte" if arma.movimento == DadosArma.Movimento.CORTE else &"golpe_corpo", ponto)
 	Barulho.fazer(_jogador.global_position, barulho, _jogador)
-	_respingar(ponto)
+	_respingar(alvo, ponto, parte)
 	Entrada.vibrar(70 if parte == Zumbi.Parte.CABECA else 45, 0.6)
 	if ultimo_furtivo and alvo.morto():
 		_jogador.aviso.emit(&"AVISO_GOLPE_FURTIVO")
@@ -143,35 +139,25 @@ func parte_mirada(alvo: Zumbi) -> Zumbi.Parte:
 	return Zumbi.Parte.PERNAS if altura < ALTURA_DAS_PERNAS else Zumbi.Parte.TRONCO
 
 
-func _respingar(ponto: Vector3) -> void:
-	_sangue.global_position = ponto
-	var volta: Vector3 = (_jogador.global_position - ponto) * Vector3(1.0, 0.0, 1.0)
-	_sangue.direction = (volta.normalized() + Vector3.UP * 0.6).normalized()
-	_sangue.restart()
-
-
-func _criar_sangue() -> CPUParticles3D:
-	var gota: QuadMesh = QuadMesh.new()
-	gota.size = Vector2.ONE * 0.035
-	var tinta: StandardMaterial3D = StandardMaterial3D.new()
-	tinta.albedo_color = Color(0.16, 0.015, 0.01)
-	tinta.roughness = 0.3
-	tinta.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-	gota.material = tinta
-	var sangue: CPUParticles3D = CPUParticles3D.new()
-	sangue.mesh = gota
-	sangue.amount = 14
-	sangue.lifetime = 0.55
-	sangue.one_shot = true
-	sangue.explosiveness = 1.0
-	sangue.emitting = false
-	sangue.spread = 38.0
-	sangue.initial_velocity_min = 0.8
-	sangue.initial_velocity_max = 2.4
-	sangue.scale_amount_min = 0.4
-	sangue.scale_amount_max = 1.3
-	sangue.top_level = true
-	return sangue
+## O corte jorra; o soco só respinga. Bater em armadura quase não tira sangue.
+func _respingar(alvo: Zumbi, ponto: Vector3, parte: Zumbi.Parte) -> void:
+	var forca: float = FORCA_DO_SANGUE[arma.movimento] * (1.0 if _fator >= 1.0 else 0.7)
+	if parte == Zumbi.Parte.CABECA:
+		forca *= 1.25
+	var protegido: bool = not ultimo_furtivo and ((parte == Zumbi.Parte.TRONCO and alvo.dados.dano_no_tronco < 0.7)
+		or (parte == Zumbi.Parte.CABECA and alvo.dados.dano_na_cabeca < 0.7))
+	var olhos: Vector3 = _jogador.global_position + Vector3.UP * _jogador.altura_dos_olhos()
+	var volta: Vector3 = (olhos - ponto).normalized()
+	var pele: Vector3 = ponto + volta * (0.10 if parte == Zumbi.Parte.CABECA else 0.14)
+	if protegido:
+		forca *= 0.3
+	else:
+		alvo.abrir_ferida(pele, parte, forca)
+	# O sangue sai para o lado do golpe e um pouco para quem bateu.
+	var de_lado: Vector3 = volta.cross(Vector3.UP).normalized() * (1.0 if lado == 0 else -1.0)
+	Sangue.de(self).jorrar(pele, volta * 0.55 + de_lado * 0.9 + Vector3.UP * 0.35, forca)
+	if Sangue.ligado() and forca > 0.2:
+		Sons.tocar_em(&"respingo", ponto, lerpf(-14.0, -4.0, clampf(forca, 0.0, 1.0)))
 
 
 ## O zumbi mais próximo do centro da visão, ao alcance e sem parede no meio.

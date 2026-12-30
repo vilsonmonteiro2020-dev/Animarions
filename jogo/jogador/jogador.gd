@@ -130,7 +130,18 @@ func usar(pilha: PilhaItem) -> void:
 		DadosItem.Categoria.BEBIDA:
 			Sons.tocar(&"beber")
 		_:
-			Sons.tocar(&"bandagem")
+			_som_do_remedio(item)
+
+
+func _som_do_remedio(item: DadosItem) -> void:
+	if item.estanca_sangramento:
+		Sons.tocar(&"faixa")
+	elif item.horas_analgesico > 0.0 or item.horas_antibiotico > 0.0:
+		Sons.tocar(&"comprimido")
+	elif item.imobiliza_fratura:
+		Sons.tocar(&"bandagem")
+	else:
+		Sons.tocar(&"beber")
 
 
 func largar(pilha: PilhaItem) -> void:

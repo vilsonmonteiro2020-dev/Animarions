@@ -10,9 +10,18 @@ uniform float brilho_no_escuro = 0.0;
 uniform float reflexo = 1.0;
 uniform float molhado : hint_range(0.0, 1.0) = 0.0;
 // Em primeira pessoa: lente própria, em graus, e desenho por cima das paredes. Zero desliga.
+// Sangue na ponta da arma. cabo: onde a mão segura, ao longo do modelo.
+uniform float sangue : hint_range(0.0, 1.0) = 0.0;
+uniform float cabo = 0.0;
+// Esconde o que passa desta altura: a tampa de quem está bebendo.
+uniform float corta = 100.0;
+uniform sampler2D manchas : hint_default_white, filter_linear_mipmap, repeat_enable;
 uniform float lente = 0.0;
 
+varying vec3 lugar;
+
 void vertex() {
+	lugar = VERTEX;
 	if (lente > 0.0) {
 		float foco = 1.0 / tan(radians(lente) * 0.5);
 		PROJECTION_MATRIX[1][1] = sign(PROJECTION_MATRIX[1][1]) * foco;
@@ -26,6 +35,9 @@ float janela(vec3 r, vec3 centro, float borrao) {
 }
 
 void fragment() {
+	if (lugar.y > corta) {
+		discard;
+	}
 	vec3 tinta = texture(cor, UV).rgb;
 	vec3 mapa = texture(orm, UV).rgb;
 	float aspero = mix(mapa.g, mapa.g * 0.45, molhado);
@@ -48,4 +60,14 @@ void fragment() {
 	ROUGHNESS = aspero;
 	SPECULAR = 0.6;
 	EMISSION = visto * quanto * reflexo * 0.55 + tinta * brilho_no_escuro;
+	if (sangue > 0.0) {
+		float ponta = smoothstep(0.03, 0.16, lugar.x - cabo);
+		vec4 nuvem = texture(manchas, lugar.xy * vec2(2.2, 5.0) + lugar.z * 3.0);
+		float corte = mix(0.85, 0.06, min(sangue * 1.8, 1.0) * ponta);
+		float coberto = smoothstep(corte, corte + 0.14, nuvem.r * 0.75 + nuvem.g * 0.25) * step(0.01, ponta);
+		ALBEDO = mix(ALBEDO, mix(vec3(0.42, 0.010, 0.009), vec3(0.17, 0.004, 0.004), nuvem.g), coberto * 0.95);
+		METALLIC *= 1.0 - coberto;
+		ROUGHNESS = mix(ROUGHNESS, 0.10, coberto);
+		EMISSION *= 1.0 - coberto * 0.8;
+	}
 }

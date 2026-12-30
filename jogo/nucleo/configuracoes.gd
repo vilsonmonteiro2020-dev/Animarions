@@ -25,6 +25,7 @@ const PADROES: Dictionary[StringName, Variant] = {
 	&"chuva_forte": true,
 	&"neblina": true,
 	&"relampagos": true,
+	&"sangue": true,
 	&"pos_processamento": true,
 	&"primeira_pessoa": true,
 	&"botoes_posicao": {},

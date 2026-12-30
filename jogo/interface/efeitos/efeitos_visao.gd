@@ -16,6 +16,8 @@ var _camada_desfoque: ColorRect
 var _camada_vinheta: ColorRect
 var _acabamento: ColorRect
 var _batida: float = 0.0
+var _sangue: SangueNaTela = SangueNaTela.new()
+var _vida: float = 100.0
 
 
 func _ready() -> void:
@@ -24,10 +26,14 @@ func _ready() -> void:
 	_acabamento = _criar(FORMA_ACABAMENTO)
 	Configuracoes.mudou.connect(_ajustar)
 	_ajustar()
+	add_child(_sangue)
 	_camada_vinheta = _criar(FORMA_VINHETA)
 
 
 func _process(delta: float) -> void:
+	if corpo.vida < _vida - 3.0:
+		_sangue.bater(_vida - corpo.vida)
+	_vida = corpo.vida
 	var sede: float = clampf(1.0 - corpo.sede / 12.0, 0.0, 1.0)
 	var perigo: float = clampf(1.0 - corpo.vida / 40.0, 0.0, 1.0)
 	_batida += delta * lerpf(0.8, 1.6, perigo)

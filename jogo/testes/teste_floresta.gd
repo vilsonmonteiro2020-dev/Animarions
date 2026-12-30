@@ -226,7 +226,7 @@ func _testar_maos() -> void:
 	_jogador.consumiu.emit(load("res://itens/dados/agua_limpa.tres") as DadosItem)
 	_checar(maos.gesto_atual() == MaosPrimeiraPessoa.Gesto.BOCA, "leva a bebida à boca")
 	_jogador.consumiu.emit(load("res://itens/dados/bandagem.tres") as DadosItem)
-	_checar(maos.gesto_atual() == MaosPrimeiraPessoa.Gesto.CURAR, "enrola a bandagem no braço")
+	_checar(maos.gesto_atual() == MaosPrimeiraPessoa.Gesto.ENFAIXAR, "enrola a bandagem no braço")
 	var ossos: EsqueletoHumano = maos._ossos
 	for lado: int in 2:
 		var ponta: Vector3 = ossos._juntas_do_dedo(lado, 3, 1.0)[3]

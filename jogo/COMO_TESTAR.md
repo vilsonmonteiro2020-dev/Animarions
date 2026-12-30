@@ -38,7 +38,7 @@ python3 ferramentas/montar_html.py saida/web/index.html saida/ultimo-despertar.h
 O terceiro caminho é opcional: uma pasta pronta para publicar em um site.
 
 ## Se o jogo não instalar ou não abrir
-Use `ultimo-despertar-leve-0.3.0.apk` (32 e 64 bits, modo gráfico OpenGL). Precisa de Android 7 ou mais novo. APK não funciona em iPhone.
+Use `ultimo-despertar-leve-0.3.1.apk` (32 e 64 bits, modo gráfico OpenGL). Precisa de Android 7 ou mais novo. APK não funciona em iPhone.
 
 1. Desinstale versões antigas e apague os APKs antigos dos Downloads.
 2. Instale pelo app **Meus Arquivos** do Samsung.
@@ -51,9 +51,15 @@ A versão 0.2.3 não tem o menu **Testes** da pausa, que só existe nos APKs de 
 Para gerar, é preciso a chave de assinatura, que fica fora do repositório:
 ```
 godot --headless --export-release "Android leve" /tmp/bruto.apk
-CHAVE_APK=... SENHA_APK=... python3 ferramentas/finalizar_apk.py /tmp/bruto.apk saida/ultimo-despertar-leve-0.3.0.apk
+CHAVE_APK=... SENHA_APK=... python3 ferramentas/finalizar_apk.py /tmp/bruto.apk saida/ultimo-despertar-leve-0.3.1.apk
 ```
 O `--export-release` lê a chave das variáveis `GODOT_ANDROID_KEYSTORE_RELEASE_PATH`, `_USER` e `_PASSWORD`.
+
+## O que conferir na 0.3.1
+1. Bata em um zumbi com a faca ou o cano: o sangue jorra, mancha chão e parede, e suja a arma e a mão.
+2. Deixe um zumbi ferir você. Sangrando, pinga no chão e o braço mostra o corte.
+3. Abra a mochila (itens com imagem), toque na **bandagem** e em **Usar**: ela fecha e as mãos enrolam a faixa. Teste também analgésico, água e comida.
+4. Opções > **Sangue** desliga o efeito.
 
 ## O que conferir na Fase 3 (0.3.0)
 1. Saia do quarto agachado. Há uma zumbi comendo no corredor, de costas. O **olho** no alto mostra a desconfiança: enche, fica laranja e depois vermelho.

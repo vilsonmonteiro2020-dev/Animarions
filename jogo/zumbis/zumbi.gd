@@ -187,6 +187,11 @@ func levar_golpe(dano: float, arma: DadosArma, de_onde: Vector3, parte: Parte = 
 		_destino = de_onde
 
 
+## ponto é o lugar da pele que o golpe acertou, no mundo.
+func abrir_ferida(ponto: Vector3, parte: Parte, forca: float) -> void:
+	_corpo.abrir_ferida(ponto, parte, forca)
+
+
 ## De costas e sem desconfiar: dá para acabar com ele em silêncio.
 func desprevenido(de_onde: Vector3) -> bool:
 	var ate: Vector3 = de_onde - global_position

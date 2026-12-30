@@ -111,20 +111,31 @@ func _montar_itens() -> void:
 
 func _coluna_itens(titulo: StringName, origem: Inventario) -> Control:
 	var coluna: VBoxContainer = _coluna(titulo)
+	# Com armário aberto, sobra lugar para três por linha; sozinha, a mochila usa a largura toda.
+	coluna.size_flags_stretch_ratio = 1.0 if _recipiente != null else 2.1
 	var lista: VBoxContainer = _lista_rolavel(coluna)
+	var grade: HFlowContainer = HFlowContainer.new()
+	grade.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	grade.add_theme_constant_override(&"h_separation", 7)
+	grade.add_theme_constant_override(&"v_separation", 7)
+	lista.add_child(grade)
 	if origem == jogador.inventario:
 		for lugar: DadosItem.Lugar in origem.equipados:
-			var texto: String = tr(&"INV_EM_USO") % tr(origem.equipados[lugar].nome())
-			if lugar == DadosItem.Lugar.MAO:
-				texto += " " + tr(&"INV_DURABILIDADE") % ceili(origem.durabilidade_na_mao)
-			lista.add_child(_linha(texto, false, _tirar.bind(lugar)))
+			grade.add_child(_celula(origem.equipados[lugar], null, origem.durabilidade_na_mao, _tirar.bind(lugar)))
 	for pilha: PilhaItem in origem.pilhas:
-		lista.add_child(_linha(_descrever(pilha), pilha == _selecionada, _selecionar.bind(pilha)))
-	if lista.get_child_count() == 0:
+		grade.add_child(_celula(pilha.item, pilha, pilha.durabilidade, _selecionar.bind(pilha)))
+	if grade.get_child_count() == 0:
 		lista.add_child(_rotulo(&"INV_VAZIO", 20))
 	if origem != jogador.inventario and not origem.pilhas.is_empty():
 		coluna.add_child(_botao(&"INV_PEGAR_TUDO", _pegar_tudo))
 	return coluna
+
+
+func _celula(item: DadosItem, pilha: PilhaItem, durabilidade: float, acao: Callable) -> CelulaItem:
+	var celula: CelulaItem = CelulaItem.new()
+	celula.montar(item, pilha, durabilidade, pilha != null and pilha == _selecionada)
+	celula.pressed.connect(acao)
+	return celula
 
 
 func _coluna_detalhes() -> Control:
@@ -135,8 +146,16 @@ func _coluna_detalhes() -> Control:
 		coluna.add_child(dica)
 		return coluna
 	var item: DadosItem = _selecionada.item
-	coluna.add_child(_rotulo(_descrever(_selecionada), 24))
-	var descricao: Label = _rotulo(item.descricao(), 20)
+	var titulo: Label = _rotulo(_descrever(_selecionada), 18)
+	titulo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	coluna.add_child(titulo)
+	var foto: TextureRect = TextureRect.new()
+	foto.texture = item.icone()
+	foto.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	foto.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	foto.custom_minimum_size.y = 128.0
+	coluna.add_child(foto)
+	var descricao: Label = _rotulo(item.descricao(), 18)
 	descricao.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	descricao.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	coluna.add_child(descricao)
@@ -176,7 +195,14 @@ func _selecionar(pilha: PilhaItem) -> void:
 
 func _usar() -> void:
 	_aviso.text = ""
+	var remedio: bool = _selecionada.item.categoria == DadosItem.Categoria.REMEDIO
+	var antes: int = _selecionada.quantidade
 	jogador.usar(_selecionada)
+	if remedio and (_selecionada.quantidade < antes or not jogador.inventario.pilhas.has(_selecionada)):
+		# Fecha para mostrar as mãos fazendo o curativo.
+		_selecionada = null
+		fechar()
+		return
 	_depois_de_mexer()
 
 

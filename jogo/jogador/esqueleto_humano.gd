@@ -122,7 +122,7 @@ func dobrar_dedos(lado: int, dedos_fechados: Array[float], polegar_fechado: floa
 	for dedo: int in range(2, 6):
 		for junta: int in 3:
 			esqueleto.set_bone_pose_rotation(osso("dedo%d%d_%s" % [dedo, junta + 1, l]),
-				_giro_do_dedo(lado, dedo, junta, dedos_fechados[dedo - 2]))
+				giro_do_dedo(lado, dedo, junta, dedos_fechados[dedo - 2]))
 	# O polegar tem dois jeitos de fechar: em volta de um cabo ou por cima do punho.
 	var aperto: float = clampf(inverse_lerp(FECHO_CABO, 1.0, dedos_fechados[0]), 0.0, 1.0)
 	for junta: int in 3:
@@ -148,7 +148,7 @@ func lugar_do_cabo(lado: int) -> Transform3D:
 	return Transform3D(Basis(x, y, x.cross(y)), meio)
 
 
-func _giro_do_dedo(lado: int, dedo: int, junta: int, quanto: float) -> Quaternion:
+func giro_do_dedo(lado: int, dedo: int, junta: int, quanto: float) -> Quaternion:
 	var l: String = LADOS[lado]
 	var nos_dos_dedos: Vector3 = (repouso("dedo51_" + l) - repouso("dedo21_" + l)).normalized()
 	# Dobradiça perpendicular ao dedo: os nós são inclinados, e sem isto ele torceria em vez de fechar.
@@ -162,11 +162,11 @@ func _giro_do_dedo(lado: int, dedo: int, junta: int, quanto: float) -> Quaternio
 func _juntas_do_dedo(lado: int, dedo: int, quanto: float) -> Array[Vector3]:
 	var giros: Array[Quaternion] = []
 	for junta: int in 3:
-		giros.append(_giro_do_dedo(lado, dedo, junta, quanto))
-	return _seguir(lado, dedo, giros)
+		giros.append(giro_do_dedo(lado, dedo, junta, quanto))
+	return seguir(lado, dedo, giros)
 
 
-func _seguir(lado: int, dedo: int, giros: Array[Quaternion]) -> Array[Vector3]:
+func seguir(lado: int, dedo: int, giros: Array[Quaternion]) -> Array[Vector3]:
 	var l: String = LADOS[lado]
 	var r: Array[Vector3] = []
 	for junta: int in 3:
@@ -189,11 +189,16 @@ func _fechar_polegar(lado: int, quanto: float) -> Array[Quaternion]:
 	var pouso: Vector3 = (indicador[2] + indicador[3]) * 0.3 + (medio[2] + medio[3]) * 0.2
 	var fora: Vector3 = ((indicador[2] + indicador[3]) * 0.5 - miolo).normalized()
 	var alvo: Vector3 = pouso + fora * GROSSURA_DEDO
+	return levar_polegar(lado, alvo, 24)
+
+
+## Dobra o polegar até a ponta chegar perto do alvo, com a mão em repouso.
+func levar_polegar(lado: int, alvo: Vector3, vezes: int) -> Array[Quaternion]:
 	var giros: Array[Quaternion] = [Quaternion.IDENTITY, Quaternion.IDENTITY, Quaternion.IDENTITY]
 	var parte: Array[float] = [0.35, 0.6, 0.5]
-	for vez: int in 24:
+	for vez: int in vezes:
 		for junta: int in [2, 1, 0]:
-			var pontos: Array[Vector3] = _seguir(lado, 1, giros)
+			var pontos: Array[Vector3] = seguir(lado, 1, giros)
 			var pai: Quaternion = Quaternion.IDENTITY
 			for antes: int in junta:
 				pai = pai * giros[antes]

@@ -59,5 +59,11 @@ func descricao() -> StringName:
 	return "ITEM_%s_DESC" % String(id).to_upper()
 
 
+## Foto do modelo, feita por ferramentas/fotografar_itens.tscn.
+func icone() -> Texture2D:
+	var caminho: String = "res://itens/icones/%s.png" % id
+	return load(caminho) as Texture2D if ResourceLoader.exists(caminho) else null
+
+
 func eh_consumivel() -> bool:
 	return categoria in [Categoria.REMEDIO, Categoria.COMIDA, Categoria.BEBIDA]

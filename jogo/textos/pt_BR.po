@@ -288,8 +288,8 @@ msgstr "Peso: %.2f kg"
 msgid "INV_MOCHILA"
 msgstr "Com você"
 
-msgid "INV_EM_USO"
-msgstr "Em uso: %s (tirar)"
+msgid "INV_USANDO"
+msgstr "EM USO"
 
 msgid "INV_VAZIO"
 msgstr "Vazio"
@@ -767,6 +767,9 @@ msgstr "Chuva forte"
 
 msgid "OPCAO_NEBLINA"
 msgstr "Neblina"
+
+msgid "OPCAO_SANGUE"
+msgstr "Sangue"
 
 msgid "OPCAO_RELAMPAGOS"
 msgstr "Relâmpagos (clarões na tela)"
