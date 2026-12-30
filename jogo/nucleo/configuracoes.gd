@@ -10,6 +10,7 @@ const PADROES: Dictionary[StringName, Variant] = {
 	&"sensibilidade_toque": 1.0,
 	&"sensibilidade_mouse": 1.0,
 	&"sensibilidade_controle": 1.0,
+	&"volume": 0.8,
 	&"inverter_vertical": false,
 	&"vibracao": true,
 	&"balanco_camera": true,
@@ -91,3 +92,4 @@ func salvar() -> void:
 
 func _aplicar() -> void:
 	Engine.max_fps = obter_int(&"limite_fps")
+	AudioServer.set_bus_volume_db(0, linear_to_db(obter_float(&"volume")))

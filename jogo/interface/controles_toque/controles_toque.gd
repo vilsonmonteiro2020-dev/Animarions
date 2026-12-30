@@ -19,6 +19,11 @@ var editando: bool = false:
 		_soltar_dedos()
 		_selecionar(null)
 		_atualizar_visibilidade()
+## Esconde tudo durante cenas, sem depender do dispositivo em uso.
+var oculto: bool = false:
+	set(valor):
+		oculto = valor
+		_atualizar_visibilidade()
 ## Área que o editor não pode cobrir, porque ali está o painel de ajustes.
 var area_bloqueada: Rect2 = Rect2()
 
@@ -59,7 +64,7 @@ func _notification(what: int) -> void:
 
 
 func _input(evento: InputEvent) -> void:
-	if get_tree().paused and not editando:
+	if (get_tree().paused or oculto) and not editando:
 		return
 	if evento is InputEventScreenTouch:
 		var toque: InputEventScreenTouch = evento
@@ -251,6 +256,9 @@ func _ao_mudar_dispositivo(_dispositivo: int) -> void:
 
 
 func _atualizar_visibilidade() -> void:
-	_camada.visible = editando or Entrada.dispositivo == Entrada.Dispositivo.TOQUE
+	if _camada == null:
+		return
+	_camada.visible = editando or (
+		not oculto and Entrada.dispositivo == Entrada.Dispositivo.TOQUE)
 	if not _camada.visible:
 		_soltar_dedos()

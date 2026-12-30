@@ -5,7 +5,7 @@ extends PanelContainer
 signal voltar
 
 const BARRAS: Array[StringName] = [
-	&"sensibilidade_toque", &"sensibilidade_mouse", &"sensibilidade_controle"]
+	&"volume", &"sensibilidade_toque", &"sensibilidade_mouse", &"sensibilidade_controle"]
 const CHAVES: Array[StringName] = [
 	&"inverter_vertical", &"vibracao", &"balanco_camera", &"correr_ao_empurrar", &"mostrar_fps"]
 const LIMITES_FPS: Array[int] = [30, 60, 0]
@@ -21,8 +21,8 @@ var _fps: OptionButton
 func _ready() -> void:
 	for opcao: StringName in BARRAS:
 		var barra: HSlider = HSlider.new()
-		barra.min_value = 0.2
-		barra.max_value = 3.0
+		barra.min_value = 0.0 if opcao == &"volume" else 0.2
+		barra.max_value = 1.0 if opcao == &"volume" else 3.0
 		barra.step = 0.05
 		barra.custom_minimum_size = Vector2(300.0, 44.0)
 		barra.value_changed.connect(_ao_mudar_barra.bind(opcao))

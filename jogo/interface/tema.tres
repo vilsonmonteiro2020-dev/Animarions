@@ -58,6 +58,12 @@ corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 
+[sub_resource type="StyleBoxFlat" id="barra_fundo"]
+bg_color = Color(0.13, 0.14, 0.145, 1)
+
+[sub_resource type="StyleBoxFlat" id="barra"]
+bg_color = Color(0.62, 0.2, 0.17, 1)
+
 [resource]
 default_font_size = 22
 Button/styles/focus = SubResource("foco")
@@ -69,4 +75,6 @@ OptionButton/styles/hover = SubResource("botao_sobre")
 OptionButton/styles/normal = SubResource("botao")
 OptionButton/styles/pressed = SubResource("botao_apertado")
 PanelContainer/styles/panel = SubResource("painel")
+ProgressBar/styles/background = SubResource("barra_fundo")
+ProgressBar/styles/fill = SubResource("barra")
 VBoxContainer/constants/separation = 10

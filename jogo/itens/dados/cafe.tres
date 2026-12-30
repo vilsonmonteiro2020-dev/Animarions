@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="DadosItem" format=3]
+
+[ext_resource type="Script" path="res://itens/dados_item.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"cafe"
+categoria = 2
+peso = 0.35
+maximo_por_pilha = 2
+cor = Color(0.3, 0.18, 0.1, 1)
+tamanho = Vector3(0.08, 0.13, 0.08)
+sede = 12.0
+sono = 25.0

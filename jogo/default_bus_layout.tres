@@ -1,0 +1,21 @@
+[gd_resource type="AudioBusLayout" format=3]
+
+[sub_resource type="AudioEffectLowPassFilter" id="abafar"]
+resource_name = "Abafar"
+cutoff_hz = 9000.0
+
+[resource]
+bus/1/name = &"Mundo"
+bus/1/solo = false
+bus/1/mute = false
+bus/1/bypass_fx = false
+bus/1/volume_db = 0.0
+bus/1/send = &"Master"
+bus/1/effect/0/effect = SubResource("abafar")
+bus/1/effect/0/enabled = false
+bus/2/name = &"Interface"
+bus/2/solo = false
+bus/2/mute = false
+bus/2/bypass_fx = false
+bus/2/volume_db = -4.0
+bus/2/send = &"Master"

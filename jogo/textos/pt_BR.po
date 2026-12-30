@@ -22,7 +22,7 @@ msgid "AJUDA_TOQUE"
 msgstr "Lado esquerdo: andar (empurre até o fim para correr). Lado direito: olhar."
 
 msgid "AJUDA_TECLADO"
-msgstr "WASD andar · Shift correr · C agachar · Espaço pular · V trocar câmera · botão direito mirar · Esc pausar · F2 testar controles de toque"
+msgstr "WASD andar · E interagir · I mochila · Shift correr · C agachar · Espaço pular · V trocar câmera · botão direito mirar · Esc pausar · F2 testar controles de toque"
 
 msgid "AJUDA_CONTROLE"
 msgstr "Alavancas: andar e olhar · A pular · B agachar · L3 correr · LT mirar · seta para cima: trocar câmera · Start: pausar"
@@ -134,3 +134,615 @@ msgstr "Escada"
 
 msgid "PLACA_PULO"
 msgstr "Caixotes: pule"
+
+msgid "AVISO_ARMA_FASE_3"
+msgstr "Você tem uma arma, mas os golpes chegam na Fase 3"
+
+msgid "AVISO_FOME"
+msgstr "Você está faminto"
+
+msgid "AVISO_SEDE"
+msgstr "Você está com muita sede"
+
+msgid "AVISO_SONO"
+msgstr "Você mal consegue ficar acordado"
+
+msgid "AVISO_FRIO"
+msgstr "Você está tremendo de frio"
+
+msgid "AVISO_CALOR"
+msgstr "Está quente demais"
+
+msgid "AVISO_SANGRANDO"
+msgstr "Você está sangrando"
+
+msgid "AVISO_FRATURA"
+msgstr "Você quebrou um osso"
+
+msgid "AVISO_MORDIDA"
+msgstr "Você foi mordido"
+
+msgid "AVISO_DOENTE"
+msgstr "Seu estômago está revirando"
+
+msgid "AVISO_CANSADO"
+msgstr "Sem fôlego"
+
+msgid "AVISO_SEM_FORCA"
+msgstr "Sem força para pular"
+
+msgid "AVISO_RECUPERADO"
+msgstr "Suas forças voltaram"
+
+msgid "AVISO_SEM_NECESSIDADE"
+msgstr "Você não precisa disso agora"
+
+msgid "AVISO_PESADO"
+msgstr "Pesado demais para carregar"
+
+msgid "AVISO_MOCHILA_CHEIA"
+msgstr "Esvazie a mochila antes de tirar"
+
+msgid "AVISO_TRANCADA"
+msgstr "Trancada. Deve haver uma chave"
+
+msgid "AVISO_DESTRANCOU"
+msgstr "Destrancada"
+
+msgid "AVISO_SEM_ENERGIA"
+msgstr "Sem energia"
+
+msgid "AVISO_FALTA_GASOLINA"
+msgstr "O tanque está seco. Falta gasolina"
+
+msgid "AVISO_ENERGIA_VOLTOU"
+msgstr "A energia voltou"
+
+msgid "AVISO_PORTAO_SEM_ENERGIA"
+msgstr "O portão é elétrico. Sem energia, não abre"
+
+msgid "AVISO_DORMIR_SANGRANDO"
+msgstr "Dormir sangrando seria não acordar mais"
+
+msgid "AVISO_SEM_SONO"
+msgstr "Você não está com sono"
+
+msgid "AVISO_ACORDOU"
+msgstr "Você dormiu um pouco"
+
+msgid "ACAO_ABRIR_PORTA"
+msgstr "Abrir porta"
+
+msgid "ACAO_FECHAR_PORTA"
+msgstr "Fechar porta"
+
+msgid "ACAO_DESTRANCAR"
+msgstr "Destrancar"
+
+msgid "ACAO_TRANCADA"
+msgstr "Porta trancada"
+
+msgid "ACAO_PROCURAR"
+msgstr "Procurar"
+
+msgid "ACAO_PEGAR"
+msgstr "Pegar"
+
+msgid "ACAO_LER"
+msgstr "Ler"
+
+msgid "ACAO_OUVIR"
+msgstr "Ouvir gravação"
+
+msgid "ACAO_INTERRUPTOR"
+msgstr "Interruptor"
+
+msgid "ACAO_LIGAR_GERADOR"
+msgstr "Abastecer e ligar o gerador"
+
+msgid "ACAO_EXAMINAR_GERADOR"
+msgstr "Examinar gerador"
+
+msgid "ACAO_ABRIR_PORTAO"
+msgstr "Abrir portão"
+
+msgid "ACAO_DORMIR"
+msgstr "Dormir"
+
+msgid "ACAO_ENCHER"
+msgstr "Encher garrafa"
+
+msgid "ACAO_BEBER_PIA"
+msgstr "Beber da torneira"
+
+msgid "HUD_OBJETIVO"
+msgstr "Objetivo: %s"
+
+msgid "LEGENDA_ACORDAR_1"
+msgstr "Onde... onde eu estou?"
+
+msgid "LEGENDA_ACORDAR_2"
+msgstr "Tem alguém aí?"
+
+msgid "MENU_PULAR_CENA"
+msgstr "Pular cena"
+
+msgid "MENU_FECHAR"
+msgstr "Fechar"
+
+msgid "OPCAO_VOLUME"
+msgstr "Volume"
+
+msgid "BOTAO_MOCHILA"
+msgstr "Mochila"
+
+msgid "ABA_ITENS"
+msgstr "Itens"
+
+msgid "ABA_SAUDE"
+msgstr "Saúde"
+
+msgid "ABA_DIARIO"
+msgstr "Diário"
+
+msgid "INV_PESO"
+msgstr "Peso: %.1f de %.0f kg"
+
+msgid "INV_PESO_ITEM"
+msgstr "Peso: %.2f kg"
+
+msgid "INV_MOCHILA"
+msgstr "Com você"
+
+msgid "INV_EM_USO"
+msgstr "Em uso: %s (tirar)"
+
+msgid "INV_VAZIO"
+msgstr "Vazio"
+
+msgid "INV_PEGAR_TUDO"
+msgstr "Pegar tudo"
+
+msgid "INV_DETALHES"
+msgstr "Detalhes"
+
+msgid "INV_ESCOLHA"
+msgstr "Escolha um item para ver o que fazer com ele"
+
+msgid "INV_PEGAR"
+msgstr "Pegar"
+
+msgid "INV_VESTIR"
+msgstr "Colocar"
+
+msgid "INV_USAR"
+msgstr "Usar"
+
+msgid "INV_GUARDAR"
+msgstr "Guardar aqui"
+
+msgid "INV_LARGAR"
+msgstr "Largar no chão"
+
+msgid "INV_PASSADO"
+msgstr "(estragando)"
+
+msgid "INV_ESTRAGADO"
+msgstr "(podre)"
+
+msgid "SAUDE_ESTADO"
+msgstr "Como você está"
+
+msgid "SAUDE_PROBLEMAS"
+msgstr "Problemas e tratamento"
+
+msgid "SAUDE_VIDA"
+msgstr "Vida"
+
+msgid "SAUDE_FOME"
+msgstr "Saciedade"
+
+msgid "SAUDE_SEDE"
+msgstr "Hidratação"
+
+msgid "SAUDE_SONO"
+msgstr "Descanso"
+
+msgid "SAUDE_STAMINA"
+msgstr "Fôlego"
+
+msgid "SAUDE_TEMPERATURA"
+msgstr "Temperatura do corpo: %.1f °C"
+
+msgid "SAUDE_HORA"
+msgstr "Dia %d, %s"
+
+msgid "SAUDE_INFECCAO"
+msgstr "Infecção: %d%%"
+
+msgid "PROBLEMA_NENHUM"
+msgstr "Nenhum ferimento"
+
+msgid "PROBLEMA_FRAQUEZA"
+msgstr "Fraqueza do coma: coma, beba e use remédios para recuperar velocidade e fôlego"
+
+msgid "PROBLEMA_SANGRAMENTO"
+msgstr "Sangramento: use bandagem ou kit médico"
+
+msgid "PROBLEMA_FRATURA"
+msgstr "Fratura: imobilize com tala ou kit médico. Analgésico alivia a dor"
+
+msgid "PROBLEMA_FRATURA_TALA"
+msgstr "Fratura imobilizada: sara em dois dias. Não dá para correr"
+
+msgid "PROBLEMA_MORDIDA"
+msgstr "Mordida aberta: limpe com bandagem ou kit médico"
+
+msgid "PROBLEMA_INFECCAO"
+msgstr "Infecção avançando: antibiótico retarda. Só o soro raro cura"
+
+msgid "PROBLEMA_INFECCAO_LENTA"
+msgstr "Infecção contida pelo antibiótico, por algumas horas"
+
+msgid "PROBLEMA_DOENTE"
+msgstr "Intoxicação: você perde água mais rápido. Antibiótico resolve"
+
+msgid "PROBLEMA_FRIO"
+msgstr "Frio: saia daqui ou vista algo quente"
+
+msgid "PROBLEMA_CALOR"
+msgstr "Calor: tire o casaco ou procure um lugar fresco"
+
+msgid "DIARIO_OBJETIVOS"
+msgstr "Objetivos"
+
+msgid "DIARIO_DOCUMENTOS"
+msgstr "Documentos encontrados"
+
+msgid "DIARIO_VAZIO"
+msgstr "Nada ainda"
+
+msgid "RECIPIENTE_ARMARIO"
+msgstr "Armário"
+
+msgid "RECIPIENTE_CRIADO"
+msgstr "Criado-mudo"
+
+msgid "RECIPIENTE_MALA"
+msgstr "Mala"
+
+msgid "RECIPIENTE_GAVETEIRO"
+msgstr "Gaveteiro"
+
+msgid "RECIPIENTE_COFRE"
+msgstr "Armário refrigerado"
+
+msgid "RECIPIENTE_GELADEIRA"
+msgstr "Geladeira"
+
+msgid "RECIPIENTE_DESPENSA"
+msgstr "Despensa"
+
+msgid "RECIPIENTE_GAVETAFRIA"
+msgstr "Gaveta do necrotério"
+
+msgid "RECIPIENTE_BANCADA"
+msgstr "Bancada"
+
+msgid "RECIPIENTE_CAIXAFERRAMENTAS"
+msgstr "Caixa de ferramentas"
+
+msgid "RECIPIENTE_MAQUINA"
+msgstr "Máquina de lanches"
+
+msgid "PLACA_QUARTO2"
+msgstr "Quarto 12"
+
+msgid "PLACA_ENFERMARIA"
+msgstr "Enfermaria"
+
+msgid "PLACA_FARMACIA"
+msgstr "Farmácia"
+
+msgid "PLACA_COZINHA"
+msgstr "Cozinha"
+
+msgid "PLACA_NECROTERIO"
+msgstr "Necrotério"
+
+msgid "PLACA_GARAGEM"
+msgstr "Garagem"
+
+msgid "PLACA_RECEPCAO"
+msgstr "Recepção"
+
+msgid "PLACA_ABAIXE"
+msgstr "ABAIXE"
+
+msgid "OBJ_BILHETE"
+msgstr "Descubra onde você está. Há papéis no quarto"
+
+msgid "OBJ_REMEDIOS"
+msgstr "Encontre remédios na enfermaria"
+
+msgid "OBJ_COMIDA"
+msgstr "Encontre algo para comer ou beber"
+
+msgid "OBJ_ARMA"
+msgstr "Ache algo que sirva de arma. A cozinha é um bom começo"
+
+msgid "OBJ_CHAVE"
+msgstr "Encontre a chave da garagem. Procure no necrotério"
+
+msgid "OBJ_GERADOR"
+msgstr "Abasteça e ligue o gerador na garagem"
+
+msgid "OBJ_ESCAPAR"
+msgstr "Abra o portão da recepção e saia do hospital"
+
+msgid "MORTE_TITULO"
+msgstr "Você morreu"
+
+msgid "MORTE_TENTAR"
+msgstr "Tentar de novo"
+
+msgid "MORTE_FOME"
+msgstr "A fome venceu."
+
+msgid "MORTE_SEDE"
+msgstr "Seu corpo secou."
+
+msgid "MORTE_SANGUE"
+msgstr "Você perdeu sangue demais."
+
+msgid "MORTE_FRIO"
+msgstr "O frio levou você."
+
+msgid "MORTE_CALOR"
+msgstr "O calor levou você."
+
+msgid "MORTE_INFECCAO"
+msgstr "A infecção tomou conta."
+
+msgid "MORTE_QUEDA"
+msgstr "A queda foi alta demais."
+
+msgid "FIM_TITULO"
+msgstr "Você saiu do hospital"
+
+msgid "FIM_TEXTO"
+msgstr "A cidade está em silêncio. O mundo aberto chega na Fase 5. Por enquanto, a história para aqui."
+
+msgid "FIM_CONTINUAR"
+msgstr "Continuar explorando"
+
+msgid "FIM_RECOMECAR"
+msgstr "Jogar de novo"
+
+msgid "TESTE_TITULO"
+msgstr "Testes"
+
+msgid "TESTE_SANGRAR"
+msgstr "Causar sangramento"
+
+msgid "TESTE_FRATURA"
+msgstr "Causar fratura"
+
+msgid "TESTE_MORDIDA"
+msgstr "Causar mordida"
+
+msgid "TESTE_SEIS_HORAS"
+msgstr "Passar 6 horas"
+
+msgid "TIPO_BILHETE"
+msgstr "Bilhete"
+
+msgid "TIPO_PRONTUARIO"
+msgstr "Prontuário"
+
+msgid "TIPO_GRAVACAO"
+msgstr "Gravação"
+
+msgid "ITEM_BANDAGEM"
+msgstr "Bandagem"
+
+msgid "ITEM_BANDAGEM_DESC"
+msgstr "Estanca sangramento e protege feridas de mordida."
+
+msgid "ITEM_ANTIBIOTICO"
+msgstr "Antibiótico"
+
+msgid "ITEM_ANTIBIOTICO_DESC"
+msgstr "Contém uma infecção por oito horas. Também cura intoxicação."
+
+msgid "ITEM_ANALGESICO"
+msgstr "Analgésico"
+
+msgid "ITEM_ANALGESICO_DESC"
+msgstr "Tira a dor por seis horas. Ajuda a andar mesmo machucado."
+
+msgid "ITEM_KIT_MEDICO"
+msgstr "Kit médico"
+
+msgid "ITEM_KIT_MEDICO_DESC"
+msgstr "Trata quase tudo: sangramento, fratura e feridas. Não cura infecção."
+
+msgid "ITEM_TALA"
+msgstr "Tala"
+
+msgid "ITEM_TALA_DESC"
+msgstr "Imobiliza uma fratura até o osso sarar."
+
+msgid "ITEM_SORO_RARO"
+msgstr "Soro experimental"
+
+msgid "ITEM_SORO_RARO_DESC"
+msgstr "Um frasco sem marca, com data escrita à mão. Cura a infecção."
+
+msgid "ITEM_LATA_FEIJAO"
+msgstr "Lata de feijão"
+
+msgid "ITEM_LATA_FEIJAO_DESC"
+msgstr "Pesada, mas não estraga. Mata bem a fome."
+
+msgid "ITEM_MACA"
+msgstr "Maçã"
+
+msgid "ITEM_MACA_DESC"
+msgstr "Estraga em poucos dias."
+
+msgid "ITEM_SANDUICHE"
+msgstr "Sanduíche"
+
+msgid "ITEM_SANDUICHE_DESC"
+msgstr "Já viu dias melhores. Confira se não estragou."
+
+msgid "ITEM_BARRA_CEREAL"
+msgstr "Barra de cereal"
+
+msgid "ITEM_BARRA_CEREAL_DESC"
+msgstr "Leve e não estraga."
+
+msgid "ITEM_AGUA_LIMPA"
+msgstr "Água limpa"
+
+msgid "ITEM_AGUA_LIMPA_DESC"
+msgstr "Garrafa lacrada."
+
+msgid "ITEM_AGUA_SUJA"
+msgstr "Água suja"
+
+msgid "ITEM_AGUA_SUJA_DESC"
+msgstr "Mata a sede, mas pode fazer mal."
+
+msgid "ITEM_CAFE"
+msgstr "Café frio"
+
+msgid "ITEM_CAFE_DESC"
+msgstr "Espanta o sono por um tempo."
+
+msgid "ITEM_GARRAFA_VAZIA"
+msgstr "Garrafa vazia"
+
+msgid "ITEM_GARRAFA_VAZIA_DESC"
+msgstr "Dá para encher em uma torneira."
+
+msgid "ITEM_MOCHILA_PEQUENA"
+msgstr "Mochila pequena"
+
+msgid "ITEM_MOCHILA_PEQUENA_DESC"
+msgstr "Permite carregar até 15 kg."
+
+msgid "ITEM_MOCHILA_MEDIA"
+msgstr "Mochila média"
+
+msgid "ITEM_MOCHILA_MEDIA_DESC"
+msgstr "Permite carregar até 25 kg."
+
+msgid "ITEM_MOCHILA_MILITAR"
+msgstr "Mochila militar"
+
+msgid "ITEM_MOCHILA_MILITAR_DESC"
+msgstr "Permite carregar até 40 kg."
+
+msgid "ITEM_CASACO"
+msgstr "Casaco"
+
+msgid "ITEM_CASACO_DESC"
+msgstr "Protege do frio."
+
+msgid "ITEM_FACA_COZINHA"
+msgstr "Faca de cozinha"
+
+msgid "ITEM_FACA_COZINHA_DESC"
+msgstr "Curta e afiada. Os golpes chegam na Fase 3."
+
+msgid "ITEM_CANO"
+msgstr "Cano de ferro"
+
+msgid "ITEM_CANO_DESC"
+msgstr "Pesado e resistente. Os golpes chegam na Fase 3."
+
+msgid "ITEM_CHAVE_FARMACIA"
+msgstr "Chave da farmácia"
+
+msgid "ITEM_CHAVE_FARMACIA_DESC"
+msgstr "Etiqueta: FARMÁCIA."
+
+msgid "ITEM_CHAVE_GARAGEM"
+msgstr "Chave da garagem"
+
+msgid "ITEM_CHAVE_GARAGEM_DESC"
+msgstr "Estava com alguém que não vai mais precisar dela."
+
+msgid "ITEM_GALAO_GASOLINA"
+msgstr "Galão de gasolina"
+
+msgid "ITEM_GALAO_GASOLINA_DESC"
+msgstr "O bastante para um gerador."
+
+msgid "DOC_FICHA_RASGADA"
+msgstr "Ficha do leito 11"
+
+msgid "DOC_FICHA_RASGADA_TEXTO"
+msgstr "Hospital Santa Aurora. Leito 11.\n\nNome: (rasgado)\nEntrada: 3 de março, trazido por desconhecidos. Sem documentos.\nQuadro: traumatismo, coma.\n\n19/03: sem mudança.\n26/03: sem mudança. A família não apareceu.\n02/04: ala isolada por ordem da direção. Manter o leito 11 aqui. Ele não pode ser removido.\n\nEmbaixo, a caneta, com pressa:\nse você acordar, tem água na gaveta. Desculpa. C."
+
+msgid "DOC_CORREDOR"
+msgstr "Aviso preso na maca"
+
+msgid "DOC_CORREDOR_TEXTO"
+msgstr "A TODOS DA ALA NORTE\n\nNão abram as portas marcadas.\nNão corram. Eles ouvem.\nQuem foi mordido avisa na hora. Não esconda. Já perdemos gente demais por vergonha.\n\nCuidado com o vidro perto da enfermaria: passe devagar, abaixado."
+
+msgid "DOC_ACOMPANHANTE"
+msgstr "Bilhete no chão"
+
+msgid "DOC_ACOMPANHANTE_TEXTO"
+msgstr "Mãe,\n\nfui buscar ajuda na recepção. Disseram que o ônibus sai às seis e que só vai um acompanhante por paciente.\n\nSe a senhora acordar e eu não estiver, não abra para ninguém, nem se a pessoa chamar pelo seu nome.\n\nVolto logo.\n\nNo verso, em outra letra: ela não esperou."
+
+msgid "DOC_PLANTAO"
+msgstr "Livro de plantão"
+
+msgid "DOC_PLANTAO_TEXTO"
+msgstr "22h: seis pacientes com febre alta. Todos com ferida de mordida.\n23h40: leito 3 sem pulso. Hora anotada.\n23h52: leito 3 de pé.\n\nNão sei como escrever isso de outro jeito.\n\n01h15: a chave da farmácia fica comigo, na gaveta do balcão. O antibiótico segura a febre por umas oito horas. Não cura. Só dá tempo."
+
+msgid "DOC_GRAVACAO_ENFERMEIRA"
+msgstr "Gravador da enfermeira"
+
+msgid "DOC_GRAVACAO_ENFERMEIRA_TEXTO"
+msgstr "(chiado)\nÉ a Célia, da enfermaria. Quarto dia, acho.\n\nO gerador parou e o portão da frente é elétrico. Estamos presos do lado de dentro, com eles.\n\nO Batista disse que tem gasolina na garagem, mas trancou tudo e sumiu com a chave.\n(pausa)\nDeixei o paciente do 11 ligado na bateria. Todo mundo diz que é bobagem.\n\nAlguém precisa acordar nesse lugar."
+
+msgid "DOC_FARMACEUTICO"
+msgstr "Recado do farmacêutico"
+
+msgid "DOC_FARMACEUTICO_TEXTO"
+msgstr "Dra. Lívia,\n\no frasco que a senhora mandou guardar está no armário refrigerado. Testaram em três pessoas. Duas estão vivas.\n\nNão coloquei no estoque de propósito. Se a direção souber, some.\n\nUse só em quem foi mordido, e só uma vez. Não existe outro."
+
+msgid "DOC_COZINHEIRA"
+msgstr "Papel na bancada"
+
+msgid "DOC_COZINHEIRA_TEXTO"
+msgstr "Racionamento, dia 5\n\nUma lata para quatro pessoas.\nO que estiver com cheiro ruim vai para o lixo, não para o prato. Já basta o que temos lá fora.\n\nA água da torneira saiu marrom hoje. Só bebam da garrafa.\n\nFaltam duas facas. Quem pegou, fique com elas. Eu entendo."
+
+msgid "DOC_LEGISTA"
+msgstr "Gravador do legista"
+
+msgid "DOC_LEGISTA_TEXTO"
+msgstr "(chiado)\nExame número quatorze. Homem, uns cinquenta anos. Batista, da manutenção. Eu conhecia.\n\nMordida no antebraço. Morreu às três. Levantou às três e doze.\n\nO coração não bate. Os pulmões não puxam ar. Mas ele vira a cabeça quando eu falo.\n(pausa)\nColoquei na gaveta e tranquei. A chave da garagem ficou no bolso dele. Eu não abro mais aquela gaveta."
+
+msgid "DOC_LEGISTA_NOTA"
+msgstr "Etiqueta de exame"
+
+msgid "DOC_LEGISTA_NOTA_TEXTO"
+msgstr "Gavetas de baixo: segunda a partir da parede, Batista, manutenção.\n\nNÃO ABRIR.\n\nEmbaixo, em outra tinta:\nparou de bater ontem. Acho que o frio fez efeito."
+
+msgid "DOC_MECANICO"
+msgstr "Instruções do gerador"
+
+msgid "DOC_MECANICO_TEXTO"
+msgstr "1. Encher o tanque com o galão INTEIRO.\n2. Abrir a válvula.\n3. Ligar no painel e sair de perto.\n\nFaz um barulho dos infernos. Dá para ouvir da rua.\n\nSe for ligar, já saiba por onde vai correr.\n\nBatista"
+
+msgid "DOC_RECEPCAO"
+msgstr "Folha no balcão"
+
+msgid "DOC_RECEPCAO_TEXTO"
+msgstr "ÔNIBUS DE RETIRADA\n\nPrimeira viagem: 41 pessoas. Saiu.\nSegunda viagem: 38 pessoas. Saiu.\nTerceira viagem: não voltou.\n\nQuem sobrou vai a pé pela estrada, em direção à escola. Dizem que há gente lá.\n\nQuem ler isto: não siga as sirenes. Não somos nós."

@@ -1,0 +1,82 @@
+"""Gera os sons provisórios do jogo por síntese (obra própria, CC0).
+
+Uso: python3 ferramentas/gerar_sons.py   (precisa de numpy)
+"""
+import wave
+from pathlib import Path
+
+import numpy as np
+
+T = 22050
+SAIDA = Path(__file__).resolve().parent.parent / "sons"
+rng = np.random.default_rng(3)
+
+
+def eixo(s): return np.arange(int(T * s)) / T
+def cai(t, v): return np.exp(-t * v)
+
+
+def ruido(s, baixo=20.0, alto=9000.0):
+    """Ruído só com as frequências entre baixo e alto."""
+    n = int(T * s)
+    e = np.fft.rfft(rng.normal(size=n))
+    f = np.fft.rfftfreq(n, 1 / T)
+    e *= 1 / (1 + (baixo / np.maximum(f, 1)) ** 4) / (1 + (f / alto) ** 4)
+    r = np.fft.irfft(e, n)
+    return r / np.abs(r).max()
+
+
+def salvar(nome, x, pico=0.7, laco=False):
+    x = np.asarray(x, float)
+    if not laco:  # evita estalo no começo e no fim
+        n = min(len(x) // 4, 200)
+        x[:n] *= np.linspace(0, 1, n)
+        x[-n:] *= np.linspace(1, 0, n)
+    x = x / np.abs(x).max() * pico
+    with wave.open(str(SAIDA / f"{nome}.wav"), "wb") as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(T)
+        w.writeframes((x * 32767).astype("<i2").tobytes())
+
+
+def juntar(s, *partes):
+    x = np.zeros(int(T * s))
+    for inicio, p in partes:
+        i = int(inicio * T)
+        p = p[: len(x) - i]
+        x[i:i + len(p)] += p
+    return x
+
+
+t = eixo(0.13); salvar("bipe", np.sin(2 * np.pi * 960 * t) * np.minimum(1, (0.13 - t) * 60), 0.5)
+t = eixo(1.6); salvar("bipe_final", np.sin(2 * np.pi * (960 - 330 * t ** 2) * t) * (1 + 0.4 * np.sign(np.sin(70 * t ** 2))) * cai(t, 0.9), 0.5)
+t = eixo(0.9)
+salvar("porta", np.sin(2 * np.pi * (170 + 60 * np.sin(6 * t)) * t) * np.abs(ruido(0.9, 5, 40)) * 0.8 + ruido(0.9, 200, 1500) * 0.25 * np.sin(np.pi * t / 0.9), 0.55)
+b = lambda: ruido(0.07, 300, 3000) * cai(eixo(0.07), 60)
+salvar("porta_trancada", juntar(0.4, (0, b()), (0.1, b()), (0.22, b())), 0.7)
+salvar("gaveta", juntar(0.45, (0, ruido(0.35, 200, 2200) * np.sin(np.pi * eixo(0.35) / 0.35) * 0.5), (0.32, b())), 0.6)
+salvar("pegar", ruido(0.16, 400, 4000) * cai(eixo(0.16), 22), 0.5)
+salvar("papel", ruido(0.4, 1500, 8000) * np.abs(ruido(0.4, 5, 25)), 0.45)
+m = lambda: ruido(0.12, 300, 2500) * cai(eixo(0.12), 28)
+salvar("comer", juntar(0.9, (0, m()), (0.25, m()), (0.48, m()), (0.7, m())), 0.5)
+g = lambda f: np.sin(2 * np.pi * (f + 900 * eixo(0.12)) * eixo(0.12)) * np.sin(np.pi * eixo(0.12) / 0.12)
+salvar("beber", juntar(1.0, (0, g(210)), (0.27, g(240)), (0.54, g(200)), (0.8, g(230))), 0.5)
+salvar("bandagem", juntar(0.7, (0, ruido(0.3, 900, 6000) * np.linspace(0.2, 1, int(T * 0.3))), (0.35, ruido(0.3, 900, 6000) * cai(eixo(0.3), 10))), 0.45)
+salvar("interruptor", juntar(0.12, (0, b()), (0.045, b() * 0.6)), 0.6)
+v = lambda f: np.sin(2 * np.pi * f * eixo(0.25)) * cai(eixo(0.25), 25)
+salvar("vidro", juntar(0.6, *[(rng.uniform(0, 0.25), v(rng.uniform(2200, 6500))) for _ in range(14)]), 0.6)
+t = eixo(0.35); salvar("dor", (np.sin(2 * np.pi * (130 - 60 * t) * t) + 0.3 * ruido(0.35, 200, 900)) * cai(t, 9), 0.6)
+c = lambda: np.sin(2 * np.pi * 52 * eixo(0.16)) * cai(eixo(0.16), 22)
+salvar("coracao", juntar(1.0, (0, c()), (0.22, c() * 0.7)), 0.8)
+# Motor do gerador: a partida acelera, o laço tem períodos inteiros.
+t = eixo(2.6); f = 9 + 19 * np.clip(t / 2.2, 0, 1) ** 2; fase = np.cumsum(f) / T
+puxa = np.abs(np.sin(2 * np.pi * fase)) ** 3
+salvar("gerador_partida", puxa * (np.sin(2 * np.pi * 62 * t) + 0.7 * ruido(2.6, 60, 900)), 0.8)
+t = eixo(2.0)
+salvar("gerador", np.abs(np.sin(np.pi * 28 * t)) ** 3 * (np.sin(2 * np.pi * 56 * t) + 0.5 * ruido(2.0, 60, 700)) + 0.15 * np.sin(2 * np.pi * 112 * t), 0.7, True)
+t = eixo(3.2); salvar("portao", (np.sin(2 * np.pi * 95 * t) * 0.5 + ruido(3.2, 100, 1800)) * (0.6 + 0.4 * np.sin(2 * np.pi * 9 * t)), 0.6)
+# Laços: ruído filtrado em frequência já se repete sem emenda.
+t = eixo(1.0); salvar("zumbido", np.sin(2 * np.pi * 120 * t) + 0.5 * np.sin(2 * np.pi * 240 * t) + 0.25 * np.sin(2 * np.pi * 600 * t) + 0.1 * ruido(1.0, 1000, 5000), 0.3, True)
+t = eixo(2.0); salvar("fita", ruido(2.0, 900, 7000) * 0.5 + 0.15 * np.sin(2 * np.pi * 60 * t), 0.18, True)
+t = eixo(12.0)
+vento = ruido(12.0, 40, 260) * (0.6 + 0.4 * np.sin(2 * np.pi * t / 12) * np.sin(2 * np.pi * t / 4))
+salvar("ambiente", vento + 0.22 * np.sin(2 * np.pi * 41 * t) * (0.5 + 0.5 * np.sin(2 * np.pi * t / 6)), 0.5, True)

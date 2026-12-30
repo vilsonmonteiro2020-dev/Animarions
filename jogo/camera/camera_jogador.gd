@@ -11,6 +11,10 @@ var guinada: float = 0.0
 ## Ângulo vertical, em radianos. Positivo olha para cima.
 var inclinacao: float = 0.0
 
+## Posição imposta por uma cena, como o jogador deitado. Vale conforme peso_cena.
+var pose_cena: Transform3D = Transform3D.IDENTITY
+var peso_cena: float = 0.0
+
 var _jogador: Jogador
 var _primeira: bool = true
 ## 0 = primeira pessoa, 1 = terceira pessoa.
@@ -55,6 +59,8 @@ func _process(delta: float) -> void:
 	var perto: Vector3 = olhos + giro * _calcular_balanco(delta)
 	var longe: Vector3 = _posicao_terceira(olhos, giro, delta) if peso > 0.0 else perto
 	global_transform = Transform3D(giro, perto.lerp(longe, peso))
+	if peso_cena > 0.0:
+		global_transform = global_transform.interpolate_with(pose_cena, peso_cena)
 
 	_atualizar_lente(peso, delta)
 	_atualizar_visibilidade(olhos)
@@ -71,12 +77,24 @@ func em_primeira_pessoa() -> bool:
 	return _primeira
 
 
+## Muda a câmera sem gravar como preferência do jogador.
+func impor_primeira_pessoa() -> void:
+	_primeira = true
+	_mistura = 0.0
+
+
+func voltar_a_preferencia() -> void:
+	_primeira = Configuracoes.obter_bool(&"primeira_pessoa")
+
+
 func impacto_queda(velocidade: float) -> void:
 	_afundar = clampf(velocidade * 0.02, 0.0, 0.25)
 
 
 func _girar(delta: float) -> void:
 	var olhar: Vector2 = Entrada.consumir_olhar(delta)
+	if _jogador.bloqueado:
+		return
 	if _jogador.mirando:
 		olhar *= dados.fator_sensibilidade_mira
 	guinada = wrapf(guinada - olhar.x, -PI, PI)
@@ -136,6 +154,8 @@ func _atualizar_lente(peso: float, delta: float) -> void:
 
 func _atualizar_visibilidade(olhos: Vector3) -> void:
 	# Encostada na parede, a câmera entraria na cabeça do personagem: melhor escondê-lo.
-	var longe: bool = global_position.distance_to(olhos) > dados.distancia_esconder_corpo
+	# Numa cena, a câmera é o próprio jogador deitado: o corpo em pé não pode aparecer.
+	var longe: bool = (peso_cena <= 0.0
+		and global_position.distance_to(olhos) > dados.distancia_esconder_corpo)
 	_jogador.corpo.definir_visivel(longe)
-	maos.visible = _primeira and not longe
+	maos.visible = _primeira and not longe and not _jogador.bloqueado

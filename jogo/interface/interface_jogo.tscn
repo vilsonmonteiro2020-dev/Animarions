@@ -7,10 +7,25 @@
 [ext_resource type="Script" path="res://interface/hud/ponto_mira.gd" id="p"]
 [ext_resource type="Script" path="res://interface/menu_pausa/menu_pausa.gd" id="mp"]
 [ext_resource type="Script" path="res://interface/menu_pausa/painel_opcoes.gd" id="po"]
+[ext_resource type="Script" path="res://interface/efeitos/efeitos_visao.gd" id="ev"]
+[ext_resource type="Script" path="res://interface/hud/indicadores_corpo.gd" id="ic"]
+[ext_resource type="Script" path="res://interface/telas/tela_inventario.gd" id="ti"]
+[ext_resource type="Script" path="res://interface/telas/tela_documento.gd" id="td"]
+[ext_resource type="Script" path="res://interface/telas/tela_mensagem.gd" id="tm"]
 [ext_resource type="Resource" path="res://interface/controles_toque/layout_padrao.tres" id="l"]
 
 [node name="InterfaceJogo" type="CanvasLayer"]
 script = ExtResource("s")
+
+[node name="EfeitosVisao" type="Control" parent="."]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("ev")
 
 [node name="PontoMira" type="Control" parent="."]
 unique_name_in_owner = true
@@ -59,12 +74,43 @@ anchors_preset = 10
 anchor_right = 1.0
 offset_left = 160.0
 offset_top = 14.0
-offset_right = -190.0
+offset_right = -290.0
 theme_override_font_sizes/font_size = 17
 horizontal_alignment = 1
 autowrap_mode = 3
 theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
 theme_override_constants/outline_size = 6
+
+[node name="Acao" type="Label" parent="Margem/Hud"]
+layout_mode = 1
+anchors_preset = -1
+anchor_top = 0.56
+anchor_right = 1.0
+anchor_bottom = 0.56
+horizontal_alignment = 1
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 6
+
+[node name="Objetivo" type="Label" parent="Margem/Hud"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 16.0
+offset_top = 66.0
+offset_right = -420.0
+autowrap_mode = 3
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 6
+
+[node name="Indicadores" type="Control" parent="Margem/Hud"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("ic")
 
 [node name="ControlesToque" type="Control" parent="Margem"]
 unique_name_in_owner = true
@@ -72,6 +118,60 @@ layout_mode = 2
 mouse_filter = 2
 script = ExtResource("c")
 layout = ExtResource("l")
+
+[node name="Legenda" type="Label" parent="."]
+unique_name_in_owner = true
+anchors_preset = -1
+anchor_top = 0.78
+anchor_right = 1.0
+anchor_bottom = 0.78
+theme_override_font_sizes/font_size = 26
+horizontal_alignment = 1
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 6
+
+[node name="PularCena" type="Button" parent="."]
+unique_name_in_owner = true
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -270.0
+offset_top = -90.0
+offset_right = -50.0
+offset_bottom = -34.0
+text = "MENU_PULAR_CENA"
+
+[node name="TelaInventario" type="Control" parent="."]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("ti")
+
+[node name="TelaDocumento" type="Control" parent="."]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("td")
+
+[node name="TelaMensagem" type="Control" parent="."]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("tm")
 
 [node name="MenuPausa" type="Control" parent="."]
 unique_name_in_owner = true
@@ -153,6 +253,15 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
 text = "MENU_SAIR"
+
+[node name="Testes" type="VBoxContainer" parent="MenuPausa/Margem/Area"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 24.0
+grow_vertical = 2
 
 [node name="Opcoes" type="PanelContainer" parent="MenuPausa/Margem/Area"]
 layout_mode = 1

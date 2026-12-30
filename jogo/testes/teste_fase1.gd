@@ -1,31 +1,12 @@
-extends Node
+extends TesteBase
 ## Testa a Fase 1 de ponta a ponta, simulando dedos na tela.
 ## Termina com código 0 se tudo passou, 1 se algo falhou.
 
 const AREA: PackedScene = preload("res://mundo/area_teste/area_teste.tscn")
-const OPCOES_TESTE: String = "user://opcoes_teste.cfg"
-
-var _area: Node3D
-var _jogador: Jogador
-var _interface: InterfaceJogo
-var _controles: ControlesToque
-var _falhas: int = 0
-var _total: int = 0
 
 
 func _ready() -> void:
-	# Continua rodando com o jogo pausado, para testar os menus.
-	process_mode = Node.PROCESS_MODE_ALWAYS
-	Configuracoes.caminho = OPCOES_TESTE
-	DirAccess.remove_absolute(OPCOES_TESTE)
-	Configuracoes.restaurar_padroes()
-	_area = AREA.instantiate()
-	_area.process_mode = Node.PROCESS_MODE_PAUSABLE
-	add_child(_area)
-	_jogador = _area.get_node(^"Jogador")
-	_interface = _area.get_node(^"InterfaceJogo")
-	_controles = _interface.controles
-	await _fisica(30)
+	await _preparar(AREA)
 
 	await _testar_andar()
 	await _testar_camera_por_toque()
@@ -39,9 +20,7 @@ func _ready() -> void:
 	_testar_telas()
 	_testar_textos()
 
-	DirAccess.remove_absolute(OPCOES_TESTE)
-	print("RESULTADO: %d de %d verificações passaram" % [_total - _falhas, _total])
-	get_tree().quit(1 if _falhas > 0 else 0)
+	_terminar()
 
 
 func _testar_andar() -> void:
@@ -342,81 +321,3 @@ func _testar_textos() -> void:
 		if tr(chave) == chave:
 			faltando.append(chave)
 	_checar(chaves.size() > 30 and faltando.is_empty(), "todos os %d textos têm tradução %s" % [chaves.size(), faltando])
-
-
-# --- Ferramentas -----------------------------------------------------------
-
-func _checar(condicao: bool, descricao: String) -> void:
-	_total += 1
-	if not condicao:
-		_falhas += 1
-	print("  %s %s" % ["ok   " if condicao else "FALHA", descricao])
-
-
-func _quase(valor: float, esperado: float, folga: float, descricao: String) -> void:
-	_checar(absf(valor - esperado) <= folga, "%s (%.2f, esperado %.2f)" % [descricao, valor, esperado])
-
-
-func _olhos() -> Vector3:
-	return _jogador.global_position + Vector3.UP * _jogador.altura_dos_olhos()
-
-
-func _distancia_camera() -> float:
-	return _jogador.camera.global_position.distance_to(_olhos())
-
-
-func _levar(posicao: Vector3, guinada: float) -> void:
-	_jogador.global_position = posicao
-	_jogador.velocity = Vector3.ZERO
-	_jogador.reset_physics_interpolation()
-	_jogador.camera.guinada = guinada
-	_jogador.camera.inclinacao = 0.0
-	await _fisica(15)
-
-
-func _fisica(vezes: int) -> void:
-	for vez: int in vezes:
-		await get_tree().physics_frame
-
-
-func _quadros(vezes: int) -> void:
-	for vez: int in vezes:
-		await get_tree().process_frame
-
-
-func _segurar(acao: StringName, ticks: int) -> void:
-	Input.action_press(acao)
-	await _fisica(ticks)
-	Input.action_release(acao)
-	await _fisica(12)
-
-
-## Toca no botão da tela que corresponde à ação.
-func _apertar(acao: StringName) -> void:
-	var ponto: Vector2 = _controles.botao_da_acao(acao).position
-	await _tocar(9, ponto, true)
-	await _fisica(3)
-	await _tocar(9, ponto, false)
-	await _fisica(3)
-
-
-func _na_tela(ponto: Vector2) -> Vector2:
-	return get_viewport().get_screen_transform() * (_controles.get_global_transform_with_canvas() * ponto)
-
-
-func _tocar(dedo: int, ponto: Vector2, desceu: bool) -> void:
-	var toque: InputEventScreenTouch = InputEventScreenTouch.new()
-	toque.index = dedo
-	toque.position = _na_tela(ponto)
-	toque.pressed = desceu
-	Input.parse_input_event(toque)
-	await _quadros(2)
-
-
-func _arrastar(dedo: int, de: Vector2, ate: Vector2) -> void:
-	var arrasto: InputEventScreenDrag = InputEventScreenDrag.new()
-	arrasto.index = dedo
-	arrasto.position = _na_tela(ate)
-	arrasto.relative = _na_tela(ate) - _na_tela(de)
-	Input.parse_input_event(arrasto)
-	await _quadros(2)

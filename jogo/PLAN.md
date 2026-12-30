@@ -23,16 +23,24 @@ Legenda: `[x]` pronto e testado · `[~]` parcial, com o que falta descrito · `[
 - [~] Personagem e mãos são provisórios, feitos de formas simples (veja `ASSETS_NEEDED.md`)
 
 ## Fase 2: hospital, interação, inventário e sobrevivência
-- [ ] Planta do hospital com as oito áreas
-- [ ] Abertura em primeira pessoa (visão embaçada, som abafado, luz piscando)
-- [ ] Sistema de interação: portas, gavetas, armários, interruptores
-- [ ] Itens em `.tres`; inventário por peso; mochilas
-- [ ] Vida, fome, sede, stamina, sono, temperatura, infecção
-- [ ] Sangramento, fratura e mordida, com tratamentos
-- [ ] Comida que estraga, água suja ou limpa
-- [ ] Movimento fraco no começo, que melhora com o tratamento
-- [ ] Bilhetes, prontuários e gravações
-- [ ] Objetivos: remédios, comida, gerador, escapar
+- [x] Hospital com as oito áreas, mais um segundo quarto e o lado de fora da entrada
+- [x] Abertura em primeira pessoa: visão embaçada, som abafado, luz piscando, monitor falhando; pode ser pulada
+- [x] Interação: portas, chaves, armários, gavetas, interruptores, torneiras, camas, gerador e portão
+- [x] 23 itens em `itens/dados/*.tres`; inventário por peso; mochilas de 15, 25 e 40 kg
+- [x] Vida, fome, sede, stamina, sono, temperatura e infecção, com símbolos que só aparecem quando importam
+- [x] Sangramento, fratura e mordida, cada um com tratamento; antibiótico retarda e soro raro cura
+- [x] Comida que estraga; água suja pode adoecer
+- [x] Fraqueza do coma: anda a 60% e melhora ao comer, beber e se tratar
+- [x] Onze documentos: bilhetes, prontuários e gravações
+- [x] Sete objetivos, do quarto até a saída; morte com "tentar de novo"
+- [x] 139 verificações automáticas novas, incluindo uma partida completa andando pelo hospital
+- [~] Primeira arma: a faca e o cano podem ser pegos, mas os golpes chegam na Fase 3
+- [~] Mordida: funciona por inteiro, mas só o menu de testes provoca. Quem morde chega na Fase 3
+- [~] Se esconder e fugir: o hospital ainda não tem inimigos (Fase 3)
+- [~] Gravações: aparecem como texto com chiado de fita. Não há vozes gravadas
+- [~] Calor e mochila militar: existem, mas nada no hospital usa ainda (Fase 5)
+- [~] Desempenho: ainda não medido em celular. A garagem passa um pouco do orçamento (224 desenhos por quadro, para um limite de 200)
+- [~] Móveis, itens e sons são provisórios (veja `ASSETS_NEEDED.md`)
 
 ## Fase 3: zumbis, som, furtividade e combate
 - [ ] Sistema de barulho e passos conforme o piso

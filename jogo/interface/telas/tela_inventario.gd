@@ -1,0 +1,352 @@
+class_name TelaInventario
+extends TelaModal
+## Itens, saúde e diário do jogador, e a troca de itens com armários e gavetas.
+
+enum Aba { ITENS, SAUDE, DIARIO }
+
+const ALTURA_CONTEUDO: float = 430.0
+const NOMES_ABAS: Array[StringName] = [&"ABA_ITENS", &"ABA_SAUDE", &"ABA_DIARIO"]
+
+var jogador: Jogador
+var objetivos: Objetivos
+
+var _aba: Aba = Aba.ITENS
+var _recipiente: Recipiente
+var _selecionada: PilhaItem
+var _abas: Array[Button] = []
+var _conteudo: HBoxContainer
+var _peso: Label
+var _aviso: Label
+var _quadros_aberta: int = 0
+
+
+func _ready() -> void:
+	super()
+	var lista: VBoxContainer = VBoxContainer.new()
+	lista.custom_minimum_size = Vector2(1080.0, 0.0)
+	_painel.add_child(lista)
+	var topo: HBoxContainer = HBoxContainer.new()
+	topo.add_theme_constant_override(&"separation", 8)
+	lista.add_child(topo)
+	for indice: int in NOMES_ABAS.size():
+		var aba: Button = _botao(NOMES_ABAS[indice], _trocar_aba.bind(indice))
+		aba.toggle_mode = true
+		_abas.append(aba)
+		topo.add_child(aba)
+	topo.add_child(_botao(&"MENU_FECHAR", fechar))
+	_conteudo = HBoxContainer.new()
+	_conteudo.custom_minimum_size.y = ALTURA_CONTEUDO
+	_conteudo.add_theme_constant_override(&"separation", 18)
+	lista.add_child(_conteudo)
+	var rodape: HBoxContainer = HBoxContainer.new()
+	lista.add_child(rodape)
+	_aviso = _rotulo("", 20)
+	_aviso.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_aviso.modulate = Color(1.0, 0.78, 0.35)
+	_peso = _rotulo("", 20)
+	rodape.add_child(_aviso)
+	rodape.add_child(_peso)
+
+
+func iniciar(novo_jogador: Jogador) -> void:
+	jogador = novo_jogador
+	jogador.aviso.connect(func(chave: StringName) -> void: _aviso.text = chave)
+
+
+func mostrar(recipiente: Recipiente = null) -> void:
+	_recipiente = recipiente
+	_selecionada = null
+	_aviso.text = ""
+	_trocar_aba(Aba.ITENS)
+	abrir()
+	_abas[0].grab_focus()
+
+
+func fechar() -> void:
+	if _recipiente != null:
+		_recipiente.animar(false)
+		_recipiente = null
+	super()
+
+
+func _process(delta: float) -> void:
+	super(delta)
+	# No quadro em que a tela abre, a ação "mochila" ainda está apertada.
+	if visible and Input.is_action_just_pressed(&"mochila") and _quadros_aberta > 1:
+		fechar()
+	_quadros_aberta = _quadros_aberta + 1 if visible else 0
+
+
+func _trocar_aba(nova: int) -> void:
+	_aba = nova as Aba
+	for indice: int in _abas.size():
+		_abas[indice].set_pressed_no_signal(indice == nova)
+	_atualizar()
+
+
+func _atualizar() -> void:
+	for antigo: Node in _conteudo.get_children():
+		_conteudo.remove_child(antigo)
+		antigo.queue_free()
+	var mochila: Inventario = jogador.inventario
+	_peso.text = tr(&"INV_PESO") % [mochila.peso(), mochila.capacidade()]
+	_peso.modulate = Color(1.0, 0.35, 0.3) if mochila.peso() > mochila.capacidade() else Color.WHITE
+	match _aba:
+		Aba.ITENS:
+			_montar_itens()
+		Aba.SAUDE:
+			_montar_saude()
+		Aba.DIARIO:
+			_montar_diario()
+
+
+# --- Itens -----------------------------------------------------------------
+
+func _montar_itens() -> void:
+	if _recipiente != null:
+		_conteudo.add_child(_coluna_itens(_recipiente.nome, _recipiente.inventario))
+	_conteudo.add_child(_coluna_itens(&"INV_MOCHILA", jogador.inventario))
+	_conteudo.add_child(_coluna_detalhes())
+
+
+func _coluna_itens(titulo: StringName, origem: Inventario) -> Control:
+	var coluna: VBoxContainer = _coluna(titulo)
+	var lista: VBoxContainer = _lista_rolavel(coluna)
+	if origem == jogador.inventario:
+		for lugar: DadosItem.Lugar in origem.equipados:
+			var texto: String = tr(&"INV_EM_USO") % tr(origem.equipados[lugar].nome())
+			lista.add_child(_linha(texto, false, _tirar.bind(lugar)))
+	for pilha: PilhaItem in origem.pilhas:
+		lista.add_child(_linha(_descrever(pilha), pilha == _selecionada, _selecionar.bind(pilha)))
+	if lista.get_child_count() == 0:
+		lista.add_child(_rotulo(&"INV_VAZIO", 20))
+	if origem != jogador.inventario and not origem.pilhas.is_empty():
+		coluna.add_child(_botao(&"INV_PEGAR_TUDO", _pegar_tudo))
+	return coluna
+
+
+func _coluna_detalhes() -> Control:
+	var coluna: VBoxContainer = _coluna(&"INV_DETALHES")
+	if _selecionada == null:
+		var dica: Label = _rotulo(&"INV_ESCOLHA", 20)
+		dica.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		coluna.add_child(dica)
+		return coluna
+	var item: DadosItem = _selecionada.item
+	coluna.add_child(_rotulo(_descrever(_selecionada), 24))
+	var descricao: Label = _rotulo(item.descricao(), 20)
+	descricao.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	descricao.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	coluna.add_child(descricao)
+	coluna.add_child(_rotulo(tr(&"INV_PESO_ITEM") % _selecionada.peso(), 18))
+	if not jogador.inventario.pilhas.has(_selecionada):
+		coluna.add_child(_botao(&"INV_PEGAR", _pegar))
+		return coluna
+	if item.lugar != DadosItem.Lugar.NENHUM:
+		coluna.add_child(_botao(&"INV_VESTIR", _usar))
+	elif item.eh_consumivel():
+		coluna.add_child(_botao(&"INV_USAR", _usar))
+	if _recipiente != null:
+		coluna.add_child(_botao(&"INV_GUARDAR", _guardar))
+	coluna.add_child(_botao(&"INV_LARGAR", _largar))
+	return coluna
+
+
+func _descrever(pilha: PilhaItem) -> String:
+	var texto: String = tr(pilha.item.nome())
+	if pilha.quantidade > 1:
+		texto += " ×%d" % pilha.quantidade
+	match pilha.estado():
+		PilhaItem.Estado.PASSADO:
+			texto += " " + tr(&"INV_PASSADO")
+		PilhaItem.Estado.ESTRAGADO:
+			texto += " " + tr(&"INV_ESTRAGADO")
+	return texto
+
+
+func _selecionar(pilha: PilhaItem) -> void:
+	_selecionada = pilha
+	_aviso.text = ""
+	_atualizar()
+
+
+func _usar() -> void:
+	_aviso.text = ""
+	jogador.usar(_selecionada)
+	_depois_de_mexer()
+
+
+func _largar() -> void:
+	jogador.largar(_selecionada)
+	Sons.tocar(&"pegar")
+	_depois_de_mexer()
+
+
+func _pegar() -> void:
+	_mover(_selecionada, _recipiente.inventario, jogador.inventario)
+	_depois_de_mexer()
+
+
+func _guardar() -> void:
+	_mover(_selecionada, jogador.inventario, _recipiente.inventario)
+	_depois_de_mexer()
+
+
+func _pegar_tudo() -> void:
+	for pilha: PilhaItem in _recipiente.inventario.pilhas.duplicate():
+		_mover(pilha, _recipiente.inventario, jogador.inventario)
+	_depois_de_mexer()
+
+
+func _mover(pilha: PilhaItem, de: Inventario, para: Inventario) -> void:
+	_aviso.text = &"" if de.transferir(pilha, para) else &"AVISO_PESADO"
+	Sons.tocar(&"pegar")
+
+
+func _tirar(lugar: DadosItem.Lugar) -> void:
+	_aviso.text = &"" if jogador.inventario.desequipar(lugar) else &"AVISO_MOCHILA_CHEIA"
+	_depois_de_mexer()
+
+
+func _depois_de_mexer() -> void:
+	var existe: bool = jogador.inventario.pilhas.has(_selecionada) or (
+		_recipiente != null and _recipiente.inventario.pilhas.has(_selecionada))
+	if not existe:
+		_selecionada = null
+	_atualizar()
+	_abas[_aba].grab_focus()
+
+
+# --- Saúde -----------------------------------------------------------------
+
+func _montar_saude() -> void:
+	var corpo: Sobrevivencia = jogador.sobrevivencia
+	var medidas: VBoxContainer = _coluna(&"SAUDE_ESTADO")
+	_conteudo.add_child(medidas)
+	_barra(medidas, &"SAUDE_VIDA", corpo.vida)
+	_barra(medidas, &"SAUDE_FOME", corpo.fome)
+	_barra(medidas, &"SAUDE_SEDE", corpo.sede)
+	_barra(medidas, &"SAUDE_SONO", corpo.sono)
+	_barra(medidas, &"SAUDE_STAMINA", corpo.stamina)
+	medidas.add_child(_rotulo(tr(&"SAUDE_TEMPERATURA") % corpo.temperatura, 20))
+	medidas.add_child(_rotulo(tr(&"SAUDE_HORA") % [TempoJogo.dia(), TempoJogo.hora_texto()], 20))
+
+	var problemas: VBoxContainer = _coluna(&"SAUDE_PROBLEMAS")
+	_conteudo.add_child(problemas)
+	var lista: VBoxContainer = _lista_rolavel(problemas)
+	for chave: StringName in problemas_atuais():
+		var rotulo: Label = _rotulo(chave, 20)
+		rotulo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		rotulo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		lista.add_child(rotulo)
+	if corpo.infectado:
+		lista.add_child(_rotulo(tr(&"SAUDE_INFECCAO") % roundi(corpo.infeccao), 20))
+
+
+## Cada frase diz o que há de errado e como tratar.
+func problemas_atuais() -> Array[StringName]:
+	var corpo: Sobrevivencia = jogador.sobrevivencia
+	var lista: Array[StringName] = []
+	if corpo.fraqueza > 0.0:
+		lista.append(&"PROBLEMA_FRAQUEZA")
+	if corpo.sangrando:
+		lista.append(&"PROBLEMA_SANGRAMENTO")
+	if corpo.fratura:
+		lista.append(&"PROBLEMA_FRATURA_TALA" if corpo.fratura_imobilizada else &"PROBLEMA_FRATURA")
+	if corpo.mordida:
+		lista.append(&"PROBLEMA_MORDIDA")
+	if corpo.infectado:
+		lista.append(&"PROBLEMA_INFECCAO_LENTA" if corpo.minutos_antibiotico > 0.0
+			else &"PROBLEMA_INFECCAO")
+	if corpo.minutos_doente > 0.0:
+		lista.append(&"PROBLEMA_DOENTE")
+	if corpo.temperatura < Sobrevivencia.FRIO:
+		lista.append(&"PROBLEMA_FRIO")
+	elif corpo.temperatura > Sobrevivencia.CALOR:
+		lista.append(&"PROBLEMA_CALOR")
+	if lista.is_empty():
+		lista.append(&"PROBLEMA_NENHUM")
+	return lista
+
+
+func _barra(pai: Control, nome: StringName, valor: float) -> void:
+	var linha: HBoxContainer = HBoxContainer.new()
+	var rotulo: Label = _rotulo(nome, 20)
+	rotulo.custom_minimum_size.x = 130.0
+	linha.add_child(rotulo)
+	var barra: ProgressBar = ProgressBar.new()
+	barra.value = valor
+	barra.show_percentage = false
+	barra.custom_minimum_size = Vector2(0.0, 18.0)
+	barra.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	barra.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	linha.add_child(barra)
+	pai.add_child(linha)
+
+
+# --- Diário ----------------------------------------------------------------
+
+func _montar_diario() -> void:
+	var tarefas: VBoxContainer = _coluna(&"DIARIO_OBJETIVOS")
+	_conteudo.add_child(tarefas)
+	var lista: VBoxContainer = _lista_rolavel(tarefas)
+	if objetivos != null:
+		for objetivo: DadosObjetivo in objetivos.lista:
+			var feito: bool = objetivos.feitos.has(objetivo.id)
+			if not feito and objetivo != objetivos.atual():
+				continue
+			var rotulo: Label = _rotulo(("✓ " if feito else "• ") + tr(objetivo.texto()), 20)
+			rotulo.modulate.a = 0.5 if feito else 1.0
+			rotulo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			rotulo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			lista.add_child(rotulo)
+	var papeis: VBoxContainer = _coluna(&"DIARIO_DOCUMENTOS")
+	_conteudo.add_child(papeis)
+	var documentos: VBoxContainer = _lista_rolavel(papeis)
+	for documento: DadosDocumento in jogador.documentos:
+		documentos.add_child(_linha(tr(documento.titulo()), false, _reler.bind(documento)))
+	if jogador.documentos.is_empty():
+		documentos.add_child(_rotulo(&"DIARIO_VAZIO", 20))
+
+
+func _reler(documento: DadosDocumento) -> void:
+	fechar()
+	jogador.documento_aberto.emit(documento)
+
+
+# --- Peças -----------------------------------------------------------------
+
+func _coluna(titulo: StringName) -> VBoxContainer:
+	var coluna: VBoxContainer = VBoxContainer.new()
+	coluna.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	coluna.custom_minimum_size.x = 300.0
+	coluna.size_flags_stretch_ratio = 1.0
+	var rotulo: Label = _rotulo(titulo, 18)
+	rotulo.modulate.a = 0.6
+	coluna.add_child(rotulo)
+	return coluna
+
+
+func _lista_rolavel(pai: Control) -> VBoxContainer:
+	var rolagem: ScrollContainer = ScrollContainer.new()
+	rolagem.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	rolagem.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	rolagem.scroll_deadzone = 12
+	pai.add_child(rolagem)
+	var lista: VBoxContainer = VBoxContainer.new()
+	lista.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lista.add_theme_constant_override(&"separation", 6)
+	rolagem.add_child(lista)
+	return lista
+
+
+func _linha(texto: String, marcada: bool, acao: Callable) -> Button:
+	var botao: Button = _botao(texto, acao)
+	botao.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	botao.clip_text = true
+	botao.add_theme_font_size_override(&"font_size", 20)
+	# Deixa o arrasto do dedo chegar à lista, para rolar sem apertar.
+	botao.mouse_filter = Control.MOUSE_FILTER_PASS
+	if marcada:
+		botao.add_theme_stylebox_override(&"normal", botao.get_theme_stylebox(&"pressed", &"Button"))
+	return botao

@@ -1,0 +1,54 @@
+class_name EfeitosVisao
+extends Control
+## Embaçado, pálpebras e bordas vermelhas, conforme a cena e a saúde.
+
+const FORMA_DESFOQUE: Shader = preload("res://interface/efeitos/desfoque.gdshader")
+const FORMA_VINHETA: Shader = preload("res://interface/efeitos/vinheta.gdshader")
+
+## 0 = nítido, 1 = quase cego. Usado por cenas.
+var desfoque: float = 0.0
+## 0 = olhos abertos, 1 = fechados.
+var palpebra: float = 0.0
+var corpo: Sobrevivencia
+
+var _camada_desfoque: ColorRect
+var _camada_vinheta: ColorRect
+var _batida: float = 0.0
+
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_camada_desfoque = _criar(FORMA_DESFOQUE)
+	_camada_vinheta = _criar(FORMA_VINHETA)
+
+
+func _process(delta: float) -> void:
+	var sede: float = clampf(1.0 - corpo.sede / 12.0, 0.0, 1.0)
+	var perigo: float = clampf(1.0 - corpo.vida / 40.0, 0.0, 1.0)
+	_batida += delta * lerpf(0.8, 1.6, perigo)
+	if _batida >= 1.0:
+		_batida = 0.0
+		if perigo > 0.35 and not corpo.morto():
+			Sons.tocar(&"coracao", lerpf(-14.0, -2.0, perigo))
+	_aplicar(_camada_desfoque, &"forca", maxf(desfoque, sede * 0.35))
+	var material_vinheta: ShaderMaterial = _camada_vinheta.material
+	var dor: float = perigo * (0.75 + 0.25 * sin(_batida * PI))
+	material_vinheta.set_shader_parameter(&"palpebra", palpebra)
+	material_vinheta.set_shader_parameter(&"dor", dor)
+	_camada_vinheta.visible = palpebra > 0.0 or dor > 0.0
+
+
+func _aplicar(camada: ColorRect, parametro: StringName, valor: float) -> void:
+	camada.visible = valor > 0.01
+	(camada.material as ShaderMaterial).set_shader_parameter(parametro, valor)
+
+
+func _criar(forma: Shader) -> ColorRect:
+	var camada: ColorRect = ColorRect.new()
+	camada.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	camada.set_anchors_preset(Control.PRESET_FULL_RECT)
+	var material_novo: ShaderMaterial = ShaderMaterial.new()
+	material_novo.shader = forma
+	camada.material = material_novo
+	add_child(camada)
+	return camada

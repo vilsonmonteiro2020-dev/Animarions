@@ -1,19 +1,108 @@
 class_name InterfaceJogo
 extends CanvasLayer
-## Liga o jogador à HUD, aos controles de toque e ao menu de pausa.
+## Liga o jogador à HUD, aos controles de toque, às telas e ao menu de pausa.
+
+signal pular_cena
 
 @export var jogador: Jogador
 
+var _em_cena: bool = false
+
+@onready var visao: EfeitosVisao = %EfeitosVisao
 @onready var controles: ControlesToque = %ControlesToque
 @onready var hud: Hud = %Hud
 @onready var menu: MenuPausa = %MenuPausa
+@onready var inventario: TelaInventario = %TelaInventario
+@onready var documento: TelaDocumento = %TelaDocumento
+@onready var mensagem: TelaMensagem = %TelaMensagem
+@onready var _pular: Button = %PularCena
+@onready var _legenda: Label = %Legenda
 
 
 func _ready() -> void:
-	menu.iniciar(controles)
+	visao.corpo = jogador.sobrevivencia
+	hud.iniciar(jogador)
+	inventario.iniciar(jogador)
+	menu.iniciar(controles, jogador)
 	menu.voltar_ao_inicio_pedido.connect(jogador.voltar_ao_inicio)
 	jogador.aviso.connect(hud.mostrar_aviso)
 	jogador.estado_mudou.connect(_ao_mudar_estado)
+	jogador.recipiente_aberto.connect(inventario.mostrar)
+	jogador.documento_aberto.connect(documento.mostrar)
+	jogador.dormir_pedido.connect(_dormir)
+	jogador.sobrevivencia.morreu.connect(_ao_morrer)
+	jogador.detector.foco_mudou.connect(_ao_mudar_foco)
+	_pular.pressed.connect(pular_cena.emit)
+	_pular.visible = false
+	_legenda.modulate.a = 0.0
+
+
+func _process(_delta: float) -> void:
+	if (Input.is_action_just_pressed(&"mochila") and not get_tree().paused
+			and not jogador.bloqueado
+			and TelaModal.quadro_fechamento != Engine.get_process_frames()):
+		inventario.mostrar()
+
+
+## Durante uma cena, some com HUD e controles e oferece o botão de pular.
+func modo_cena(ligado: bool) -> void:
+	_em_cena = ligado
+	hud.visible = not ligado
+	%PontoMira.visible = not ligado
+	controles.oculto = ligado
+	_pular.visible = ligado
+
+
+func legenda(chave: StringName) -> void:
+	_legenda.text = chave
+	var animacao: Tween = create_tween()
+	animacao.tween_property(_legenda, ^"modulate:a", 1.0, 0.4)
+	animacao.tween_interval(2.6)
+	animacao.tween_property(_legenda, ^"modulate:a", 0.0, 0.6)
+
+
+func acompanhar_objetivos(objetivos: Objetivos) -> void:
+	inventario.objetivos = objetivos
+	hud.acompanhar_objetivos(objetivos)
+
+
+func mostrar_fim() -> void:
+	mensagem.pode_voltar = true
+	mensagem.mostrar(&"FIM_TITULO", &"FIM_TEXTO", {
+		&"FIM_CONTINUAR": mensagem.fechar, &"FIM_RECOMECAR": _recomecar})
+
+
+func _dormir() -> void:
+	jogador.bloqueado = true
+	controles.oculto = true
+	var animacao: Tween = create_tween()
+	animacao.tween_property(visao, ^"palpebra", 1.0, 1.2)
+	await animacao.finished
+	var corpo: Sobrevivencia = jogador.sobrevivencia
+	var horas: float = ceilf(corpo.dados.horas_para_dormir_tudo * (100.0 - corpo.sono) / 100.0)
+	corpo.passar_minutos(horas * 60.0, true)
+	TempoJogo.avancar(horas * 60.0)
+	if corpo.morto():
+		return
+	animacao = create_tween()
+	animacao.tween_interval(0.8)
+	animacao.tween_property(visao, ^"palpebra", 0.0, 1.2)
+	await animacao.finished
+	jogador.bloqueado = false
+	controles.oculto = false
+	hud.mostrar_aviso(&"AVISO_ACORDOU")
+
+
+func _ao_morrer(causa: StringName) -> void:
+	jogador.bloqueado = true
+	Sons.tocar(&"dor")
+	mensagem.pode_voltar = false
+	mensagem.mostrar(&"MORTE_TITULO", causa, {&"MORTE_TENTAR": _recomecar})
+
+
+func _recomecar() -> void:
+	get_tree().paused = false
+	get_tree().reload_current_scene()
 
 
 func _ao_mudar_estado() -> void:
@@ -21,3 +110,8 @@ func _ao_mudar_estado() -> void:
 	controles.marcar(&"agachar", jogador.agachado)
 	controles.marcar(&"mirar", jogador.mirando)
 	hud.marcar_mirando(jogador.mirando)
+
+
+func _ao_mudar_foco(alvo: Interagivel) -> void:
+	controles.marcar(&"interagir", alvo != null)
+	hud.mostrar_acao(jogador.detector.texto)

@@ -6,15 +6,24 @@ extends CharacterBody3D
 signal estado_mudou
 ## Pede para a HUD mostrar um texto. Recebe a chave de tradução.
 signal aviso(chave: StringName)
+signal recipiente_aberto(recipiente: Recipiente)
+signal documento_aberto(documento: DadosDocumento)
+signal dormir_pedido
 
 const LIMITE_QUEDA: float = -30.0
-const VELOCIDADE_PARADO: float = 0.15
+## Velocidade de queda, em m/s, a partir da qual machuca e a que quebra a perna.
+const QUEDA_MACHUCA: float = 9.5
+const QUEDA_FRATURA: float = 12.0
 
 @export var dados: DadosMovimento
 
 var agachado: bool = false
 var correndo: bool = false
 var mirando: bool = false
+## Verdadeiro em cenas, dormindo ou morto: o jogador não obedece aos controles.
+var bloqueado: bool = false
+var inventario: Inventario = Inventario.new()
+var documentos: Array[DadosDocumento] = []
 
 var _quer_correr: bool = false
 var _tempo_no_ar: float = 0.0
@@ -23,6 +32,8 @@ var _ponto_inicial: Vector3
 
 @onready var camera: CameraJogador = $CameraJogador
 @onready var corpo: CorpoProvisorio = $Corpo
+@onready var sobrevivencia: Sobrevivencia = $Sobrevivencia
+@onready var detector: DetectorInteracao = $Detector
 @onready var _colisao: CollisionShape3D = $Colisao
 @onready var _capsula: CapsuleShape3D = _colisao.shape
 
@@ -34,19 +45,27 @@ func _ready() -> void:
 	camera.iniciar(self, rotation.y)
 	corpo.iniciar(self, rotation.y)
 	rotation.y = 0.0
+	sobrevivencia.aviso.connect(aviso.emit)
+	inventario.mudou.connect(_ao_mudar_inventario)
 
 
 func _physics_process(delta: float) -> void:
-	var entrada: Vector2 = Entrada.mover()
-	_atualizar_estados(entrada)
+	var entrada: Vector2 = Vector2.ZERO if bloqueado else Entrada.mover()
+	if bloqueado:
+		_parar_acoes()
+	else:
+		_atualizar_estados(entrada)
 	_mover(entrada, delta)
 	_pular(delta)
+	if correndo:
+		sobrevivencia.gastar_correndo(delta)
 	var queda: float = -velocity.y
 	var estava_no_ar: bool = not is_on_floor()
 	move_and_slide()
 	if estava_no_ar and is_on_floor() and queda > 4.0:
 		camera.impacto_queda(queda)
 		Entrada.vibrar(40, 0.5)
+		_machucar_queda(queda)
 	if global_position.y < LIMITE_QUEDA:
 		voltar_ao_inicio()
 
@@ -55,6 +74,47 @@ func voltar_ao_inicio() -> void:
 	global_position = _ponto_inicial
 	velocity = Vector3.ZERO
 	reset_physics_interpolation()
+
+
+func usar(pilha: PilhaItem) -> void:
+	var item: DadosItem = pilha.item
+	if item.lugar != DadosItem.Lugar.NENHUM:
+		inventario.equipar(pilha)
+		Sons.tocar(&"gaveta")
+		return
+	if not item.eh_consumivel():
+		return
+	if not sobrevivencia.precisa_de(item):
+		aviso.emit(&"AVISO_SEM_NECESSIDADE")
+		return
+	var estado: PilhaItem.Estado = pilha.estado()
+	inventario.retirar(pilha, 1)
+	sobrevivencia.aplicar(item, estado)
+	if item.sobra != null:
+		inventario.adicionar(PilhaItem.new(item.sobra))
+	match item.categoria:
+		DadosItem.Categoria.COMIDA:
+			Sons.tocar(&"comer")
+		DadosItem.Categoria.BEBIDA:
+			Sons.tocar(&"beber")
+		_:
+			Sons.tocar(&"bandagem")
+
+
+func largar(pilha: PilhaItem) -> void:
+	var solta: PilhaItem = PilhaItem.new(pilha.item, pilha.quantidade)
+	solta.criado_em = pilha.criado_em
+	inventario.retirar(pilha, pilha.quantidade)
+	var frente: Vector3 = Basis(Vector3.UP, camera.guinada) * Vector3(randf_range(-0.2, 0.2), 0.0, -0.45)
+	# Contra a parede, o item cai nos pés, para não ir parar do outro lado.
+	if test_move(global_transform, frente):
+		frente = Vector3.ZERO
+	ItemNoChao.largar(solta, get_parent(), global_position + frente)
+
+
+func guardar_documento(documento: DadosDocumento) -> void:
+	if not documentos.has(documento):
+		documentos.append(documento)
 
 
 func velocidade_no_chao() -> float:
@@ -97,21 +157,47 @@ func _atualizar_estados(entrada: Vector2) -> void:
 	if Entrada.usa_alternancia() and entrada.length() < 0.2:
 		_quer_correr = false
 
-	var pode_correr: bool = entrada.length() > 0.6 and entrada.y < 0.2 and not mirando
+	var pode_correr: bool = entrada.length() > 0.6 and entrada.y < 0.2 and not mirando \
+		and sobrevivencia.pode_correr()
 	correndo = pode_correr and (_quer_correr or Entrada.correr_forcado)
 	if correndo and agachado and not _levantar():
 		correndo = false
 
-	# Ainda não existem armas nem objetos: os botões respondem com a verdade.
+	# Os golpes ainda não existem (Fase 3): o botão responde com a verdade.
 	if Input.is_action_just_pressed(&"atacar"):
-		aviso.emit(&"AVISO_SEM_ARMA")
+		aviso.emit(&"AVISO_ARMA_FASE_3" if inventario.tem_categoria(DadosItem.Categoria.ARMA)
+			else &"AVISO_SEM_ARMA")
 	if Input.is_action_just_pressed(&"recarregar"):
 		aviso.emit(&"AVISO_NADA_RECARREGAR")
 	if Input.is_action_just_pressed(&"interagir"):
-		aviso.emit(&"AVISO_NADA_INTERAGIR")
+		detector.procurar()
+		if detector.alvo != null:
+			detector.alvo.interagir(self)
+		else:
+			aviso.emit(&"AVISO_NADA_INTERAGIR")
 
 	if antes != [agachado, correndo, mirando]:
 		estado_mudou.emit()
+
+
+func _parar_acoes() -> void:
+	if correndo or mirando:
+		correndo = false
+		mirando = false
+		_quer_correr = false
+		estado_mudou.emit()
+
+
+func _machucar_queda(queda: float) -> void:
+	if queda < QUEDA_MACHUCA:
+		return
+	sobrevivencia.ferir((queda - QUEDA_MACHUCA) * 9.0 + 8.0, &"MORTE_QUEDA")
+	if queda >= QUEDA_FRATURA and not sobrevivencia.morto():
+		sobrevivencia.fraturar()
+
+
+func _ao_mudar_inventario() -> void:
+	sobrevivencia.aquecimento_roupa = inventario.aquecimento()
 
 
 func _ler_botao(acao: StringName, valor_atual: bool) -> bool:
@@ -144,6 +230,7 @@ func _mover(entrada: Vector2, delta: float) -> void:
 		rapidez = dados.velocidade_correr
 	if entrada.y > 0.0:
 		rapidez *= lerpf(1.0, dados.fator_para_tras, entrada.y)
+	rapidez *= sobrevivencia.fator_velocidade() * inventario.fator_velocidade()
 
 	var direcao: Vector3 = (Basis(Vector3.UP, camera.guinada)
 		* Vector3(entrada.x, 0.0, entrada.y))
@@ -164,16 +251,20 @@ func _pular(delta: float) -> void:
 		velocity.y -= dados.gravidade * delta
 
 	_tempo_pulo_pedido += delta
-	if Input.is_action_just_pressed(&"pular"):
+	if Input.is_action_just_pressed(&"pular") and not bloqueado:
 		# Agachado, o botão de pulo só levanta, como a maioria dos jogadores espera.
 		if agachado:
 			_levantar()
 			estado_mudou.emit()
 			return
+		if sobrevivencia.stamina < sobrevivencia.dados.custo_pulo or sobrevivencia.fratura:
+			aviso.emit(&"AVISO_SEM_FORCA")
+			return
 		_tempo_pulo_pedido = 0.0
 
 	if (_tempo_pulo_pedido <= dados.memoria_pulo
 			and _tempo_no_ar <= dados.tolerancia_beirada and not agachado):
+		sobrevivencia.gastar_stamina(sobrevivencia.dados.custo_pulo)
 		velocity.y = sqrt(2.0 * dados.gravidade * dados.altura_pulo)
 		_tempo_pulo_pedido = INF
 		_tempo_no_ar = INF

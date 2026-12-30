@@ -27,8 +27,12 @@ func _ready() -> void:
 	_reconstruir()
 
 
+func malha_visual() -> MeshInstance3D:
+	return _malha
+
+
 func _reconstruir() -> void:
-	if _malha == null:
+	if not is_instance_valid(_malha):
 		return
 	_malha.mesh = _criar_malha()
 	_malha.material_override = material

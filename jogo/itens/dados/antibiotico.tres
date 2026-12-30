@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="DadosItem" format=3]
+
+[ext_resource type="Script" path="res://itens/dados_item.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"antibiotico"
+categoria = 0
+peso = 0.05
+maximo_por_pilha = 3
+cor = Color(0.8, 0.35, 0.2, 1)
+tamanho = Vector3(0.06, 0.1, 0.06)
+horas_antibiotico = 8.0
+recuperacao = 0.2

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="DadosItem" format=3]
+
+[ext_resource type="Script" path="res://itens/dados_item.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"soro_raro"
+categoria = 0
+peso = 0.1
+maximo_por_pilha = 1
+cor = Color(0.2, 0.75, 0.65, 1)
+tamanho = Vector3(0.05, 0.12, 0.05)
+cura_infeccao = true

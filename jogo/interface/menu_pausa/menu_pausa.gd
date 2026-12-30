@@ -7,6 +7,7 @@ signal voltar_ao_inicio_pedido
 enum Tela { FECHADO, PAUSA, OPCOES, EDITOR }
 
 var controles: ControlesToque
+var jogador: Jogador
 
 var _tela: Tela = Tela.FECHADO
 var _simulava_toque: bool = false
@@ -15,6 +16,7 @@ var _simulava_toque: bool = false
 @onready var _pausa: Control = $Margem/Area/Pausa
 @onready var _opcoes: PainelOpcoes = $Margem/Area/Opcoes
 @onready var _editor: Control = $Margem/Area/Editor
+@onready var _testes: VBoxContainer = %Testes
 @onready var _continuar: Button = %Continuar
 @onready var _tamanho: HSlider = %Tamanho
 @onready var _opacidade: HSlider = %Opacidade
@@ -38,8 +40,10 @@ func _ready() -> void:
 	_mostrar_tela()
 
 
-func iniciar(controles_toque: ControlesToque) -> void:
+func iniciar(controles_toque: ControlesToque, novo_jogador: Jogador) -> void:
 	controles = controles_toque
+	jogador = novo_jogador
+	_criar_testes()
 	controles.botao_selecionado.connect(_ao_selecionar_botao)
 
 
@@ -63,6 +67,10 @@ func tela_atual() -> Tela:
 
 
 func _recuar() -> void:
+	# Outra tela está aberta, ou acabou de fechar com este mesmo aperto.
+	if _tela == Tela.FECHADO and (get_tree().paused
+			or TelaModal.quadro_fechamento == Engine.get_process_frames()):
+		return
 	match _tela:
 		Tela.FECHADO, Tela.OPCOES, Tela.EDITOR:
 			_abrir(Tela.PAUSA)
@@ -97,6 +105,7 @@ func _mostrar_tela() -> void:
 	_pausa.visible = _tela == Tela.PAUSA
 	_opcoes.visible = _tela == Tela.OPCOES
 	_editor.visible = _tela == Tela.EDITOR
+	_testes.visible = _tela == Tela.PAUSA and _testes.get_child_count() > 0
 	match _tela:
 		Tela.PAUSA:
 			_continuar.grab_focus()
@@ -133,6 +142,32 @@ func _ao_mudar_opacidade(valor: float) -> void:
 
 func _restaurar_botoes() -> void:
 	controles.restaurar_layout()
+
+
+## Só nas versões de teste: provoca problemas que o hospital ainda não causa.
+func _criar_testes() -> void:
+	if not OS.is_debug_build():
+		return
+	var corpo: Sobrevivencia = jogador.sobrevivencia
+	var acoes: Dictionary[StringName, Callable] = {
+		&"TESTE_SANGRAR": corpo.sangrar,
+		&"TESTE_FRATURA": corpo.fraturar,
+		&"TESTE_MORDIDA": corpo.levar_mordida,
+		&"TESTE_SEIS_HORAS": func() -> void:
+			TempoJogo.avancar(360.0)
+			corpo.passar_minutos(360.0),
+	}
+	var titulo: Label = Label.new()
+	titulo.text = &"TESTE_TITULO"
+	_testes.add_child(titulo)
+	for chave: StringName in acoes:
+		var botao: Button = Button.new()
+		botao.text = chave
+		botao.custom_minimum_size.y = 48.0
+		botao.pressed.connect(func() -> void:
+			_abrir(Tela.FECHADO)
+			acoes[chave].call())
+		_testes.add_child(botao)
 
 
 func _reiniciar() -> void:

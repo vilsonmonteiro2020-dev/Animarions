@@ -80,3 +80,12 @@ tom = rng.uniform(-0.18, 0.18, 8)[tabua]
 cor = tinta([0.40, 0.29, 0.19], tom + (veio - 0.5) * 0.25 + (fino - 0.5) * 0.15 - sujo * 0.3)
 cor *= 1 - 0.75 * fresta[..., None]
 salvar("madeira", cor, veio * 0.2 - fresta * 0.9, 3.0)
+
+# Azulejo branco de 25 cm, com rejunte escuro e sujeira escorrida.
+Q = N // 8
+borda = np.minimum(np.minimum(xx % Q, Q - xx % Q), np.minimum(yy % Q, Q - yy % Q))
+rejunte = 1 - faixa(borda, 0.5, 2.0)
+tom = rng.uniform(-0.05, 0.05, (8, 8))[(yy // Q), (xx // Q)]
+cor = tinta([0.62, 0.66, 0.64], tom + (fino - 0.5) * 0.05)
+cor = cor * (1 - 0.35 * faixa(mancha, 0.55, 1.0)[..., None]) * (1 - 0.65 * rejunte[..., None])
+salvar("azulejo", cor, medio * 0.05 - rejunte * 0.6, 2.0)

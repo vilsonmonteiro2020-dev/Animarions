@@ -8,7 +8,7 @@ O dono do projeto não é programador experiente. Responda em português simples
 ## Comandos (rodar dentro de `jogo/`)
 ```
 godot --headless --import                                   # primeira vez, ou após criar class_name/arquivos novos
-godot --headless --fixed-fps 60 res://testes/teste_fase1.tscn   # testes; sai com código 0 se tudo passou
+sh testes/rodar_todos.sh                                    # todos os testes juntos; sai com código 0 se tudo passou
 godot                                                       # abre o jogo
 godot --headless --export-debug "Android" saida/jogo.apk # APK de teste
 ```
@@ -16,13 +16,19 @@ godot --headless --export-debug "Android" saida/jogo.apk # APK de teste
 
 ## Pastas
 Um sistema por pasta. Cada pasta guarda cenas, scripts e dados (`.tres`) daquele sistema.
-- `nucleo/`: autoloads. `Configuracoes` (opções salvas) e `Entrada` (toque, mouse, controle)
+- `nucleo/`: autoloads. `Configuracoes` (opções salvas), `Entrada` (toque, mouse, controle), `TempoJogo` (relógio) e `Sons`
 - `jogador/`: movimento, corpo provisório, dados de movimento
 - `camera/`: câmera única que faz 1ª e 3ª pessoa
-- `interface/`: controles de toque, HUD, menus
+- `sobrevivencia/`: necessidades, ferimentos, frio, vidro no chão
+- `itens/`: `DadosItem` (tipo), `PilhaItem` (unidades), `Inventario`; um `.tres` por item em `itens/dados/`
+- `interacao/`: tudo que o botão "interagir" aciona; herda de `Interagivel`
+- `historia/`: documentos e objetivos
+- `sons/`: efeitos em `.wav`
+- `interface/`: controles de toque, HUD, menus, telas (`TelaModal`) e efeitos de visão
 - `mundo/`: peças de construção (`Bloco`, `Escada`) e cenários
 - `textos/`: traduções
-- `testes/`: uma cena de teste por fase
+- `ferramentas/`: scripts Python que geram texturas, sons e o hospital. Rodar `gerar_hospital.py` **apaga** mudanças feitas à mão em `hospital.tscn`
+- `testes/`: cenas de teste (`teste_*.tscn`, base em `TesteBase`) e de fotos (`capturas*.tscn`)
 
 ## Código
 - GDScript **tipado** sempre: variáveis, parâmetros e retornos. Avisos de tipo estão ligados como erro.
@@ -39,6 +45,12 @@ Um sistema por pasta. Cada pasta guarda cenas, scripts e dados (`.tres`) daquele
 - Escada tem colisão de **rampa**: use a peça `Escada`.
 - Camadas de física: 1 mundo, 2 jogador, 3 zumbis, 4 humanos, 5 veículos, 6 itens, 7 projéteis.
 - Frente do personagem e da câmera: -Z.
+
+## Receitas
+- **Item novo:** crie `itens/dados/<id>.tres` e os textos `ITEM_<ID>` e `ITEM_<ID>_DESC`.
+- **Objeto interativo novo:** herde de `Interagivel`; `texto_acao()` vazio significa "nada a fazer agora".
+- **Tela nova:** herde de `TelaModal`, que pausa o jogo e cuida do botão voltar.
+- **Cômodo novo:** ponha os `Bloco` como filhos diretos de um `Comodo`, que junta as malhas ao carregar.
 
 ## Textos
 Nada de texto fixo na tela. Use chaves (`MENU_CONTINUAR`) com `tr()` e registre em `textos/pt_BR.po`.
