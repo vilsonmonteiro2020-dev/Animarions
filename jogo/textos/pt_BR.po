@@ -746,3 +746,36 @@ msgstr "Folha no balcão"
 
 msgid "DOC_RECEPCAO_TEXTO"
 msgstr "ÔNIBUS DE RETIRADA\n\nPrimeira viagem: 41 pessoas. Saiu.\nSegunda viagem: 38 pessoas. Saiu.\nTerceira viagem: não voltou.\n\nQuem sobrou vai a pé pela estrada, em direção à escola. Dizem que há gente lá.\n\nQuem ler isto: não siga as sirenes. Não somos nós."
+
+msgid "OPCAO_QUALIDADE"
+msgstr "Qualidade dos gráficos"
+
+msgid "OPCAO_BAIXA"
+msgstr "Baixa"
+
+msgid "OPCAO_MEDIA"
+msgstr "Média"
+
+msgid "OPCAO_ALTA"
+msgstr "Alta"
+
+msgid "OPCAO_AJUSTE_AUTOMATICO"
+msgstr "Baixar a qualidade sozinho se travar"
+
+msgid "OPCAO_BRILHO"
+msgstr "Brilho"
+
+msgid "OPCAO_CHUVA_FORTE"
+msgstr "Chuva forte"
+
+msgid "OPCAO_NEBLINA"
+msgstr "Neblina"
+
+msgid "OPCAO_RELAMPAGOS"
+msgstr "Relâmpagos (clarões na tela)"
+
+msgid "OPCAO_POS_PROCESSAMENTO"
+msgstr "Acabamento de cinema (brilhos, cor, bordas)"
+
+msgid "AVISO_QUALIDADE"
+msgstr "Qualidade reduzida para o jogo não travar"

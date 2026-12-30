@@ -4,6 +4,7 @@
 |---|---|---|---|
 | Godot Engine 4.8 | motor do jogo | Juan Linietsky, Ariel Manzur e colaboradores | MIT |
 | Fonte Open Sans | embutida na Godot | Steve Matteson | SIL OFL 1.1 |
+| Sons de chuva e trovão | `sons/chuva.wav`, `sons/trovao.wav`, gerados por `ferramentas/gerar_sons.py` | este projeto | obra própria |
 | Texturas do cenário | `mundo/materiais/`, geradas por `ferramentas/gerar_texturas.py` | este projeto | obra própria |
 | Sons provisórios | `sons/`, gerados por `ferramentas/gerar_sons.py` | este projeto | obra própria |
 | Textos da história | `textos/pt_BR.po` | este projeto | obra própria |

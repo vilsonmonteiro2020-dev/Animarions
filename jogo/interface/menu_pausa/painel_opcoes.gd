@@ -5,24 +5,42 @@ extends PanelContainer
 signal voltar
 
 const BARRAS: Array[StringName] = [
-	&"volume", &"sensibilidade_toque", &"sensibilidade_mouse", &"sensibilidade_controle"]
+	&"brilho", &"volume", &"sensibilidade_toque", &"sensibilidade_mouse", &"sensibilidade_controle"]
 const CHAVES: Array[StringName] = [
+	&"ajuste_automatico", &"chuva_forte", &"neblina", &"relampagos", &"pos_processamento",
 	&"inverter_vertical", &"vibracao", &"balanco_camera", &"correr_ao_empurrar", &"mostrar_fps"]
+## (mínimo, máximo) de cada barra.
+const FAIXAS: Dictionary[StringName, Vector2] = {
+	&"volume": Vector2(0.0, 1.0), &"brilho": Vector2(0.6, 1.8)}
+const FAIXA_COMUM: Vector2 = Vector2(0.2, 3.0)
+const QUALIDADES: Array[String] = ["OPCAO_BAIXA", "OPCAO_MEDIA", "OPCAO_ALTA"]
 const LIMITES_FPS: Array[int] = [30, 60, 0]
 
 var _barras: Dictionary[StringName, HSlider] = {}
 var _chaves: Dictionary[StringName, CheckButton] = {}
 var _fps: OptionButton
+var _qualidade: OptionButton
 
 @onready var _linhas: VBoxContainer = %Linhas
 @onready var _voltar: Button = %Voltar
 
 
 func _ready() -> void:
+	_qualidade = OptionButton.new()
+	for nome: String in QUALIDADES:
+		_qualidade.add_item(nome)
+	_qualidade.custom_minimum_size = Vector2(160.0, 44.0)
+	_qualidade.item_selected.connect(func(indice: int) -> void:
+		# Quem escolhe à mão não quer que o jogo mude sozinho depois.
+		Configuracoes.definir(&"ajuste_automatico", false)
+		Configuracoes.definir(&"qualidade", indice)
+		_ler_valores())
+	_criar_linha(&"qualidade", _qualidade)
 	for opcao: StringName in BARRAS:
 		var barra: HSlider = HSlider.new()
-		barra.min_value = 0.0 if opcao == &"volume" else 0.2
-		barra.max_value = 1.0 if opcao == &"volume" else 3.0
+		var faixa: Vector2 = FAIXAS.get(opcao, FAIXA_COMUM)
+		barra.min_value = faixa.x
+		barra.max_value = faixa.y
 		barra.step = 0.05
 		barra.custom_minimum_size = Vector2(300.0, 44.0)
 		barra.value_changed.connect(_ao_mudar_barra.bind(opcao))
@@ -64,6 +82,7 @@ func _ler_valores() -> void:
 		_barras[opcao].set_value_no_signal(Configuracoes.obter_float(opcao))
 	for opcao: StringName in _chaves:
 		_chaves[opcao].set_pressed_no_signal(Configuracoes.obter_bool(opcao))
+	_qualidade.select(clampi(Configuracoes.obter_int(&"qualidade"), 0, QUALIDADES.size() - 1))
 	_fps.select(maxi(LIMITES_FPS.find(Configuracoes.obter_int(&"limite_fps")), 0))
 
 

@@ -4,6 +4,7 @@ extends Interagivel
 
 const DURACAO: float = 0.55
 const ABERTURA: float = 1.65
+const VIDRO: Material = preload("res://mundo/materiais/vidro_escuro.tres")
 
 @export var largura: float = 1.08
 @export var altura: float = 2.12
@@ -35,7 +36,25 @@ func _ready() -> void:
 	macaneta.albedo_color = Color(0.55, 0.55, 0.52)
 	macaneta.metallic = 0.8
 	macaneta.roughness = 0.4
-	_acrescentar(Vector3(0.13, 0.025, 0.16), Vector3(largura - 0.11, 1.02, 0.0), macaneta)
+	# Maçaneta, espelho, chapa contra batidas de maca e moldura do visor: uma malha só.
+	var ferragem: SurfaceTool = SurfaceTool.new()
+	ferragem.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for peca: Array in [
+			[Vector3(largura - 0.11, 1.02, 0.0), Vector3(0.13, 0.025, 0.16)],
+			[Vector3(largura - 0.07, 1.02, 0.0), Vector3(0.05, 0.2, 0.062)],
+			[Vector3(largura * 0.5, 0.16, 0.0), Vector3(largura - 0.08, 0.24, 0.058)],
+			[Vector3(largura - 0.24, 1.55, 0.0), Vector3(0.2, 0.62, 0.056)]]:
+		PecaMalha.caixa(ferragem, peca[0] as Vector3, peca[1] as Vector3, 0.005)
+	var malha: MeshInstance3D = MeshInstance3D.new()
+	malha.mesh = ferragem.commit()
+	malha.material_override = macaneta
+	_folha.add_child(malha)
+	_acrescentar(Vector3(0.15, 0.57, 0.06), Vector3(largura - 0.24, 1.55, 0.0), VIDRO)
+
+
+## Fechada e parada: nada do outro lado pode ser visto.
+func fechada() -> bool:
+	return not aberta and not _movendo
 
 
 func texto_acao(jogador: Jogador) -> StringName:
@@ -86,10 +105,4 @@ func _alguem_no_caminho(jogador: Jogador) -> bool:
 
 
 func _acrescentar(tamanho: Vector3, posicao: Vector3, acabamento: Material) -> void:
-	var forma: BoxMesh = BoxMesh.new()
-	forma.size = tamanho
-	var malha: MeshInstance3D = MeshInstance3D.new()
-	malha.mesh = forma
-	malha.material_override = acabamento
-	malha.position = posicao
-	_folha.add_child(malha)
+	_folha.add_child(PecaMalha.nova_caixa(tamanho, posicao, acabamento))

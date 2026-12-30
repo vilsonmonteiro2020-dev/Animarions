@@ -22,6 +22,8 @@ func _ready() -> void:
 	(%Saida as Area3D).body_entered.connect(_ao_sair)
 	jogador.documento_aberto.connect(func(_documento: DadosDocumento) -> void:
 		objetivos.registrar_evento(&"documento_lido"))
+	(%Graficos as Graficos).qualidade_reduzida.connect(
+		interface.hud.mostrar_aviso.bind(&"AVISO_QUALIDADE"))
 	abertura.terminou.connect(interface.hud.mostrar_objetivo)
 	abertura.iniciar()
 

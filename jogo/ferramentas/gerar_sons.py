@@ -80,3 +80,13 @@ t = eixo(2.0); salvar("fita", ruido(2.0, 900, 7000) * 0.5 + 0.15 * np.sin(2 * np
 t = eixo(12.0)
 vento = ruido(12.0, 40, 260) * (0.6 + 0.4 * np.sin(2 * np.pi * t / 12) * np.sin(2 * np.pi * t / 4))
 salvar("ambiente", vento + 0.22 * np.sin(2 * np.pi * 41 * t) * (0.5 + 0.5 * np.sin(2 * np.pi * t / 6)), 0.5, True)
+# Chuva forte: chiado cheio, mais pingos soltos. O laço fecha porque tudo dá a volta.
+pingos = np.zeros(int(T * 6))
+for _ in range(900):
+    i, p = rng.integers(len(pingos)), np.sin(2 * np.pi * rng.uniform(900, 4200) * eixo(0.02)) * cai(eixo(0.02), 260) * rng.uniform(0.1, 0.6)
+    pingos[(i + np.arange(len(p))) % len(pingos)] += p
+salvar("chuva", ruido(6.0, 500, 7000) + 0.6 * ruido(6.0, 90, 500) + 0.5 * pingos, 0.55, True)
+t = eixo(5.0)
+estalo = juntar(5.0, (0.0, ruido(0.5, 200, 5000) * cai(eixo(0.5), 9)), (0.18, ruido(0.6, 120, 2500) * cai(eixo(0.6), 6)))
+ronco = ruido(5.0, 25, 190) * cai(t, 0.75) * (0.65 + 0.35 * ruido(5.0, 0.5, 5))
+salvar("trovao", ronco * np.minimum(1, t * 14) + 0.5 * estalo, 0.9)

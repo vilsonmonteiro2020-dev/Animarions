@@ -4,6 +4,7 @@ extends Node3D
 
 enum Tipo { REDE, EMERGENCIA, FALHANDO }
 
+const CARCACA: Material = preload("res://mundo/materiais/metal.tres")
 const COR_REDE: Color = Color(0.82, 0.95, 0.86)
 const COR_EMERGENCIA: Color = Color(1.0, 0.42, 0.24)
 
@@ -31,17 +32,23 @@ func _ready() -> void:
 	_luz.distance_fade_enabled = true
 	_luz.distance_fade_begin = 22.0
 	_luz.distance_fade_length = 6.0
+	_luz.distance_fade_shadow = 7.0
+	_luz.shadow_bias = 0.06
+	Configuracoes.mudou.connect(_ajustar_sombra)
+	_ajustar_sombra()
 	add_child(_luz)
 	_material = StandardMaterial3D.new()
 	_material.albedo_color = Color(0.7, 0.72, 0.7)
 	_material.emission_enabled = true
 	_material.emission = cor
-	var forma: BoxMesh = BoxMesh.new()
-	forma.size = Vector3(0.24, 0.12, 0.1) if tipo == Tipo.EMERGENCIA else Vector3(0.25, 0.06, 1.2)
-	forma.material = _material
-	var malha: MeshInstance3D = MeshInstance3D.new()
-	malha.mesh = forma
-	add_child(malha)
+	if tipo == Tipo.EMERGENCIA:
+		add_child(PecaMalha.nova_caixa(Vector3(0.3, 0.17, 0.07), Vector3.ZERO, CARCACA))
+		add_child(PecaMalha.nova_caixa(Vector3(0.24, 0.11, 0.11), Vector3.ZERO, _material, 0.03))
+	else:
+		# Calha de chapa com dois tubos.
+		add_child(PecaMalha.nova_caixa(Vector3(0.34, 0.05, 1.3), Vector3(0.0, 0.035, 0.0), CARCACA))
+		for lado: float in [-0.085, 0.085]:
+			add_child(PecaMalha.nova_caixa(Vector3(0.045, 0.045, 1.2), Vector3(lado, -0.012, 0.0), _material, 0.02))
 	set_process(tipo == Tipo.FALHANDO)
 	RedeEletrica.de(self).mudou.connect(func(_ligada: bool) -> void: _atualizar())
 	_atualizar()
@@ -66,6 +73,12 @@ func alternar_circuito(ligado: bool) -> void:
 
 func acesa() -> bool:
 	return _luz.light_energy > 0.1
+
+
+## Sombra de lâmpada é o efeito mais pesado do jogo: só na qualidade alta.
+func _ajustar_sombra() -> void:
+	_luz.shadow_enabled = (tipo != Tipo.EMERGENCIA
+		and Configuracoes.obter_int(&"qualidade") == Graficos.Qualidade.ALTA)
 
 
 func _atualizar() -> void:

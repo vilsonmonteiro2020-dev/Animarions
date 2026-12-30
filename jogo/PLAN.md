@@ -95,12 +95,22 @@ Legenda: `[x]` pronto e testado · `[~]` parcial, com o que falta descrito · `[
 - [ ] Luz assada, sujeira, sangue (com opção de desligar)
 - [ ] Áudio 3D completo e música que reage ao perigo
 - [ ] LOD, occlusion culling, MultiMesh, texturas comprimidas
-- [ ] Qualidade baixa, média e alta
+- [x] Qualidade baixa, média e alta (feito no pacote visual)
 - [ ] Medição de FPS em aparelhos reais
 - [ ] APK/AAB assinado para publicação; preparação para iOS
 
+## Pacote visual (0.2.3, pedido do usuário antes da Fase 3)
+- [x] Texturas próprias com cor, relevo e brilho; cantos chanfrados; carros, ambulância, camas, portas e pátio remodelados
+- [x] Tempestade no pátio do hospital: chuva forte, respingos, poças, neblina, relâmpago e trovão
+- [x] Luz, céu nublado e acabamento de imagem (brilho das lâmpadas, cor, bordas, grão)
+- [x] Opções: três qualidades, ajuste automático, brilho, e liga/desliga de cada efeito
+- [x] Cômodos atrás de porta fechada não são desenhados
+- [ ] Medir FPS em celular de verdade (aqui não há placa de vídeo)
+- [ ] Baixar para 200 desenhos por quadro: na qualidade média, o corredor tem cerca de 235 e a entrada vista de longe passa de 300
+- O clima ainda é fixo: chove sempre. Clima que muda e dia/noite continuam na Fase 5.
+
 ## Pendência urgente
-- [ ] Confirmar que o APK 0.2.2 instala no celular do usuário (a 0.2.1 foi recusada; causa não confirmada)
+- [ ] Confirmar que o APK 0.2.2 ou 0.2.3 instala no celular do usuário (a 0.2.1 foi recusada; causa não confirmada)
 
 ## Riscos conhecidos
 

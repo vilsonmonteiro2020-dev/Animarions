@@ -284,7 +284,14 @@ theme_override_font_sizes/font_size = 26
 text = "MENU_OPCOES"
 horizontal_alignment = 1
 
-[node name="Linhas" type="VBoxContainer" parent="MenuPausa/Margem/Area/Opcoes/Lista"]
+[node name="Rolagem" type="ScrollContainer" parent="MenuPausa/Margem/Area/Opcoes/Lista"]
+custom_minimum_size = Vector2(720, 470)
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Linhas" type="VBoxContainer" parent="MenuPausa/Margem/Area/Opcoes/Lista/Rolagem"]
+size_flags_horizontal = 3
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 2

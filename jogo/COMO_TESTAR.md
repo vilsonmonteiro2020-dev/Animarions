@@ -38,22 +38,29 @@ python3 ferramentas/montar_html.py saida/web/index.html saida/ultimo-despertar.h
 O terceiro caminho é opcional: uma pasta pronta para publicar em um site.
 
 ## Se o jogo não instalar ou não abrir
-Use `ultimo-despertar-leve-0.2.2.apk` (32 e 64 bits, modo gráfico OpenGL). Precisa de Android 7 ou mais novo. APK não funciona em iPhone.
+Use `ultimo-despertar-leve-0.2.3.apk` (32 e 64 bits, modo gráfico OpenGL). Precisa de Android 7 ou mais novo. APK não funciona em iPhone.
 
 1. Desinstale versões antigas e apague os APKs antigos dos Downloads.
 2. Instale pelo app **Meus Arquivos** do Samsung.
 3. Se recusar, instale `teste-de-instalacao.apk`. Se ele também falhar, a causa não está no conteúdo do jogo.
 
-A versão 0.2.2 não tem o menu **Testes** da pausa, que só existe nos APKs de depuração.
+A versão 0.2.3 não tem o menu **Testes** da pausa, que só existe nos APKs de depuração.
 
 **Situação:** a recusa em um Samsung ("Ocorreu um problema no arquivo desse app") ainda não foi reproduzida nem explicada. A 0.2.2 elimina as suspeitas encontradas: provedores com endereço repetido, valores malformados no manifesto, modo de depuração e chave genérica.
 
 Para gerar, é preciso a chave de assinatura, que fica fora do repositório:
 ```
 godot --headless --export-release "Android leve" /tmp/bruto.apk
-CHAVE_APK=... SENHA_APK=... python3 ferramentas/finalizar_apk.py /tmp/bruto.apk saida/ultimo-despertar-leve-0.2.2.apk
+CHAVE_APK=... SENHA_APK=... python3 ferramentas/finalizar_apk.py /tmp/bruto.apk saida/ultimo-despertar-leve-0.2.3.apk
 ```
 O `--export-release` lê a chave das variáveis `GODOT_ANDROID_KEYSTORE_RELEASE_PATH`, `_USER` e `_PASSWORD`.
+
+## O que conferir no visual novo (0.2.3)
+1. Dentro do hospital: a chuva se ouve abafada e o trovão, ao longe.
+2. No pátio: chuva forte, poças, neblina e relâmpagos.
+3. Pausa > Opções: troque a **Qualidade dos gráficos** e veja o número de FPS no canto.
+4. Se clarões na tela incomodam você, desligue **Relâmpagos** antes de ir ao pátio.
+5. Se o jogo ficar abaixo de 24 FPS por 6 segundos, ele baixa um nível sozinho e avisa.
 
 ## O que conferir na Fase 2
 - [ ] O personagem em terceira pessoa (botão da câmera): rosto, andar, correr, agachar

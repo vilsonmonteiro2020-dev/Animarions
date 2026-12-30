@@ -51,6 +51,7 @@ func _montar() -> void:
 	var corpo: Bloco = Bloco.new()
 	corpo.tamanho = tamanho
 	corpo.material = material
+	corpo.chanfro = 0.012
 	add_child(corpo)
 	var fundo: StandardMaterial3D = StandardMaterial3D.new()
 	fundo.albedo_color = Color(0.05, 0.05, 0.05)
@@ -77,10 +78,4 @@ func _montar() -> void:
 
 
 func _caixa(pai: Node3D, medida: Vector3, posicao: Vector3, acabamento: Material) -> void:
-	var forma: BoxMesh = BoxMesh.new()
-	forma.size = medida
-	var malha: MeshInstance3D = MeshInstance3D.new()
-	malha.mesh = forma
-	malha.material_override = acabamento
-	malha.position = posicao
-	pai.add_child(malha)
+	pai.add_child(PecaMalha.nova_caixa(medida, posicao, acabamento))

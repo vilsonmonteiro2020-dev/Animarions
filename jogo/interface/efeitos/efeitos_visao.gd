@@ -1,8 +1,9 @@
 class_name EfeitosVisao
 extends Control
-## Embaçado, pálpebras e bordas vermelhas, conforme a cena e a saúde.
+## Acabamento de imagem, embaçado, pálpebras e bordas vermelhas, conforme a cena e a saúde.
 
 const FORMA_DESFOQUE: Shader = preload("res://interface/efeitos/desfoque.gdshader")
+const FORMA_ACABAMENTO: Shader = preload("res://interface/efeitos/acabamento.gdshader")
 const FORMA_VINHETA: Shader = preload("res://interface/efeitos/vinheta.gdshader")
 
 ## 0 = nítido, 1 = quase cego. Usado por cenas.
@@ -13,12 +14,16 @@ var corpo: Sobrevivencia
 
 var _camada_desfoque: ColorRect
 var _camada_vinheta: ColorRect
+var _acabamento: ColorRect
 var _batida: float = 0.0
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_camada_desfoque = _criar(FORMA_DESFOQUE)
+	_acabamento = _criar(FORMA_ACABAMENTO)
+	Configuracoes.mudou.connect(_ajustar)
+	_ajustar()
 	_camada_vinheta = _criar(FORMA_VINHETA)
 
 
@@ -36,6 +41,10 @@ func _process(delta: float) -> void:
 	material_vinheta.set_shader_parameter(&"palpebra", palpebra)
 	material_vinheta.set_shader_parameter(&"dor", dor)
 	_camada_vinheta.visible = palpebra > 0.0 or dor > 0.0
+
+
+func _ajustar() -> void:
+	_acabamento.visible = Configuracoes.obter_bool(&"pos_processamento")
 
 
 func _aplicar(camada: ColorRect, parametro: StringName, valor: float) -> void:

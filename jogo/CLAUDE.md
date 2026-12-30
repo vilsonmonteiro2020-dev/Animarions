@@ -47,6 +47,11 @@ Um sistema por pasta. Cada pasta guarda cenas, scripts e dados (`.tres`) daquele
 - Camadas de física: 1 mundo, 2 jogador, 3 zumbis, 4 humanos, 5 veículos, 6 itens, 7 projéteis.
 - Frente do personagem e da câmera: -Z.
 
+- Chuva e respingos são uma malha só, movida pelo shader (`mundo/clima/`). Não trocar por partículas sem medir.
+- Cômodo fechado por porta declara `area` e `portas`; `Visibilidade` esconde o resto.
+- Efeito novo que pesa ou pisca precisa de chave em `Configuracoes` e linha em `painel_opcoes.gd`.
+- `hospital.tscn` é gerado: mude `ferramentas/gerar_hospital.py`, nunca a cena.
+
 ## Receitas
 - **Item novo:** crie `itens/dados/<id>.tres` e os textos `ITEM_<ID>` e `ITEM_<ID>_DESC`.
 - **Objeto interativo novo:** herde de `Interagivel`; `texto_acao()` vazio significa "nada a fazer agora".

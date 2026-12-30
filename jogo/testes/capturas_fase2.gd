@@ -1,10 +1,11 @@
 extends Node
 ## Fotos do hospital, para conferir o visual sem abrir o editor.
-## Uso: godot --path . --fixed-fps 60 res://testes/capturas_fase2.tscn -- --toque --pasta=/caminho --so=01,08
+## Uso: godot --path . --fixed-fps 60 res://testes/capturas_fase2.tscn -- --toque --pasta=/caminho --so=01,08 --qualidade=2
 
 const HOSPITAL: PackedScene = preload("res://mundo/hospital/hospital.tscn")
 
 var _pasta: String = "user://capturas"
+var _qualidade: int = Graficos.Qualidade.MEDIA
 var _so: PackedStringArray = []
 var _hospital: Hospital
 var _jogador: Jogador
@@ -18,9 +19,14 @@ func _ready() -> void:
 			_pasta = argumento.trim_prefix("--pasta=")
 		elif argumento.begins_with("--so="):
 			_so = argumento.trim_prefix("--so=").split(",")
+		elif argumento.begins_with("--qualidade="):
+			_qualidade = argumento.trim_prefix("--qualidade=").to_int()
 	DirAccess.make_dir_recursive_absolute(_pasta)
 	Configuracoes.caminho = "user://opcoes_capturas_%d.cfg" % OS.get_process_id()
 	Configuracoes.restaurar_padroes()
+	# Sem placa de vídeo a foto é lenta e o jogo baixaria a qualidade sozinho.
+	Configuracoes.definir(&"ajuste_automatico", false)
+	Configuracoes.definir(&"qualidade", _qualidade)
 	_hospital = HOSPITAL.instantiate()
 	_hospital.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(_hospital)
@@ -42,6 +48,10 @@ func _ready() -> void:
 	await _foto("09_recepcao", Vector2(36, 4.5), PI)
 	await _foto("10_farmacia", Vector2(30, -1.0), 0.5)
 	await _foto("11_saida", Vector2(37, 15.5), PI)
+	await _foto("17_patio", Vector2(33, 22.5), PI + 0.75)
+	await _foto("18_entrada", Vector2(38.5, 29.5), 0.1, true)
+	await _foto("19_carro", Vector2(42.0, 23.0), -2.3)
+	await _foto("20_ambulancia", Vector2(18.5, 5.2), PI + 0.8)
 	await _foto("16_enfermaria_luz", Vector2(18, -1.0), 0.0)
 	var corpo: Sobrevivencia = _jogador.sobrevivencia
 	corpo.levar_mordida()
@@ -58,6 +68,9 @@ func _ready() -> void:
 	var documento: Documento = _hospital.get_node(^"Quarto/Doc_ficha_rasgada")
 	_interface.documento.mostrar(documento.dados)
 	await _salvar("15_documento")
+	_interface.documento.hide()
+	_interface.menu._abrir(MenuPausa.Tela.OPCOES)
+	await _salvar("21_opcoes")
 	DirAccess.remove_absolute(Configuracoes.caminho)
 	get_tree().quit()
 
