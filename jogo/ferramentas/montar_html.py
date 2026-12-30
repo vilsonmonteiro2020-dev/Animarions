@@ -4,11 +4,15 @@ Uso: python3 ferramentas/montar_html.py saida/web/index.html saida/jogo.html
 Com um terceiro argumento, também cria uma pasta pronta para publicar em um
 site, com o pacote do jogo dividido em partes de até 20 MB.
 """
+import re
 import base64
 import gzip
 import json
 import pathlib
 import sys
+
+# Muda a cada versão: a página antiga continua abrindo até a nova ficar completa.
+MARCA = re.search(r'config/version="([^"]+)"', (pathlib.Path(__file__).resolve().parent.parent / "project.godot").read_text())[1]
 
 PARTE = 20_000_000
 
@@ -56,7 +60,7 @@ def publicar(origem, pasta):
     pacote = pathlib.Path(str(base) + ".pck").read_bytes()
     partes = []
     for i in range(0, len(pacote), PARTE):
-        partes.append(f"dados-{len(partes) + 1}.bin")
+        partes.append(f"dados-{MARCA}-{len(partes) + 1}.bin")
         (pasta / partes[-1]).write_bytes(pacote[i:i + PARTE])
     html = origem.read_text("utf-8")
     (pasta / "index.html").write_text(

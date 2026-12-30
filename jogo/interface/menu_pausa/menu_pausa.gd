@@ -4,6 +4,9 @@ extends Control
 
 signal voltar_ao_inicio_pedido
 
+const HOSPITAL: String = "res://mundo/hospital/hospital.tscn"
+const FLORESTA: String = "res://mundo/floresta/floresta.tscn"
+
 enum Tela { FECHADO, PAUSA, OPCOES, EDITOR }
 
 var controles: ControlesToque
@@ -29,6 +32,8 @@ func _ready() -> void:
 	(%BotaoOpcoes as Button).pressed.connect(_abrir.bind(Tela.OPCOES))
 	(%EditarBotoes as Button).pressed.connect(_abrir.bind(Tela.EDITOR))
 	(%Reiniciar as Button).pressed.connect(_reiniciar)
+	(%Viajar as Button).pressed.connect(_viajar)
+	(%Viajar as Button).text = &"MENU_IR_HOSPITAL" if na_floresta() else &"MENU_IR_FLORESTA"
 	(%Sair as Button).pressed.connect(_sair)
 	# No navegador quem fecha o jogo é a aba.
 	(%Sair as Button).visible = not OS.has_feature("web")
@@ -175,6 +180,17 @@ func _criar_testes() -> void:
 func _reiniciar() -> void:
 	voltar_ao_inicio_pedido.emit()
 	_abrir(Tela.FECHADO)
+
+
+func na_floresta() -> bool:
+	return owner != null and owner.get_parent() is Floresta
+
+
+## O hospital recomeça do início na volta: salvar a partida é da Fase 8.
+func _viajar() -> void:
+	var destino: String = HOSPITAL if na_floresta() else FLORESTA
+	_abrir(Tela.FECHADO)
+	get_tree().change_scene_to_file(destino)
 
 
 func _sair() -> void:

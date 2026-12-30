@@ -779,3 +779,12 @@ msgstr "Acabamento de cinema (brilhos, cor, bordas)"
 
 msgid "AVISO_QUALIDADE"
 msgstr "Qualidade reduzida para o jogo não travar"
+
+msgid "MENU_IR_FLORESTA"
+msgstr "Ir para a floresta"
+
+msgid "MENU_IR_HOSPITAL"
+msgstr "Ir para o hospital (recomeça)"
+
+msgid "FLORESTA_DICA"
+msgstr "Cuidado com o jipe na estrada"

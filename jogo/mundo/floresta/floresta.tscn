@@ -1,0 +1,450 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://mundo/floresta/fotos/jipe_cor.png" id="r0"]
+[ext_resource type="Texture2D" path="res://mundo/floresta/fotos/jipe_normal.png" id="r1"]
+[ext_resource type="Texture2D" path="res://mundo/floresta/fotos/jipe_orm.png" id="r2"]
+[ext_resource type="Texture2D" path="res://mundo/floresta/fotos/casca_cor.png" id="r3"]
+[ext_resource type="Texture2D" path="res://mundo/floresta/fotos/casca_normal.png" id="r4"]
+[ext_resource type="Texture2D" path="res://mundo/floresta/fotos/pedra_cor.png" id="r5"]
+[ext_resource type="Texture2D" path="res://mundo/floresta/fotos/pedra_normal.png" id="r6"]
+[ext_resource type="Shader" path="res://mundo/floresta/chao_floresta.gdshader" id="r7"]
+[ext_resource type="Texture2D" path="res://mundo/floresta/fotos/lama_cor.png" id="r8"]
+[ext_resource type="Texture2D" path="res://mundo/floresta/fotos/lama_normal.png" id="r9"]
+[ext_resource type="Texture2D" path="res://mundo/floresta/fotos/folhas_cor.png" id="r10"]
+[ext_resource type="Texture2D" path="res://mundo/floresta/fotos/folhas_normal.png" id="r11"]
+[ext_resource type="Texture2D" path="res://mundo/materiais/manchas_clima.png" id="r12"]
+[ext_resource type="Shader" path="res://mundo/clima/ceu_tempestade.gdshader" id="r13"]
+[ext_resource type="Script" path="res://mundo/clima/dados_clima.gd" id="r14"]
+[ext_resource type="Script" path="res://mundo/floresta/floresta.gd" id="r15"]
+[ext_resource type="Script" path="res://mundo/floresta/terreno.gd" id="r16"]
+[ext_resource type="Script" path="res://mundo/floresta/mata.gd" id="r17"]
+[ext_resource type="PackedScene" path="res://mundo/floresta/modelos/samambaia.glb" id="r18"]
+[ext_resource type="PackedScene" path="res://mundo/floresta/modelos/arbusto.glb" id="r19"]
+[ext_resource type="PackedScene" path="res://mundo/floresta/modelos/pedra.glb" id="r20"]
+[ext_resource type="Texture2D" path="res://mundo/floresta/fotos/copa.png" id="r21"]
+[ext_resource type="Texture2D" path="res://mundo/floresta/fotos/samambaia.png" id="r22"]
+[ext_resource type="Texture2D" path="res://mundo/floresta/fotos/arbusto.png" id="r23"]
+[ext_resource type="Shader" path="res://mundo/floresta/pele.gdshader" id="r24"]
+[ext_resource type="Texture2D" path="res://mundo/floresta/fotos/trex_cor.png" id="r25"]
+[ext_resource type="Texture2D" path="res://mundo/floresta/fotos/trex_normal.png" id="r26"]
+[ext_resource type="Texture2D" path="res://mundo/floresta/fotos/escamas.png" id="r27"]
+[ext_resource type="Script" path="res://mundo/floresta/dinossauro.gd" id="r28"]
+[ext_resource type="PackedScene" path="res://mundo/floresta/modelos/trex.glb" id="r29"]
+[ext_resource type="Texture2D" path="res://mundo/floresta/fotos/raptor_cor.png" id="r30"]
+[ext_resource type="Texture2D" path="res://mundo/floresta/fotos/raptor_normal.png" id="r31"]
+[ext_resource type="PackedScene" path="res://mundo/floresta/modelos/raptor.glb" id="r32"]
+[ext_resource type="Script" path="res://mundo/floresta/jipe.gd" id="r33"]
+[ext_resource type="PackedScene" path="res://mundo/floresta/modelos/jipe.glb" id="r34"]
+[ext_resource type="Script" path="res://mundo/clima/clima.gd" id="r35"]
+[ext_resource type="Script" path="res://mundo/clima/graficos.gd" id="r36"]
+[ext_resource type="Script" path="res://mundo/floresta/espelho.gd" id="r37"]
+[ext_resource type="PackedScene" path="res://jogador/jogador.tscn" id="r38"]
+[ext_resource type="PackedScene" path="res://interface/interface_jogo.tscn" id="r39"]
+[ext_resource type="Shader" path="res://mundo/floresta/lataria.gdshader" id="lataria"]
+
+[sub_resource type="ShaderMaterial" id="pintura"]
+shader = ExtResource("lataria")
+shader_parameter/foto = ExtResource("r0")
+shader_parameter/relevo = ExtResource("r1")
+
+[sub_resource type="StandardMaterial3D" id="chassi"]
+albedo_texture = ExtResource("r0")
+normal_enabled = true
+normal_texture = ExtResource("r1")
+metallic_texture = ExtResource("r2")
+metallic_texture_channel = 2
+roughness_texture = ExtResource("r2")
+roughness_texture_channel = 1
+albedo_color = Color(1, 0.97, 0.93, 1)
+metallic = 0.4
+roughness = 0.7
+
+[sub_resource type="StandardMaterial3D" id="pneu"]
+albedo_texture = ExtResource("r0")
+normal_enabled = true
+normal_texture = ExtResource("r1")
+albedo_color = Color(0.95, 0.88, 0.8, 1)
+roughness = 0.55
+
+[sub_resource type="StandardMaterial3D" id="farol"]
+albedo_color = Color(1, 0.95, 0.85, 1)
+emission_enabled = true
+emission = Color(1, 0.86, 0.62, 1)
+emission_energy_multiplier = 3.0
+
+[sub_resource type="StandardMaterial3D" id="casca"]
+albedo_texture = ExtResource("r3")
+normal_enabled = true
+normal_texture = ExtResource("r4")
+normal_scale = 1.4
+albedo_color = Color(0.8, 0.76, 0.72, 1)
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="pedra"]
+albedo_texture = ExtResource("r5")
+normal_enabled = true
+normal_texture = ExtResource("r6")
+albedo_color = Color(0.75, 0.78, 0.72, 1)
+roughness = 0.42
+
+[sub_resource type="ShaderMaterial" id="chao"]
+shader = ExtResource("r7")
+shader_parameter/lama_cor = ExtResource("r8")
+shader_parameter/lama_normal = ExtResource("r9")
+shader_parameter/folhas_cor = ExtResource("r10")
+shader_parameter/folhas_normal = ExtResource("r11")
+shader_parameter/manchas = ExtResource("r12")
+
+[sub_resource type="ShaderMaterial" id="ceu"]
+shader = ExtResource("r13")
+shader_parameter/manchas = ExtResource("r12")
+shader_parameter/alto = Color(0.105, 0.12, 0.145, 1)
+shader_parameter/horizonte = Color(0.25, 0.28, 0.31, 1)
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("ceu")
+radiance_size = 1
+
+[sub_resource type="Environment" id="amb"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.46, 0.55, 0.63, 1)
+ambient_light_energy = 1.15
+reflected_light_source = 2
+tonemap_mode = 3
+glow_enabled = true
+glow_intensity = 0.8
+glow_strength = 1.05
+glow_bloom = 0.05
+glow_blend_mode = 1
+glow_hdr_threshold = 0.95
+fog_enabled = true
+fog_light_color = Color(0.27, 0.305, 0.33, 1)
+fog_density = 0.05
+fog_sky_affect = 0.55
+fog_height = 0.5
+adjustment_enabled = true
+adjustment_contrast = 1.05
+adjustment_saturation = 0.95
+
+[sub_resource type="Resource" id="tempo"]
+script = ExtResource("r14")
+neblina_fora = 0.05
+cor_fora = Color(0.27, 0.305, 0.33, 1)
+rasteira = 0.22
+ambiente_fora = 1.15
+riscos = Array[int]([1500, 4600, 7600])
+respingos = Array[int]([0, 900, 1600])
+energia_raio = 2.6
+
+[sub_resource type="CapsuleShape3D" id="c_perna"]
+radius = 1.0
+height = 4.6
+
+[sub_resource type="CapsuleShape3D" id="c_tronco"]
+radius = 1.3
+height = 7.6
+
+[sub_resource type="CapsuleShape3D" id="c_raptor"]
+radius = 0.38
+height = 1.5
+
+[sub_resource type="CapsuleShape3D" id="c_raptor2"]
+radius = 0.3
+height = 2.4
+
+[sub_resource type="BoxShape3D" id="c_jipe"]
+size = Vector3(2.0, 1.9, 4.0)
+
+[sub_resource type="ShaderMaterial" id="trex_Pele"]
+shader = ExtResource("r24")
+shader_parameter/foto = ExtResource("r25")
+shader_parameter/relevo = ExtResource("r26")
+shader_parameter/escamas = ExtResource("r27")
+shader_parameter/cor_base = Color(1, 1, 0.86, 1)
+shader_parameter/aspereza = 0.34
+shader_parameter/escamas_por_metro = 8.0
+shader_parameter/forca_escamas = 0.6
+shader_parameter/corpo = Vector3(1.15, 0.2, 0.75)
+shader_parameter/ritmo = 0.8
+
+[sub_resource type="ShaderMaterial" id="trex_Barriga"]
+shader = ExtResource("r24")
+shader_parameter/foto = ExtResource("r25")
+shader_parameter/relevo = ExtResource("r26")
+shader_parameter/escamas = ExtResource("r27")
+shader_parameter/cor_base = Color(0.98, 0.9, 0.74, 1)
+shader_parameter/aspereza = 0.42
+shader_parameter/escamas_por_metro = 8.0
+shader_parameter/forca_escamas = 0.45
+shader_parameter/corpo = Vector3(1.15, 0.2, 0.75)
+shader_parameter/ritmo = 0.8
+
+[sub_resource type="ShaderMaterial" id="trex_Boca"]
+shader = ExtResource("r24")
+shader_parameter/foto = ExtResource("r25")
+shader_parameter/relevo = ExtResource("r26")
+shader_parameter/escamas = ExtResource("r27")
+shader_parameter/cor_base = Color(1, 0.62, 0.62, 1)
+shader_parameter/aspereza = 0.16
+shader_parameter/escamas_por_metro = 8.0
+shader_parameter/forca_escamas = 0.0
+shader_parameter/corpo = Vector3(1.15, 0.2, 0.75)
+shader_parameter/ritmo = 0.8
+
+[sub_resource type="ShaderMaterial" id="trex_Dentes"]
+shader = ExtResource("r24")
+shader_parameter/foto = ExtResource("r25")
+shader_parameter/relevo = ExtResource("r26")
+shader_parameter/escamas = ExtResource("r27")
+shader_parameter/cor_base = Color(1, 0.97, 0.86, 1)
+shader_parameter/aspereza = 0.22
+shader_parameter/escamas_por_metro = 8.0
+shader_parameter/forca_escamas = 0.0
+shader_parameter/corpo = Vector3(1.15, 0.2, 0.75)
+shader_parameter/ritmo = 0.8
+
+[sub_resource type="ShaderMaterial" id="trex_Garras"]
+shader = ExtResource("r24")
+shader_parameter/foto = ExtResource("r25")
+shader_parameter/relevo = ExtResource("r26")
+shader_parameter/escamas = ExtResource("r27")
+shader_parameter/cor_base = Color(0.5, 0.45, 0.42, 1)
+shader_parameter/aspereza = 0.24
+shader_parameter/escamas_por_metro = 8.0
+shader_parameter/forca_escamas = 0.0
+shader_parameter/corpo = Vector3(1.15, 0.2, 0.75)
+shader_parameter/ritmo = 0.8
+
+[sub_resource type="ShaderMaterial" id="raptor_Pele"]
+shader = ExtResource("r24")
+shader_parameter/foto = ExtResource("r30")
+shader_parameter/relevo = ExtResource("r31")
+shader_parameter/escamas = ExtResource("r27")
+shader_parameter/cor_base = Color(1, 0.9, 0.76, 1)
+shader_parameter/aspereza = 0.32
+shader_parameter/escamas_por_metro = 11.0
+shader_parameter/forca_escamas = 0.55
+shader_parameter/corpo = Vector3(0.95, 0.15, 0.6)
+shader_parameter/ritmo = 1.5
+
+[sub_resource type="ShaderMaterial" id="raptor_Barriga"]
+shader = ExtResource("r24")
+shader_parameter/foto = ExtResource("r30")
+shader_parameter/relevo = ExtResource("r31")
+shader_parameter/escamas = ExtResource("r27")
+shader_parameter/cor_base = Color(0.95, 0.88, 0.78, 1)
+shader_parameter/aspereza = 0.4
+shader_parameter/escamas_por_metro = 11.0
+shader_parameter/forca_escamas = 0.4
+shader_parameter/corpo = Vector3(0.95, 0.15, 0.6)
+shader_parameter/ritmo = 1.5
+
+[sub_resource type="ShaderMaterial" id="raptor_Boca"]
+shader = ExtResource("r24")
+shader_parameter/foto = ExtResource("r30")
+shader_parameter/relevo = ExtResource("r31")
+shader_parameter/escamas = ExtResource("r27")
+shader_parameter/cor_base = Color(1, 0.6, 0.58, 1)
+shader_parameter/aspereza = 0.16
+shader_parameter/escamas_por_metro = 11.0
+shader_parameter/forca_escamas = 0.0
+shader_parameter/corpo = Vector3(0.95, 0.15, 0.6)
+shader_parameter/ritmo = 1.5
+
+[sub_resource type="ShaderMaterial" id="raptor_Garras"]
+shader = ExtResource("r24")
+shader_parameter/foto = ExtResource("r30")
+shader_parameter/relevo = ExtResource("r31")
+shader_parameter/escamas = ExtResource("r27")
+shader_parameter/cor_base = Color(0.5, 0.45, 0.42, 1)
+shader_parameter/aspereza = 0.22
+shader_parameter/escamas_por_metro = 11.0
+shader_parameter/forca_escamas = 0.0
+shader_parameter/corpo = Vector3(0.95, 0.15, 0.6)
+shader_parameter/ritmo = 1.5
+
+[node name="Floresta" type="Node3D"]
+script = ExtResource("r15")
+
+[node name="Ambiente" type="WorldEnvironment" parent="."]
+environment = SubResource("amb")
+
+[node name="Sol" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-1.05, 0.7, 0)
+light_color = Color(0.66, 0.77, 0.92, 1)
+light_energy = 0.55
+shadow_enabled = true
+shadow_blur = 2.0
+directional_shadow_mode = 0
+directional_shadow_max_distance = 26.0
+
+[node name="Raio" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.7, -2.2, 0)
+light_color = Color(0.78, 0.86, 1, 1)
+light_energy = 0.0
+sky_mode = 1
+
+[node name="Terreno" type="StaticBody3D" parent="."]
+collision_mask = 0
+script = ExtResource("r16")
+material = SubResource("chao")
+planos = Array[Vector3]([Vector3(-15.36, 32.11, 7), Vector3(8.236, 20.43, 4)])
+
+[node name="Mata" type="Node3D" parent="." node_paths=PackedStringArray("terreno")]
+script = ExtResource("r17")
+terreno = NodePath("../Terreno")
+casca = SubResource("casca")
+pedra = SubResource("pedra")
+modelo_samambaia = ExtResource("r18")
+modelo_arbusto = ExtResource("r19")
+modelo_pedra = ExtResource("r20")
+foto_copa = ExtResource("r21")
+foto_samambaia = ExtResource("r22")
+foto_arbusto = ExtResource("r23")
+manchas = ExtResource("r12")
+clareiras = Array[Vector3]([Vector3(-15.36, 32.11, 6.5), Vector3(8.236, 20.43, 3.2)])
+
+[node name="TRex" type="StaticBody3D" parent="." node_paths=PackedStringArray("alvos")]
+unique_name_in_owner = true
+position = Vector3(-15.36, 0, 32.11)
+rotation = Vector3(0, 1.657, 0)
+collision_mask = 0
+script = ExtResource("r28")
+alvos = [NodePath("../Jogador"), NodePath("../Jipe")]
+alcance = 34.0
+
+[node name="Modelo" parent="TRex" instance=ExtResource("r29")]
+scale = Vector3(4.4, 4.4, 4.4)
+
+[node name="Pele" parent="TRex/Modelo"]
+material_override = SubResource("trex_Pele")
+
+[node name="Barriga" parent="TRex/Modelo"]
+material_override = SubResource("trex_Barriga")
+
+[node name="Boca" parent="TRex/Modelo"]
+material_override = SubResource("trex_Boca")
+
+[node name="Dentes" parent="TRex/Modelo"]
+material_override = SubResource("trex_Dentes")
+
+[node name="Garras" parent="TRex/Modelo"]
+material_override = SubResource("trex_Garras")
+
+[node name="Colisao0" type="CollisionShape3D" parent="TRex"]
+position = Vector3(0, 2.3, 0.4)
+rotation = Vector3(0, 0, 0)
+shape = SubResource("c_perna")
+
+[node name="Colisao1" type="CollisionShape3D" parent="TRex"]
+position = Vector3(0, 3.6, -0.4)
+rotation = Vector3(1.35, 0, 0)
+shape = SubResource("c_tronco")
+
+[node name="Raptor" type="StaticBody3D" parent="." node_paths=PackedStringArray("alvos")]
+unique_name_in_owner = true
+position = Vector3(8.236, 0, 20.43)
+rotation = Vector3(0, -0.7739, 0)
+collision_mask = 0
+script = ExtResource("r28")
+alvos = [NodePath("../Jogador"), NodePath("../Jipe")]
+alcance = 26.0
+
+[node name="Modelo" parent="Raptor" instance=ExtResource("r32")]
+scale = Vector3(1.5, 1.5, 1.5)
+
+[node name="Pele" parent="Raptor/Modelo"]
+material_override = SubResource("raptor_Pele")
+
+[node name="Barriga" parent="Raptor/Modelo"]
+material_override = SubResource("raptor_Barriga")
+
+[node name="Boca" parent="Raptor/Modelo"]
+material_override = SubResource("raptor_Boca")
+
+[node name="Garras" parent="Raptor/Modelo"]
+material_override = SubResource("raptor_Garras")
+
+[node name="Colisao0" type="CollisionShape3D" parent="Raptor"]
+position = Vector3(0, 0.8, 0.1)
+rotation = Vector3(0, 0, 0)
+shape = SubResource("c_raptor")
+
+[node name="Colisao1" type="CollisionShape3D" parent="Raptor"]
+position = Vector3(0, 1.05, -0.1)
+rotation = Vector3(1.45, 0, 0)
+shape = SubResource("c_raptor2")
+
+[node name="Jipe" type="AnimatableBody3D" parent="." node_paths=PackedStringArray("jogador")]
+unique_name_in_owner = true
+collision_mask = 0
+script = ExtResource("r33")
+raio_da_roda = 0.512
+rodas = Array[Vector3]([Vector3(-0.98, 0.512, -1.22), Vector3(0.98, 0.512, -1.22), Vector3(-0.98, 0.512, 1.23), Vector3(0.98, 0.512, 1.23)])
+farois = Array[Vector3]([Vector3(-0.74, 1.53, -2.02), Vector3(0.74, 1.53, -2.02)])
+jogador = NodePath("../Jogador")
+volta = 0.13
+lente = SubResource("farol")
+
+[node name="Modelo" parent="Jipe" instance=ExtResource("r34")]
+
+[node name="RodaFrenteE" parent="Jipe/Modelo"]
+material_override = SubResource("pneu")
+
+[node name="RodaFrenteD" parent="Jipe/Modelo"]
+material_override = SubResource("pneu")
+
+[node name="RodaTrasE" parent="Jipe/Modelo"]
+material_override = SubResource("pneu")
+
+[node name="RodaTrasD" parent="Jipe/Modelo"]
+material_override = SubResource("pneu")
+
+[node name="Farois" parent="Jipe/Modelo"]
+material_override = SubResource("chassi")
+
+[node name="Pintura" parent="Jipe/Modelo"]
+material_override = SubResource("pintura")
+
+[node name="Chassi" parent="Jipe/Modelo"]
+material_override = SubResource("chassi")
+
+[node name="Colisao" type="CollisionShape3D" parent="Jipe"]
+position = Vector3(0, 1.35, 0)
+shape = SubResource("c_jipe")
+
+[node name="Clima" type="Node3D" parent="." node_paths=PackedStringArray("ambiente", "sol", "raio")]
+unique_name_in_owner = true
+script = ExtResource("r35")
+dados = SubResource("tempo")
+ambiente = NodePath("../Ambiente")
+sol = NodePath("../Sol")
+raio = NodePath("../Raio")
+chao = SubResource("chao")
+sempre_fora = true
+queda = Vector3(5.2, -15, 2.4)
+
+[node name="Graficos" type="Node" parent="." node_paths=PackedStringArray("ambiente", "sol")]
+unique_name_in_owner = true
+script = ExtResource("r36")
+ambiente = NodePath("../Ambiente")
+sol = NodePath("../Sol")
+
+[node name="Espelho" type="Node" parent="." node_paths=PackedStringArray("ambiente")]
+unique_name_in_owner = true
+script = ExtResource("r37")
+chao = SubResource("chao")
+ambiente = NodePath("../Ambiente")
+
+[node name="Jogador" parent="." instance=ExtResource("r38")]
+position = Vector3(7.03, 0.05, 26.21)
+rotation = Vector3(0, 1.829, 0)
+
+[node name="InterfaceJogo" parent="." node_paths=PackedStringArray("jogador") instance=ExtResource("r39")]
+jogador = NodePath("../Jogador")
+
+[editable path="TRex/Modelo"]
+[editable path="Raptor/Modelo"]
+[editable path="Jipe/Modelo"]

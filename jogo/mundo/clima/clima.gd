@@ -16,6 +16,10 @@ const FORMA_RESPINGOS: Shader = preload("res://mundo/clima/respingos.gdshader")
 @export var chao: ShaderMaterial
 ## Onde o prédio acaba e o céu começa (eixo z).
 @export var frente_do_predio: float = 13.2
+## Mapa sem prédio nenhum: chove em todo lugar.
+@export var sempre_fora: bool = false
+## Velocidade dos pingos (m/s). O lado inclina os riscos, como vento.
+@export var queda: Vector3 = Vector3(1.6, -15.0, 0.7)
 
 ## 0 = dentro do prédio, 1 = na rua.
 var fora: float = 0.0
@@ -37,6 +41,9 @@ func _ready() -> void:
 	_energia_sol = sol.light_energy
 	raio.light_energy = 0.0
 	raio.visible = false
+	(_chuva.material_override as ShaderMaterial).set_shader_parameter(&"queda", queda)
+	if sempre_fora:
+		fora = 1.0
 	Configuracoes.mudou.connect(_aplicar)
 	_aplicar()
 
@@ -57,7 +64,7 @@ func _process(delta: float) -> void:
 	# De dentro, com o pátio escondido, o sol não ilumina nada: nem se calcula.
 	# Sem sombras ele atravessaria as paredes, então só acende conforme se sai.
 	sol.light_energy = _energia_sol * (1.0 if sol.shadow_enabled else vento_e_agua)
-	sol.visible = exterior.mostrando() and sol.light_energy > 0.01
+	sol.visible = (exterior == null or exterior.mostrando()) and sol.light_energy > 0.01
 	_relampejar(delta)
 
 
@@ -97,7 +104,7 @@ func _soar_trovao() -> void:
 
 ## Na rua é 1. Dentro, só conta com o portão aberto e a câmera perto dele.
 func _quanto_fora(ponto: Vector3) -> float:
-	if ponto.z > frente_do_predio:
+	if sempre_fora or ponto.z > frente_do_predio:
 		return 1.0
 	if portao == null or not portao.aberto:
 		return 0.0
@@ -129,7 +136,14 @@ func _criar_camada(forma: Shader) -> MeshInstance3D:
 	malha.material_override = tinta
 	malha.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# O shader leva as gotas para perto da câmera; a Godot não tem como saber onde elas estão.
-	malha.custom_aabb = AABB(Vector3(0.0, -2.0, frente_do_predio), Vector3(75.0, 14.0, 30.0))
+	if sempre_fora:
+		tinta.set_shader_parameter(&"inicio_z", -10000.0)
+		tinta.set_shader_parameter(&"marquise", Vector4.ZERO)
+		malha.custom_aabb = AABB(Vector3(-200.0, -2.0, -200.0), Vector3(400.0, 30.0, 400.0))
+	else:
+		malha.custom_aabb = AABB(Vector3(0.0, -2.0, frente_do_predio), Vector3(75.0, 14.0, 30.0))
+	# Fora do reflexo das poças, que tem câmera própria.
+	malha.layers = 2
 	add_child(malha)
 	return malha
 
