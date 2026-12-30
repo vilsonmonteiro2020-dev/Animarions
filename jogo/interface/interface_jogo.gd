@@ -13,6 +13,7 @@ var _em_cena: bool = false
 @onready var hud: Hud = %Hud
 @onready var menu: MenuPausa = %MenuPausa
 @onready var inventario: TelaInventario = %TelaInventario
+@onready var bancada: TelaBancada = %TelaBancada
 @onready var documento: TelaDocumento = %TelaDocumento
 @onready var mensagem: TelaMensagem = %TelaMensagem
 @onready var _pular: Button = %PularCena
@@ -24,6 +25,11 @@ func _ready() -> void:
 	hud.iniciar(jogador)
 	(%Agarrao as TelaAgarrao).jogador = jogador
 	inventario.iniciar(jogador)
+	bancada.jogador = jogador
+	jogador.bancada_aberta.connect(func(_onde: Bancada) -> void: bancada.mostrar())
+	jogador.inventario.mudou.connect(_ao_mudar_arma)
+	jogador.tiro.mudou.connect(_ao_mudar_arma)
+	_ao_mudar_arma.call_deferred()
 	menu.iniciar(controles, jogador)
 	menu.voltar_ao_inicio_pedido.connect(jogador.voltar_ao_inicio)
 	jogador.aviso.connect(hud.mostrar_aviso)
@@ -113,6 +119,13 @@ func _ao_mudar_estado() -> void:
 	controles.marcar(&"agachar", jogador.agachado)
 	controles.marcar(&"mirar", jogador.mirando)
 	hud.marcar_mirando(jogador.mirando)
+
+
+## O botão da lanterna só existe para quem tem uma presa na arma.
+func _ao_mudar_arma() -> void:
+	var arma: PilhaItem = jogador.tiro.arma()
+	controles.oferecer(&"lanterna", arma != null and arma.peca(DadosPeca.Tipo.LANTERNA) != null)
+	controles.marcar(&"lanterna", jogador.tiro.lanterna_acesa())
 
 
 func _ao_mudar_foco(alvo: Interagivel) -> void:

@@ -18,8 +18,12 @@ var _pecas: Array[Node3D] = []
 
 func _init(ossos: EsqueletoHumano) -> void:
 	_feitas += 1
-	_prender(ossos, "capacete", "cabeca", CAPACETE, TAMANHO_CAPACETE)
-	_prender(ossos, "colete_tatico", "peito", COLETE, Vector3.ONE)
+	for peca: Array in [["capacete", "cabeca", CAPACETE, TAMANHO_CAPACETE], ["colete_tatico", "peito", COLETE, Vector3.ONE]]:
+		var preso: Node3D = prender(ossos, peca[0] as String, peca[1] as String, peca[2] as Vector3, peca[3] as Vector3,
+			TONS[_feitas % TONS.size()], Vector2(0.37, 0.61) * _feitas)
+		for malha: MeshInstance3D in preso.find_children("*", "MeshInstance3D", true, false):
+			malha.visibility_range_end = CorpoZumbi.SOME
+		_pecas.append(preso)
 
 
 func mostrar(ligado: bool) -> void:
@@ -27,7 +31,9 @@ func mostrar(ligado: bool) -> void:
 		peca.visible = ligado
 
 
-func _prender(ossos: EsqueletoHumano, nome: String, osso: String, lugar: Vector3, escala: Vector3) -> void:
+## Também veste o jogador, que usa os mesmos modelos.
+static func prender(ossos: EsqueletoHumano, nome: String, osso: String, lugar: Vector3, escala: Vector3,
+		tom: Color, semente: Vector2 = Vector2.ZERO) -> BoneAttachment3D:
 	var preso: BoneAttachment3D = BoneAttachment3D.new()
 	ossos.esqueleto.add_child(preso)
 	preso.bone_name = osso
@@ -35,13 +41,12 @@ func _prender(ossos: EsqueletoHumano, nome: String, osso: String, lugar: Vector3
 	for no: Node in modelo.find_children("*", "MeshInstance3D", true, false):
 		var malha: MeshInstance3D = no
 		var tinta: ShaderMaterial = (load(PASTA + nome + ".tres") as ShaderMaterial).duplicate() as ShaderMaterial
-		tinta.set_shader_parameter(&"tom", TONS[_feitas % TONS.size()])
-		tinta.set_shader_parameter(&"semente", Vector2(0.37, 0.61) * _feitas)
+		tinta.set_shader_parameter(&"tom", tom)
+		tinta.set_shader_parameter(&"semente", semente)
 		malha.material_override = tinta
-		malha.visibility_range_end = CorpoZumbi.SOME
 		malha.lod_bias = 2.0
 	preso.add_child(modelo)
 	var repouso: Transform3D = ossos.esqueleto.get_bone_global_rest(ossos.osso(osso))
 	modelo.transform = repouso.affine_inverse() * Transform3D(
 		Basis.from_scale(escala), repouso.origin + lugar)
-	_pecas.append(preso)
+	return preso

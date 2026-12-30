@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" path="res://itens/modelos/itens.png" id="1"]
 [ext_resource type="Texture2D" path="res://itens/modelos/itens_normal.png" id="2"]
 [ext_resource type="Texture2D" path="res://itens/modelos/itens_orm.png" id="3"]
+[ext_resource type="Texture2D" path="res://mundo/materiais/manchas_clima.png" id="9"]
 
 [resource]
 shader = ExtResource("0")
@@ -14,3 +15,4 @@ shader_parameter/brilho_no_escuro = 0.0
 shader_parameter/reflexo = 1.0
 shader_parameter/molhado = 0.0
 shader_parameter/lente = 0.0
+shader_parameter/manchas = ExtResource("9")

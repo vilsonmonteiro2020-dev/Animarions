@@ -1,15 +1,22 @@
 class_name VisualItem
 extends RefCounted
-## Aparência dos itens. Todos os modelos moram em um arquivo só e dividem a mesma textura.
+## Aparência dos itens. O nome da malha é o id do item.
 ##
-## Saem de ferramentas/gerar_itens.py. O nome da malha é o id do item.
+## Itens comuns e armas moram em dois arquivos, cada um com a própria textura (ferramentas/gerar_itens.py
+## e gerar_armas.py). O traje usa os materiais de tecido dele, e capacete e colete, os da tropa.
 
-const CENA: String = "res://itens/modelos/itens.glb"
+const COMUNS: String = "res://itens/modelos/itens.glb"
+const ARMAS: String = "res://itens/modelos/armas.glb"
+const TRAJE: String = "res://traje/modelos/itens_traje.glb"
 const MATERIAL: ShaderMaterial = preload("res://itens/modelos/item.tres")
+const MATERIAL_ARMA: ShaderMaterial = preload("res://itens/modelos/arma.tres")
 const VIDRO: StandardMaterial3D = preload("res://itens/modelos/vidro.tres")
+const DE_TROPA: Dictionary[StringName, String] = {&"colete_tatico": "colete_tatico"}
 
 static var _malhas: Dictionary[StringName, Mesh] = {}
-static var _brilhante: ShaderMaterial
+## De qual arquivo cada malha veio.
+static var _origem: Dictionary[StringName, String] = {}
+static var _brilhantes: Dictionary[ShaderMaterial, ShaderMaterial] = {}
 
 
 static func tem(item: DadosItem) -> bool:
@@ -18,29 +25,55 @@ static func tem(item: DadosItem) -> bool:
 
 
 static func criar(item: DadosItem) -> MeshInstance3D:
+	return criar_malha(item.id)
+
+
+## Também serve para partes soltas, como o ferrolho de uma arma.
+static func criar_malha(nome: StringName) -> MeshInstance3D:
 	_carregar()
 	var malha: MeshInstance3D = MeshInstance3D.new()
-	malha.mesh = _malhas[item.id]
-	malha.set_surface_override_material(0, MATERIAL)
-	if malha.mesh.get_surface_count() > 1:
-		malha.set_surface_override_material(1, VIDRO)
+	malha.mesh = _malhas[nome]
+	for i: int in malha.mesh.get_surface_count():
+		malha.set_surface_override_material(i, material_de(nome, i))
 	return malha
+
+
+static func material_de(nome: StringName, superficie: int = 0) -> Material:
+	_carregar()
+	if _origem[nome] == TRAJE:
+		return Traje.material_de(_malhas[nome], superficie)
+	if DE_TROPA.has(nome):
+		return load(Armadura.PASTA + DE_TROPA[nome] + ".tres") as Material
+	if superficie > 0:
+		return VIDRO
+	return MATERIAL_ARMA if _origem[nome] == ARMAS else MATERIAL
 
 
 ## Com um brilho leve: item no chão precisa ser visto no escuro, numa tela pequena.
 static func criar_para_o_chao(item: DadosItem) -> MeshInstance3D:
 	var malha: MeshInstance3D = criar(item)
-	if _brilhante == null:
-		_brilhante = MATERIAL.duplicate() as ShaderMaterial
-		_brilhante.set_shader_parameter(&"brilho_no_escuro", 0.14)
-	malha.set_surface_override_material(0, _brilhante)
+	var comum: ShaderMaterial = malha.get_surface_override_material(0) as ShaderMaterial
+	if comum == MATERIAL or comum == MATERIAL_ARMA:
+		if not _brilhantes.has(comum):
+			_brilhantes[comum] = comum.duplicate() as ShaderMaterial
+			_brilhantes[comum].set_shader_parameter(&"brilho_no_escuro", 0.14)
+		malha.set_surface_override_material(0, _brilhantes[comum])
 	return malha
 
 
 static func _carregar() -> void:
 	if not _malhas.is_empty():
 		return
-	var cena: Node = (load(CENA) as PackedScene).instantiate()
+	for arquivo: String in [COMUNS, ARMAS, TRAJE]:
+		_juntar(arquivo, arquivo, &"")
+	for id: StringName in DE_TROPA:
+		_juntar(Armadura.PASTA + DE_TROPA[id] + ".glb", Armadura.PASTA, id)
+
+
+static func _juntar(arquivo: String, origem: String, nome: StringName) -> void:
+	var cena: Node = (load(arquivo) as PackedScene).instantiate()
 	for no: Node in cena.find_children("*", "MeshInstance3D", true, false):
-		_malhas[no.name] = (no as MeshInstance3D).mesh
+		var chave: StringName = no.name if nome == &"" else nome
+		_malhas[chave] = (no as MeshInstance3D).mesh
+		_origem[chave] = origem
 	cena.free()

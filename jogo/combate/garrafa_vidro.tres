@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="DadosArremesso" format=3]
+
+[ext_resource type="Script" path="res://combate/dados_arremesso.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+tipo = 0
+dano = 14.0
+rapidez = 12.0
+raio = 0.032
+barulho = 18.0
+cabo = 0.0
+movimento = 1
+folego = 8.0
+duracao = 0.75
+momento = 0.45
+na_cabeca = 1.5
+furtivo = 1.0
+atordoa = 1.0

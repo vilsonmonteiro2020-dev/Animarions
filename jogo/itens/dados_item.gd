@@ -4,8 +4,8 @@ extends Resource
 ##
 ## Nome e descrição vêm da tradução: ITEM_<ID> e ITEM_<ID>_DESC.
 
-enum Categoria { REMEDIO, COMIDA, BEBIDA, EQUIPAMENTO, ARMA, CHAVE, MATERIAL }
-enum Lugar { NENHUM, MOCHILA, ROUPA, MAO }
+enum Categoria { REMEDIO, COMIDA, BEBIDA, EQUIPAMENTO, ARMA, CHAVE, MATERIAL, MUNICAO, PECA }
+enum Lugar { NENHUM, MOCHILA, ROUPA, MAO, CABECA, PESCOCO, TRONCO, BRACOS, MAOS, PERNAS }
 
 @export var id: StringName
 @export var categoria: Categoria = Categoria.MATERIAL
@@ -47,8 +47,18 @@ enum Lugar { NENHUM, MOCHILA, ROUPA, MAO }
 @export var capacidade: float = 0.0
 ## Quantos graus a roupa esquenta.
 @export var aquecimento: float = 0.0
-## Só para armas: como ela bate.
+## Só para armas: como ela bate, atira ou voa.
 @export var arma: DadosArma
+## Só para o traje: quanto segura uma mordida.
+@export var protecao: DadosProtecao
+## Só para peças de arma, como o silenciador.
+@export var peca: DadosPeca
+
+@export_group("Conserto")
+## O que a bancada gasta em cada conserto. Vazio = não tem conserto.
+@export var conserto: Array[ItemQuantidade] = []
+## Quanto cada conserto recupera, de 100.
+@export var conserta: float = 40.0
 
 
 func nome() -> StringName:
@@ -63,6 +73,11 @@ func descricao() -> StringName:
 func icone() -> Texture2D:
 	var caminho: String = "res://itens/icones/%s.png" % id
 	return load(caminho) as Texture2D if ResourceLoader.exists(caminho) else null
+
+
+## Cada unidade tem a própria durabilidade, munição e peças: nunca se junta em pilha.
+func tem_estado() -> bool:
+	return protecao != null or peca != null or (arma != null and arma is not DadosArremesso)
 
 
 func eh_consumivel() -> bool:

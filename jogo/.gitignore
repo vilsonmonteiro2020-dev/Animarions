@@ -7,3 +7,4 @@ export_credentials.cfg
 android/
 saida/*
 !saida/.gdignore
+__pycache__/

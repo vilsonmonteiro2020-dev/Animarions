@@ -17,9 +17,9 @@ func _ready() -> void:
 	($Terreno as Terreno).montar()
 	mata.montar()
 	for no: Node in get_children():
-		if no is Veiculo:
-			var onde: Vector3 = (no as Veiculo).position
-			(no as Veiculo).position.y = ($Terreno as Terreno).altura(Vector2(onde.x, onde.z))
+		if no is Veiculo or no is Interagivel:
+			var onde: Vector3 = (no as Node3D).position
+			(no as Node3D).position.y = ($Terreno as Terreno).altura(Vector2(onde.x, onde.z))
 	horda.montar(jogador, $Terreno as Terreno, jipe)
 	(%Graficos as Graficos).qualidade_reduzida.connect(
 		interface.hud.mostrar_aviso.bind(&"AVISO_QUALIDADE"))

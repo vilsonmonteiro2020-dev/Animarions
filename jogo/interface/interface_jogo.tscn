@@ -14,6 +14,7 @@
 [ext_resource type="Script" path="res://interface/telas/tela_inventario.gd" id="ti"]
 [ext_resource type="Script" path="res://interface/telas/tela_documento.gd" id="td"]
 [ext_resource type="Script" path="res://interface/telas/tela_mensagem.gd" id="tm"]
+[ext_resource type="Script" path="res://bancada/tela_bancada.gd" id="tb"]
 [ext_resource type="Resource" path="res://interface/controles_toque/layout_padrao.tres" id="l"]
 
 [node name="InterfaceJogo" type="CanvasLayer"]
@@ -103,6 +104,20 @@ horizontal_alignment = 1
 theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
 theme_override_constants/outline_size = 6
 
+[node name="Balas" type="Label" parent="Margem/Hud"]
+visible = false
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -150.0
+offset_top = 92.0
+offset_right = -20.0
+offset_bottom = 122.0
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 6
+
 [node name="Objetivo" type="Label" parent="Margem/Hud"]
 layout_mode = 1
 anchors_preset = 10
@@ -174,6 +189,16 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("ti")
+
+[node name="TelaBancada" type="Control" parent="."]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("tb")
 
 [node name="TelaDocumento" type="Control" parent="."]
 unique_name_in_owner = true

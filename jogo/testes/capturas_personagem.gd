@@ -73,7 +73,7 @@ func _fotos_das_maos() -> void:
 	for id: String in ["cano", "faca_cozinha"]:
 		var item: DadosItem = load("res://itens/dados/%s.tres" % id)
 		maos.fazer(MaosPrimeiraPessoa.Gesto.NENHUM, 1)
-		_jogador.inventario.equipados[DadosItem.Lugar.MAO] = item
+		_jogador.inventario.equipados[DadosItem.Lugar.MAO] = PilhaItem.new(item)
 		await _foto("maos_" + id, Vector3.ZERO, 0.0)
 		await _foto("maos_%s_preparo" % id, Vector3.ZERO, 0.0, 50, _jogador.combate.atacar, 0.62)
 		await _foto("maos_%s_golpe" % id, Vector3.ZERO, 0.0, 50, _jogador.combate.atacar)

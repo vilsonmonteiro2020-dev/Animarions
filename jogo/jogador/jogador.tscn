@@ -15,6 +15,8 @@
 [ext_resource type="Script" path="res://jogador/furtividade.gd" id="12"]
 [ext_resource type="Script" path="res://jogador/passos.gd" id="13"]
 [ext_resource type="Script" path="res://sangue/sangramento.gd" id="14"]
+[ext_resource type="Script" path="res://combate/tiro.gd" id="15"]
+[ext_resource type="Script" path="res://combate/arremesso.gd" id="16"]
 
 [sub_resource type="CapsuleShape3D" id="capsula"]
 resource_local_to_scene = true
@@ -42,6 +44,12 @@ script = ExtResource("9")
 
 [node name="Combate" type="Node" parent="."]
 script = ExtResource("10")
+
+[node name="Tiro" type="Node" parent="."]
+script = ExtResource("15")
+
+[node name="Arremesso" type="Node3D" parent="."]
+script = ExtResource("16")
 
 [node name="Agarrao" type="Node" parent="."]
 script = ExtResource("11")

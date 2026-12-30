@@ -50,7 +50,7 @@ func pisar() -> void:
 	elif _jogador.correndo:
 		alcance = alcance_correndo
 		volume = -8.0
-	alcance *= FATOR[piso]
+	alcance *= FATOR[piso] * (1.0 + _jogador.inventario.barulho_do_traje())
 	Sons.tocar(SONS[piso], volume)
 	if _no_vidro():
 		alcance *= FATOR_VIDRO

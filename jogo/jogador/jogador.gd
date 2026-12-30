@@ -9,6 +9,7 @@ signal aviso(chave: StringName)
 signal recipiente_aberto(recipiente: Recipiente)
 signal documento_aberto(documento: DadosDocumento)
 signal dormir_pedido
+signal bancada_aberta(bancada: Bancada)
 ## As mãos acompanham o que o jogador faz.
 signal pegou(ponto: Vector3)
 signal consumiu(item: DadosItem)
@@ -42,6 +43,8 @@ var _ponto_inicial: Vector3
 @onready var sobrevivencia: Sobrevivencia = $Sobrevivencia
 @onready var detector: DetectorInteracao = $Detector
 @onready var combate: Combate = $Combate
+@onready var tiro: Tiro = $Tiro
+@onready var arremesso: Arremesso = $Arremesso
 @onready var agarrao: Agarrao = $Agarrao
 @onready var furtividade: Furtividade = $Furtividade
 @onready var passos: Passos = $Passos
@@ -61,6 +64,7 @@ func _ready() -> void:
 	inventario.mudou.connect(_ao_mudar_inventario)
 	inventario.item_recebido.connect(_ao_receber_item)
 	inventario.arma_quebrou.connect(_ao_quebrar_arma)
+	inventario.peca_rasgou.connect(_ao_rasgar)
 	inventario.arma_gasta.connect(aviso.emit.bind(&"AVISO_ARMA_GASTA"))
 
 
@@ -145,9 +149,7 @@ func _som_do_remedio(item: DadosItem) -> void:
 
 
 func largar(pilha: PilhaItem) -> void:
-	var solta: PilhaItem = PilhaItem.new(pilha.item, pilha.quantidade)
-	solta.criado_em = pilha.criado_em
-	solta.durabilidade = pilha.durabilidade
+	var solta: PilhaItem = pilha.copiar()
 	inventario.retirar(pilha, pilha.quantidade)
 	var frente: Vector3 = Basis(Vector3.UP, camera.guinada) * Vector3(randf_range(-0.2, 0.2), 0.0, -0.45)
 	# Contra a parede, o item cai nos pés, para não ir parar do outro lado.
@@ -208,9 +210,16 @@ func _atualizar_estados(entrada: Vector2) -> void:
 		correndo = false
 
 	if Input.is_action_just_pressed(&"atacar"):
-		combate.atacar()
+		if tiro.arma() != null:
+			tiro.puxar_gatilho()
+		else:
+			combate.atacar()
 	if Input.is_action_just_pressed(&"recarregar"):
-		aviso.emit(&"AVISO_NADA_RECARREGAR")
+		tiro.recarregar()
+	if Input.is_action_just_pressed(&"trocar_arma"):
+		trocar_arma()
+	if Input.is_action_just_pressed(&"lanterna"):
+		tiro.alternar_lanterna()
 	if Input.is_action_just_pressed(&"interagir"):
 		detector.procurar()
 		if detector.alvo != null:
@@ -232,6 +241,7 @@ func _pegar_chuva(delta: float) -> void:
 
 func _parar_acoes() -> void:
 	combate.cancelar()
+	tiro.cancelar()
 	if correndo or mirando:
 		correndo = false
 		mirando = false
@@ -253,7 +263,7 @@ func _ao_mudar_inventario() -> void:
 
 ## A primeira arma vai direto para a mão; as outras se trocam na mochila.
 func _ao_receber_item(item: DadosItem, _quantidade: int) -> void:
-	if item.arma != null and inventario.arma() == null:
+	if item.arma != null and item.arma is not DadosArremesso and inventario.arma() == null:
 		for pilha: PilhaItem in inventario.pilhas:
 			if pilha.item == item:
 				inventario.equipar.call_deferred(pilha)
@@ -263,11 +273,51 @@ func _ao_receber_item(item: DadosItem, _quantidade: int) -> void:
 func _ao_quebrar_arma(_item: DadosItem) -> void:
 	aviso.emit(&"AVISO_ARMA_QUEBROU")
 	Sons.tocar(&"porta_trancada", -2.0)
-	# Puxa a próxima arma da mochila, se houver.
+	pegar_outra(null)
+
+
+## Puxa da mochila outra igual ou, se não houver, a próxima arma de verdade.
+func pegar_outra(igual: DadosItem) -> void:
 	for pilha: PilhaItem in inventario.pilhas:
-		if pilha.item.arma != null:
+		if igual != null and pilha.item == igual:
 			inventario.equipar.call_deferred(pilha)
 			return
+	for pilha: PilhaItem in inventario.pilhas:
+		if pilha.item.arma != null and pilha.item.arma is not DadosArremesso:
+			inventario.equipar.call_deferred(pilha)
+			return
+
+
+## Passa para a próxima arma da mochila; a da mão vai para o fim da fila.
+func trocar_arma() -> void:
+	if combate.batendo():
+		return
+	for pilha: PilhaItem in inventario.pilhas:
+		if pilha.item.arma != null and (inventario.na_mao() == null or pilha.item != inventario.na_mao().item):
+			inventario.equipar(pilha)
+			Sons.tocar(&"gaveta", -8.0)
+			return
+	aviso.emit(&"AVISO_SEM_OUTRA_ARMA")
+
+
+## Uma mordida cai em uma parte do corpo. Devolve verdadeiro se passou pelo traje.
+func ser_mordido(rasteja: bool, agarrado: bool) -> bool:
+	var lugar: DadosItem.Lugar = Protecao.sortear(rasteja, agarrado)
+	var peca: PilhaItem = inventario.equipados.get(lugar)
+	var segurou: bool = randf() < Protecao.chance(peca)
+	if peca != null:
+		inventario.gastar_peca(lugar, peca.item.protecao.desgaste * randf_range(0.8, 1.2))
+	if segurou:
+		Sons.tocar(&"rasgo", -4.0)
+		aviso.emit(&"AVISO_TRAJE_SEGUROU")
+		return false
+	sobrevivencia.levar_mordida()
+	return true
+
+
+func _ao_rasgar(_item: DadosItem) -> void:
+	aviso.emit.call_deferred(&"AVISO_TRAJE_RASGOU")
+	Sons.tocar(&"rasgo")
 
 
 func _ler_botao(acao: StringName, valor_atual: bool) -> bool:

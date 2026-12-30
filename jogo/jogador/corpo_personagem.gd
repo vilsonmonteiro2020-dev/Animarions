@@ -19,6 +19,14 @@ var _piscada: float = 3.0
 var _visivel: bool = true
 var _malhas: Array[MeshInstance3D] = []
 var _arma: ArmaNaMao = ArmaNaMao.new()
+## Do olho até a chapa da coronha encaixada no ombro.
+const CORONHA_NO_OMBRO: float = 0.20
+
+var _fogo: MaosNaArma
+var _tem_fogo: bool = false
+## Arma de fogo erguida até o olho, de 0 a 1.
+var _ergue: float = 0.0
+var _traje: Traje
 var _agua: Molhavel = Molhavel.new()
 
 
@@ -32,8 +40,14 @@ func definir_visivel(visivel: bool) -> void:
 	if visivel == _visivel:
 		return
 	_visivel = visivel
+	_mostrar_malhas()
+
+
+func _mostrar_malhas() -> void:
+	var visivel: bool = _visivel
 	_arma.visible = visivel
-	for malha: MeshInstance3D in _malhas:
+	var todas: Array[MeshInstance3D] = _malhas + _traje.malhas()
+	for malha: MeshInstance3D in todas:
 		malha.cast_shadow = (GeometryInstance3D.SHADOW_CASTING_SETTING_ON if visivel
 			else GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY)
 
@@ -52,6 +66,8 @@ func _ready() -> void:
 		malhas[nome].cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_ossos = EsqueletoHumano.new(modelo.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D)
 	_arma.iniciar(_ossos)
+	_fogo = MaosNaArma.new(_ossos, false)
+	_traje = Traje.new(_ossos, malhas["bracos"], malhas["roupa"])
 
 
 func _process(delta: float) -> void:
@@ -63,17 +79,21 @@ func _process(delta: float) -> void:
 	_andar(delta, suave)
 	_animar_tronco(suave)
 	_animar_pernas()
-	_arma.mostrar(_jogador.inventario.equipados.get(DadosItem.Lugar.MAO) as DadosItem)
+	_arma.mostrar(_jogador.inventario.na_mao())
+	_tem_fogo = _fogo.mostrar(_jogador.inventario.na_mao())
+	if _traje.atualizar(_jogador.inventario, _jogador.molhado):
+		_mostrar_malhas()
 	_arma.molhar(_jogador.molhado)
 	_agua.molhar(_jogador.molhado)
 	_animar_bracos()
+	_segurar_arma_de_fogo(suave)
 	_piscar(delta)
 
 
 func _girar(delta: float) -> void:
 	var camera: CameraJogador = _jogador.camera
 	var alvo: float = rotation.y
-	if camera.em_primeira_pessoa() or _jogador.mirando or _jogador.combate.batendo():
+	if camera.em_primeira_pessoa() or _jogador.mirando or _jogador.combate.batendo() or _atirando():
 		alvo = camera.guinada
 	elif _jogador.velocidade_no_chao() > 0.3:
 		alvo = atan2(-_jogador.velocity.x, -_jogador.velocity.z)
@@ -202,6 +222,54 @@ func _animar_bracos() -> void:
 		var punho: float = EsqueletoHumano.FECHO_CABO if armada else lerpf(
 			0.22 + 0.4 * esforco, 0.95, maxf(_guarda, maxf(_jogador.combate.preparo(), _jogador.combate.golpe())))
 		_ossos.fechar_mao(lado, punho)
+
+
+## Acabou de atirar ou está recarregando: a arma fica erguida.
+func _atirando() -> bool:
+	return _tem_fogo and (_jogador.tiro.desde_o_tiro < 1.2 or _jogador.tiro.recarregando())
+
+
+func _segurar_arma_de_fogo(suave: float) -> void:
+	_ergue = lerpf(_ergue, 1.0 if _tem_fogo and (_jogador.mirando or _atirando()) else 0.0, suave)
+	if not _tem_fogo:
+		return
+	_fogo.modelo.visible = _visivel
+	_fogo.calcular(_jogador.tiro, _ergue)
+	_fogo.modelo.molhar(_jogador.molhado)
+	var esqueleto: Skeleton3D = _ossos.esqueleto
+	var peito: Transform3D = esqueleto.get_bone_global_pose(_ossos.osso("peito"))
+	var olhos: Vector3 = esqueleto.get_bone_global_pose(_ossos.osso("cabeca")) * Vector3(0.0, 0.045, -0.10)
+	var curta: bool = _fogo.pose.curta()
+	var pose: PoseArmaFogo = _fogo.pose
+	# Baixa: a comprida atravessa o peito, a curta aponta para o chão.
+	var baixo: Transform3D = peito * Transform3D(
+		Basis.from_euler(Vector3(-0.95, 0.35, 0.0) if curta else Vector3(-0.55, 0.75, 0.25)),
+		Vector3(0.05, -0.18, -0.36) if curta else Vector3(0.06, -0.05, -0.27))
+	if not curta:
+		# Coronha comprida: a arma vai mais à frente, para ela não sobrar atrás do braço.
+		baixo.origin -= baixo.basis.z * (-0.36 - _fogo.modelo.fundo)
+	var mira: Vector3 = _fogo.modelo.linha_de_mira()
+	var giro: Vector3 = Vector3(_jogador.camera.inclinacao, angle_difference(rotation.y, _jogador.camera.guinada), 0.0)
+	var bate: float = _jogador.tiro.coice()
+	giro.x += bate * _fogo.modelo.dados.coice * 1.5
+	var frente: Basis = Basis.from_euler(giro)
+	var alto: Transform3D = Transform3D(frente * Basis.from_euler(Vector3(pose.vira.x, pose.vira.y, -pose.vira.z)),
+		olhos + frente * Vector3(0.035, -mira.y - 0.03 - 0.06 * absf(pose.vira.z), (mira.x - 0.52 if curta else _fogo.modelo.fundo + CORONHA_NO_OMBRO) + bate * 0.05))
+	var onde: Transform3D = baixo.interpolate_with(alto, _ergue)
+	if _jogador.combate.batendo():
+		var bateu: float = _jogador.combate.golpe()
+		onde.origin += frente * Vector3(-0.05, 0.05, -0.18) * bateu
+		onde.basis = Basis(Vector3.UP, 1.0 * bateu) * onde.basis
+	onde.basis = onde.basis * MaosNaArma.VIRADA
+	# O braço esticado não alcança mais longe: a arma recua até caber na mão.
+	var ombro_direito: Vector3 = esqueleto.get_bone_global_pose(_ossos.osso("braco_R")).origin
+	var ate: Vector3 = _fogo.lugar_da_mao(1, onde).origin - ombro_direito
+	onde.origin -= ate.normalized() * maxf(ate.length() - _fogo.alcance(), 0.0)
+	_fogo.modelo.transform = onde
+	for lado: int in 2:
+		var ombro: Vector3 = esqueleto.get_bone_global_pose(_ossos.osso("braco_" + EsqueletoHumano.LADOS[lado])).origin
+		_fogo.levar_braco(lado, ombro, _fogo.lugar_da_mao(lado, onde))
+		_fogo.fechar_dedos(lado, 1.0)
 
 
 func _piscar(delta: float) -> void:

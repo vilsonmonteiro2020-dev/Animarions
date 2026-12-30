@@ -28,6 +28,7 @@ var _polegar_no_punho: Array[Array] = []
 
 func _init(alvo: Skeleton3D) -> void:
 	esqueleto = alvo
+	PulsoMacio.por(alvo)
 	_giros.resize(alvo.get_bone_count())
 	_giros.fill(Basis.IDENTITY)
 	_coxa = repouso("coxa_L").distance_to(repouso("canela_L"))
@@ -211,6 +212,41 @@ func levar_polegar(lado: int, alvo: Vector3, vezes: int) -> Array[Quaternion]:
 				novo = Quaternion.IDENTITY.slerp(novo, LIMITE_POLEGAR[junta] / angulo)
 			giros[junta] = novo.normalized()
 	return giros
+
+
+## Procura como um dedo comprido deve abrir e dobrar para a ponta chegar a um lugar, com a mão em repouso.
+func levar_dedo(lado: int, dedo: int, alvo: Vector3) -> Array[Quaternion]:
+	var l: String = LADOS[lado]
+	var reto: Vector3 = (repouso("dedo%d3_%s" % [dedo, l]) - repouso("dedo%d1_%s" % [dedo, l])).normalized()
+	var abre: Vector3 = giro_do_dedo(lado, dedo, 0, 1.0).get_axis().cross(reto).normalized()
+	# Abertura para o lado, dobra da base e dobra do meio; a ponta acompanha o meio.
+	var melhor: Vector3 = Vector3(0.0, 0.3, 0.5)
+	var menor: float = _erro_do_dedo(lado, dedo, abre, melhor, alvo)
+	var passo: float = 0.32
+	while passo > 0.01:
+		var achou: bool = false
+		for eixo: int in 3:
+			for sinal: float in [-1.0, 1.0]:
+				var tenta: Vector3 = melhor
+				tenta[eixo] += passo * sinal
+				tenta = tenta.clamp(Vector3(-0.35, -0.35, 0.0), Vector3(0.35, 1.4, 1.7))
+				var erro: float = _erro_do_dedo(lado, dedo, abre, tenta, alvo)
+				if erro < menor:
+					menor = erro
+					melhor = tenta
+					achou = true
+		if not achou:
+			passo *= 0.5
+	return _giros_do_dedo(lado, dedo, abre, melhor)
+
+
+func _giros_do_dedo(lado: int, dedo: int, abre: Vector3, quanto: Vector3) -> Array[Quaternion]:
+	return [Quaternion(abre, quanto.x) * giro_do_dedo(lado, dedo, 0, quanto.y / DOBRA_DEDO[0]),
+		giro_do_dedo(lado, dedo, 1, quanto.z / DOBRA_DEDO[1]), giro_do_dedo(lado, dedo, 2, quanto.z * 0.6 / DOBRA_DEDO[2])]
+
+
+func _erro_do_dedo(lado: int, dedo: int, abre: Vector3, quanto: Vector3, alvo: Vector3) -> float:
+	return seguir(lado, dedo, _giros_do_dedo(lado, dedo, abre, quanto))[3].distance_to(alvo) + 0.0015 * absf(quanto.x)
 
 
 ## Mão à vontade: o polegar se afasta um pouco dos outros dedos.

@@ -23,6 +23,9 @@ Precisa de Android com processador de 64 bits (quase todos desde 2017) e suporte
 | C ou Ctrl | agachar e levantar |
 | Espaço | pular |
 | V | trocar de câmera |
+| R | recarregar ou destravar |
+| Q | trocar de arma |
+| F | lanterna da arma |
 | Botão direito (segurar) | mirar |
 | Esc | pausar |
 | F2 | mostrar os controles de toque e usar o mouse como dedo |
@@ -38,7 +41,7 @@ python3 ferramentas/montar_html.py saida/web/index.html saida/ultimo-despertar.h
 O terceiro caminho é opcional: uma pasta pronta para publicar em um site.
 
 ## Se o jogo não instalar ou não abrir
-Use `ultimo-despertar-leve-0.3.1.apk` (32 e 64 bits, modo gráfico OpenGL). Precisa de Android 7 ou mais novo. APK não funciona em iPhone.
+Use `ultimo-despertar-leve-0.4.0.apk` (32 e 64 bits, modo gráfico OpenGL). Precisa de Android 7 ou mais novo. APK não funciona em iPhone.
 
 1. Desinstale versões antigas e apague os APKs antigos dos Downloads.
 2. Instale pelo app **Meus Arquivos** do Samsung.
@@ -51,9 +54,20 @@ A versão 0.2.3 não tem o menu **Testes** da pausa, que só existe nos APKs de 
 Para gerar, é preciso a chave de assinatura, que fica fora do repositório:
 ```
 godot --headless --export-release "Android leve" /tmp/bruto.apk
-CHAVE_APK=... SENHA_APK=... python3 ferramentas/finalizar_apk.py /tmp/bruto.apk saida/ultimo-despertar-leve-0.3.1.apk
+CHAVE_APK=... SENHA_APK=... python3 ferramentas/finalizar_apk.py /tmp/bruto.apk saida/ultimo-despertar-leve-0.4.0.apk
 ```
 O `--export-release` lê a chave das variáveis `GODOT_ANDROID_KEYSTORE_RELEASE_PATH`, `_USER` e `_PASSWORD`.
+
+## O que conferir na Fase 4 (0.4.0)
+Jeito rápido: Pausa > **Ir para a floresta**. Perto de onde você começa há uma bancada e três caixas com todas as armas, munição, peças, traje e materiais. O peso é limitado: leve um pouco por vez.
+1. Pegue a pistola e a munição. Segure **mirar** e atire na cabeça; solte e veja a mira abrir. Recarregue.
+2. Teste revólver, escopeta e rifle: as balas entram uma a uma, e atirar interrompe a recarga.
+3. Use o botão de **trocar arma** (as duas setas) entre taco, machado e facão.
+4. Com o molotov, segure mirar para ver a curva e jogue num grupo. Jogue o despertador longe de você: eles vão até ele.
+5. Na bancada: aba **Peças** para pôr silenciador, mira ou lanterna; aba **Consertar**; aba **Fabricar**.
+6. Mochila > **Traje**: vista as seis partes, troque para terceira pessoa e gire a câmera. Deixe um zumbi agarrar você e veja se o traje segura.
+7. No hospital: pistola na recepção, bancada na garagem, escopeta no pátio.
+8. Anote o FPS na floresta atirando e com fogo no chão.
 
 ## O que conferir na 0.3.1
 1. Bata em um zumbi com a faca ou o cano: o sangue jorra, mancha chão e parede, e suja a arma e a mão.

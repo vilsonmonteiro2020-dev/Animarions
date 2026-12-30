@@ -2,10 +2,10 @@ class_name TelaInventario
 extends TelaModal
 ## Itens, saúde e diário do jogador, e a troca de itens com armários e gavetas.
 
-enum Aba { ITENS, SAUDE, DIARIO }
+enum Aba { ITENS, TRAJE, SAUDE, DIARIO }
 
 const ALTURA_CONTEUDO: float = 430.0
-const NOMES_ABAS: Array[StringName] = [&"ABA_ITENS", &"ABA_SAUDE", &"ABA_DIARIO"]
+const NOMES_ABAS: Array[StringName] = [&"ABA_ITENS", &"ABA_TRAJE", &"ABA_SAUDE", &"ABA_DIARIO"]
 
 var jogador: Jogador
 var objetivos: Objetivos
@@ -94,6 +94,8 @@ func _atualizar() -> void:
 	match _aba:
 		Aba.ITENS:
 			_montar_itens()
+		Aba.TRAJE:
+			_montar_traje()
 		Aba.SAUDE:
 			_montar_saude()
 		Aba.DIARIO:
@@ -121,9 +123,11 @@ func _coluna_itens(titulo: StringName, origem: Inventario) -> Control:
 	lista.add_child(grade)
 	if origem == jogador.inventario:
 		for lugar: DadosItem.Lugar in origem.equipados:
-			grade.add_child(_celula(origem.equipados[lugar], null, origem.durabilidade_na_mao, _tirar.bind(lugar)))
+			# O traje tem a própria aba.
+			if lugar not in Traje.PARTES:
+				grade.add_child(_celula(origem.equipados[lugar], true, _tirar.bind(lugar)))
 	for pilha: PilhaItem in origem.pilhas:
-		grade.add_child(_celula(pilha.item, pilha, pilha.durabilidade, _selecionar.bind(pilha)))
+		grade.add_child(_celula(pilha, false, _selecionar.bind(pilha)))
 	if grade.get_child_count() == 0:
 		lista.add_child(_rotulo(&"INV_VAZIO", 20))
 	if origem != jogador.inventario and not origem.pilhas.is_empty():
@@ -131,9 +135,9 @@ func _coluna_itens(titulo: StringName, origem: Inventario) -> Control:
 	return coluna
 
 
-func _celula(item: DadosItem, pilha: PilhaItem, durabilidade: float, acao: Callable) -> CelulaItem:
+func _celula(pilha: PilhaItem, em_uso: bool, acao: Callable) -> CelulaItem:
 	var celula: CelulaItem = CelulaItem.new()
-	celula.montar(item, pilha, durabilidade, pilha != null and pilha == _selecionada)
+	celula.montar(pilha, em_uso, pilha == _selecionada)
 	celula.pressed.connect(acao)
 	return celula
 
@@ -177,8 +181,12 @@ func _descrever(pilha: PilhaItem) -> String:
 	var texto: String = tr(pilha.item.nome())
 	if pilha.quantidade > 1:
 		texto += " ×%d" % pilha.quantidade
-	if pilha.item.arma != null:
+	if pilha.item.tem_estado():
 		texto += " " + tr(&"INV_DURABILIDADE") % ceili(pilha.durabilidade)
+	if pilha.item.protecao != null:
+		texto += " · " + tr(pilha.item.protecao.nome)
+	if pilha.item.arma is DadosArmaFogo:
+		texto += " " + tr(&"INV_BALAS") % [pilha.municao, pilha.capacidade()]
 	match pilha.estado():
 		PilhaItem.Estado.PASSADO:
 			texto += " " + tr(&"INV_PASSADO")
@@ -245,6 +253,62 @@ func _depois_de_mexer() -> void:
 		_selecionada = null
 	_atualizar()
 	_abas[_aba].grab_focus()
+
+
+# --- Traje -----------------------------------------------------------------
+
+func _montar_traje() -> void:
+	var vestido: VBoxContainer = _coluna(&"TRAJE_VESTIDO")
+	vestido.size_flags_stretch_ratio = 1.6
+	_conteudo.add_child(vestido)
+	var grade: GridContainer = GridContainer.new()
+	grade.columns = 3
+	grade.add_theme_constant_override(&"h_separation", 14)
+	grade.add_theme_constant_override(&"v_separation", 6)
+	_lista_rolavel(vestido).add_child(grade)
+	for lugar: DadosItem.Lugar in Traje.PARTES:
+		var caixa: VBoxContainer = VBoxContainer.new()
+		grade.add_child(caixa)
+		var nome: Label = _rotulo("LUGAR_" + String(DadosItem.Lugar.find_key(lugar)), 15)
+		nome.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		caixa.add_child(nome)
+		var pilha: PilhaItem = jogador.inventario.equipados.get(lugar)
+		if pilha != null:
+			caixa.add_child(_celula(pilha, true, _tirar.bind(lugar)))
+		else:
+			var vazio: Button = Button.new()
+			vazio.custom_minimum_size = CelulaItem.TAMANHO
+			vazio.text = &"TRAJE_NADA"
+			vazio.disabled = true
+			caixa.add_child(vazio)
+		var segura: Label = _rotulo(tr(&"TRAJE_SEGURA") % roundi(Protecao.chance(pilha) * 100.0), 14)
+		segura.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		segura.modulate.a = 0.75 if pilha != null else 0.35
+		caixa.add_child(segura)
+
+	var guardado: VBoxContainer = _coluna(&"TRAJE_GUARDADO")
+	_conteudo.add_child(guardado)
+	var pecas: HFlowContainer = HFlowContainer.new()
+	pecas.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pecas.add_theme_constant_override(&"h_separation", 7)
+	pecas.add_theme_constant_override(&"v_separation", 7)
+	var lista: VBoxContainer = _lista_rolavel(guardado)
+	lista.add_child(pecas)
+	for pilha: PilhaItem in jogador.inventario.pilhas:
+		if pilha.item.protecao != null:
+			pecas.add_child(_celula(pilha, false, _vestir.bind(pilha)))
+	if pecas.get_child_count() == 0:
+		var dica: Label = _rotulo(&"TRAJE_DICA", 18)
+		dica.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		dica.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		lista.add_child(dica)
+	guardado.add_child(_rotulo(tr(&"TRAJE_BARULHO") % roundi(jogador.inventario.barulho_do_traje() * 100.0), 16))
+
+
+func _vestir(pilha: PilhaItem) -> void:
+	_aviso.text = ""
+	jogador.usar(pilha)
+	_depois_de_mexer()
 
 
 # --- Saúde -----------------------------------------------------------------
@@ -342,41 +406,3 @@ func _montar_diario() -> void:
 func _reler(documento: DadosDocumento) -> void:
 	fechar()
 	jogador.documento_aberto.emit(documento)
-
-
-# --- Peças -----------------------------------------------------------------
-
-func _coluna(titulo: StringName) -> VBoxContainer:
-	var coluna: VBoxContainer = VBoxContainer.new()
-	coluna.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	coluna.custom_minimum_size.x = 300.0
-	coluna.size_flags_stretch_ratio = 1.0
-	var rotulo: Label = _rotulo(titulo, 18)
-	rotulo.modulate.a = 0.6
-	coluna.add_child(rotulo)
-	return coluna
-
-
-func _lista_rolavel(pai: Control) -> VBoxContainer:
-	var rolagem: ScrollContainer = ScrollContainer.new()
-	rolagem.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	rolagem.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	rolagem.scroll_deadzone = 12
-	pai.add_child(rolagem)
-	var lista: VBoxContainer = VBoxContainer.new()
-	lista.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	lista.add_theme_constant_override(&"separation", 6)
-	rolagem.add_child(lista)
-	return lista
-
-
-func _linha(texto: String, marcada: bool, acao: Callable) -> Button:
-	var botao: Button = _botao(texto, acao)
-	botao.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	botao.clip_text = true
-	botao.add_theme_font_size_override(&"font_size", 20)
-	# Deixa o arrasto do dedo chegar à lista, para rolar sem apertar.
-	botao.mouse_filter = Control.MOUSE_FILTER_PASS
-	if marcada:
-		botao.add_theme_stylebox_override(&"normal", botao.get_theme_stylebox(&"pressed", &"Button"))
-	return botao

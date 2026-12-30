@@ -17,7 +17,7 @@ Legenda: `[x]` pronto e testado · `[~]` parcial, com o que falta descrito · `[
 - [x] 63 verificações automáticas em `testes/teste_fase1.tscn`
 - [x] APK de teste gerado e assinado (modo de depuração)
 - [~] Botões atacar, recarregar e interagir: respondem ao toque, mas só mostram um aviso. A interação chega na Fase 2, os golpes na 3 e a recarga na 4
-- [~] Mirar: aproxima a câmera e levanta as mãos. Mira pela arma chega na Fase 4
+- [x] Mirar: aproxima a câmera; a mira pela arma chegou na Fase 4
 - [~] Controle Bluetooth, vibração e notch: programados e testados só por simulação; falta um aparelho real
 - [~] Desempenho: ainda não medido em celular
 - [x] Protagonista realista, feito a partir da imagem escolhida: modelo com esqueleto, mãos com dedos, piscar, andar, correr, agachar e guarda
@@ -53,11 +53,11 @@ Legenda: `[x]` pronto e testado · `[~]` parcial, com o que falta descrito · `[
 - [~] Nenhum membro se solta e o ferimento não aparece no corpo
 - [x] Agarrão com disputa de toques; perder é ser mordido
 - [x] Esconderijos: quatro armários e embaixo de sete camas; quem viu entrar tira você de lá
-- [x] Golpe furtivo pelas costas; desgaste e quebra de arma. Conserto é da Fase 4
+- [x] Golpe furtivo pelas costas; desgaste e quebra de arma. Conserto chegou na Fase 4
 - [x] Reserva de corpos e limite de 9, 16 ou 25 zumbis, conforme a qualidade
 - [x] Ajuda de mira opcional: aumenta o alvo e nunca mexe na câmera
 - [x] 17 zumbis no hospital e 25 na floresta; o primeiro quarto é seguro
-- [ ] Atirar objetos para distrair: Fase 4. O alarme dos carros já distrai
+- [x] Atirar objetos para distrair: chegou na Fase 4 (garrafa e despertador)
 - [ ] Desempenho: não medido em celular. Na média, a floresta passa de 300 desenhos por quadro, acima do orçamento
 
 ## Sangue, curativos, pegada e mochila (0.3.1, pedido do usuário)
@@ -78,13 +78,25 @@ Legenda: `[x]` pronto e testado · `[~]` parcial, com o que falta descrito · `[
 - [x] Dois carros com alarme, que atrai zumbis
 - [ ] Entrar, dirigir e pilotar: Fase 6. Hoje são cenário
 
-## Fase 4: armas, melhorias, bancada e traje
-- [ ] Armas de fogo, munição, recuo, recarga, emperrar
-- [ ] Taco, machado, facão, arremessáveis
-- [ ] Mira pela arma em primeira pessoa
-- [ ] Seis tipos de peça, durabilidade e conserto
-- [ ] Bancada e fabricação
-- [ ] Traje por partes, visível no personagem
+## Fase 4: armas, melhorias, bancada e traje (0.4.0, aguarda aprovação)
+- [x] Quatro armas de fogo: pistola, revólver, escopeta e rifle. Munição de cada uma, recuo, espalhamento, cápsula, clarão e marca na parede
+- [x] Recarga na mão: carregador na pistola, bala por bala nas outras; atirar interrompe
+- [x] Abaixo de 40 de durabilidade a arma pode emperrar; o botão de recarregar destrava
+- [x] Mira pela arma em primeira pessoa; a vista levanta com o tiro e volta sozinha
+- [x] Taco, machado e facão; coronhada quando acaba a munição
+- [x] Garrafa, molotov e despertador: a curva mostra onde cai. O fogo queima, o despertador atrai zumbis
+- [x] Seis tipos de peça, que aparecem na arma: silenciador, mira, lanterna, carregador estendido, empunhadura, lâmina reforçada
+- [x] Bancada na garagem do hospital e na floresta: consertar, instalar peças e fabricar
+- [x] Traje em seis partes e cinco materiais. A mordida pega uma parte; se o traje segura, ele se gasta e rasga
+- [x] A peça da cabeça é a máscara de beisebol, a pedido; zumbis blindados continuam com capacete
+- [x] Pulso, cotovelo e dedos ajustados em cada arma; couro, metal e madeira com desgaste e brilho
+- [x] Texturas de armas, traje e três zumbis agora comprimidas: antes gastavam memória demais do celular
+- [x] Botões novos: trocar de arma e lanterna. O contador de balas só aparece com arma na mão
+- [~] Em terceira pessoa a recarga é mais simples que em primeira
+- [~] O traje da mão esquerda e direita é uma peça só; não há dano separado por lado
+- [ ] Sons de tiro e recarga são sintéticos (veja `ASSETS_NEEDED.md`)
+- [ ] Desempenho: não medido em celular. A floresta segue acima do orçamento, com cerca de 370 desenhos por quadro
+- [ ] Balanceamento de dano, munição e materiais: só conta de papel, falta alguém jogar
 
 ## Fase 5: mundo aberto, blocos, dia/noite e clima
 - [ ] Mapa de 1 km² com os dez locais

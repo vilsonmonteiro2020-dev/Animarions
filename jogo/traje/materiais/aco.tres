@@ -1,0 +1,12 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://traje/traje.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://mundo/materiais/manchas_clima.png" id="2"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/manchas = ExtResource("2")
+shader_parameter/tinta = Color(0.30, 0.31, 0.33, 1)
+shader_parameter/aspero = 0.42
+shader_parameter/metal = 0.75
+shader_parameter/verniz = 0.8

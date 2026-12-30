@@ -41,6 +41,50 @@
 [ext_resource type="Resource" path="res://zumbis/rastejante.tres" id="z_rastejante"]
 [ext_resource type="Resource" path="res://zumbis/blindado.tres" id="z_blindado"]
 [ext_resource type="Resource" path="res://zumbis/gritador.tres" id="z_gritador"]
+[ext_resource type="Script" path="res://itens/item_quantidade.gd" id="f4_0"]
+[ext_resource type="Resource" path="res://itens/dados/pistola.tres" id="f4_1"]
+[ext_resource type="Resource" path="res://itens/dados/municao_pistola.tres" id="f4_2"]
+[ext_resource type="Resource" path="res://itens/dados/revolver.tres" id="f4_3"]
+[ext_resource type="Resource" path="res://itens/dados/municao_revolver.tres" id="f4_4"]
+[ext_resource type="Resource" path="res://itens/dados/escopeta.tres" id="f4_5"]
+[ext_resource type="Resource" path="res://itens/dados/cartucho_escopeta.tres" id="f4_6"]
+[ext_resource type="Resource" path="res://itens/dados/rifle.tres" id="f4_7"]
+[ext_resource type="Resource" path="res://itens/dados/municao_rifle.tres" id="f4_8"]
+[ext_resource type="Resource" path="res://itens/dados/taco.tres" id="f4_9"]
+[ext_resource type="Resource" path="res://itens/dados/machado.tres" id="f4_10"]
+[ext_resource type="Resource" path="res://itens/dados/facao.tres" id="f4_11"]
+[ext_resource type="Script" path="res://interacao/recipiente.gd" id="f4_12"]
+[ext_resource type="Material" path="res://mundo/materiais/metal_escuro.tres" id="f4_13"]
+[ext_resource type="Resource" path="res://itens/dados/mascara_beisebol.tres" id="f4_14"]
+[ext_resource type="Resource" path="res://itens/dados/gola_kevlar.tres" id="f4_15"]
+[ext_resource type="Resource" path="res://itens/dados/cachecol.tres" id="f4_16"]
+[ext_resource type="Resource" path="res://itens/dados/colete_tatico.tres" id="f4_17"]
+[ext_resource type="Resource" path="res://itens/dados/jaqueta_couro.tres" id="f4_18"]
+[ext_resource type="Resource" path="res://itens/dados/protetor_braco.tres" id="f4_19"]
+[ext_resource type="Resource" path="res://itens/dados/bracadeiras.tres" id="f4_20"]
+[ext_resource type="Resource" path="res://itens/dados/luvas_taticas.tres" id="f4_21"]
+[ext_resource type="Resource" path="res://itens/dados/luvas_couro.tres" id="f4_22"]
+[ext_resource type="Resource" path="res://itens/dados/perneiras_couro.tres" id="f4_23"]
+[ext_resource type="Resource" path="res://itens/dados/joelheiras.tres" id="f4_24"]
+[ext_resource type="Material" path="res://mundo/materiais/lataria.tres" id="f4_25"]
+[ext_resource type="Resource" path="res://itens/dados/silenciador.tres" id="f4_26"]
+[ext_resource type="Resource" path="res://itens/dados/mira_ponto.tres" id="f4_27"]
+[ext_resource type="Resource" path="res://itens/dados/lanterna.tres" id="f4_28"]
+[ext_resource type="Resource" path="res://itens/dados/carregador_estendido.tres" id="f4_29"]
+[ext_resource type="Resource" path="res://itens/dados/empunhadura.tres" id="f4_30"]
+[ext_resource type="Resource" path="res://itens/dados/lamina_reforcada.tres" id="f4_31"]
+[ext_resource type="Resource" path="res://itens/dados/sucata.tres" id="f4_32"]
+[ext_resource type="Resource" path="res://itens/dados/fita.tres" id="f4_33"]
+[ext_resource type="Resource" path="res://itens/dados/pano.tres" id="f4_34"]
+[ext_resource type="Resource" path="res://itens/dados/madeira.tres" id="f4_35"]
+[ext_resource type="Resource" path="res://itens/dados/pecas.tres" id="f4_36"]
+[ext_resource type="Resource" path="res://itens/dados/molotov.tres" id="f4_37"]
+[ext_resource type="Resource" path="res://itens/dados/garrafa_vidro.tres" id="f4_38"]
+[ext_resource type="Resource" path="res://itens/dados/despertador.tres" id="f4_39"]
+[ext_resource type="Resource" path="res://itens/dados/alcool.tres" id="f4_40"]
+[ext_resource type="Resource" path="res://itens/dados/kit_medico.tres" id="f4_41"]
+[ext_resource type="Material" path="res://mundo/materiais/madeira.tres" id="f4_42"]
+[ext_resource type="Script" path="res://bancada/bancada.gd" id="f4_43"]
 
 [sub_resource type="ShaderMaterial" id="pintura"]
 shader = ExtResource("lataria")
@@ -141,6 +185,196 @@ energia_raio = 2.6
 [sub_resource type="BoxShape3D" id="c_jipe"]
 size = Vector3(2.0, 1.9, 4.0)
 
+[sub_resource type="Resource" id="f4_i1"]
+script = ExtResource("f4_0")
+item = ExtResource("f4_1")
+quantidade = 1
+
+[sub_resource type="Resource" id="f4_i2"]
+script = ExtResource("f4_0")
+item = ExtResource("f4_2")
+quantidade = 45
+
+[sub_resource type="Resource" id="f4_i3"]
+script = ExtResource("f4_0")
+item = ExtResource("f4_3")
+quantidade = 1
+
+[sub_resource type="Resource" id="f4_i4"]
+script = ExtResource("f4_0")
+item = ExtResource("f4_4")
+quantidade = 24
+
+[sub_resource type="Resource" id="f4_i5"]
+script = ExtResource("f4_0")
+item = ExtResource("f4_5")
+quantidade = 1
+
+[sub_resource type="Resource" id="f4_i6"]
+script = ExtResource("f4_0")
+item = ExtResource("f4_6")
+quantidade = 24
+
+[sub_resource type="Resource" id="f4_i7"]
+script = ExtResource("f4_0")
+item = ExtResource("f4_7")
+quantidade = 1
+
+[sub_resource type="Resource" id="f4_i8"]
+script = ExtResource("f4_0")
+item = ExtResource("f4_8")
+quantidade = 20
+
+[sub_resource type="Resource" id="f4_i9"]
+script = ExtResource("f4_0")
+item = ExtResource("f4_9")
+quantidade = 1
+
+[sub_resource type="Resource" id="f4_i10"]
+script = ExtResource("f4_0")
+item = ExtResource("f4_10")
+quantidade = 1
+
+[sub_resource type="Resource" id="f4_i11"]
+script = ExtResource("f4_0")
+item = ExtResource("f4_11")
+quantidade = 1
+
+[sub_resource type="Resource" id="f4_i12"]
+script = ExtResource("f4_0")
+item = ExtResource("f4_14")
+quantidade = 1
+
+[sub_resource type="Resource" id="f4_i13"]
+script = ExtResource("f4_0")
+item = ExtResource("f4_15")
+quantidade = 1
+
+[sub_resource type="Resource" id="f4_i14"]
+script = ExtResource("f4_0")
+item = ExtResource("f4_16")
+quantidade = 1
+
+[sub_resource type="Resource" id="f4_i15"]
+script = ExtResource("f4_0")
+item = ExtResource("f4_17")
+quantidade = 1
+
+[sub_resource type="Resource" id="f4_i16"]
+script = ExtResource("f4_0")
+item = ExtResource("f4_18")
+quantidade = 1
+
+[sub_resource type="Resource" id="f4_i17"]
+script = ExtResource("f4_0")
+item = ExtResource("f4_19")
+quantidade = 1
+
+[sub_resource type="Resource" id="f4_i18"]
+script = ExtResource("f4_0")
+item = ExtResource("f4_20")
+quantidade = 1
+
+[sub_resource type="Resource" id="f4_i19"]
+script = ExtResource("f4_0")
+item = ExtResource("f4_21")
+quantidade = 1
+
+[sub_resource type="Resource" id="f4_i20"]
+script = ExtResource("f4_0")
+item = ExtResource("f4_22")
+quantidade = 1
+
+[sub_resource type="Resource" id="f4_i21"]
+script = ExtResource("f4_0")
+item = ExtResource("f4_23")
+quantidade = 1
+
+[sub_resource type="Resource" id="f4_i22"]
+script = ExtResource("f4_0")
+item = ExtResource("f4_24")
+quantidade = 1
+
+[sub_resource type="Resource" id="f4_i23"]
+script = ExtResource("f4_0")
+item = ExtResource("f4_26")
+quantidade = 1
+
+[sub_resource type="Resource" id="f4_i24"]
+script = ExtResource("f4_0")
+item = ExtResource("f4_27")
+quantidade = 1
+
+[sub_resource type="Resource" id="f4_i25"]
+script = ExtResource("f4_0")
+item = ExtResource("f4_28")
+quantidade = 1
+
+[sub_resource type="Resource" id="f4_i26"]
+script = ExtResource("f4_0")
+item = ExtResource("f4_29")
+quantidade = 1
+
+[sub_resource type="Resource" id="f4_i27"]
+script = ExtResource("f4_0")
+item = ExtResource("f4_30")
+quantidade = 1
+
+[sub_resource type="Resource" id="f4_i28"]
+script = ExtResource("f4_0")
+item = ExtResource("f4_31")
+quantidade = 1
+
+[sub_resource type="Resource" id="f4_i29"]
+script = ExtResource("f4_0")
+item = ExtResource("f4_32")
+quantidade = 12
+
+[sub_resource type="Resource" id="f4_i30"]
+script = ExtResource("f4_0")
+item = ExtResource("f4_33")
+quantidade = 4
+
+[sub_resource type="Resource" id="f4_i31"]
+script = ExtResource("f4_0")
+item = ExtResource("f4_34")
+quantidade = 8
+
+[sub_resource type="Resource" id="f4_i32"]
+script = ExtResource("f4_0")
+item = ExtResource("f4_35")
+quantidade = 6
+
+[sub_resource type="Resource" id="f4_i33"]
+script = ExtResource("f4_0")
+item = ExtResource("f4_36")
+quantidade = 8
+
+[sub_resource type="Resource" id="f4_i34"]
+script = ExtResource("f4_0")
+item = ExtResource("f4_37")
+quantidade = 4
+
+[sub_resource type="Resource" id="f4_i35"]
+script = ExtResource("f4_0")
+item = ExtResource("f4_38")
+quantidade = 4
+
+[sub_resource type="Resource" id="f4_i36"]
+script = ExtResource("f4_0")
+item = ExtResource("f4_39")
+quantidade = 2
+
+[sub_resource type="Resource" id="f4_i37"]
+script = ExtResource("f4_0")
+item = ExtResource("f4_40")
+quantidade = 1
+
+[sub_resource type="Resource" id="f4_i38"]
+script = ExtResource("f4_0")
+item = ExtResource("f4_41")
+quantidade = 1
+
 [node name="Floresta" type="Node3D"]
 script = ExtResource("r15")
 
@@ -166,7 +400,7 @@ sky_mode = 1
 collision_mask = 0
 script = ExtResource("r16")
 material = SubResource("chao")
-planos = Array[Vector3]([Vector3(-15.36, 32.11, 7), Vector3(8.236, 20.43, 4), Vector3(11.36, 18.15, 3.6), Vector3(-32.02, 26.81, 3.6), Vector3(-41.63, 7.22, 3.6), Vector3(-38.47, -21.48, 3.6), Vector3(13.09, -20.27, 3.6), Vector3(40.50, -15.36, 3.6)])
+planos = Array[Vector3]([Vector3(-15.36, 32.11, 7), Vector3(7.2, 20.8, 5), Vector3(11.36, 18.15, 3.6), Vector3(-32.02, 26.81, 3.6), Vector3(-41.63, 7.22, 3.6), Vector3(-38.47, -21.48, 3.6), Vector3(13.09, -20.27, 3.6), Vector3(40.50, -15.36, 3.6)])
 
 [node name="Mata" type="Node3D" parent="." node_paths=PackedStringArray("terreno")]
 script = ExtResource("r17")
@@ -180,7 +414,7 @@ foto_copa = ExtResource("r21")
 foto_samambaia = ExtResource("r22")
 foto_arbusto = ExtResource("r23")
 manchas = ExtResource("r12")
-clareiras = Array[Vector3]([Vector3(-15.36, 32.11, 6.5), Vector3(8.236, 20.43, 3.2), Vector3(11.36, 18.15, 3.6), Vector3(-32.02, 26.81, 3.6), Vector3(-41.63, 7.22, 3.6), Vector3(-38.47, -21.48, 3.6), Vector3(13.09, -20.27, 3.6), Vector3(40.50, -15.36, 3.6)])
+clareiras = Array[Vector3]([Vector3(-15.36, 32.11, 6.5), Vector3(7.2, 20.8, 4.4), Vector3(11.36, 18.15, 3.6), Vector3(-32.02, 26.81, 3.6), Vector3(-41.63, 7.22, 3.6), Vector3(-38.47, -21.48, 3.6), Vector3(13.09, -20.27, 3.6), Vector3(40.50, -15.36, 3.6)])
 
 [node name="Jipe" type="AnimatableBody3D" parent="." node_paths=PackedStringArray("jogador")]
 unique_name_in_owner = true
@@ -269,6 +503,40 @@ script = ExtResource("veiculo")
 modelo = &"carro_enferrujado"
 luzes = 0
 barro = 1
+
+[node name="CaixaArmas" type="Node3D" parent="."]
+position = Vector3(6.3, 0, 19.5)
+rotation = Vector3(0, 0.25, 0)
+script = ExtResource("f4_12")
+tipo = 2
+tamanho = Vector3(1.15, 0.6, 0.65)
+material = ExtResource("f4_13")
+conteudo = Array[ExtResource("f4_0")]([SubResource("f4_i1"), SubResource("f4_i2"), SubResource("f4_i3"), SubResource("f4_i4"), SubResource("f4_i5"), SubResource("f4_i6"), SubResource("f4_i7"), SubResource("f4_i8"), SubResource("f4_i9"), SubResource("f4_i10"), SubResource("f4_i11")])
+nome = &"RECIPIENTE_ARMAS"
+
+[node name="CaixaRoupas" type="Node3D" parent="."]
+position = Vector3(5.0, 0, 20.7)
+rotation = Vector3(0, 0.8, 0)
+script = ExtResource("f4_12")
+tipo = 2
+tamanho = Vector3(1.15, 0.6, 0.65)
+material = ExtResource("f4_25")
+conteudo = Array[ExtResource("f4_0")]([SubResource("f4_i12"), SubResource("f4_i13"), SubResource("f4_i14"), SubResource("f4_i15"), SubResource("f4_i16"), SubResource("f4_i17"), SubResource("f4_i18"), SubResource("f4_i19"), SubResource("f4_i20"), SubResource("f4_i21"), SubResource("f4_i22")])
+nome = &"RECIPIENTE_ROUPAS"
+
+[node name="CaixaOficina" type="Node3D" parent="."]
+position = Vector3(4.6, 0, 22.3)
+rotation = Vector3(0, 1.3, 0)
+script = ExtResource("f4_12")
+tipo = 2
+tamanho = Vector3(1.15, 0.6, 0.65)
+material = ExtResource("f4_42")
+conteudo = Array[ExtResource("f4_0")]([SubResource("f4_i23"), SubResource("f4_i24"), SubResource("f4_i25"), SubResource("f4_i26"), SubResource("f4_i27"), SubResource("f4_i28"), SubResource("f4_i29"), SubResource("f4_i30"), SubResource("f4_i31"), SubResource("f4_i32"), SubResource("f4_i33"), SubResource("f4_i34"), SubResource("f4_i35"), SubResource("f4_i36"), SubResource("f4_i37"), SubResource("f4_i38")])
+nome = &"RECIPIENTE_OFICINA"
+
+[node name="Bancada" type="Node3D" parent="."]
+position = Vector3(8.1, 0, 19.1)
+script = ExtResource("f4_43")
 
 [node name="Horda" type="Node3D" parent="."]
 unique_name_in_owner = true

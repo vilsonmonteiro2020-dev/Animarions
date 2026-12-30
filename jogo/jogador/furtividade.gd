@@ -22,7 +22,8 @@ func _physics_process(delta: float) -> void:
 	if _espera > 0.0:
 		return
 	_espera = INTERVALO
-	luz = _medir_luz()
+	# Lanterna acesa entrega quem a segura.
+	luz = maxf(_medir_luz(), 0.75 if _jogador.tiro.lanterna_acesa() else 0.0)
 	suspeita = 0.0
 	cacado = false
 	for no: Node in get_tree().get_nodes_in_group(&"zumbi"):

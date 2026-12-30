@@ -96,7 +96,7 @@ Seis partes (cabeça, pescoço, tronco, braços, mãos, pernas) e cinco materiai
 | Kevlar | 65% | alto | baixo |
 | Tático | 80% | alto | médio |
 
-O zumbi morde uma parte do corpo; se o traje segurar, perde durabilidade no lugar da mordida. As peças aparecem no personagem.
+O zumbi morde uma parte do corpo; se o traje segurar, perde durabilidade no lugar da mordida. As peças aparecem no personagem. A da cabeça é a máscara de beisebol (decisão do dono do projeto, no lugar do capacete).
 
 ## 8. Zumbis
 

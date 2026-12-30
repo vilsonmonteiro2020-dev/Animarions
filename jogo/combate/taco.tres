@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="DadosArma" format=3]
+
+[ext_resource type="Script" path="res://combate/dados_arma.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+movimento = 1
+dano = 31.0
+alcance = 1.85
+abertura = 50.0
+duracao = 0.88
+momento = 0.45
+folego = 12.0
+atordoa = 1.0
+derruba = 0.42
+cabo = -0.36
+altura_do_cabo = 0.0318
+na_cabeca = 3.1
+furtivo = 3.0
+barulho = 7.0
+desgaste = 2.4
+derruba_na_perna = 0.55
+encaixes = Dictionary[int, Vector3]({
+5: Vector3(0.27, 0.032, -0.031)
+})

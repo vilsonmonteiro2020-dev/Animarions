@@ -19,10 +19,10 @@ msgid "AJUDA_TOQUE"
 msgstr "Lado esquerdo: andar (empurre até o fim para correr). Lado direito: olhar."
 
 msgid "AJUDA_TECLADO"
-msgstr "WASD andar · E interagir · I mochila · Shift correr · C agachar · Espaço pular · V trocar câmera · botão direito mirar · Esc pausar · F2 testar controles de toque"
+msgstr "WASD andar · E interagir · I mochila · Q trocar arma · R recarregar · F lanterna · Shift correr · C agachar · Espaço pular · V câmera · botão direito mirar · Esc pausar"
 
 msgid "AJUDA_CONTROLE"
-msgstr "Alavancas: andar e olhar · A pular · B agachar · L3 correr · LT mirar · seta para cima: trocar câmera · Start: pausar"
+msgstr "Alavancas: andar e olhar · A pular · B agachar · X recarregar · L3 correr · LT mirar · RT atacar · setas: câmera, lanterna e trocar arma · Start: pausar"
 
 msgid "MENU_PAUSADO"
 msgstr "Pausado"
@@ -824,3 +824,387 @@ msgstr "Toque rápido no punho!"
 
 msgid "AGARRAO_TECLA"
 msgstr "Aperte o ataque rápido!"
+
+msgid "AVISO_ARMA_CHEIA"
+msgstr "A arma já está carregada"
+
+msgid "AVISO_SEM_MUNICAO"
+msgstr "Sem munição para esta arma"
+
+msgid "AVISO_EMPERROU"
+msgstr "A arma engasgou! Recarregue para destravar"
+
+msgid "AVISO_ARMA_SEM_CONSERTO"
+msgstr "A arma não funciona mais. Conserte na bancada"
+
+msgid "AVISO_PECA_ACABOU"
+msgstr "Uma peça da arma se gastou"
+
+msgid "AVISO_SEM_LANTERNA"
+msgstr "Esta arma não tem lanterna"
+
+msgid "AVISO_SEM_OUTRA_ARMA"
+msgstr "Nenhuma outra arma na mochila"
+
+msgid "AVISO_TRAJE_SEGUROU"
+msgstr "O traje segurou a mordida!"
+
+msgid "AVISO_TRAJE_RASGOU"
+msgstr "Uma peça do traje se rasgou"
+
+msgid "AVISO_CONSERTADO"
+msgstr "Consertado"
+
+msgid "AVISO_FABRICADO"
+msgstr "Pronto. Está na mochila"
+
+msgid "AVISO_PECA_INSTALADA"
+msgstr "Peça instalada"
+
+msgid "AVISO_PECA_TIRADA"
+msgstr "Peça retirada"
+
+msgid "BOTAO_TROCAR_ARMA"
+msgstr "Trocar arma"
+
+msgid "BOTAO_LANTERNA"
+msgstr "Lanterna"
+
+msgid "ACAO_BANCADA"
+msgstr "Usar a bancada"
+
+msgid "MORTE_FOGO"
+msgstr "O fogo queimou você."
+
+msgid "INV_BALAS"
+msgstr "· %d de %d balas"
+
+msgid "ABA_TRAJE"
+msgstr "Traje"
+
+msgid "TRAJE_VESTIDO"
+msgstr "Vestido agora"
+
+msgid "TRAJE_GUARDADO"
+msgstr "Na mochila"
+
+msgid "TRAJE_NADA"
+msgstr "vazio"
+
+msgid "TRAJE_SEGURA"
+msgstr "segura %d%%"
+
+msgid "TRAJE_BARULHO"
+msgstr "Barulho a mais nos passos: %d%%"
+
+msgid "TRAJE_DICA"
+msgstr "Nenhuma peça guardada. Procure roupas de couro, luvas e proteções: cada uma pode segurar uma mordida."
+
+msgid "LUGAR_CABECA"
+msgstr "Cabeça"
+
+msgid "LUGAR_PESCOCO"
+msgstr "Pescoço"
+
+msgid "LUGAR_TRONCO"
+msgstr "Tronco"
+
+msgid "LUGAR_BRACOS"
+msgstr "Braços"
+
+msgid "LUGAR_MAOS"
+msgstr "Mãos"
+
+msgid "LUGAR_PERNAS"
+msgstr "Pernas"
+
+msgid "BANCADA_CONSERTAR"
+msgstr "Consertar"
+
+msgid "BANCADA_PECAS"
+msgstr "Peças"
+
+msgid "BANCADA_FABRICAR"
+msgstr "Fabricar"
+
+msgid "BANCADA_CONSERTAR_DICA"
+msgstr "Armas e roupas gastas, e o que cada conserto consome"
+
+msgid "BANCADA_FABRICAR_DICA"
+msgstr "O que dá para fazer e o que cada coisa consome"
+
+msgid "BANCADA_NADA_GASTO"
+msgstr "Nada precisa de conserto agora."
+
+msgid "BANCADA_DE_ATE"
+msgstr "%s: de %d%% para %d%%"
+
+msgid "BANCADA_FAZER_CONSERTO"
+msgstr "Consertar"
+
+msgid "BANCADA_FAZER"
+msgstr "Fabricar"
+
+msgid "BANCADA_ARMAS"
+msgstr "Escolha a arma"
+
+msgid "BANCADA_INSTALADAS"
+msgstr "Instaladas"
+
+msgid "BANCADA_DISPONIVEIS"
+msgstr "Peças que servem"
+
+msgid "BANCADA_SEM_ARMA"
+msgstr "Nenhuma arma que aceite peças."
+
+msgid "BANCADA_TOQUE_TIRAR"
+msgstr "Toque para tirar"
+
+msgid "BANCADA_TOQUE_POR"
+msgstr "Toque para instalar"
+
+msgid "RECIPIENTE_ARMAS"
+msgstr "Caixa de armas"
+
+msgid "RECIPIENTE_ROUPAS"
+msgstr "Baú de roupas"
+
+msgid "RECIPIENTE_OFICINA"
+msgstr "Caixa da oficina"
+
+msgid "ITEM_PISTOLA"
+msgstr "Pistola"
+
+msgid "ITEM_PISTOLA_DESC"
+msgstr "Oito tiros, rápida e fácil de controlar. O barulho atrai quem estiver perto."
+
+msgid "ITEM_REVOLVER"
+msgstr "Revólver"
+
+msgid "ITEM_REVOLVER_DESC"
+msgstr "Seis tiros fortes. Coice alto e recarga demorada, mas quase nunca engasga."
+
+msgid "ITEM_ESCOPETA"
+msgstr "Escopeta"
+
+msgid "ITEM_ESCOPETA_DESC"
+msgstr "Espalha chumbo: de perto derruba vários; de longe quase não machuca. Recarrega de um em um."
+
+msgid "ITEM_RIFLE"
+msgstr "Rifle de caça"
+
+msgid "ITEM_RIFLE_DESC"
+msgstr "Muito preciso e forte: um tiro pode atravessar dois. Lento, e se ouve de muito longe."
+
+msgid "ITEM_MUNICAO_PISTOLA"
+msgstr "Munição de pistola"
+
+msgid "ITEM_MUNICAO_PISTOLA_DESC"
+msgstr "Balas para a pistola."
+
+msgid "ITEM_MUNICAO_REVOLVER"
+msgstr "Munição de revólver"
+
+msgid "ITEM_MUNICAO_REVOLVER_DESC"
+msgstr "Balas grossas, só para o revólver."
+
+msgid "ITEM_CARTUCHO_ESCOPETA"
+msgstr "Cartuchos"
+
+msgid "ITEM_CARTUCHO_ESCOPETA_DESC"
+msgstr "Cartuchos de chumbo para a escopeta."
+
+msgid "ITEM_MUNICAO_RIFLE"
+msgstr "Munição de rifle"
+
+msgid "ITEM_MUNICAO_RIFLE_DESC"
+msgstr "Balas compridas para o rifle de caça."
+
+msgid "ITEM_TACO"
+msgstr "Taco de beisebol"
+
+msgid "ITEM_TACO_DESC"
+msgstr "Madeira firme. Derruba com facilidade e aceita uma lâmina reforçada."
+
+msgid "ITEM_MACHADO"
+msgstr "Machado"
+
+msgid "ITEM_MACHADO_DESC"
+msgstr "O golpe mais forte de todos, mas lento e cansativo."
+
+msgid "ITEM_FACAO"
+msgstr "Facão"
+
+msgid "ITEM_FACAO_DESC"
+msgstr "Corta rápido e longe, sem fazer muito barulho."
+
+msgid "ITEM_GARRAFA_VIDRO"
+msgstr "Garrafa de vidro"
+
+msgid "ITEM_GARRAFA_VIDRO_DESC"
+msgstr "Jogue longe: o barulho do vidro atrai os zumbis para lá."
+
+msgid "ITEM_MOLOTOV"
+msgstr "Molotov"
+
+msgid "ITEM_MOLOTOV_DESC"
+msgstr "Garrafa com álcool e pano. Espalha fogo no chão. Fique longe!"
+
+msgid "ITEM_DESPERTADOR"
+msgstr "Despertador"
+
+msgid "ITEM_DESPERTADOR_DESC"
+msgstr "Jogado, toca alto por oito segundos. Depois dá para pegar de volta."
+
+msgid "ITEM_SILENCIADOR"
+msgstr "Silenciador"
+
+msgid "ITEM_SILENCIADOR_DESC"
+msgstr "Abafa muito o tiro, mas não some com ele. Gasta a cada disparo."
+
+msgid "ITEM_MIRA_PONTO"
+msgstr "Mira de ponto vermelho"
+
+msgid "ITEM_MIRA_PONTO_DESC"
+msgstr "Mira mais rápida e certeira, com um pouco de aproximação."
+
+msgid "ITEM_LANTERNA"
+msgstr "Lanterna de arma"
+
+msgid "ITEM_LANTERNA_DESC"
+msgstr "Ilumina para onde a arma aponta. Também mostra você aos zumbis."
+
+msgid "ITEM_CARREGADOR_ESTENDIDO"
+msgstr "Carregador estendido"
+
+msgid "ITEM_CARREGADOR_ESTENDIDO_DESC"
+msgstr "Sete balas a mais na pistola."
+
+msgid "ITEM_EMPUNHADURA"
+msgstr "Empunhadura"
+
+msgid "ITEM_EMPUNHADURA_DESC"
+msgstr "Apoio para a mão da frente: menos coice e tiros mais juntos."
+
+msgid "ITEM_LAMINA_REFORCADA"
+msgstr "Lâmina reforçada"
+
+msgid "ITEM_LAMINA_REFORCADA_DESC"
+msgstr "Presa na arma branca: corta mais fundo e a faz durar mais."
+
+msgid "ITEM_SUCATA"
+msgstr "Sucata"
+
+msgid "ITEM_SUCATA_DESC"
+msgstr "Metal velho. Serve para consertar e fabricar."
+
+msgid "ITEM_FITA"
+msgstr "Fita adesiva"
+
+msgid "ITEM_FITA_DESC"
+msgstr "Prende quase tudo."
+
+msgid "ITEM_PANO"
+msgstr "Pano"
+
+msgid "ITEM_PANO_DESC"
+msgstr "Tecido limpo para curativos, roupas e molotov."
+
+msgid "ITEM_MADEIRA"
+msgstr "Madeira"
+
+msgid "ITEM_MADEIRA_DESC"
+msgstr "Ripas firmes para cabos e talas."
+
+msgid "ITEM_PECAS"
+msgstr "Peças pequenas"
+
+msgid "ITEM_PECAS_DESC"
+msgstr "Parafusos, molas e pinos para armas de fogo."
+
+msgid "ITEM_ALCOOL"
+msgstr "Álcool"
+
+msgid "ITEM_ALCOOL_DESC"
+msgstr "Pega fogo com facilidade."
+
+msgid "ITEM_MASCARA_BEISEBOL"
+msgstr "Máscara de beisebol"
+
+msgid "ITEM_MASCARA_BEISEBOL_DESC"
+msgstr "Grade de aço com almofadas, de receptor. Protege o rosto sem tampar os olhos."
+
+msgid "ITEM_CACHECOL"
+msgstr "Lenço grosso"
+
+msgid "ITEM_CACHECOL_DESC"
+msgstr "Esquenta o pescoço, mas quase não segura dentes."
+
+msgid "ITEM_GOLA_KEVLAR"
+msgstr "Gola de kevlar"
+
+msgid "ITEM_GOLA_KEVLAR_DESC"
+msgstr "Protege o pescoço, um dos lugares mais mordidos."
+
+msgid "ITEM_JAQUETA_COURO"
+msgstr "Jaqueta de couro"
+
+msgid "ITEM_JAQUETA_COURO_DESC"
+msgstr "Couro grosso, quente e resistente."
+
+msgid "ITEM_COLETE_TATICO"
+msgstr "Colete tático"
+
+msgid "ITEM_COLETE_TATICO_DESC"
+msgstr "Placas duras no peito e nas costas. Pesado."
+
+msgid "ITEM_BRACADEIRAS"
+msgstr "Braçadeiras de pano"
+
+msgid "ITEM_BRACADEIRAS_DESC"
+msgstr "Tiras de pano enroladas no antebraço. Melhor que nada."
+
+msgid "ITEM_PROTETOR_BRACO"
+msgstr "Protetor de braço"
+
+msgid "ITEM_PROTETOR_BRACO_DESC"
+msgstr "Casca dura do cotovelo ao pulso."
+
+msgid "ITEM_LUVAS_COURO"
+msgstr "Luvas de couro"
+
+msgid "ITEM_LUVAS_COURO_DESC"
+msgstr "Protegem as mãos e o frio não entra."
+
+msgid "ITEM_LUVAS_TATICAS"
+msgstr "Luvas táticas"
+
+msgid "ITEM_LUVAS_TATICAS_DESC"
+msgstr "Kevlar com proteção nos nós dos dedos."
+
+msgid "ITEM_PERNEIRAS_COURO"
+msgstr "Perneiras de couro"
+
+msgid "ITEM_PERNEIRAS_COURO_DESC"
+msgstr "Cobrem as pernas inteiras contra quem rasteja."
+
+msgid "ITEM_JOELHEIRAS"
+msgstr "Joelheiras e caneleiras"
+
+msgid "ITEM_JOELHEIRAS_DESC"
+msgstr "Placas de esporte para joelho e canela. Fazem um pouco de barulho."
+
+msgid "PROTECAO_PANO"
+msgstr "Pano"
+
+msgid "PROTECAO_COURO"
+msgstr "Couro"
+
+msgid "PROTECAO_ESPORTIVA"
+msgstr "Proteção esportiva"
+
+msgid "PROTECAO_KEVLAR"
+msgstr "Kevlar"
+
+msgid "PROTECAO_TATICO"
+msgstr "Tático"

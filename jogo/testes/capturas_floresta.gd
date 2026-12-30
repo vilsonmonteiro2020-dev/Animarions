@@ -124,7 +124,7 @@ func _bater(nome: String, arma: String) -> void:
 		return
 	_jogador.inventario.equipados.erase(DadosItem.Lugar.MAO)
 	if arma != "":
-		_jogador.inventario.equipados[DadosItem.Lugar.MAO] = load("res://itens/dados/%s.tres" % arma)
+		_jogador.inventario.equipados[DadosItem.Lugar.MAO] = PilhaItem.new(load("res://itens/dados/%s.tres" % arma) as DadosItem)
 	await _enfileirar(nome, Zumbi.Estado.ATORDOADO, 1.25)
 	for quadro: int in 60:
 		await get_tree().process_frame

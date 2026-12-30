@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="DadosItem" format=3]
+
+[ext_resource type="Resource" path="res://combate/molotov.tres" id="1"]
+[ext_resource type="Script" path="res://itens/dados_item.gd" id="2"]
+
+[resource]
+script = ExtResource("2")
+id = &"molotov"
+categoria = 4
+peso = 0.8
+maximo_por_pilha = 4
+tamanho = Vector3(0.07, 0.261, 0.061)
+lugar = 3
+arma = ExtResource("1")

@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="DadosArmaFogo" format=3]
+
+[ext_resource type="Resource" path="res://itens/dados/cartucho_escopeta.tres" id="1"]
+[ext_resource type="Resource" path="res://combate/coronhada.tres" id="2"]
+[ext_resource type="Script" path="res://combate/dados_arma_fogo.gd" id="3"]
+
+[resource]
+script = ExtResource("3")
+familia = 2
+capacidade = 5
+chumbos = 8
+dano = 17.0
+na_cabeca = 2.2
+duracao = 0.95
+dispersao = 5.2
+dispersao_mirando = 3.4
+coice = 0.13
+recarga = 0.62
+uma_a_uma = true
+som = &"tiro_escopeta"
+barulho = 60.0
+desgaste = 0.9
+atordoa = 1.0
+derruba = 0.5
+derruba_na_perna = 0.7
+alcance_do_tiro = 22.0
+boca = Vector3(0.508, 0.055, 0)
+janela = Vector3(0.03, 0.042, 0.02)
+mira = Vector3(0.0, 0.0745, 0)
+olho = 0.47
+punho = Vector3(-0.138, -0.01, 0)
+punho_medidas = Vector3(0.045, 0.0205, 0.0165)
+punho_inclina = 0.5
+gatilho = Vector3(-0.03, -0.004, 0)
+apoio = Vector3(0.285, 0.03, 0)
+apoio_medidas = Vector3(0.055, 0.0215, 0.0215)
+boca_de_carga = Vector3(0.02, 0.0, 0)
+encaixes = Dictionary[int, Vector3]({
+1: Vector3(0.045, 0.07, 0),
+2: Vector3(0.395, -0.0005, 0),
+4: Vector3(0.285, 0.0045, 0)
+})
+municao = ExtResource("1")
+coronhada = ExtResource("2")
+partes = Array[StringName]([&"parte_escopeta_corpo", &"parte_escopeta_bomba"])
+movimento = 1

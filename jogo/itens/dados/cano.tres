@@ -2,6 +2,19 @@
 
 [ext_resource type="Script" path="res://itens/dados_item.gd" id="1"]
 [ext_resource type="Resource" path="res://combate/cano.tres" id="2"]
+[ext_resource type="Script" path="res://itens/item_quantidade.gd" id="20"]
+[ext_resource type="Resource" path="res://itens/dados/sucata.tres" id="21"]
+[ext_resource type="Resource" path="res://itens/dados/fita.tres" id="22"]
+
+[sub_resource type="Resource" id="q0"]
+script = ExtResource("20")
+item = ExtResource("21")
+quantidade = 1
+
+[sub_resource type="Resource" id="q1"]
+script = ExtResource("20")
+item = ExtResource("22")
+quantidade = 1
 
 [resource]
 script = ExtResource("1")
@@ -13,3 +26,4 @@ cor = Color(0.42, 0.42, 0.44, 1)
 tamanho = Vector3(0.7, 0.04, 0.04)
 lugar = 3
 arma = ExtResource("2")
+conserto = Array[ExtResource("20")]([SubResource("q0"), SubResource("q1")])

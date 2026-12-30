@@ -7,6 +7,11 @@ const LADO: int = 192
 const PASTA: String = "res://itens/icones/"
 ## Compridos ficam na diagonal, para encher o quadro.
 const COMPRIDO: float = 4.0
+## Os que ficam melhor de outro lado: a jaqueta em pé, o mostrador do despertador de frente.
+const VIRADOS: Dictionary[StringName, Basis] = {
+	&"jaqueta_couro": Basis(Vector3.LEFT, Vector3.BACK, Vector3.UP),
+	&"despertador": Basis(Vector3.FORWARD, Vector3.UP, Vector3.RIGHT),
+}
 
 
 func _ready() -> void:
@@ -42,6 +47,11 @@ func _ready() -> void:
 		var comprido: bool = caixa.size.x > maxf(caixa.size.y, caixa.size.z) * COMPRIDO * 0.6
 		malha.rotation = Vector3(0.0, 0.0, 0.0) if comprido else Vector3(0.0, -0.45, 0.0)
 		var de_onde: Vector3 = Vector3(0.0, 1.0, 0.45) if comprido else Vector3(0.0, 0.55, 1.0)
+		if comprido and caixa.size.z < caixa.size.y * 0.8:
+			# Armas e lâminas aparecem de lado.
+			de_onde = Vector3(0.0, 0.25, 1.0)
+		if VIRADOS.has(item.id):
+			malha.basis = Basis(Vector3.UP, -0.35) * VIRADOS[item.id]
 		var meio: Vector3 = malha.basis * caixa.get_center()
 		camera.look_at_from_position(meio + de_onde.normalized() * 2.0, meio)
 		if comprido:

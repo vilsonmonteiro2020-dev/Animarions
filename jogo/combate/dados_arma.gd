@@ -32,3 +32,13 @@ enum Movimento {SOCO, PANCADA, CORTE}
 @export_group("Na mão")
 ## Ponto do modelo que fica dentro da mão, em metros ao longo dele.
 @export var cabo: float = 0.0
+## Altura do meio do cabo no modelo. Negativo = metade da altura do item.
+@export var altura_do_cabo: float = -1.0
+## Metade da grossura do cabo (m). Zero = a pega padrão.
+@export var grossura: float = 0.0
+## Onde cada tipo de peça se prende, no espaço do modelo. Só estes tipos servem na arma.
+@export var encaixes: Dictionary[DadosPeca.Tipo, Vector3] = {}
+
+
+func aceita(peca: DadosPeca) -> bool:
+	return encaixes.has(peca.tipo)

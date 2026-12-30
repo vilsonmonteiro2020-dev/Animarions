@@ -24,7 +24,7 @@ func _initialize() -> void:
 	for arquivo: String in ResourceLoader.list_directory("res://itens/dados"):
 		var item: DadosItem = load("res://itens/dados/" + arquivo)
 		itens += int(VisualItem.tem(item) and item.icone() != null)
-	var bom: bool = zumbis > 0 and sem_cor == 0 and itens >= 23 and carros == 6 and caminhos > 100 and nascimentos == 17
+	var bom: bool = zumbis > 0 and sem_cor == 0 and itens >= 60 and carros == 6 and caminhos > 100 and nascimentos == 17
 	print("%s: %d zumbis, %d peças sem material, %d itens com modelo e imagem, %d veículos pintados, %d caminhos, %d zumbis no hospital" % [
 		"PACOTE BOM" if bom else "PACOTE RUIM", zumbis, sem_cor, itens, carros, caminhos, nascimentos])
 	quit(0 if bom else 1)

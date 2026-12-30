@@ -49,6 +49,18 @@ var _jogador: Jogador
 var _lente: Camera3D
 var _ossos: EsqueletoHumano
 var _arma: ArmaNaMao = ArmaNaMao.new()
+var _fogo: MaosNaArma
+var _traje: Traje
+var _mangas: Array[BoneAttachment3D] = []
+var _tem_fogo: bool = false
+## Mirando pela arma, de 0 a 1.
+var _na_mira: float = 0.0
+## Subindo com a arma recém-tirada, de 0 a 1.
+var _saca: float = 0.0
+## Camada só do que está nas mãos: a luz de contorno não alcança o cenário.
+const CAMADA: int = 1 << 18
+
+var _na_mao: PilhaItem
 var _agua: Molhavel = Molhavel.new()
 var _cuidados: Cuidados = Cuidados.new()
 var _pele: Feridas
@@ -103,12 +115,33 @@ func _ready() -> void:
 		malha.material_override = _agua.juntar(de_perto(malha.material_override as StandardMaterial3D))
 	_ossos = EsqueletoHumano.new(modelo.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D)
 	_arma.iniciar(_ossos, true)
+	_fogo = MaosNaArma.new(_ossos, true)
+	_traje = Traje.new(_ossos, bracos, null, true)
 	add_child(_cuidados)
 	_cuidados.iniciar(_ossos, bracos)
 	_pele = Feridas.new(_ossos.esqueleto, [bracos])
 	_pele.material.set_shader_parameter(&"lente", LENTE)
 	for lado: int in 2:
 		_vestir_manga(lado)
+	_criar_luz()
+
+
+## Um pouco da claridade do lugar batendo de lado, para dar volume a dedos, couro e metal.
+func _criar_luz() -> void:
+	var luz: OmniLight3D = OmniLight3D.new()
+	luz.light_color = Color(0.86, 0.93, 1.0)
+	luz.light_energy = 0.42
+	luz.light_specular = 1.6
+	luz.omni_range = 1.6
+	luz.light_cull_mask = CAMADA
+	luz.position = Vector3(-0.42, 0.34, -0.10)
+	add_child(luz)
+	_iluminar()
+
+
+func _iluminar() -> void:
+	for no: Node in find_children("*", "GeometryInstance3D", true, false):
+		(no as GeometryInstance3D).layers |= CAMADA
 
 
 ## Manga dobrada acima do cotovelo. O modelo do braço acaba ali, e um golpe comprido mostraria o corte.
@@ -130,6 +163,7 @@ func _pano(lado: int, nome: String, de: Vector3, ate: Vector3, raio_de: float, r
 	var preso: BoneAttachment3D = BoneAttachment3D.new()
 	_ossos.esqueleto.add_child(preso)
 	preso.bone_name = osso
+	_mangas.append(preso)
 	var tubo: CylinderMesh = CylinderMesh.new()
 	tubo.top_radius = raio_ate
 	tubo.bottom_radius = raio_de
@@ -167,6 +201,7 @@ func fazer(gesto: Gesto, mao: int, alvo: Vector3 = Vector3.ZERO, item: DadosItem
 		_cuidados.terminar(_gesto)
 	if gesto >= Gesto.BOCA:
 		_cuidados.comecar(gesto, item, mao)
+		_iluminar.call_deferred()
 	_gesto = gesto
 	_tempo_gesto = 0.0
 	_mao_gesto = mao
@@ -182,14 +217,30 @@ func animar(fase: float, forca: float, delta: float) -> void:
 	_atualizar_molas(delta)
 	for lado: int in 2:
 		_por_na_tela(lado, _pose(lado, fase, forca))
+		if lado == 1 and not _tem_fogo:
+			_arma.fechar_dedos(smoothstep(0.5, 1.0, _armado))
 		_cuidados.fechar_mao(_gesto, lado, _parte_do_gesto())
 	_cuidados.arrumar(_gesto, _parte_do_gesto())
+	if _tem_fogo:
+		_segurar_arma_de_fogo(fase, forca)
 	_atualizar_sangue(delta)
 
 
 func _atualizar_estado(delta: float) -> void:
-	var item: DadosItem = _jogador.inventario.equipados.get(DadosItem.Lugar.MAO)
-	_arma.mostrar(item)
+	var pilha: PilhaItem = _jogador.inventario.na_mao()
+	_arma.mostrar(pilha)
+	_tem_fogo = _fogo.mostrar(pilha)
+	if pilha != _na_mao:
+		_na_mao = pilha
+		_saca = 0.0
+		_iluminar.call_deferred()
+	_saca = move_toward(_saca, 1.0, delta / 0.45)
+	if _tem_fogo:
+		_fogo.modelo.molhar(_jogador.molhado)
+	if _traje.atualizar(_jogador.inventario, _jogador.molhado, _sujeira if Sangue.ligado() else 0.0):
+		for manga: BoneAttachment3D in _mangas:
+			manga.visible = not _traje.cobre_cotovelo()
+		_iluminar.call_deferred()
 	_arma.molhar(_jogador.molhado)
 	_agua.molhar(_jogador.molhado)
 	_cuidados.molhar(_jogador.molhado)
@@ -199,10 +250,12 @@ func _atualizar_estado(delta: float) -> void:
 		_parar_gesto()
 	var suave: float = 1.0 - exp(-9.0 * delta)
 	_guarda = lerpf(_guarda, 1.0 if _jogador.mirando else 0.0, suave)
+	var alinha: bool = _jogador.mirando and _tem_fogo and not _jogador.tiro.recarregando() and not _jogador.combate.batendo()
+	_na_mira = lerpf(_na_mira, 1.0 if alinha else 0.0, 1.0 - exp(-13.0 * delta))
 	_corrida = lerpf(_corrida, 1.0 if _jogador.correndo else 0.0, suave * 0.8)
 	_empurra = lerpf(_empurra, 1.0 if _jogador.agarrao.ativo() else 0.0, suave)
 	_baixo = lerpf(_baixo, 1.0 if _jogador.agachado else 0.0, suave * 0.7)
-	_armado = lerpf(_armado, 1.0 if item != null else 0.0, suave)
+	_armado = lerpf(_armado, 1.0 if pilha != null and not _tem_fogo else 0.0, suave)
 	_parede = lerpf(_parede, _perto_da_parede(), suave)
 	var corpo: Sobrevivencia = _jogador.sobrevivencia
 	if corpo.vida < _vida - 3.0:
@@ -277,6 +330,86 @@ func _pose(lado: int, fase: float, forca: float) -> Pose:
 	return pose
 
 
+## Onde a arma está agora, vista do olho. As mãos vão atrás dela.
+func _lugar_da_arma(fase: float, forca: float) -> Transform3D:
+	var dados: DadosArmaFogo = _fogo.modelo.dados
+	var pose: PoseArmaFogo = _fogo.pose
+	var curta: bool = pose.curta()
+	var mira: Vector3 = _fogo.modelo.linha_de_mira()
+	# Descanso: à direita e abaixo, com o cano convergindo para o meio da tela.
+	var lugar: Vector3 = Vector3(0.080, -0.150, -0.47) if curta else Vector3(0.105, -0.165, -0.26)
+	var giro: Vector3 = Vector3(0.05, 0.09, -0.04) if curta else Vector3(0.03, 0.05, -0.05)
+	var na_mira: Vector3 = Vector3(-mira.z, -mira.y, mira.x - dados.olho)
+	lugar = lugar.lerp(na_mira, _na_mira)
+	giro *= 1.0 - _na_mira
+	# Correndo, a arma cruza na frente do peito; perto da parede, recolhe.
+	var corre: float = _corrida * (1.0 - _na_mira)
+	lugar += Vector3(-0.03, -0.045, 0.05) * corre
+	giro += Vector3(-0.30 if curta else -0.22, 0.55, 0.20) * corre
+	var recolhe: float = _parede * (0.35 if curta else 1.0)
+	lugar += Vector3(0.0, -0.05, 0.10) * recolhe
+	giro += Vector3(0.75, 0.0, 0.0) * recolhe
+	var solto: float = lerpf(1.0, 0.10, _na_mira)
+	lugar += Vector3(cos(fase * 0.5) * 0.010, -absf(cos(fase * 0.5)) * lerpf(0.008, 0.026, _corrida), 0.0) * forca * solto
+	giro.z += sin(fase * 0.5) * 0.035 * forca * solto
+	# Respiração e o atraso do giro da cabeça: é o peso da arma.
+	var cansaco: float = 1.0 - _jogador.sobrevivencia.stamina / 100.0
+	var ar: float = sin(_respiro)
+	lugar.y += ar * lerpf(0.003, 0.010, cansaco) * solto
+	giro.x += ar * lerpf(0.004, 0.018, cansaco) * solto
+	lugar += Vector3(_atraso.x * 0.40, _atraso.y * 0.40 + _atraso.z, 0.0) * lerpf(1.0, 0.18, _na_mira)
+	giro += Vector3(_atraso.y * 0.9 + _atraso.z, _atraso.x * 1.1, -_atraso.x * 0.8) * lerpf(1.0, 0.12, _na_mira)
+	var frio: float = clampf((Sobrevivencia.FRIO - _jogador.sobrevivencia.temperatura) / 1.5, 0.0, 1.0) + _dor * 0.6
+	var agora: float = Time.get_ticks_msec() * 0.001
+	lugar += Vector3(sin(agora * 61.0), sin(agora * 73.0), 0.0) * 0.0018 * frio
+	# Coice: volta na direção do ombro e o cano sobe.
+	var bate: float = _jogador.tiro.coice() * _fogo.modelo.pilha.fator(&"coice")
+	lugar.z += bate * (0.02 + 0.30 * dados.coice)
+	giro.x += bate * dados.coice * (2.6 if curta else 1.0) * lerpf(1.0, 0.55, _na_mira)
+	giro.z += bate * dados.coice * 0.5
+	# Recarga: a arma vira para mostrar onde a mão trabalha.
+	lugar += Vector3(pose.desloca.z, pose.desloca.y, -pose.desloca.x)
+	giro += Vector3(pose.vira.x, pose.vira.y, -pose.vira.z)
+	if _jogador.combate.batendo():
+		# Coronhada: puxa para trás com a coronha à frente e empurra.
+		var antes: float = _jogador.combate.preparo()
+		var depois: float = _jogador.combate.golpe()
+		lugar += Vector3(0.03, 0.04, 0.10) * antes + Vector3(-0.12, 0.10, -0.24) * depois
+		giro += Vector3(0.35, 0.5, 0.3) * antes + Vector3(0.45, 1.15, 0.55) * depois
+	if _empurra > 0.01:
+		# Agarrado, a arma atravessada segura o zumbi longe.
+		lugar = lugar.lerp(Vector3(0.10, -0.13, -0.44 + 0.10 * (0.6 - _jogador.agarrao.progresso)), _empurra)
+		giro = giro.lerp(Vector3(0.10, 1.05, 0.15), _empurra)
+	var baixa: float = 1.0 - smoothstep(0.0, 1.0, _saca)
+	lugar += Vector3(0.03, -0.26, 0.06) * baixa
+	giro.x -= 0.9 * baixa
+	return Transform3D(Basis.from_euler(giro) * MaosNaArma.VIRADA, lugar)
+
+
+func _segurar_arma_de_fogo(fase: float, forca: float) -> void:
+	_fogo.calcular(_jogador.tiro, _na_mira)
+	var parte: float = _parte_do_gesto()
+	var guardada: float = Cuidados.peso(parte) if _gesto in DUAS_MAOS else 0.0
+	_fogo.modelo.visible = guardada < 0.95
+	var onde: Transform3D = _lugar_da_arma(fase, forca)
+	onde.origin.y -= 0.35 * smoothstep(0.0, 1.0, guardada)
+	_fogo.modelo.transform = onde
+	_fogo.modelo.sujar(_sujeira if Sangue.ligado() else 0.0)
+	var uma_mao: float = 0.0
+	if _gesto in [Gesto.ALCANCAR, Gesto.BOCA]:
+		uma_mao = smoothstep(0.0, 0.2, parte) * (1.0 - smoothstep(0.75, 1.0, parte))
+	for lado: int in 2:
+		var solta: float = maxf(guardada, uma_mao if lado == _mao_gesto else 0.0)
+		if solta > 0.98:
+			continue
+		var osso: int = _ossos.osso("mao_" + EsqueletoHumano.LADOS[lado])
+		var livre: Transform3D = _ossos.esqueleto.get_bone_global_pose(osso)
+		var x: float = -1.0 if lado == 0 else 1.0
+		_fogo.levar_braco(lado, Vector3(OMBRO.x * x, OMBRO.y, OMBRO.z),
+			_fogo.lugar_da_mao(lado, onde).interpolate_with(livre, solta))
+		_fogo.fechar_dedos(lado, 1.0 - solta)
+
+
 ## Respiração, atraso, frio e pequenos movimentos de quem está vivo.
 func _dar_vida(lado: int, x: float, pose: Pose) -> void:
 	var cansaco: float = 1.0 - _jogador.sobrevivencia.stamina / 100.0
@@ -300,7 +433,7 @@ func _dar_vida(lado: int, x: float, pose: Pose) -> void:
 
 func _aplicar_golpe(lado: int, pose: Pose) -> Pose:
 	var combate: Combate = _jogador.combate
-	if not combate.batendo():
+	if not combate.batendo() or _tem_fogo:
 		return pose
 	var antes: float = combate.preparo()
 	var depois: float = combate.golpe()
@@ -444,8 +577,13 @@ func _perto_da_parede() -> float:
 	return 1.0 - smoothstep(0.35, PAREDE_LONGE, origem.distance_to(batida[&"position"] as Vector3))
 
 
+## Com arma, é a esquerda que faz o resto.
+func _mao_livre() -> int:
+	return 0 if _jogador.inventario.arma() != null else 1
+
+
 func _ao_pegar(ponto: Vector3) -> void:
-	fazer(Gesto.ALCANCAR, 0 if _jogador.inventario.arma() != null else 1, ponto)
+	fazer(Gesto.ALCANCAR, _mao_livre(), ponto)
 
 
 func _ao_acertar(_zumbi: Zumbi) -> void:
@@ -461,7 +599,7 @@ func _ao_consumir(item: DadosItem) -> void:
 		gesto = Gesto.TALA
 	elif item.horas_analgesico > 0.0 or item.horas_antibiotico > 0.0:
 		gesto = Gesto.COMPRIMIDO
-	fazer(gesto, 0 if _jogador.inventario.arma() != null else 1, Vector3.ZERO, item)
+	fazer(gesto, _mao_livre(), Vector3.ZERO, item)
 
 
 ## Desenha "mais perto" do que está, para não entrar na parede, e com lente própria,

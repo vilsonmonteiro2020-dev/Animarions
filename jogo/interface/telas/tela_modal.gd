@@ -76,3 +76,39 @@ func _rotulo(texto: String, tamanho_letra: int = 22) -> Label:
 	rotulo.text = texto
 	rotulo.add_theme_font_size_override(&"font_size", tamanho_letra)
 	return rotulo
+
+
+func _coluna(titulo: StringName) -> VBoxContainer:
+	var coluna: VBoxContainer = VBoxContainer.new()
+	coluna.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	coluna.custom_minimum_size.x = 300.0
+	coluna.size_flags_stretch_ratio = 1.0
+	var rotulo: Label = _rotulo(titulo, 18)
+	rotulo.modulate.a = 0.6
+	coluna.add_child(rotulo)
+	return coluna
+
+
+func _lista_rolavel(pai: Control) -> VBoxContainer:
+	var rolagem: ScrollContainer = ScrollContainer.new()
+	rolagem.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	rolagem.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	rolagem.scroll_deadzone = 12
+	pai.add_child(rolagem)
+	var lista: VBoxContainer = VBoxContainer.new()
+	lista.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lista.add_theme_constant_override(&"separation", 6)
+	rolagem.add_child(lista)
+	return lista
+
+
+func _linha(texto: String, marcada: bool, acao: Callable) -> Button:
+	var botao: Button = _botao(texto, acao)
+	botao.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	botao.clip_text = true
+	botao.add_theme_font_size_override(&"font_size", 20)
+	# Deixa o arrasto do dedo chegar à lista, para rolar sem apertar.
+	botao.mouse_filter = Control.MOUSE_FILTER_PASS
+	if marcada:
+		botao.add_theme_stylebox_override(&"normal", botao.get_theme_stylebox(&"pressed", &"Button"))
+	return botao

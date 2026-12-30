@@ -33,6 +33,8 @@ var _camada: Control
 var _analogico: AnalogicoVirtual
 var _botoes: Array[BotaoToque] = []
 var _selecionado: BotaoToque
+## Ações sem serventia agora, como a lanterna sem lanterna.
+var _sem_uso: Array[StringName] = []
 ## Dedo → controle que ele segura. Ausente = câmera ou nada.
 var _dedos: Dictionary[int, BotaoToque] = {}
 var _dedos_camera: Dictionary[int, bool] = {}
@@ -90,6 +92,15 @@ func marcar(acao: StringName, ligado: bool) -> void:
 	for botao: BotaoToque in _botoes:
 		if botao.dados.acao == acao and botao.ligado != ligado:
 			botao.ligado = ligado
+
+
+## Mostra ou esconde um botão que só serve às vezes. No editor aparecem todos.
+func oferecer(acao: StringName, util: bool) -> void:
+	if util:
+		_sem_uso.erase(acao)
+	elif not _sem_uso.has(acao):
+		_sem_uso.append(acao)
+	_atualizar_visibilidade()
 
 
 func botao_da_acao(acao: StringName) -> BotaoToque:
@@ -209,7 +220,7 @@ func _controle_em(ponto: Vector2) -> BotaoToque:
 	var menor: float = INF
 	for botao: BotaoToque in _botoes:
 		var distancia: float = ponto.distance_to(botao.position)
-		if botao.contem(ponto) and distancia < menor:
+		if botao.visible and botao.contem(ponto) and distancia < menor:
 			melhor = botao
 			menor = distancia
 	if melhor == null and _analogico.contem(ponto):
@@ -267,6 +278,8 @@ func _ao_mudar_dispositivo(_dispositivo: int) -> void:
 func _atualizar_visibilidade() -> void:
 	if _camada == null:
 		return
+	for botao: BotaoToque in _botoes:
+		botao.visible = editando or botao.dados.acao not in _sem_uso
 	_camada.visible = editando or (
 		not oculto and Entrada.dispositivo == Entrada.Dispositivo.TOQUE)
 	if not _camada.visible:

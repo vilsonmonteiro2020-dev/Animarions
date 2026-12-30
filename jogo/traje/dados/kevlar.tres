@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="DadosProtecao" format=3]
+
+[ext_resource type="Script" path="res://traje/dados_protecao.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = &"PROTECAO_KEVLAR"
+resistencia = 0.65
+barulho = 0.03
+desgaste = 14.0

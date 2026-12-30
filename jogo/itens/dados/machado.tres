@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="DadosItem" format=3]
+
+[ext_resource type="Resource" path="res://combate/machado.tres" id="1"]
+[ext_resource type="Script" path="res://itens/item_quantidade.gd" id="2"]
+[ext_resource type="Resource" path="res://itens/dados/madeira.tres" id="3"]
+[ext_resource type="Resource" path="res://itens/dados/fita.tres" id="4"]
+[ext_resource type="Script" path="res://itens/dados_item.gd" id="5"]
+
+[sub_resource type="Resource" id="q1"]
+script = ExtResource("2")
+item = ExtResource("3")
+quantidade = 1
+
+[sub_resource type="Resource" id="q2"]
+script = ExtResource("2")
+item = ExtResource("4")
+quantidade = 1
+
+[resource]
+script = ExtResource("5")
+id = &"machado"
+categoria = 4
+peso = 1.7
+maximo_por_pilha = 1
+tamanho = Vector3(0.632, 0.158, 0.05)
+lugar = 3
+arma = ExtResource("1")
+conserto = Array[ExtResource("2")]([SubResource("q1"), SubResource("q2")])

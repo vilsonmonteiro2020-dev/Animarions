@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="DadosItem" format=3]
+
+[ext_resource type="Script" path="res://itens/dados_item.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"municao_revolver"
+categoria = 7
+peso = 0.016
+maximo_por_pilha = 48
+tamanho = Vector3(0.093, 0.038, 0.101)

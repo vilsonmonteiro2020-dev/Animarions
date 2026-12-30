@@ -279,6 +279,19 @@ func ponto_da_cabeca() -> Vector3:
 	return _corpo.ponto_da_cabeca()
 
 
+## Cada parte que um tiro pode acertar: [parte, de, até, raio], no mundo.
+func volumes() -> Array[Array]:
+	var cabeca: Vector3 = _corpo.ponto_da_cabeca()
+	var lista: Array[Array] = [
+		[Parte.CABECA, cabeca - Vector3.UP * 0.02, cabeca + Vector3.UP * 0.03, 0.115],
+		[Parte.TRONCO, _corpo.ponto_do_osso("quadril"), _corpo.ponto_do_osso("pescoco"), 0.185],
+	]
+	for l: String in EsqueletoHumano.LADOS:
+		lista.append([Parte.PERNAS, _corpo.ponto_do_osso("coxa_" + l), _corpo.ponto_do_osso("canela_" + l), 0.095])
+		lista.append([Parte.PERNAS, _corpo.ponto_do_osso("canela_" + l), _corpo.ponto_do_osso("pe_" + l), 0.075])
+	return lista
+
+
 # --- Perceber --------------------------------------------------------------
 
 func ve_o_jogador() -> bool:
@@ -314,13 +327,22 @@ func ouvir(origem: Vector3, alcance: float, de: Node) -> void:
 		alcance *= 0.55
 	if distancia > alcance:
 		return
-	var raio: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
-		origem + Vector3.UP * 1.2, global_position + Vector3.UP * _altura_dos_olhos(), 1)
-	if (distancia > alcance * Barulho.ABAFA_PAREDE
-			and not get_world_3d().direct_space_state.intersect_ray(raio).is_empty()):
+	if distancia > alcance * Barulho.ABAFA_PAREDE and _tem_parede(origem):
 		return
 	suspeita = minf(suspeita + 0.2 + 0.4 * (1.0 - distancia / alcance), 0.95)
 	_investigar(origem)
+
+
+## O som contorna um tronco ou um poste: só conta como parede o que tapa os dois lados.
+func _tem_parede(origem: Vector3) -> bool:
+	var ouvido: Vector3 = global_position + Vector3.UP * _altura_dos_olhos()
+	var lado: Vector3 = (ouvido - origem).cross(Vector3.UP).normalized() * 0.7
+	for desvio: Vector3 in [lado, -lado]:
+		var raio: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
+			origem + Vector3.UP * 1.2 + desvio, ouvido + desvio, 1)
+		if get_world_3d().direct_space_state.intersect_ray(raio).is_empty():
+			return false
+	return true
 
 
 func _altura_dos_olhos() -> float:
@@ -456,9 +478,10 @@ func _golpear() -> void:
 				# Um de cada vez: quem está de fora não bate em quem já está preso.
 				return
 			var mordeu: bool = randf() < dados.chance_de_morder
-			if mordeu:
-				jogador.sobrevivencia.levar_mordida()
-			jogador.sobrevivencia.ferir(dados.dano, &"MORTE_ZUMBI")
+			var segurou: bool = mordeu and not jogador.ser_mordido(dados.rasteja, false)
+			if segurou:
+				mordeu = false
+			jogador.sobrevivencia.ferir(dados.dano * (Protecao.DANO_QUE_PASSA if segurou else 1.0), &"MORTE_ZUMBI")
 			Sons.tocar(&"dor", -4.0)
 			Entrada.vibrar(120, 0.8)
 			acertou.emit(mordeu)

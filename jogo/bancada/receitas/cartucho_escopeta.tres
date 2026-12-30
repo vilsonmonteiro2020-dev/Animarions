@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="DadosReceita" format=3]
+
+[ext_resource type="Script" path="res://itens/item_quantidade.gd" id="1"]
+[ext_resource type="Resource" path="res://itens/dados/cartucho_escopeta.tres" id="2"]
+[ext_resource type="Resource" path="res://itens/dados/sucata.tres" id="3"]
+[ext_resource type="Resource" path="res://itens/dados/pecas.tres" id="4"]
+[ext_resource type="Script" path="res://bancada/dados_receita.gd" id="5"]
+
+[sub_resource type="Resource" id="q1"]
+script = ExtResource("1")
+item = ExtResource("2")
+quantidade = 4
+
+[sub_resource type="Resource" id="q2"]
+script = ExtResource("1")
+item = ExtResource("3")
+quantidade = 1
+
+[sub_resource type="Resource" id="q3"]
+script = ExtResource("1")
+item = ExtResource("4")
+quantidade = 1
+
+[resource]
+script = ExtResource("5")
+resultado = SubResource("q1")
+ingredientes = Array[ExtResource("1")]([SubResource("q2"), SubResource("q3")])

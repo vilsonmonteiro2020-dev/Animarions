@@ -79,8 +79,8 @@ func _ser_mordido() -> void:
 	var quem: Zumbi = zumbi
 	_terminar(false)
 	quem.ser_empurrado(_jogador.global_position, false)
-	_jogador.sobrevivencia.levar_mordida()
-	_jogador.sobrevivencia.ferir(DANO_DA_MORDIDA, &"MORTE_ZUMBI")
+	var passou: bool = _jogador.ser_mordido(quem.dados.rasteja, true)
+	_jogador.sobrevivencia.ferir(DANO_DA_MORDIDA * (1.0 if passou else Protecao.DANO_QUE_PASSA), &"MORTE_ZUMBI")
 	Sons.tocar(&"mordida")
 	Sons.tocar(&"dor", -4.0)
 	Entrada.vibrar(300, 1.0)

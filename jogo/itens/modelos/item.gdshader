@@ -41,6 +41,13 @@ void fragment() {
 	vec3 tinta = texture(cor, UV).rgb;
 	vec3 mapa = texture(orm, UV).rgb;
 	float aspero = mix(mapa.g, mapa.g * 0.45, molhado);
+	if (lente > 0.0) {
+		// Nas mãos, de perto: veio fino, marcas de uso e gordura dos dedos, que quebram o brilho.
+		float veio = texture(manchas, lugar.xy * vec2(3.0, 26.0) + lugar.z * 19.0).r;
+		float uso = texture(manchas, lugar.xy * 7.0 + lugar.z * 5.0 + 0.4).g;
+		tinta *= mix(0.80, 1.12, veio) * mix(0.90, 1.08, uso);
+		aspero = clamp(aspero * mix(0.62, 1.12, uso) + (veio - 0.5) * 0.10, 0.08, 1.0);
+	}
 	NORMAL_MAP = texture(relevo, UV).rgb;
 	vec3 n = normalize(NORMAL_MAP * 2.0 - 1.0);
 	n = normalize(TANGENT * n.x + BINORMAL * -n.y + NORMAL * n.z);
@@ -51,11 +58,14 @@ void fragment() {
 	float ceu = smoothstep(-0.25, 0.9, r.y) * 0.42 + 0.05;
 	float luz = janela(r, normalize(vec3(-0.45, 0.62, 0.55)), aspero)
 		+ 0.6 * janela(r, normalize(vec3(0.75, 0.25, 0.45)), aspero);
-	vec3 visto = vec3(0.72, 0.84, 1.0) * ceu + vec3(1.0, 0.96, 0.88) * luz * 1.5;
+	vec3 visto = vec3(0.72, 0.84, 1.0) * ceu + vec3(1.0, 0.96, 0.88) * luz * 1.8;
 	// Metal reflete na própria cor; plástico, vidro e água refletem branco e só na beirada.
 	vec3 quanto = mix(vec3(0.04 + 0.5 * beira) * liso, tinta * (0.35 + 0.65 * liso) + beira * 0.3, mapa.b);
 
 	ALBEDO = tinta * mix(1.0, 0.8, molhado * (1.0 - mapa.b));
+	// Verniz da madeira: uma camada lisa por cima do veio.
+	float verniz = lente > 0.0 ? (1.0 - mapa.b) * smoothstep(0.75, 0.35, aspero) : 0.0;
+	visto += vec3(1.0, 0.95, 0.86) * janela(r, normalize(vec3(-0.45, 0.62, 0.55)), aspero * 0.5) * verniz;
 	METALLIC = mapa.b * 0.55;
 	ROUGHNESS = aspero;
 	SPECULAR = 0.6;

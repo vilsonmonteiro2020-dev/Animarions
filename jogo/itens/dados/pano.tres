@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="DadosItem" format=3]
+
+[ext_resource type="Script" path="res://itens/dados_item.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"pano"
+categoria = 6
+peso = 0.1
+maximo_por_pilha = 10
+tamanho = Vector3(0.203, 0.043, 0.15)

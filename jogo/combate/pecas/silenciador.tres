@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="DadosPeca" format=3]
+
+[ext_resource type="Script" path="res://combate/dados_peca.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+tipo = 0
+barulho = 0.3
+coice = 0.9
+gasta = 3.0

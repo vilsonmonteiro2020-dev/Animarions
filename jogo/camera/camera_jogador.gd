@@ -28,6 +28,7 @@ var _forca_balanco: float = 0.0
 var _afundar: float = 0.0
 ## Tranco curto ao acertar ou apanhar. Só mexe na imagem, nunca na mira.
 var _tranco: Vector2 = Vector2.ZERO
+var _lanterna: SpotLight3D
 var _forma_colisao: SphereShape3D = SphereShape3D.new()
 
 @onready var lente: Camera3D = $Lente
@@ -44,6 +45,7 @@ func iniciar(jogador: Jogador, guinada_inicial: float) -> void:
 	_forma_colisao.radius = dados.raio_colisao
 	lente.make_current()
 	maos.iniciar(jogador, lente)
+	_lanterna = _criar_lanterna()
 	jogador.combate.acertou.connect(func(_zumbi: Zumbi) -> void: tranco(Vector2(-0.018, 0.012)))
 
 
@@ -73,6 +75,29 @@ func _process(delta: float) -> void:
 	lente.rotation = Vector3(_tranco.x, 0.0, _tranco.y)
 	_atualizar_lente(peso, delta)
 	_atualizar_visibilidade(olhos)
+	_iluminar(olhos, giro)
+
+
+func _criar_lanterna() -> SpotLight3D:
+	var luz: SpotLight3D = SpotLight3D.new()
+	luz.top_level = true
+	luz.light_color = Color(1.0, 0.95, 0.84)
+	luz.light_energy = 5.0
+	luz.spot_range = 24.0
+	luz.spot_angle = 27.0
+	luz.spot_angle_attenuation = 0.8
+	luz.spot_attenuation = 0.8
+	luz.visible = false
+	add_child(luz)
+	return luz
+
+
+## O facho sai da arma, e não da cabeça, para as sombras do cenário ficarem naturais.
+func _iluminar(olhos: Vector3, giro: Basis) -> void:
+	_lanterna.visible = _jogador.tiro.lanterna_acesa()
+	if _lanterna.visible:
+		var atraso: Basis = lente.global_basis if _primeira else giro
+		_lanterna.global_transform = Transform3D(atraso, olhos + giro * Vector3(0.12, -0.12, -0.45))
 
 
 func alternar() -> void:
@@ -177,10 +202,17 @@ func _trecho_livre(origem: Vector3, movimento: Vector3) -> float:
 func _atualizar_lente(peso: float, delta: float) -> void:
 	var campo: float = lerpf(dados.campo_primeira, dados.campo_terceira, peso)
 	if _jogador.mirando:
-		campo -= dados.zoom_mira
+		campo -= dados.zoom_mira + _aproximacao()
 	elif _jogador.correndo:
 		campo += dados.abertura_corrida
 	lente.fov = lerpf(lente.fov, campo, 1.0 - exp(-10.0 * delta))
+
+
+## A mira de ponto vermelho aproxima mais, só em primeira pessoa.
+func _aproximacao() -> float:
+	var arma: PilhaItem = _jogador.tiro.arma()
+	var mira: PilhaItem = arma.peca(DadosPeca.Tipo.MIRA) if arma != null else null
+	return mira.item.peca.aproxima if mira != null and _primeira else 0.0
 
 
 func _atualizar_visibilidade(olhos: Vector3) -> void:

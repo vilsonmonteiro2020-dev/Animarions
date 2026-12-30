@@ -19,6 +19,10 @@ var _tempo_ajuda: float = 0.0
 @onready var _objetivo: Label = $Objetivo
 @onready var _indicadores: IndicadoresCorpo = $Indicadores
 @onready var _ponto: PontoMira = %PontoMira
+@onready var _balas: Label = $Balas
+
+var _jogador: Jogador
+var _icone_municao: TextureRect
 
 
 func _ready() -> void:
@@ -45,6 +49,34 @@ func _process(delta: float) -> void:
 func iniciar(jogador: Jogador) -> void:
 	_indicadores.corpo = jogador.sobrevivencia
 	($Olho as OlhoFurtivo).jogador = jogador
+	_jogador = jogador
+	_ponto.jogador = jogador
+	jogador.inventario.mudou.connect(_atualizar_balas)
+	jogador.tiro.mudou.connect(_atualizar_balas)
+	_icone_municao = TextureRect.new()
+	_icone_municao.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_icone_municao.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_icone_municao.size = Vector2(38.0, 38.0)
+	_icone_municao.position = Vector2(-42.0, -4.0)
+	_balas.add_child(_icone_municao)
+	_atualizar_balas()
+
+
+## Balas na arma e na mochila. Com objeto de arremesso, quantos ainda há.
+func _atualizar_balas() -> void:
+	var pilha: PilhaItem = _jogador.inventario.na_mao()
+	var fogo: DadosArmaFogo = pilha.item.arma as DadosArmaFogo if pilha != null else null
+	_balas.visible = fogo != null or (pilha != null and pilha.item.arma is DadosArremesso)
+	if not _balas.visible:
+		return
+	if fogo != null:
+		_icone_municao.texture = fogo.municao.icone()
+		_balas.text = "%d / %d" % [pilha.municao, _jogador.inventario.contar(fogo.municao.id)]
+		_balas.modulate = Color(1.0, 0.45, 0.35) if pilha.municao == 0 or pilha.emperrada else Color.WHITE
+	else:
+		_icone_municao.texture = pilha.item.icone()
+		_balas.text = "×%d" % (1 + _jogador.inventario.contar(pilha.item.id))
+		_balas.modulate = Color.WHITE
 
 
 func acompanhar_objetivos(objetivos: Objetivos) -> void:

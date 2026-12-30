@@ -842,3 +842,8 @@ atlas[512:, 1024:, :3], atlas[512:, 1024:, 3] = (.07, .055, .05), c[..., 3]
 salvar("pelos.png", atlas)
 c = tex("eyes_brown.png", tam=(512, 512))
 salvar("olhos.png", c * .35 + c.mean(2, keepdims=True) * .6)
+
+
+# --- Osso do meio do pulso ------------------------------------------------------------------
+from pulso_macio import dividir
+dividir(SAIDA / "personagem.glb")

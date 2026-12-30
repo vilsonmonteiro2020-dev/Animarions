@@ -9,8 +9,9 @@ const EM_USO: Color = Color(0.95, 0.72, 0.30)
 const ESTRAGADO: Color = Color(0.62, 0.72, 0.42)
 
 
-## pilha pode ser nula para um item que está em uso no corpo.
-func montar(item: DadosItem, pilha: PilhaItem, durabilidade: float, marcada: bool) -> void:
+## em_uso: está na mão ou vestido.
+func montar(pilha: PilhaItem, em_uso: bool, marcada: bool) -> void:
+	var item: DadosItem = pilha.item
 	custom_minimum_size = TAMANHO
 	# Deixa o arrasto do dedo chegar à lista, para rolar sem apertar.
 	mouse_filter = Control.MOUSE_FILTER_PASS
@@ -19,7 +20,7 @@ func montar(item: DadosItem, pilha: PilhaItem, durabilidade: float, marcada: boo
 	fundo.set_corner_radius_all(8)
 	fundo.set_border_width_all(2)
 	fundo.border_color = Color(1.0, 1.0, 1.0, 0.75) if marcada else Color(1.0, 1.0, 1.0, 0.10)
-	if pilha == null:
+	if em_uso:
 		fundo.border_color = EM_USO
 	for estado: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed"]:
 		add_theme_stylebox_override(estado, fundo)
@@ -42,20 +43,20 @@ func montar(item: DadosItem, pilha: PilhaItem, durabilidade: float, marcada: boo
 	foto.position = Vector2(12.0, ALTURA_NOME + 3.0)
 	foto.size = Vector2(TAMANHO.x - 24.0, TAMANHO.y - ALTURA_NOME - 9.0)
 	add_child(foto)
-	if pilha != null and pilha.estado() != PilhaItem.Estado.BOM:
+	if pilha.estado() != PilhaItem.Estado.BOM:
 		foto.modulate = Color.WHITE.lerp(ESTRAGADO, 1.0 if pilha.estado() == PilhaItem.Estado.ESTRAGADO else 0.5)
 
-	if pilha != null and pilha.quantidade > 1:
+	if pilha.quantidade > 1:
 		var quantos: Label = _rotulo("×%d" % pilha.quantidade, 18)
 		quantos.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		quantos.position = Vector2(TAMANHO.x - 58.0, TAMANHO.y - 30.0)
 		quantos.size = Vector2(50.0, 24.0)
-	if pilha == null:
+	if em_uso:
 		var uso: Label = _rotulo(&"INV_USANDO", 12)
 		uso.modulate = EM_USO
 		uso.position = Vector2(8.0, TAMANHO.y - 24.0)
-	if item.arma != null:
-		_barra(durabilidade / 100.0)
+	if item.tem_estado():
+		_barra(pilha.durabilidade / 100.0)
 
 
 func _barra(parte: float) -> void:

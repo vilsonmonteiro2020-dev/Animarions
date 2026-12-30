@@ -125,6 +125,10 @@ func ponto_da_cabeca() -> Vector3:
 	return osso * (_ossos.esqueleto.get_bone_global_rest(_ossos.osso("cabeca")).basis.inverse() * CENTRO_DA_CABECA)
 
 
+func ponto_do_osso(nome: String) -> Vector3:
+	return _ossos.esqueleto.global_transform * _ossos.esqueleto.get_bone_global_pose(_ossos.osso(nome)).origin
+
+
 func _process(delta: float) -> void:
 	var camera: Camera3D = get_viewport().get_camera_3d()
 	var longe: float = 0.0 if camera == null else camera.global_position.distance_to(global_position)

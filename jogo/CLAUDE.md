@@ -23,6 +23,10 @@ Um sistema por pasta. Cada pasta guarda cenas, scripts e dados (`.tres`) daquele
 - `itens/`: `DadosItem` (tipo), `PilhaItem` (unidades), `Inventario`; um `.tres` por item em `itens/dados/`
 - `combate/`: `Combate` (golpe, alcance, dano), `ArmaNaMao` e um `.tres` por arma. Arma nova = item com `lugar = 3` e `arma`
 - `itens/modelos/`: modelos e textura única **gerados** por `ferramentas/gerar_itens.py`; item novo precisa de peça lá
+- `combate/` de fogo: `Tiro` (gatilho, recarga, engasgo), `Balistica` (para onde vai), `ModeloArma` (partes que se mexem), `MaosNaArma` (mãos por arma), `Arremesso`, `Fogo`. Números em `combate/*.tres`
+- `bancada/`: `Bancada` (objeto), `Oficina` (regras: consertar, instalar, fabricar), `TelaBancada` e `receitas/`
+- `traje/`: `Traje` veste as peças no corpo e nas mãos de perto; `traje/modelos/` é **gerado** por `ferramentas/gerar_traje.py`. Luva esconde a pele da mão; peça nova precisa cobrir o que some
+- `jogador/pulso_macio.gd`: osso extra que evita o pulso fino quando a mão dobra; vem de `ferramentas/pulso_macio.py`
 - `interacao/`: tudo que o botão "interagir" aciona; herda de `Interagivel`
 - `historia/`: documentos e objetivos
 - `sons/`: efeitos em `.wav`
@@ -57,6 +61,7 @@ Um sistema por pasta. Cada pasta guarda cenas, scripts e dados (`.tres`) daquele
 
 - Chuva e respingos são uma malha só, movida pelo shader (`mundo/clima/`). Não trocar por partículas sem medir.
 - Cômodo fechado por porta declara `area` e `portas`; `Visibilidade` esconde o resto.
+- Textura de modelo entra com compressão VRAM e mipmaps (`compress/mode=2`); o teste da oficina reprova a que não tiver.
 - Efeito novo que pesa ou pisca precisa de chave em `Configuracoes` e linha em `painel_opcoes.gd`.
 - Mudou parede, porta ou móvel do hospital? Rode `godot --headless -s ferramentas/assar_caminhos.gd` depois do gerador, ou os zumbis andam pelo mapa antigo.
 - Zumbi é reaproveitado: todo estado novo precisa voltar ao zero em `Zumbi.renascer()`.

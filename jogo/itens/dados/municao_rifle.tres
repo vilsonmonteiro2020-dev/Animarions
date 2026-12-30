@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="DadosItem" format=3]
+
+[ext_resource type="Script" path="res://itens/dados_item.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"municao_rifle"
+categoria = 7
+peso = 0.025
+maximo_por_pilha = 40
+tamanho = Vector3(0.099, 0.049, 0.144)

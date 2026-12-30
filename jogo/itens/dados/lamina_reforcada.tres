@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="DadosItem" format=3]
+
+[ext_resource type="Resource" path="res://combate/pecas/lamina_reforcada.tres" id="1"]
+[ext_resource type="Script" path="res://itens/dados_item.gd" id="2"]
+
+[resource]
+script = ExtResource("2")
+id = &"lamina_reforcada"
+categoria = 8
+peso = 0.3
+maximo_por_pilha = 1
+tamanho = Vector3(0.181, 0.035, 0.009)
+peca = ExtResource("1")
