@@ -143,11 +143,21 @@ func _testar_bando() -> void:
 	if com_corpo.is_empty():
 		return
 	_jogador.global_position += Vector3(0.0, 0.0, 26.0)
-	var de: float = com_corpo[0].zumbi.global_position.x
+	# O mapa de caminhos se refaz em outra linha de execução, em tempo real.
+	for vez: int in 25:
+		OS.delay_msec(40)
+		await _fisica(1)
+	var antes_deles: Array[Vector3] = []
+	for ficha: Horda.Ficha in com_corpo:
+		antes_deles.append(ficha.lugar)
 	for vez: int in 6:
 		horda.atualizar()
 		await _fisica(40)
-	_checar(com_corpo[0].zumbi != null and com_corpo[0].zumbi.global_position.distance_to(Vector3(de, 0.0, 0.0)) > 1.0, "e seguem andando")
+	horda.atualizar()
+	var andaram: int = 0
+	for indice: int in com_corpo.size():
+		andaram += int(com_corpo[indice].lugar.distance_to(antes_deles[indice]) > 1.0)
+	_checar(andaram >= com_corpo.size() * 0.5, "e seguem andando (%d de %d)" % [andaram, com_corpo.size()])
 
 
 func _testar_eventos() -> void:

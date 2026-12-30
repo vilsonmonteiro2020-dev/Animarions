@@ -86,7 +86,8 @@ var _baixo: float = 0.0
 var _armado: float = 0.0
 var _parede: float = 0.0
 var _dor: float = 0.0
-var _vida: float = 100.0
+## Negativo até a primeira leitura: chegar ferido a um lugar novo não é levar um golpe.
+var _vida: float = -1.0
 var _respiro: float = 0.0
 var _parado: float = 0.0
 ## Molas: x e y são o atraso do olhar, z é o peso da subida e da queda.
@@ -184,7 +185,7 @@ func _pano(lado: int, nome: String, de: Vector3, ate: Vector3, raio_de: float, r
 func iniciar(jogador: Jogador, lente: Camera3D) -> void:
 	_jogador = jogador
 	_lente = lente
-	_vida = jogador.sobrevivencia.vida
+	_vida = -1.0
 	jogador.pegou.connect(_ao_pegar)
 	jogador.consumiu.connect(_ao_consumir)
 	jogador.combate.comecou.connect(_parar_gesto)

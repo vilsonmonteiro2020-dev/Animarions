@@ -176,5 +176,7 @@ func _por(lugar: Vector3, zona: String, quem: Jogador) -> void:
 		tipo = RASTEJANTE
 	elif sorte < 0.27:
 		tipo = GRITADOR
+	elif sorte < 0.3:
+		tipo = BLINDADO
 	_fichar(lugar + Vector3.UP * 0.03, _sorte.randf() * TAU, tipo, &"",
 		Zumbi.Estado.COMENDO if lugar.y < 0.09 and _sorte.randf() < 0.08 else Zumbi.Estado.PARADO)

@@ -17,7 +17,8 @@ var _camada_vinheta: ColorRect
 var _acabamento: ColorRect
 var _batida: float = 0.0
 var _sangue: SangueNaTela = SangueNaTela.new()
-var _vida: float = 100.0
+## Negativo até a primeira leitura: chegar ferido a um lugar novo não é levar um golpe.
+var _vida: float = -1.0
 
 
 func _ready() -> void:

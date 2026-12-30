@@ -6,7 +6,8 @@ extends Node
 const PARADO: float = 0.55
 const ANDANDO: float = 0.34
 
-var _vida: float = 100.0
+## Negativo até a primeira leitura: chegar ferido a um lugar novo não é levar um golpe.
+var _vida: float = -1.0
 var _falta: float = 0.0
 
 @onready var _jogador: Jogador = get_parent()
