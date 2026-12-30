@@ -32,7 +32,7 @@ func interagir(jogador: Jogador) -> void:
 	if sobrou == pilha.quantidade:
 		jogador.aviso.emit(&"AVISO_PESADO")
 		return
-	Sons.tocar(&"pegar")
+	Sons.tocar(&"pegar_arma" if pilha.item.arma is DadosArmaFogo else &"pegar")
 	pilha.quantidade = sobrou
 	if sobrou == 0:
 		queue_free()

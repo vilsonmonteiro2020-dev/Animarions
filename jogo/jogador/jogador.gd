@@ -115,7 +115,7 @@ func usar(pilha: PilhaItem) -> void:
 	var item: DadosItem = pilha.item
 	if item.lugar != DadosItem.Lugar.NENHUM:
 		inventario.equipar(pilha)
-		Sons.tocar(&"gaveta")
+		Sons.tocar(&"pegar_arma" if item.arma is DadosArmaFogo else &"roupa")
 		return
 	if not item.eh_consumivel():
 		return
@@ -295,7 +295,7 @@ func trocar_arma() -> void:
 	for pilha: PilhaItem in inventario.pilhas:
 		if pilha.item.arma != null and (inventario.na_mao() == null or pilha.item != inventario.na_mao().item):
 			inventario.equipar(pilha)
-			Sons.tocar(&"gaveta", -8.0)
+			Sons.tocar(&"pegar_arma" if pilha.item.arma is DadosArmaFogo else &"roupa", -8.0)
 			return
 	aviso.emit(&"AVISO_SEM_OUTRA_ARMA")
 

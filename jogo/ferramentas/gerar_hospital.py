@@ -290,8 +290,11 @@ bloco(c, "SoroBolsa", (0.5, 1.6, -6.36), (0.14, 0.24, 0.05), "plastico", chanfro
 enfeite(c, "SoroMangueira", (0.5, 0.7, -6.33), (0.012, 0.9, 0.012), "plastico", eixo=Y)
 for dx, dz in ((.18, 0), (-.18, 0), (0, .18), (0, -.18)):
     enfeite(c, "SoroPe", (0.5 + dx / 2, 0.03, -6.4 + dz / 2), (abs(dx) + .03, .03, abs(dz) + .03), "metal_escuro")
-cortina(c, 2.55, -6.9, -6.1)
+cortina(c, 2.62, -6.95, -6.6)
 recip(c, "Criado", 1, (0.4, 0, -4.3), pi / 2, (0.5, 0.6, 0.45), "madeira", [("agua_limpa", 1)])
+solto(c, "pistola", (0.38, 0.602, -4.28), 0.5)                       # ao alcance da mão de quem acorda
+recip(c, "Criado", 1, (2.23, 0, -6.72), 0, (0.5, 0.6, 0.45), "madeira", ["pano"])
+solto(c, "municao_pistola", (2.23, 0.602, -6.66), 0.4, 14)           # do outro lado da cama
 recip(c, "Armario", 0, (3.4, 0, -6.72), 0, (0.9, 1.9, 0.5), "metal", ["casaco", ("maca", 1, 90)])
 mesa(c, 5.4, -4.2, (0.9, 0.76, 1.4))
 doc(c, "ficha_rasgada", 1, (5.35, 0.762, -4.4), 1.3)

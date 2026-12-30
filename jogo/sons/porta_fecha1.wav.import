@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://bgenrwfbtw6rd"
-path="res://.godot/imported/gaveta.wav-b65bd0b95016a07782690df0f647250e.sample"
+uid="uid://0gahapmjyjhe"
+path="res://.godot/imported/porta_fecha1.wav-c96164e936c091f05cc4f7e7d8fb7ae7.sample"
 
 [deps]
 
-source_file="res://sons/gaveta.wav"
-dest_files=["res://.godot/imported/gaveta.wav-b65bd0b95016a07782690df0f647250e.sample"]
+source_file="res://sons/porta_fecha1.wav"
+dest_files=["res://.godot/imported/porta_fecha1.wav-c96164e936c091f05cc4f7e7d8fb7ae7.sample"]
 
 [params]
 

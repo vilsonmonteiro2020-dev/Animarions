@@ -49,7 +49,7 @@ func interagir(jogador: Jogador) -> void:
 	_dentro = jogador
 	get_tree().call_group(&"zumbi", &"viu_esconder")
 	jogador.esconder(self)
-	Sons.tocar_em(&"porta" if tipo == Tipo.ARMARIO else &"gaveta", ponto_foco(), -14.0)
+	Sons.tocar_em(&"armario_metal_abre" if tipo == Tipo.ARMARIO else &"roupa", ponto_foco(), -12.0)
 	Barulho.fazer(global_position, 2.0, jogador)
 	jogador.camera.pose_cena = _olhar_de_dentro()
 	_deslizar(1.0)
@@ -59,7 +59,7 @@ func interagir(jogador: Jogador) -> void:
 func sair() -> void:
 	if _dentro == null:
 		return
-	Sons.tocar_em(&"porta" if tipo == Tipo.ARMARIO else &"gaveta", ponto_foco(), -14.0)
+	Sons.tocar_em(&"armario_metal_fecha" if tipo == Tipo.ARMARIO else &"roupa", ponto_foco(), -12.0)
 	Barulho.fazer(global_position, 2.0, _dentro)
 	_deslizar(0.0)
 	_dentro.esconder(null)

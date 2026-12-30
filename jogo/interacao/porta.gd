@@ -2,7 +2,11 @@ class_name Porta
 extends Interagivel
 ## Porta de dobradiça. A origem é o canto da dobradiça; a folha se estende em +X.
 
-const DURACAO: float = 0.55
+const DURACAO: float = 0.7
+## Agachado, a porta vai devagar para não bater.
+const DURACAO_AGACHADO: float = 1.1
+## Nas gravações de fechar, a batida vem este tempo depois do começo.
+const ANTES_DA_BATIDA: float = 0.12
 const BATIDAS: int = 5
 ## Até onde se ouve abrir de pé e agachado (m).
 const BARULHO: float = 6.0
@@ -90,7 +94,7 @@ func interagir(jogador: Jogador) -> void:
 		jogador.inventario.gastar(chave)
 		chave = &""
 		_atualizar_passagem()
-		Sons.tocar_em(&"interruptor", ponto_foco())
+		Sons.tocar_em(&"destranca", ponto_foco())
 		jogador.aviso.emit(&"AVISO_DESTRANCOU")
 	_mover(jogador, BARULHO_AGACHADO if jogador.agachado else BARULHO)
 
@@ -122,14 +126,22 @@ func _mover(quem: Node3D, barulho: float) -> void:
 	_movendo = true
 	aberta = not aberta
 	_atualizar_passagem()
-	Sons.tocar_em(&"porta", ponto_foco(), -14.0 if barulho < 3.0 else 0.0)
+	var de_leve: bool = barulho < 3.0
+	var dura: float = DURACAO_AGACHADO if de_leve else DURACAO
+	var volume: float = -14.0 if de_leve else 0.0
+	if aberta:
+		Sons.tocar_em(&"porta_abre", ponto_foco(), volume)
+	else:
+		Sons.tocar_em(&"porta_range", global_position + Vector3.UP, volume - 7.0)
+		get_tree().create_timer(dura - ANTES_DA_BATIDA, false, true).timeout.connect(
+			Sons.tocar_em.bind(&"porta_fecha", ponto_foco(), volume))
 	Barulho.fazer(ponto_foco() + Vector3.DOWN, barulho, quem)
 	# Abre sempre para longe de quem empurra.
 	var lado: float = 1.0 if to_local(quem.global_position).z > 0.0 else -1.0
 	# Sem colisão durante o giro, para a folha não prender nem empurrar ninguém.
 	_colisao.disabled = true
 	var animacao: Tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
-	animacao.tween_property(_folha, ^"rotation:y", ABERTURA * lado if aberta else 0.0, DURACAO) \
+	animacao.tween_property(_folha, ^"rotation:y", ABERTURA * lado if aberta else 0.0, dura) \
 		.set_trans(Tween.TRANS_SINE)
 	await animacao.finished
 	while _alguem_no_caminho():

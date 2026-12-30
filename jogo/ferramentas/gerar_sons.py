@@ -1,4 +1,4 @@
-"""Gera os sons provisórios do jogo por síntese (obra própria, CC0).
+"""Gera os sons provisórios do jogo por síntese (obra própria, CC0). Os gravados saem de cortar_sons.py.
 
 Uso: python3 ferramentas/gerar_sons.py   (precisa de numpy)
 """
@@ -50,11 +50,7 @@ def juntar(s, *partes):
 
 t = eixo(0.13); salvar("bipe", np.sin(2 * np.pi * 960 * t) * np.minimum(1, (0.13 - t) * 60), 0.5)
 t = eixo(1.6); salvar("bipe_final", np.sin(2 * np.pi * (960 - 330 * t ** 2) * t) * (1 + 0.4 * np.sign(np.sin(70 * t ** 2))) * cai(t, 0.9), 0.5)
-t = eixo(0.9)
-salvar("porta", np.sin(2 * np.pi * (170 + 60 * np.sin(6 * t)) * t) * np.abs(ruido(0.9, 5, 40)) * 0.8 + ruido(0.9, 200, 1500) * 0.25 * np.sin(np.pi * t / 0.9), 0.55)
 b = lambda: ruido(0.07, 300, 3000) * cai(eixo(0.07), 60)
-salvar("porta_trancada", juntar(0.4, (0, b()), (0.1, b()), (0.22, b())), 0.7)
-salvar("gaveta", juntar(0.45, (0, ruido(0.35, 200, 2200) * np.sin(np.pi * eixo(0.35) / 0.35) * 0.5), (0.32, b())), 0.6)
 salvar("pegar", ruido(0.16, 400, 4000) * cai(eixo(0.16), 22), 0.5)
 salvar("papel", ruido(0.4, 1500, 8000) * np.abs(ruido(0.4, 5, 25)), 0.45)
 m = lambda: ruido(0.12, 300, 2500) * cai(eixo(0.12), 28)
@@ -129,7 +125,6 @@ passo("passo_concreto", 85, 350, 2600, 0.6, 0.18)
 passo("passo_lama", 62, 120, 1100, 1.1, 0.27)
 passo("passo_mato", 70, 1300, 7500, 1.0, 0.26)
 t = eixo(0.32); salvar("passo_agua", ruido(0.32, 500, 5200) * np.sin(np.pi * t / 0.32) ** 0.7 * cai(t, 7) + 0.6 * np.sin(2 * np.pi * (320 + 900 * t) * t) * cai(t, 22), 0.6)
-t = eixo(0.45); salvar("batida_porta", np.sin(2 * np.pi * 72 * t) * cai(t, 15) + 0.5 * ruido(0.45, 90, 1300) * cai(t, 22) + 0.2 * ruido(0.45, 1500, 5000) * cai(t, 45), 0.85)
 # Grito: a garganta sobe rasgada e segura o agudo.
 t = eixo(1.7)
 tom = 340 + 420 * suave_(t / 0.35) - 160 * suave_((t - 1.1) / 0.6) + 30 * ruido(1.7, 3, 22)

@@ -261,6 +261,16 @@ func _testar_textos() -> void:
 		chaves.append(item.nome())
 		chaves.append(item.descricao())
 		_checar_silencioso(item.id == arquivo.get_basename(), "id de %s não bate com o arquivo" % arquivo)
+	for nome: StringName in Sons.VARIACOES:
+		_checar_silencioso(Sons.existe(nome), "falta uma gravação de " + nome)
+	for tipo: Recipiente.Tipo in [Recipiente.Tipo.PORTA, Recipiente.Tipo.GAVETA, Recipiente.Tipo.TAMPA]:
+		for feito_de: String in ["madeira", "metal"]:
+			var movel: Recipiente = Recipiente.new()
+			movel.tipo = tipo
+			movel.material = load("res://mundo/materiais/%s.tres" % feito_de)
+			for abrir: bool in [true, false]:
+				_checar_silencioso(Sons.existe(movel._som(abrir)), "falta o som %s" % movel._som(abrir))
+			movel.free()
 	var padrao: RegEx = RegEx.create_from_string(
 		"&?\"((?:HUD|AVISO|AJUDA|MENU|EDITOR|PLACA|ACAO|INV|SAUDE|PROBLEMA|DIARIO|MORTE|FIM|TESTE|TIPO|LEGENDA|ABA|RECIPIENTE)_[A-Z0-9_]*[A-Z0-9])\"")
 	var padrao_id: RegEx = RegEx.create_from_string("id = &\"(\\w+)\"")
@@ -274,7 +284,7 @@ func _testar_textos() -> void:
 			for achado: RegExMatch in padrao.search_all(texto):
 				chaves.append(achado.get_string(1))
 			for achado: RegExMatch in padrao_som.search_all(texto):
-				_checar_silencioso(ResourceLoader.exists(Sons.PASTA % achado.get_string(1)), "falta o som " + achado.get_string(1))
+				_checar_silencioso(Sons.existe(achado.get_string(1)), "falta o som " + achado.get_string(1))
 			if arquivo == "hospital.tscn":
 				for achado: RegExMatch in padrao_id.search_all(texto):
 					var id: String = achado.get_string(1).to_upper()

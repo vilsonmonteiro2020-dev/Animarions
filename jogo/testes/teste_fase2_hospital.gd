@@ -13,6 +13,7 @@ func _ready() -> void:
 	# O percurso confere o cenário; os zumbis têm teste próprio.
 	(_hospital.get_node(^"%Horda") as Node3D).free()
 	await _testar_abertura()
+	await _testar_sons()
 	await _testar_oeste()
 	await _testar_leste()
 	await _testar_garagem_e_saida()
@@ -37,6 +38,31 @@ func _testar_abertura() -> void:
 	_checar(_hospital.objetivos.atual().id == &"bilhete", "o primeiro objetivo é descobrir onde está")
 
 
+## Abrir e fechar têm gravações próprias, e a batida cai quando a folha encosta.
+func _testar_sons() -> void:
+	print("Sons de porta e gaveta")
+	var porta: Porta = _hospital.get_node(^"Corredor/Porta")
+	porta._mover(_jogador, Porta.BARULHO)
+	_checar(_tocando("porta_abre"), "a porta tem som de abrir")
+	await _fisica(70)
+	porta._mover(_jogador, Porta.BARULHO)
+	_checar(_tocando("porta_range") and not _tocando("porta_fecha"), "fechando, primeiro range a dobradiça")
+	await _fisica(roundi((Porta.DURACAO - Porta.ANTES_DA_BATIDA) * 60.0) + 2)
+	_checar(_tocando("porta_fecha"), "a batida vem quando a porta encosta")
+	await _fisica(40)
+	var criado: Recipiente = _hospital.get_node(^"Quarto/Criado")
+	criado.animar(true)
+	_checar(_tocando("gaveta_madeira_abre"), "a gaveta de madeira tem som de abrir")
+	criado.animar(false)
+	_checar(_tocando("gaveta_madeira_fecha"), "a gaveta de madeira tem som de fechar")
+	await _fisica(40)
+
+
+func _tocando(nome: String) -> bool:
+	return Sons._mundo.any(func(voz: AudioStreamPlayer3D) -> bool:
+		return voz.playing and voz.stream.resource_path.get_file().begins_with(nome))
+
+
 func _testar_oeste() -> void:
 	print("Quarto e enfermaria")
 	await _usar("Quarto/Doc_ficha_rasgada", Vector2(4.6, -4.4))
@@ -45,6 +71,11 @@ func _testar_oeste() -> void:
 	_checar(_hospital.objetivos.atual().id == &"remedios", "ler cumpre o primeiro objetivo")
 	await _abrir("Quarto/Criado", Vector2(1.3, -4.0))
 	var agua: PilhaItem = _jogador.inventario.pilhas[0]
+	await _usar("Quarto/Item_pistola", Vector2(1.3, -4.2))
+	var na_mao: PilhaItem = _jogador.inventario.na_mao()
+	_checar(na_mao != null and na_mao.item.id == &"pistola", "a pistola está ao lado da cama e vai para a mão")
+	await _usar("Quarto/Item_municao_pistola", Vector2(2.75, -5.7))
+	_checar(_jogador.inventario.contar(&"municao_pistola") == 14, "a munição está do outro lado da cama")
 	_jogador.usar(agua)
 	_checar(_jogador.sobrevivencia.sede > 60.0 and _jogador.inventario.tem(&"garrafa_vazia"), "beber mata a sede e sobra a garrafa")
 	await _abrir("Quarto/Armario", Vector2(3.4, -5.7))

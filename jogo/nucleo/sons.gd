@@ -3,11 +3,19 @@ extends Node
 
 const PASTA: String = "res://sons/%s.wav"
 const VOZES: int = 8
+## Sons com mais de uma gravação: porta_abre1, porta_abre2... Nunca sai a mesma duas vezes seguidas.
+const VARIACOES: Dictionary[StringName, int] = {
+	&"porta_abre": 3, &"porta_fecha": 4, &"porta_range": 2, &"porta_trancada": 3, &"destranca": 2, &"batida_porta": 3,
+	&"gaveta_madeira_abre": 3, &"gaveta_madeira_fecha": 3, &"gaveta_metal_abre": 3, &"gaveta_metal_fecha": 3,
+	&"armario_madeira_abre": 2, &"armario_madeira_fecha": 3, &"armario_metal_abre": 2, &"armario_metal_fecha": 2,
+	&"geladeira_abre": 2, &"geladeira_fecha": 2, &"tampa_metal_abre": 2, &"roupa": 2,
+}
 
 var _interface: Array[AudioStreamPlayer] = []
 var _mundo: Array[AudioStreamPlayer3D] = []
 var _proxima_interface: int = 0
 var _proxima_mundo: int = 0
+var _ultima: Dictionary[StringName, int] = {}
 
 
 func _ready() -> void:
@@ -43,8 +51,23 @@ func tocar_em(nome: StringName, posicao: Vector3, volume_db: float = 0.0) -> voi
 	voz.play()
 
 
+## Todas as gravações do nome estão na pasta?
+func existe(nome: StringName) -> bool:
+	if not VARIACOES.has(nome):
+		return ResourceLoader.exists(PASTA % nome)
+	for vez: int in VARIACOES[nome]:
+		if not ResourceLoader.exists(PASTA % (nome + str(vez + 1))):
+			return false
+	return true
+
+
 func obter(nome: StringName) -> AudioStream:
-	return load(PASTA % nome)
+	var quantas: int = VARIACOES.get(nome, 0)
+	if quantas == 0:
+		return load(PASTA % nome)
+	var vez: int = (_ultima.get(nome, randi() % quantas) as int + randi_range(1, quantas - 1)) % quantas
+	_ultima[nome] = vez
+	return load(PASTA % (nome + str(vez + 1)))
 
 
 ## Deixa o mundo abafado (1) ou normal (0), como na abertura.

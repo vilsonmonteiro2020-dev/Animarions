@@ -1,0 +1,86 @@
+#!/usr/bin/env python3
+"""Corta e prepara as gravações reais de porta, gaveta, armário e geladeira (todas CC0; autores em CREDITS.md).
+
+Uso: python3 ferramentas/cortar_sons.py PASTA   (precisa de numpy e ffmpeg)
+A pasta tem as gravações em ID.ogg: o número é o do Freesound (https://freesound.org/s/ID/);
+as que têm nome vêm do pacote RPG Audio, da Kenney.
+"""
+import subprocess
+import sys
+import wave
+from pathlib import Path
+
+import numpy as np
+
+T = 44100
+ORIGEM = Path(sys.argv[1])
+SAIDA = Path(__file__).resolve().parent.parent / "sons"
+
+# nome: volume (média do trecho mais forte, em dB) e lista de (gravação, começo, fim[, velocidade])
+SONS = {
+    "porta_abre": (-17, [("doorOpen_1", 0, 0.92), ("doorOpen_2", 0, 1.38), ("457042", 0.05, 0.75)]),
+    "porta_range": (-22, [("219499", 0.2, 0.9), ("219492", 0.2, 1.3)]),
+    "porta_trancada": (-18, [("216875", 0, 1.25), ("216875", 0.78, 1.95), ("829092", 0.4, 1.25)]),
+    "destranca": (-18, [("418846", 0.2, 0.8), ("187352", 0.38, 1.0)]),
+    "batida_porta": (-12, [("697785", 0.31, 0.66, 0.85), ("657774", 2.80, 3.26, 0.85), ("657774", 3.86, 4.3, 0.85)]),
+    "gaveta_madeira_abre": (-19, [("364106", 0, 1.15), ("364105", 0, 1.0), ("383157", 0.45, 1.9)]),
+    "gaveta_metal_abre": (-19, [("643502", 0, 0.98), ("581404", 0.12, 1.65), ("581404", 5.15, 6.6)]),
+    "armario_metal_abre": (-18, [("442370", 0.1, 1.95), ("637481", 0.45, 2.4)]),
+    "armario_madeira_abre": (-19, [("402141", 0, 1.1), ("509112", 0.1, 0.65)]),
+    "geladeira_abre": (-19, [("643537", 0.12, 0.7), ("209533", 0.08, 0.95)]),
+    "tampa_metal_abre": (-18, [("467205", 0.5, 1.15), ("386698", 0.45, 0.95)]),
+    "roupa": (-21, [("cloth1", 0, 0.59), ("cloth3", 0, 0.46)]),
+    "pegar_arma": (-17, [("817926", 0.05, 0.9)]),
+}
+# Fechar: a batida fica sempre no mesmo instante, para casar com o movimento na tela.
+# nome: (volume, instante da batida no arquivo pronto, [(gravação, instante da batida nela, fim)])
+# Os instantes estão em interacao/porta.gd (ANTES_DA_BATIDA) e interacao/recipiente.gd (FECHA).
+BATIDAS = {
+    "porta_fecha": (-13, .12, [("457042", 1.53, 2.15), ("184307", 0.96, 1.6), ("455541", 0.47, 1.0), ("402465", 3.07, 3.6)]),
+    "gaveta_madeira_fecha": (-17, .5, [("364106", 3.94, 4.15), ("364105", 3.22, 3.6), ("552153", 3.01, 3.5)]),
+    "gaveta_metal_fecha": (-17, .5, [("643502", 1.86, 2.17), ("581404", 3.75, 4.4), ("185842", 2.95, 3.4)]),
+    "armario_metal_fecha": (-17, .3, [("442370", 5.57, 6.05), ("646890", 0.53, 0.99)]),
+    "armario_madeira_fecha": (-17, .3, [("402143", 2.96, 3.6), ("402142", 2.6, 3.1), ("509112", 1.15, 1.55)]),
+    "geladeira_fecha": (-17, .3, [("643537", 1.3, 1.75), ("209533", 3.77, 4.5)]),
+    "tampa_metal_fecha": (-17, .3, [("467205", 1.68, 2.25)]),
+}
+
+
+def ler(nome, ini, fim, vel=1.0):
+    cru = subprocess.run(["ffmpeg", "-v", "error", "-i", str(ORIGEM / f"{nome}.ogg"), "-ac", "1", "-ar", str(round(T / vel)),
+                          "-f", "f32le", "-"], capture_output=True, check=True).stdout
+    return np.frombuffer(cru, "<f4").astype(float)[int(max(ini, 0) * T / vel):int(fim * T / vel)]
+
+
+def salvar(nome, x, alvo):
+    # Tira o ronco abaixo de 55 Hz, que no alto-falante do celular só rouba volume.
+    e = np.fft.rfft(x, len(x) * 2); f = np.fft.rfftfreq(len(x) * 2, 1 / T)
+    x = np.fft.irfft(e / (1 + (55 / np.maximum(f, 1)) ** 4))[:len(x)]
+    a, b = int(.004 * T), min(int(.09 * T), len(x) // 3)
+    x[:a] *= np.linspace(0, 1, a); x[-b:] *= np.linspace(1, 0, b) ** 1.5
+    n = int(.08 * T); forte = np.sqrt(np.convolve(x ** 2, np.ones(n) / n, "valid").max())
+    x *= 10 ** (alvo / 20) / forte
+    pico = np.abs(x).max()
+    if pico > .9:  # arredonda só as pontas, sem baixar o resto
+        x = np.where(np.abs(x) > .6, np.sign(x) * (.6 + .32 * np.tanh((np.abs(x) - .6) / .32)), x)
+    with wave.open(str(SAIDA / f"{nome}.wav"), "wb") as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(T)
+        w.writeframes((x * 32767).astype("<i2").tobytes())
+    print(f"{nome:26s} {len(x) / T:.2f}s  pico {np.abs(x).max():.2f} (antes {pico:.2f})")
+
+
+def numerar(nome, lista):
+    return [(nome + (str(i + 1) if len(lista) > 1 else ""), c) for i, c in enumerate(lista)]
+
+
+for nome, (alvo, lista) in SONS.items():
+    for final, corte in numerar(nome, lista):
+        salvar(final, ler(*corte), alvo)
+for nome, (alvo, pousa, lista) in BATIDAS.items():
+    for final, (quem, batida, fim) in numerar(nome, lista):
+        # O ponto mais forte perto do instante anotado é a batida.
+        perto = ler(quem, batida - .06, batida + .06)
+        batida = max(batida - .06, 0) + np.abs(perto).argmax() / T
+        x = ler(quem, batida - pousa, fim)
+        falta = int(max(pousa - batida, 0) * T)
+        salvar(final, np.concatenate([np.zeros(falta), x]), alvo)

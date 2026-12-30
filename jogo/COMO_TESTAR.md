@@ -41,7 +41,7 @@ python3 ferramentas/montar_html.py saida/web/index.html saida/ultimo-despertar.h
 O terceiro caminho é opcional: uma pasta pronta para publicar em um site.
 
 ## Se o jogo não instalar ou não abrir
-Use `ultimo-despertar-leve-0.4.1.apk` (32 e 64 bits, modo gráfico OpenGL). Precisa de Android 7 ou mais novo. APK não funciona em iPhone.
+Use `ultimo-despertar-leve-0.4.2.apk` (32 e 64 bits, modo gráfico OpenGL). Precisa de Android 7 ou mais novo. APK não funciona em iPhone.
 
 1. Desinstale versões antigas e apague os APKs antigos dos Downloads.
 2. Instale pelo app **Meus Arquivos** do Samsung.
@@ -54,9 +54,14 @@ A versão 0.2.3 não tem o menu **Testes** da pausa, que só existe nos APKs de 
 Para gerar, é preciso a chave de assinatura, que fica fora do repositório:
 ```
 godot --headless --export-release "Android leve" /tmp/bruto.apk
-CHAVE_APK=... SENHA_APK=... python3 ferramentas/finalizar_apk.py /tmp/bruto.apk saida/ultimo-despertar-leve-0.4.1.apk
+CHAVE_APK=... SENHA_APK=... python3 ferramentas/finalizar_apk.py /tmp/bruto.apk saida/ultimo-despertar-leve-0.4.2.apk
 ```
 O `--export-release` lê a chave das variáveis `GODOT_ANDROID_KEYSTORE_RELEASE_PATH`, `_USER` e `_PASSWORD`.
+
+## O que conferir na 0.4.2
+1. Comece uma história nova. Ao levantar, há uma pistola no criado-mudo ao lado da cama e munição no do outro lado, perto da cortina.
+2. Abra e feche a gaveta dos criados-mudos e o armário de metal do quarto.
+3. Abra e feche a porta do quarto de pé e depois agachado: agachado ela vai devagar e faz menos barulho.
 
 ## O que conferir na Fase 4 (0.4.1)
 Jeito rápido: Pausa > **Ir para a floresta**. Perto de onde você começa há uma bancada e três caixas com todas as armas, munição, peças, traje e materiais. O peso é limitado: leve um pouco por vez.

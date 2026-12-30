@@ -172,6 +172,13 @@ Legenda: `[x]` pronto e testado · `[~]` parcial, com o que falta descrito · `[
 - [x] Costas da caixa da 12 modeladas: tampa, ferrolho redondo, trilhos e trava
 - [ ] Recarga do rifle com lâmina de cinco balas, como no vídeo: hoje entra uma bala por vez
 
+## Pistola no quarto e sons reais (0.4.2, pedido do usuário)
+- [x] Pistola no criado-mudo ao lado da cama; munição em outro criado-mudo, do outro lado
+- [x] Porta, gaveta, armário, geladeira, caixa e fechadura com gravações reais CC0: abrir e fechar separados, por material, com versões que se alternam
+- [x] A batida gravada cai no instante em que a porta ou a gaveta encosta; agachado, a porta fecha devagar e baixo
+- [ ] Ouvir no celular: a escolha foi pelo gráfico do som, sem escutar
+- [ ] Passos, tiros, zumbis, gerador e portão continuam sintéticos
+
 ## Pendência urgente
 - [ ] Confirmar que o APK 0.2.2 ou 0.2.3 instala no celular do usuário (a 0.2.1 foi recusada; causa não confirmada)
 

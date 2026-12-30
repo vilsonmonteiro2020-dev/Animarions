@@ -4,6 +4,9 @@ extends Interagivel
 
 enum Tipo { PORTA, GAVETA, TAMPA }
 
+## Segundos para fechar porta, gaveta e tampa: a batida gravada cai no fim.
+const FECHA: Array[float] = [0.3, 0.5, 0.3]
+
 @export var tipo: Tipo = Tipo.PORTA
 @export var tamanho: Vector3 = Vector3(0.8, 1.8, 0.45)
 @export var material: Material
@@ -14,6 +17,7 @@ enum Tipo { PORTA, GAVETA, TAMPA }
 var inventario: Inventario = Inventario.new()
 
 var _frente: Node3D
+var _volume: float = -4.0
 
 
 func _ready() -> void:
@@ -29,23 +33,38 @@ func texto_acao(_jogador: Jogador) -> StringName:
 
 
 func interagir(jogador: Jogador) -> void:
-	Sons.tocar_em(&"gaveta" if tipo == Tipo.GAVETA else &"porta", ponto_foco(), -18.0 if jogador.agachado else -6.0)
+	_volume = -16.0 if jogador.agachado else -4.0
 	Barulho.fazer(global_position, 1.0 if jogador.agachado else 4.0, jogador)
 	animar(true)
 	jogador.recipiente_aberto.emit(self)
 
 
 func animar(abrir: bool) -> void:
+	Sons.tocar_em(_som(abrir), ponto_foco(), _volume)
 	# A tela de itens pausa o jogo; o móvel continua se mexendo atrás dela.
 	var animacao: Tween = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	animacao.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT if abrir else Tween.EASE_IN)
+	var dura: float = 0.5 if abrir else FECHA[tipo]
 	match tipo:
 		Tipo.PORTA:
-			animacao.tween_property(_frente, ^"rotation:y", -1.7 if abrir else 0.0, 0.3)
+			animacao.tween_property(_frente, ^"rotation:y", -1.7 if abrir else 0.0, dura)
 		Tipo.GAVETA:
 			animacao.tween_property(_frente, ^"position:z",
-				tamanho.z * 0.5 + (0.22 if abrir else 0.0), 0.25)
+				tamanho.z * 0.5 + (0.22 if abrir else 0.0), dura)
 		Tipo.TAMPA:
-			animacao.tween_property(_frente, ^"rotation:x", -1.3 if abrir else 0.0, 0.3)
+			animacao.tween_property(_frente, ^"rotation:x", -1.3 if abrir else 0.0, dura)
+
+
+func _som(abrir: bool) -> StringName:
+	if nome == &"RECIPIENTE_GELADEIRA":
+		return &"geladeira_abre" if abrir else &"geladeira_fecha"
+	var movel: String = "gaveta"
+	if tipo == Tipo.TAMPA:
+		return &"tampa_metal_abre" if abrir else &"tampa_metal_fecha"
+	if tipo == Tipo.PORTA:
+		movel = "armario"
+	var feito_de: String = "madeira" if material != null and material.resource_path.contains("madeira") else "metal"
+	return StringName("%s_%s_%s" % [movel, feito_de, "abre" if abrir else "fecha"])
 
 
 func _montar() -> void:
