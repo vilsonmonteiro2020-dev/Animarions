@@ -27,7 +27,7 @@ alcance_do_tiro = 22.0
 boca = Vector3(0.508, 0.055, 0)
 janela = Vector3(0.03, 0.042, 0.02)
 mira = Vector3(0.0, 0.0745, 0)
-olho = 0.47
+olho = 0.17
 punho = Vector3(-0.135, 0.009, 0)
 punho_medidas = Vector3(0.06, 0.019, 0.018)
 punho_inclina = 0.55
@@ -35,13 +35,13 @@ punho_tombo = 1.5
 punho_recuo = 0.04
 coronha_eixo = 1.31
 gatilho = Vector3(-0.03, -0.004, 0)
-apoio = Vector3(0.285, 0.03, 0)
+apoio = Vector3(0.258, 0.03, 0)
 apoio_medidas = Vector3(0.065, 0.0225, 0.0222)
 boca_de_carga = Vector3(0.02, 0.0, 0)
 encaixes = Dictionary[int, Vector3]({
 1: Vector3(0.045, 0.07, 0),
 2: Vector3(0.395, -0.0005, 0),
-4: Vector3(0.285, 0.0045, 0)
+4: Vector3(0.258, 0.0045, 0)
 })
 municao = ExtResource("1")
 coronhada = ExtResource("2")

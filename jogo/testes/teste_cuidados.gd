@@ -139,6 +139,8 @@ func _testar_golpe(horda: Horda) -> void:
 func _testar_sangramento() -> void:
 	print("Rastro")
 	var sangue: Sangue = Sangue.de(self)
+	# O zumbi do teste anterior pode ter ferido o jogador antes de morrer.
+	_jogador.sobrevivencia.sangrando = false
 	await _fisica(130)
 	_checar(sangue.gotas.is_empty(), "sem sangramento, nada pinga")
 	_jogador.sobrevivencia.sangrar()

@@ -24,6 +24,8 @@ var no_gatilho: float = 0.0
 ## Quanto a arma vira para mostrar o lado da recarga (inclinação, guinada e rolagem).
 var vira: Vector3 = Vector3.ZERO
 var desloca: Vector3 = Vector3.ZERO
+## 1: a arma sai da frente do olho para a mão trabalhar no ferrolho, mesmo mirando.
+var baixa: float = 0.0
 var direita: Transform3D
 var esquerda: Transform3D
 ## 0 mão aberta, 1 na pega.
@@ -83,6 +85,7 @@ func calcular(tiro: Tiro, com_empunhadura: bool) -> void:
 	tambor = 0.0
 	vira = Vector3.ZERO
 	desloca = Vector3.ZERO
+	baixa = 0.0
 	direita = _punho
 	esquerda = _apoio
 	if com_empunhadura and not curta():
@@ -132,9 +135,14 @@ func _depois_do_tiro(desde: float) -> void:
 		DadosArmaFogo.Familia.BOMBA:
 			ferrolho = _sobe_e_desce(desde, 0.26, 0.42, 0.48, 0.66)
 			esquerda.origin.x -= 0.080 * ferrolho
-			vira.x = 0.05 * _sobe_e_desce(desde, 0.2, 0.4, 0.5, 0.75)
+			# A arma desce do olho e deita para o lado enquanto a mão puxa a bomba.
+			baixa = 0.34 * _sobe_e_desce(desde, 0.12, 0.34, 0.50, 0.84)
+			vira += Vector3(0.05, 0.0, 0.30) * _sobe_e_desce(desde, 0.14, 0.36, 0.48, 0.80)
 		DadosArmaFogo.Familia.FERROLHO:
 			_correr_ferrolho(clampf((desde - 0.22) / 0.95, 0.0, 1.0))
+			baixa = _sobe_e_desce(desde, 0.08, 0.34, 0.96, 1.24)
+			vira += Vector3(-0.04, 0.03, -0.10) * baixa
+			desloca = Vector3(0.17, 0.0, -0.01) * baixa
 
 
 ## A mão direita (ou a esquerda, na pistola) puxa o ferrolho e solta.

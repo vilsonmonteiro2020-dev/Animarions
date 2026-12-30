@@ -337,11 +337,12 @@ func _lugar_da_arma(fase: float, forca: float) -> Transform3D:
 	var curta: bool = pose.curta()
 	var mira: Vector3 = _fogo.modelo.linha_de_mira()
 	# Descanso: à direita e abaixo, com o cano convergindo para o meio da tela.
-	var lugar: Vector3 = Vector3(0.080, -0.150, -0.47) if curta else Vector3(0.105, -0.165, -0.26)
-	var giro: Vector3 = Vector3(0.05, 0.09, -0.04) if curta else Vector3(0.03, 0.05, -0.05)
-	var na_mira: Vector3 = Vector3(-mira.z, -mira.y, mira.x - dados.olho)
-	lugar = lugar.lerp(na_mira, _na_mira)
-	giro *= 1.0 - _na_mira
+	var lugar: Vector3 = Vector3(0.080, -0.150, -0.47) if curta else Vector3(0.105, -0.150, -0.37)
+	var giro: Vector3 = Vector3(0.05, 0.09, -0.04) if curta else Vector3(0.03, 0.09, -0.06)
+	var na_mira: Vector3 = Vector3(-mira.z, -mira.y, dados.mira.x - dados.olho)
+	var alinhada: float = _na_mira * (1.0 - pose.baixa)
+	lugar = lugar.lerp(na_mira, alinhada)
+	giro *= 1.0 - alinhada
 	# Correndo, a arma cruza na frente do peito; perto da parede, recolhe.
 	var corre: float = _corrida * (1.0 - _na_mira)
 	lugar += Vector3(-0.03, -0.045, 0.05) * corre
@@ -364,7 +365,9 @@ func _lugar_da_arma(fase: float, forca: float) -> Transform3D:
 	lugar += Vector3(sin(agora * 61.0), sin(agora * 73.0), 0.0) * 0.0018 * frio
 	# Coice: volta na direção do ombro e o cano sobe.
 	var bate: float = _jogador.tiro.coice() * _fogo.modelo.pilha.fator(&"coice")
-	lugar.z += bate * (0.02 + 0.30 * dados.coice)
+	# Com o olho colado na arma comprida, ela quase não recua: sobe, senão entraria no rosto.
+	var recua: float = bate * (0.02 + 0.30 * dados.coice) * (1.0 if curta else lerpf(1.0, 0.0, alinhada))
+	lugar.z += recua
 	giro.x += bate * dados.coice * (2.6 if curta else 1.0) * lerpf(1.0, 0.55, _na_mira)
 	giro.z += bate * dados.coice * 0.5
 	# Recarga: a arma vira para mostrar onde a mão trabalha.
@@ -405,8 +408,11 @@ func _segurar_arma_de_fogo(fase: float, forca: float) -> void:
 		var osso: int = _ossos.osso("mao_" + EsqueletoHumano.LADOS[lado])
 		var livre: Transform3D = _ossos.esqueleto.get_bone_global_pose(osso)
 		var x: float = -1.0 if lado == 0 else 1.0
-		_fogo.levar_braco(lado, Vector3(OMBRO.x * x, OMBRO.y, OMBRO.z),
-			_fogo.lugar_da_mao(lado, onde).interpolate_with(livre, solta))
+		var segura: Transform3D = _fogo.lugar_da_mao(lado, onde)
+		if lado == 1 and not _fogo.pose.curta():
+			# Com o olho colado na coronha, a mão do gatilho fica abaixo da vista.
+			segura.origin += onde.basis * Vector3(-0.016, -0.010, 0.0) * _na_mira * (1.0 - _fogo.pose.baixa)
+		_fogo.levar_braco(lado, Vector3(OMBRO.x * x, OMBRO.y, OMBRO.z), segura.interpolate_with(livre, solta))
 		_fogo.fechar_dedos(lado, 1.0 - solta)
 
 

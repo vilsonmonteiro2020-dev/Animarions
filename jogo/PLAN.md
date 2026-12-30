@@ -165,6 +165,13 @@ Legenda: `[x]` pronto e testado · `[~]` parcial, com o que falta descrito · `[
 - [ ] Ícones dos itens na mochila: hoje a lista é só texto
 - [ ] Item na mão ao comer ou beber: o gesto existe, o objeto não aparece
 
+## Pegada do rifle e da 12 (0.4.1, pedido do usuário, com dois vídeos de referência)
+- [x] A mão direita abraça a coronha, com os dedos por baixo e o polegar por cima; a esquerda cruza a madeira
+- [x] Mirando, o olho fica colado na arma: as costas da caixa aparecem inteiras e a mão do gatilho sai da vista
+- [x] Rifle: a arma sai do olho enquanto a mão puxa o ferrolho. 12: desce e deita para o lado no bombeio
+- [x] Costas da caixa da 12 modeladas: tampa, ferrolho redondo, trilhos e trava
+- [ ] Recarga do rifle com lâmina de cinco balas, como no vídeo: hoje entra uma bala por vez
+
 ## Pendência urgente
 - [ ] Confirmar que o APK 0.2.2 ou 0.2.3 instala no celular do usuário (a 0.2.1 foi recusada; causa não confirmada)
 
