@@ -12,7 +12,9 @@ const FOLGA: float = 6.0
 ## Tempo gasto por quadro montando coisas (ms).
 const TEMPO_POR_QUADRO: float = 3.0
 const PERTO: float = 45.0
-const LONGE: float = 56.0
+## Há móveis em todo prédio: só os dos lugares mais próximos existem de verdade.
+const PERTO_DENTRO: float = 24.0
+const DEMORA_A_SUMIR: float = 9.0
 const INTERVALO: float = 0.25
 ## As barreiras ficam a esta distância do fim do mapa (m).
 const FIM: float = 20.0
@@ -210,13 +212,15 @@ func _procurar_pecas() -> void:
 	var aqui: Vector3 = jogador.global_position
 	_fila = []
 	for casa: Vector2i in blocos:
+		blocos[casa].espiar(aqui)
 		if not blocos[casa].perto or blocos[casa].pendente():
 			continue
 		for peca: Peca in _pecas_de(casa):
 			var longe: float = peca.onde.origin.distance_to(aqui)
-			if peca.no == null and longe < PERTO and not (peca.dados["tipo"] == &"solto" and memoria.has(peca.chave)):
+			var limite: float = PERTO if peca.dados["tipo"] in [&"porta", &"veiculo", &"lampada"] else PERTO_DENTRO
+			if peca.no == null and longe < limite and not (peca.dados["tipo"] == &"solto" and memoria.has(peca.chave)):
 				_fila.append(peca)
-			elif peca.no != null and longe > LONGE:
+			elif peca.no != null and longe > limite + DEMORA_A_SUMIR:
 				_soltar(peca)
 	_fila.sort_custom(func(a: Peca, b: Peca) -> bool:
 		return a.onde.origin.distance_squared_to(aqui) < b.onde.origin.distance_squared_to(aqui))
@@ -330,8 +334,10 @@ func _encher(peca: Peca) -> void:
 		dentro.pilhas.assign(memoria[peca.chave] as Array)
 	else:
 		var tabela: TabelaSaque = load(TABELA % peca.dados["tabela"])
-		for pilha: PilhaItem in tabela.sortear(_sorte_de(peca.chave)):
-			dentro.adicionar(pilha)
+		var sorte: RandomNumberGenerator = _sorte_de(peca.chave)
+		if sorte.randf() >= float(peca.dados.get("saqueado", 0.0)):
+			for pilha: PilhaItem in tabela.sortear(sorte):
+				dentro.adicionar(pilha)
 	dentro.mudou.connect(func() -> void: memoria[peca.chave] = dentro.pilhas.duplicate())
 
 

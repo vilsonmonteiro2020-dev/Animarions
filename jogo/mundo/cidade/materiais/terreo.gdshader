@@ -61,21 +61,17 @@ void fragment() {
 	vec3 cor = parede * 0.3;
 	float liso = 0.88;
 	if (tipo == 0) {
-		// Vitrine: mureta, montantes, porta de um lado e o escuro lá dentro.
-		float porta_a = s < 0.5 ? a : b - 1.0;
-		float porta = faixa(g.x, porta_a, porta_a + 1.0, fio);
-		float mureta = (1.0 - porta) * step(g.y, 0.5);
+		// Vitrine: mureta e montantes. Sem porta: a de entrar é a de verdade, noutro ponto do prédio.
+		float mureta = step(g.y, 0.5);
 		float passo = (b - a) / max(1.0, floor((b - a) / 1.5));
 		float montante = 1.0 - faixa(abs(fract((g.x - a) / passo) - 0.5) * passo, -1.0, passo * 0.5 - 0.04, fio);
-		montante = max(montante, max(step(alto - 0.09, g.y), porta * max(step(g.y, 0.25), step(abs(g.x - porta_a - 0.5), 0.5) * step(0.45, abs(g.x - porta_a - 0.5)))));
-		// Um cômodo de mentira: o fundo fica 2 m para dentro e mexe com o olhar.
-		vec2 sala = m - olho.xy / olho.z * 2.0;
-		float estante = step(0.12, fract(sala.y * 1.9)) * step(0.06, fract(sala.x * 0.8));
-		vec3 fundo_loja = mix(vec3(0.012), vec3(0.06, 0.055, 0.05) * (0.5 + sorteio(floor(sala.x * 5.0) + floor(sala.y * 1.9) * 17.0)), estante * step(sala.y, 2.0) * step(0.0, sala.y));
+		montante = max(montante, step(alto - 0.09, g.y));
+		// Vitrine funda, com as prateleiras lá dentro.
+		vec3 fundo_loja = comodo_visto(m - vec2(a, 0.0), -olho.xy / olho.z, vec2(b - a, 3.1), 3.2, vec2(s * 91.0, floor(larga * 7.0)), 1.0);
 		cor = fundo_loja;
 		liso = 0.07;
 		// Jornal colado por dentro em algumas.
-		float jornal = step(0.62, sorteio(s * 9.0)) * step(0.16, sorteio(floor(g.x * 2.2) + floor(g.y * 1.7) * 7.0 + s * 31.0));
+		float jornal = step(0.8, sorteio(s * 9.0)) * step(0.16, sorteio(floor(g.x * 2.2) + floor(g.y * 1.7) * 7.0 + s * 31.0));
 		cor = mix(cor, vec3(0.32, 0.30, 0.24) * mix(0.7, 1.0, sorteio(floor(g.y * 34.0) + floor(g.x * 2.2) * 3.0)), jornal);
 		// Buraco de pedrada.
 		vec2 pedra = g - vec2(mix(a, b, sorteio(s * 3.0)), 1.6);
@@ -133,7 +129,7 @@ void fragment() {
 	vec3 no_mundo = normalize((INV_VIEW_MATRIX * vec4(NORMAL + TANGENT * (s - 0.5) * 0.04, 0.0)).xyz);
 	vec3 de_onde = normalize((INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz);
 	float rasante = pow(1.0 - clamp(dot(no_mundo, de_onde), 0.0, 1.0), 4.0);
-	vec3 luz = reflexo_da_rua(reflect(-de_onde, no_mundo), s * 5.0) * (0.22 + 0.6 * rasante) * espelho * furo * no_fundo * mix(0.7, 1.0, sujo.b);
+	vec3 luz = reflexo_da_rua(reflect(-de_onde, no_mundo), s * 5.0) * (mix(0.22, 0.07, float(tipo == 0)) + 0.6 * rasante) * espelho * furo * no_fundo * mix(0.7, 1.0, sujo.b);
 	float verde = hera(manchas, mundo) * (1.0 - 0.55 * furo);
 	if (verde > 0.01) {
 		vec3 folha = texture(folhagem, vec2(mundo.x + mundo.z, mundo.y) * 0.42).rgb;

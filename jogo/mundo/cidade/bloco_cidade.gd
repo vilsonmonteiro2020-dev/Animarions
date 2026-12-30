@@ -11,7 +11,8 @@ const TROCA: float = 74.0
 const TROCA_ARVORE: float = 60.0
 ## Só bem de perto a copa tem todos os ramos.
 const TROCA_COPA: float = 26.0
-const ALCANCE_DENTRO: float = 42.0
+## Até onde se vê o interior pelo vidro; além disso, vidro_loja já escureceu.
+const ALCANCE_DENTRO: float = 30.0
 const ALCANCE_ENFEITE: float = 52.0
 ## Postes e semáforos marcam a rua: aparecem até mais longe.
 const ALCANCE_POSTE: float = 120.0
@@ -43,6 +44,8 @@ var perto: bool = false
 var _tarefas: Array[Callable] = []
 var _de_perto: Node3D
 var _forma: DadosQuadra
+## Cada interior: [desenho, do mundo para o prédio, metade das medidas].
+var _recheios: Array[Array] = []
 
 
 static func dados_de(nome: String) -> DadosPredio:
@@ -101,6 +104,7 @@ func aproximar(ligado: bool) -> void:
 	perto = ligado
 	if not ligado:
 		if _de_perto != null:
+			_recheios.clear()
 			_de_perto.queue_free()
 			_de_perto = null
 		_tarefas = _tarefas.filter(func(tarefa: Callable) -> bool: return tarefa.get_method() in [&"_criar_chao", &"_criar_longe"])
@@ -192,7 +196,9 @@ func _criar_predio(indice: int) -> void:
 	paredes.visibility_range_end = TROCA
 	if dados.dentro != null:
 		var recheio: MeshInstance3D = _mostrar(no, dados.dentro, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
-		recheio.visibility_range_end = ALCANCE_DENTRO
+		recheio.visibility_range_end = ALCANCE_DENTRO + dados.medida.length() * 0.5
+		if dados.longe == null:
+			_recheios.append([recheio, (Transform3D(Basis.IDENTITY, position) * no.transform).affine_inverse(), dados.medida * 0.5])
 	var corpo: StaticBody3D = StaticBody3D.new()
 	corpo.collision_mask = 0
 	corpo.set_meta(&"piso", Passos.Piso.CONCRETO if nome in SEM_ECO else Passos.Piso.AZULEJO)
@@ -205,12 +211,21 @@ func _criar_predio(indice: int) -> void:
 	no.add_child(corpo)
 	for peca: Dictionary in dados.pecas:
 		if peca["tipo"] == &"letreiro":
-			no.add_child(_criar_letreiro(peca))
+			no.add_child(_criar_letreiro(peca, indice + casa.x * 7 + casa.y * 13))
 
 
-func _criar_letreiro(peca: Dictionary) -> Label3D:
+## Um térreo só tem vidro na frente: visto de trás ou de lado, não há por que desenhar o que tem dentro.
+func espiar(de: Vector3) -> void:
+	for recheio: Array in _recheios:
+		var olho: Vector3 = (recheio[1] as Transform3D) * de
+		var meia: Vector2 = recheio[2]
+		(recheio[0] as Node3D).visible = olho.z > meia.y - 0.6 or (absf(olho.x) < meia.x + 1.0 and olho.z > -meia.y - 1.0)
+
+
+func _criar_letreiro(peca: Dictionary, qual: int) -> Label3D:
 	var letras: Label3D = Label3D.new()
-	letras.text = peca["texto"]
+	var nomes: Array = peca.get("nomes", [])
+	letras.text = peca["texto"] if nomes.is_empty() else nomes[qual % nomes.size()]
 	letras.font_size = 96
 	letras.pixel_size = float(peca["altura"]) / 80.0
 	letras.modulate = peca["cor"]

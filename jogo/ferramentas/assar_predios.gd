@@ -92,7 +92,7 @@ func _mercadoria(c: ConstrutorPredio, pos: Vector3, giro: float, cheia: float = 
 			if _sorte.randf() < cheia:
 				var tam: Vector3 = Vector3(l * 0.9, _sorte.randf_range(0.1, 0.28), _sorte.randf_range(0.14, 0.26))
 				var cor: Color = _gasta(VIVAS[_sorte.randi() % VIVAS.size()], _sorte.randf_range(0.35, 0.8))
-				c.caixa(c.dentro, "ao_longe", pos + g * Vector3(x + l * 0.5, 0.11 + tabua * 0.6, 0.02), _de_lado(tam, giro), cor)
+				c.caixa(c.dentro, "miudezas", pos + g * Vector3(x + l * 0.5, 0.11 + tabua * 0.6, 0.02), _de_lado(tam, giro), cor)
 			x += l
 
 
@@ -100,8 +100,8 @@ func _mercadoria(c: ConstrutorPredio, pos: Vector3, giro: float, cheia: float = 
 func _entulho(c: ConstrutorPredio, x0: float, x1: float, z0: float, z1: float, quantos: int) -> void:
 	for vez: int in quantos:
 		var onde: Vector3 = Vector3(_sorte.randf_range(x0, x1), 0.002, _sorte.randf_range(z0, z1))
-		var claro: float = _sorte.randf_range(0.3, 0.75)
-		c.caixa(c.dentro, "ao_longe", onde, Vector3(_sorte.randf_range(0.1, 0.32), 0.006, _sorte.randf_range(0.1, 0.32)), Color(claro, claro * 0.95, claro * 0.85))
+		var claro: float = _sorte.randf_range(0.12, 0.36)
+		c.caixa(c.dentro, "miudezas", onde, Vector3(_sorte.randf_range(0.1, 0.32), 0.006, _sorte.randf_range(0.1, 0.32)), Color(claro, claro * 0.95, claro * 0.85))
 
 
 ## Cor desbotada e empoeirada.
@@ -164,7 +164,7 @@ func _loja(nome: String, tipo: String, tinta: String, cor: Color, letreiro: Stri
 					c.caixa(c.dentro, "cromado", Vector3(x, 0.0, z), Vector3(0.05, 1.47, 0.05), BRANCO, true)
 				for peca: int in 13:
 					if _sorte.randf() < 0.75:
-						c.caixa(c.dentro, "ao_longe", Vector3(x, _sorte.randf_range(0.55, 0.75), 0.7 + peca * 0.21), Vector3(0.44, 0.72, 0.05), _gasta(VIVAS[_sorte.randi() % 7], 0.75), false, 0.02)
+						c.caixa(c.dentro, "miudezas", Vector3(x, _sorte.randf_range(0.55, 0.75), 0.7 + peca * 0.21), Vector3(0.44, 0.72, 0.05), _gasta(VIVAS[_sorte.randi() % 7], 0.75), false, 0.02)
 			for z: float in [0.6, 3.0]:
 				c.guarda("guardaroupa", PORTA, Vector3(-5.5, 0.0, z), PI * 0.5, Vector3(1.6, 2.0, 0.55), "madeira_velha", "loja_roupas")
 			c.guarda("vitrine", TAMPA, Vector3(-3.4, 0.0, 6.0), PI, Vector3(1.4, 0.5, 0.7), "madeira_velha", "loja_roupas")
@@ -570,6 +570,7 @@ func _escola(nome: String) -> void:
 ## Só a fachada: o hospital por dentro é mundo/hospital/hospital.tscn, encostado atrás desta parede.
 func _hospital(nome: String) -> void:
 	var c: ConstrutorPredio = ConstrutorPredio.new(22.0, 3.0)
+	c.vidro = "vidro_escuro"
 	var cor: Color = Color(0.6, 0.66, 0.7)
 	c.pe_direito = 3.6
 	c.fachada(true, 1.4, -11.0, 11.0, 1.0, "pedra", cor, "reboco_mofado", cor,

@@ -18,6 +18,10 @@ var base: Vector3 = Vector3.ZERO
 var pe_direito: float = 2.8
 ## O térreo de um prédio de Manhattan: só a frente (+Z) dá para a rua; o resto fica dentro do prédio.
 var embutido: bool = true
+## O que se vê pela janela. O hospital, que por dentro é outra cena, usa o vidro escuro.
+var vidro: String = "vidro_loja"
+## Chance de cada móvel já estar vazio, além da sorte da tabela.
+var saqueado: float = 0.0
 var _escondida: bool = false
 
 
@@ -152,8 +156,8 @@ func _acabar_vao(em_x: bool, onde: float, furo: Dictionary, olha: float) -> void
 	var rua: Vector3 = _ponto(em_x, 0.0, 0.0, olha)
 	var direita: Vector3 = Vector3.UP.cross(rua)
 	var centro: Vector3 = _ponto(em_x, meio, (baixo + alto) * 0.5, onde + olha * 0.02)
-	# O vidro só tem o lado da rua: escuro de fora, e de dentro se enxerga a rua.
-	placa(fora, "vidro_escuro", centro, direita, Vector3.UP, larg, alto - baixo)
+	# O vidro só tem o lado da rua: de dentro, nada atrapalha a vista.
+	placa(fora, vidro, centro, direita, Vector3.UP, larg, alto - baixo)
 	colisao(centro, _tamanho(em_x, larg, alto - baixo, 0.06))
 	var moldura: String = "metal_escuro" if tipo == "vitrine" else "madeira_velha"
 	var g: float = 0.06
@@ -273,15 +277,16 @@ func peca(tipo: StringName, onde: Vector3, giro: float = 0.0, extra: Dictionary 
 
 ## Móvel com itens. tabela é o nome de um arquivo em mundo/cidade/saque.
 func guarda(nome: String, forma: int, onde: Vector3, giro: float, tamanho: Vector3, tinta: String, tabela: String) -> void:
-	peca(&"recipiente", onde, giro, {"nome": StringName("RECIPIENTE_" + nome.to_upper()), "forma": forma, "tamanho": tamanho, "material": tinta, "tabela": tabela})
+	peca(&"recipiente", onde, giro, {"nome": StringName("RECIPIENTE_" + nome.to_upper()), "forma": forma, "tamanho": tamanho, "material": tinta, "tabela": tabela, "saqueado": saqueado})
 
 
 func solto(onde: Vector3, tabela: String, chance: float = 0.5) -> void:
 	peca(&"solto", onde, 0.4, {"tabela": tabela, "chance": chance})
 
 
-func letreiro(texto: String, onde: Vector3, giro: float, altura_letra: float, cor: Color) -> void:
-	peca(&"letreiro", onde, giro, {"texto": texto, "altura": altura_letra, "cor": cor})
+## nomes: cada prédio igual sorteia um destes.
+func letreiro(texto: String, onde: Vector3, giro: float, altura_letra: float, cor: Color, nomes: Array[String] = []) -> void:
+	peca(&"letreiro", onde, giro, {"texto": texto, "nomes": nomes, "altura": altura_letra, "cor": cor})
 
 
 func toca(onde: Vector3) -> void:

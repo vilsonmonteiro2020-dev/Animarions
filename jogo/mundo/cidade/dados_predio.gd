@@ -22,6 +22,8 @@ extends Resource
 @export var pecas: Array[Dictionary] = []
 ## Onde pode haver zumbi lá dentro.
 @export var tocas: PackedVector3Array = []
+## Chance de cada um desses lugares ter um morto. PlantaCidade.NA_TOCA vale mais.
+@export var morto: float = 0.3
 
 var _formas: Array[BoxShape3D] = []
 

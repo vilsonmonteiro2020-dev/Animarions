@@ -41,7 +41,7 @@ func _testar_planta() -> void:
 		for predio: Array in PlantaCidade.montar(casa).predios:
 			predios += 1
 			tipos[predio[0]] = true
-	_checar(predios > 100 and tipos.size() == 12, "%d construções abertas de %d tipos" % [predios, tipos.size()])
+	_checar(predios > 900 and tipos.size() == 27, "%d construções abertas de %d tipos" % [predios, tipos.size()])
 	_checar(zonas.size() == 6, "os seis bairros aparecem")
 	# Lugares de verdade, conferidos no mapa real.
 	_checar(PlantaCidade.endereco(Vector3(3.0, 0.0, 5.0)) == PackedStringArray(["7th Avenue", "W 45th Street"]), "o zero é a 7ª Avenida com a rua 45")

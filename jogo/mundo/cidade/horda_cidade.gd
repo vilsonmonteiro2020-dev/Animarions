@@ -58,7 +58,7 @@ func povoar(quem: Jogador, blocos: Carregador, do_hospital: Array[Node] = [], ja
 			var nome: String = predio[0]
 			var onde: Transform3D = PlantaCidade.no_mundo(predio[1], casa)
 			for toca: Vector3 in BlocoCidade.dados_de(nome).tocas:
-				if _sorte.randf() < PlantaCidade.NA_TOCA.get(nome, PlantaCidade.NA_LOJA):
+				if _sorte.randf() < PlantaCidade.NA_TOCA.get(nome, BlocoCidade.dados_de(nome).morto):
 					_por(onde * toca, nome)
 	for qual: int in ja_mortos:
 		if qual < fichas.size():

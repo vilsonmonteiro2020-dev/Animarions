@@ -1,0 +1,8 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://mundo/cidade/materiais/vidro_loja.gdshader" id="0"]
+[ext_resource type="Texture2D" path="res://mundo/materiais/manchas_clima.png" id="m"]
+
+[resource]
+shader = ExtResource("0")
+shader_parameter/manchas = ExtResource("m")

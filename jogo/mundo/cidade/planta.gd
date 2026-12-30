@@ -25,7 +25,6 @@ const NOMES: Dictionary[String, StringName] = {
 }
 ## Chance de haver um morto em cada cômodo marcado, por construção.
 const NA_TOCA: Dictionary[String, float] = {"moradia": 0.4, "mercado": 0.7, "posto": 0.5, "delegacia": 0.8, "oficina": 0.6, "escola": 0.75}
-const NA_LOJA: float = 0.3
 
 
 class Quarteirao:

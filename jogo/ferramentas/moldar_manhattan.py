@@ -33,6 +33,10 @@ R = random.Random(1945)
 INTERIORES = {'escola': (42, 18, 3.3, 1, 200), 'mercado': (30, 22, 4.2, 5, 230), 'delegacia': (24, 14, 3.2, 2, 300),
               'oficina': (20, 13, 4.2, 4, 200), 'moradia': (14, 14, 2.9, 34, 60), 'farmacia': (12, 14, 3.3, 15, 120),
               'mercearia': (12, 14, 3.3, 24, 75), 'lanchonete': (12, 14, 3.3, 24, 70), 'roupas': (12, 14, 3.3, 18, 90)}
+# Os térreos comuns (assar_terreos.gd): largura, fundo e pé-direito. Todo prédio com frente para a rua ganha um lugar para entrar.
+TERREOS = {'barbearia': (4.6, 10, 3.1), 'tabacaria': (4.6, 10, 3.1), 'casa': (4.6, 10, 3.1), 'kitnet': (6.4, 10, 3.1), 'livraria': (6.4, 10, 3.1),
+           'lavanderia': (6.4, 10, 3.1), 'bar': (6.4, 10, 3.1), 'eletronicos': (8.8, 11, 3.1), 'ferragem': (8.8, 11, 3.1), 'clinica': (8.8, 11, 3.1),
+           'capela': (8.8, 12, 3.1), 'saguao': (12.4, 12, 3.1), 'escritorio': (12.4, 12, 3.1), 'hotel': (12.4, 12, 3.1), 'galeria': (12.4, 12, 3.1)}
 # Onde cada lugar especial precisa ficar perto de algo que existe de verdade.
 PERTO_DE = {'escola': (150, -35, 90), 'delegacia': (60, 230, 160)}
 HOSPITAL = (-439, -402.6)      # o portão da recepção
@@ -234,14 +238,17 @@ for n in avenidas + travessas:
 # ------------------------------------------------------------------ interiores
 
 solido_folga = prep(solido.buffer(0.4))
+# Sem frestas entre prédios: numa loja que atravessa uma, aparecem as paredes dela lá dentro.
+solido_justo = prep(solido.buffer(0.03))
 altos = STRtree([poli(v['p']) for b, _ in baixos for v in b['v'] if v['y'] < TERREO])
 altura_de = [v['h'] for b, _ in baixos for v in b['v'] if v['y'] < TERREO]
 grandes = STRtree([g for _, g in baixos])
+folgados = [prep(g.buffer(0.5)) for _, g in baixos]
 
 
 def dono(x, z):
     for i in grandes.query(Point(x, z)):
-        if baixos[i][1].buffer(0.5).contains(Point(x, z)):
+        if folgados[i].contains(Point(x, z)):
             return baixos[i][0]
     return None
 
@@ -266,21 +273,24 @@ escolhidos = []   # nome, x, z, giro, índice da parede, início, fim, altura
 ocupado = defaultdict(list)
 
 
-def tentar(nome, k, inicio, larga, fundo, alto):
+MUNDO_DE_DENTRO = prep(MUNDO.buffer(-34))
+
+
+def tentar(nome, k, inicio, larga, fundo, alto, folga=2.5):
     a, b, l, n, _ = paredes[k]
     d = ((b[0] - a[0]) / l, (b[1] - a[1]) / l)
-    if any(inicio < f + 3 and inicio + larga > i - 3 for i, f in ocupado[k]):
+    if any(inicio < f + folga and inicio + larga > i - folga for i, f in ocupado[k]):
         return False
     cantos = [(a[0] + d[0] * s - n[0] * r, a[1] + d[1] * s - n[1] * r) for s, r in
               ((inicio, 0), (inicio + larga, 0), (inicio + larga, fundo), (inicio, fundo))]
     lote = Polygon(cantos).buffer(0)
-    if not solido_folga.contains(lote) or not MUNDO.buffer(-34).contains(lote) or altura_minima(lote.buffer(-0.5)) < alto + 1.2:
+    if not solido_folga.contains(lote) or nome != 'hospital' and not solido_justo.contains(lote.buffer(-0.15)) or not MUNDO_DE_DENTRO.contains(lote) or altura_minima(lote.buffer(-0.5)) < alto + 1.2:
         return False
     dona = dono(*lote.centroid.coords[0])
-    if nome not in ('escola', 'hospital') and dona and dona['c'] in ('library', 'church', 'school', 'fire_station', 'post_office', 'hospital'):
+    if folga > 1 and nome not in ('escola', 'hospital') and dona and dona['c'] in ('library', 'church', 'school', 'fire_station', 'post_office', 'hospital'):
         return False
     frente = LineString([(a[0] + d[0] * s + n[0] * 1.2, a[1] + d[1] * s + n[1] * 1.2) for s in (inicio, inicio + larga)])
-    if not calcada_toda.contains(frente) or any(lote.distance(o) < 2.5 for o in lotes):
+    if not calcada_toda.contains(frente) or any(lote.buffer(-0.05).distance(o) < max(folga, 0.01) for o in lotes):
         return False
     meio = (inicio + larga / 2)
     centro = (a[0] + d[0] * meio - n[0] * fundo / 2, a[1] + d[1] * meio - n[1] * fundo / 2)
@@ -316,6 +326,52 @@ for nome, (larga, fundo, alto, quantos, longe) in INTERIORES.items():
             if len(feitos) == quantos:
                 break
     print(f'{nome:11} {len(feitos)} de {quantos}')
+
+# --- um térreo para cada prédio que ainda não tem por onde entrar
+com_porta = {id(dono(*l_.centroid.coords[0])) for l_ in lotes}
+frentes = defaultdict(list)     # prédio → parede, início, fim
+for k, (a, b, l, n, r) in enumerate(paredes):
+    if not r or l < 4.8 or min(abs(n[0]), abs(n[1])) > 0.03:
+        continue
+    d = ((b[0] - a[0]) / l, (b[1] - a[1]) / l)
+    antes, desde = None, 0.0
+    for s in list(np.arange(0.05, l, 0.4)) + [l]:
+        quem = dono(a[0] + d[0] * s - n[0], a[1] + d[1] * s - n[1]) if s < l else None
+        if quem is not antes:
+            if antes is not None and s - desde > 4.8:
+                frentes[id(antes)].append((k, desde, s))
+            antes, desde = quem, s
+feitos, faltou = defaultdict(int), 0
+for b, g in baixos:
+    if id(b) not in frentes or not MUNDO_DE_DENTRO.intersects(g):
+        continue
+    for vez in range(1 + int(max(f - i for _, i, f in frentes[id(b)]) > 45)):
+        if id(b) in com_porta and vez == 0:
+            continue
+        gosto = ['casa', 'kitnet', 'casa', 'kitnet'] if b['h'] < 32 and g.centroid.x < -250 and R.random() < 0.42 else []
+        if b['c'] == 'church':
+            gosto = ['capela'] * 3
+        largos = ['saguao', 'escritorio', 'saguao', 'escritorio', 'hotel', 'galeria'] if b['h'] > 38 else ['hotel', 'galeria', 'escritorio', 'saguao']
+        nomes = [n_ for n_ in TERREOS if n_ != 'capela' and TERREOS[n_][0] < 12]
+        R.shuffle(nomes); R.shuffle(largos)
+        # Primeiro o que combina com o prédio, depois os maiores, até um caber.
+        nomes = gosto + (largos if R.random() < 0.7 else []) + sorted(nomes, key=lambda n_: -TERREOS[n_][0]) + largos
+        achou = False
+        for nome in nomes:
+            larga, fundo, alto = TERREOS[nome]
+            for k, i, f in sorted(frentes[id(b)], key=lambda t: t[1] - t[2]):
+                sobra = f - i - larga
+                if sobra < 0.1:
+                    continue
+                if any(tentar(nome, k, float(i + 0.05 + (sobra - 0.1) * t), larga, fundo, alto, 0.0) for t in (0.5, 0.2, 0.8, 0.0, 1.0)):
+                    achou = True
+                    break
+            if achou:
+                feitos[nome] += 1; com_porta.add(id(b))
+                break
+        faltou += not achou and vez == 0
+print('térreos', dict(feitos), 'sem lugar', faltou)
+INTERIORES.update(TERREOS)
 
 # ------------------------------------------------------------------ fachadas
 
@@ -489,6 +545,9 @@ for k, (a, b, l, n, de_rua) in enumerate(paredes):
             tipo = PORTARIA if larga > 3 and sem < 0.13 else ACO if sem < 0.52 else VITRINE if sem < 0.80 else TAPUME if sem < 0.88 else CEGA
             if casa_dono['c'] in SEM_LOJA:
                 tipo = PORTARIA if v == vaos // 2 else CEGA
+            # Onde há porta de verdade, não se pinta outra que não abre.
+            if tipo == PORTARIA and dentro_do_mapa:
+                tipo = CEGA if id(casa_dono) in com_porta else TAPUME
             if e[0] == 'vidro' and tipo in (ACO, TAPUME, CEGA):
                 tipo = VITRINE
             seme = round(sorte.random(), 3)

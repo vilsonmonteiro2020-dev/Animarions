@@ -76,17 +76,21 @@ void fragment() {
 			caixilho = max(caixilho, float(jeito == 1.0) * step(abs(g.x), 0.05));
 		}
 		// Atrás do vidro há um cômodo de mentira, com teto e parede do fundo que mexem com o olhar.
-		vec2 sala = f - rumo * (fundo + 2.6);
-		float teto = step(ficha.y * 0.42, sala.y);
-		float chao = step(sala.y, -ficha.y * 0.42);
-		float movel = step(sala.y, -ficha.y * 0.42 + 0.5 + 1.3 * acaso(vec2(floor(sala.x * 1.1), um * 40.0)));
-		float comodo = mix(mix(0.5, 0.22, movel), 0.85, teto) * mix(1.0, 0.35, chao) * mix(0.6, 1.2, dois);
-		vec3 cor = mix(vec3(0.05, 0.05, 0.048), tinta * 0.12, vidraca) * comodo;
+		// Prédio de vidro: salas largas, de três vãos. De longe basta uma cor.
+		float junta = mix(1.0, 3.0, step(0.5, vidraca));
+		vec2 cela = vec2(floor(qual.x / junta), qual.y);
+		vec2 canto = vec2(f.x + ficha.x * (0.5 + mod(qual.x, junta)), f.y + ficha.y * 0.5);
+		vec3 cor = vec3(0.075, 0.07, 0.062);
+		if (de_perto > 0.01) {
+			cor = mix(cor, comodo_visto(canto, -rumo, vec2(ficha.x * junta, ficha.y), mix(3.4, 5.5, vidraca), cela + ficha.z * 57.0, 0.0), de_perto);
+		}
+		cor = mix(cor, cor * (tinta * 0.8 + 0.25), vidraca);
+		float comodo = clamp(dot(cor, vec3(5.0)), 0.3, 1.6);
 		// Quase toda a cidade está sem luz; uma janela ou outra ainda tem vela ou lampião.
 		float acesa = step(0.984, tres) * smoothstep(0.35, 0.9, noite);
 		vec3 lume = vec3(1.0, 0.52, 0.2) * comodo * 1.5 * acesa;
 		// Persiana ou cortina, puxada até uma altura qualquer.
-		float cortina = step(0.45, um) * step(meia.y - dois * meia.y * 1.9, g.y) * (1.0 - vidraca * 0.55);
+		float cortina = step(0.68, um) * step(meia.y - dois * meia.y * 1.9, g.y) * (1.0 - vidraca * 0.55);
 		float prega = 0.92 + 0.08 * sin(g.x * 38.0 + um * 9.0) * de_perto;
 		cor = mix(cor, mix(vec3(0.36, 0.33, 0.27), vec3(0.17, 0.16, 0.18), dois) * prega, cortina * 0.8);
 		lume *= mix(1.0, 0.45, cortina);
@@ -108,7 +112,7 @@ void fragment() {
 		vec3 no_mundo = normalize((INV_VIEW_MATRIX * vec4(NORMAL + TANGENT * (um - 0.5) * 0.05 + BINORMAL * (dois - 0.5) * 0.04, 0.0)).xyz);
 		vec3 de_onde = normalize((INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz);
 		float rasante = pow(1.0 - clamp(dot(no_mundo, de_onde), 0.0, 1.0), 4.0);
-		float espelha = mix(0.2, 0.42, vidraca) + mix(0.6, 0.5, vidraca) * rasante;
+		float espelha = mix(0.07, 0.2, vidraca) + mix(0.6, 0.65, vidraca) * rasante;
 		vec3 espelho = reflexo_da_rua(reflect(-de_onde, no_mundo), um * 0.4 + ficha.z * 5.0) * mix(vec3(1.0), tinta * 1.7 + 0.25, vidraca);
 		espelho *= espelha * mix(0.75, 1.0, sujo.r);
 		// Lado do furo, na sombra.
