@@ -9,9 +9,13 @@
 [ext_resource type="Texture2D" path="res://mundo/floresta/fotos/lama_cor.png" id="5"]
 [ext_resource type="Texture2D" path="res://mundo/floresta/fotos/lama_normal.png" id="6"]
 [ext_resource type="Texture2D" path="res://mundo/materiais/manchas_clima.png" id="7"]
+[ext_resource type="Texture2D" path="res://mundo/cidade/vale/areia.png" id="a8"]
+[ext_resource type="Texture2D" path="res://mundo/floresta/fotos/pedra_cor.png" id="a9"]
 
 [resource]
 shader = ExtResource("s")
+shader_parameter/areia_cor = ExtResource("a8")
+shader_parameter/pedra_cor = ExtResource("a9")
 shader_parameter/cobertura = ExtResource("0")
 shader_parameter/mato_cor = ExtResource("1")
 shader_parameter/mato_normal = ExtResource("2")

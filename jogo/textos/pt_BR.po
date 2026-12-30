@@ -1186,7 +1186,7 @@ msgid "BOTAO_MAPA"
 msgstr "Mapa"
 
 msgid "MAPA_TITULO"
-msgstr "Vale de Santa Aurora"
+msgstr "Costa da Bruma"
 
 msgid "MAPA_LEGENDA"
 msgstr "%s com %s\nDia %d, %s  •  %s"
@@ -1399,40 +1399,76 @@ msgid "MAPA_PERIGO_ALTO"
 msgstr "Muitos mortos"
 
 msgid "LUGAR_CENTRO"
-msgstr "Santa Aurora"
+msgstr "Porto Bruma"
 
-msgid "LUGAR_CORUJAS"
-msgstr "Mata das Corujas"
+msgid "LUGAR_PINHEIRAL"
+msgstr "Pinheiral do Norte"
 
-msgid "LUGAR_GAVIAO"
-msgstr "Serra do Gavião"
+msgid "LUGAR_GRALHAS"
+msgstr "Mata das Gralhas"
 
-msgid "LUGAR_CAPAO"
-msgstr "Capão"
+msgid "LUGAR_NEVOA"
+msgstr "Mata da Névoa"
 
-msgid "LUGAR_IPES"
-msgstr "Mata dos Ipês"
+msgid "LUGAR_RESTINGA"
+msgstr "Restinga"
 
-msgid "LUGAR_BOA_VISTA"
-msgstr "Fazenda Boa Vista"
+msgid "LUGAR_ARAUCARIA"
+msgstr "Fazenda Araucária"
 
-msgid "LUGAR_SANTA_RITA"
-msgstr "Fazenda Santa Rita"
+msgid "LUGAR_SAO_JORGE"
+msgstr "Fazenda São Jorge"
 
-msgid "LUGAR_TRES_IRMAOS"
-msgstr "Fazenda Três Irmãos"
+msgid "LUGAR_VENTANIA"
+msgstr "Rancho Ventania"
 
-msgid "LUGAR_CORVO"
-msgstr "Sítio do Corvo"
+msgid "LUGAR_MIRANTE"
+msgstr "Fazenda do Mirante"
 
-msgid "LUGAR_RANCHO"
-msgstr "Rancho Velho"
+msgid "LUGAR_MOINHO"
+msgstr "Sítio do Moinho"
 
-msgid "LUGAR_GRANJA"
-msgstr "Granja São Bento"
+msgid "LUGAR_MARESIA"
+msgstr "Sítio Maresia"
 
-msgid "LUGAR_LARANJEIRAS"
-msgstr "Sítio das Laranjeiras"
+msgid "LUGAR_BASE"
+msgstr "Área Militar"
+
+msgid "LUGAR_REDES"
+msgstr "Vila das Redes"
+
+msgid "LUGAR_SERRA"
+msgstr "Vila da Serra"
+
+msgid "LUGAR_ESTACAO"
+msgstr "Estação Velha"
+
+msgid "LUGAR_CASTELO"
+msgstr "Castelo em ruínas"
+
+msgid "LUGAR_FAROL"
+msgstr "Farol"
+
+msgid "LUGAR_PRAIA"
+msgstr "Praia"
+
+msgid "LUGAR_MAR"
+msgstr "Mar"
+
+msgid "LUGAR_QUARTEL"
+msgstr "Quartel"
+
+msgid "LUGAR_HANGAR"
+msgstr "Hangar"
+
+msgid "LUGAR_TORRE"
+msgstr "Torre de controle"
+
+msgid "LUGAR_TRAPICHE"
+msgstr "Trapiche"
+
+msgid "AVISO_AGUA_FUNDA"
+msgstr "Daqui para a frente não dá pé"
 
 msgid "LUGAR_CAMPO"
 msgstr "Campo aberto"
@@ -1450,16 +1486,16 @@ msgid "OBJ_MATA"
 msgstr "Siga a estrada de terra e saia da mata"
 
 msgid "OBJ_FAZENDA"
-msgstr "Chegue a uma fazenda. A Boa Vista é a mais perto"
+msgstr "Chegue a uma fazenda. A Araucária é a mais perto"
 
 msgid "OBJ_CIDADE"
-msgstr "Vá até a cidade de Santa Aurora. O mapa mostra o caminho"
+msgstr "Vá até a cidade de Porto Bruma, no litoral. O mapa mostra o caminho"
 
 msgid "DOC_ACAMPAMENTO"
 msgstr "Bilhete no catre"
 
 msgid "DOC_ACAMPAMENTO_TEXTO"
-msgstr "Você dormia no leito 11 do Hospital Santa Aurora, ligado num aparelho a bateria. Todo mundo dizia que era bobagem ficar ali. Eu tirei você pela garagem e carreguei até aqui, longe da cidade.\n\nA pistola está de um lado do catre, a munição do outro. Só atire se precisar: eles ouvem.\n\nA estrada de terra passa logo adiante. Para o sul fica a Fazenda Boa Vista. A cidade é mais longe, e está cheia deles.\n\nFui procurar comida. Volto antes de escurecer.\n\nNo verso, a mesma letra, tremida: se já escureceu duas vezes, não me espere."
+msgstr "Você dormia no leito 11 do Hospital Santa Aurora, ligado num aparelho a bateria. Todo mundo dizia que era bobagem ficar ali. Eu tirei você pela garagem e carreguei até aqui, longe da cidade.\n\nA pistola está de um lado do catre, a munição do outro. Só atire se precisar: eles ouvem.\n\nA estrada de terra passa logo adiante. Para o sul fica a Fazenda Araucária. A cidade é bem mais longe, na beira do mar, e está cheia deles. A leste há uma base do exército. Não sei quem sobrou lá.\n\nFui procurar comida. Volto antes de escurecer.\n\nNo verso, a mesma letra, tremida: se já escureceu duas vezes, não me espere."
 
 msgid "ITEM_GALAO_VAZIO"
 msgstr "Galão vazio"

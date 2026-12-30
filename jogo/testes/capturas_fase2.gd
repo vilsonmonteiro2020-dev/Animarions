@@ -34,8 +34,11 @@ func _ready() -> void:
 	_jogador = cidade.jogador
 	_interface = cidade.interface
 	if _quer("01"):
-		_hospital.abertura._animacao.custom_step(8.6)
+		cidade.acampamento.abertura._animacao.custom_step(8.6)
 		await _salvar("01_abertura")
+	cidade.acampamento.abertura.pular()
+	_jogador.global_position = _hospital.to_global(Vector3(2.9, 0.02, -4.4))
+	cidade.carregador.montar_agora()
 	await _foto("02_quarto", Vector2(4.9, -1.2), 0.75)
 	_interface.visao.desfoque = 0.0
 	await _foto("03_corredor", Vector2(1.5, 1.5), -PI * 0.5)

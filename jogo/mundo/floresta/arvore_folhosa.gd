@@ -3,7 +3,6 @@ extends RefCounted
 ## Desenha uma árvore de rua: raiz larga, tronco torto, galhos que se dividem e ramos com folha de verdade.
 
 const RELEVO: Texture2D = preload("res://mundo/floresta/fotos/ramo_normal.png")
-const MIOLO: Vector3 = Vector3(0.0, 6.3, 0.0)
 
 var _sorte: RandomNumberGenerator = RandomNumberGenerator.new()
 ## Cada galho: pontos do eixo e grossura em cada um.
@@ -14,6 +13,10 @@ var _ramos: Array[PackedVector3Array] = []
 
 func _init(semente: int) -> void:
 	_sorte.seed = semente
+	_crescer()
+
+
+func _crescer() -> void:
 	var topo: float = _sorte.randf_range(3.1, 3.8)
 	var tombo: Vector3 = Vector3(_sorte.randf_range(-0.4, 0.4), 0.0, _sorte.randf_range(-0.4, 0.4))
 	var tronco: PackedVector3Array = []
@@ -57,6 +60,11 @@ func _galho(de: Vector3, rumo: Vector3, comprido: float, grosso: float, nivel: i
 				_ramos.append([ponto - rumo * (0.1 + 0.45 * vez), (rumo + _solto(1.1)).normalized()])
 	_ramos.append([ponto - rumo * 0.3, rumo])
 	_galhos.append([eixo, raios])
+
+
+## De onde a copa se abre: a luz e a sombra das folhas contam daqui.
+func _miolo(_ponto: Vector3) -> Vector3:
+	return Vector3(0.0, 6.3, 0.0)
 
 
 func _solto(quanto: float) -> Vector3:
@@ -116,7 +124,7 @@ func _folhas(lapis: SurfaceTool, de: Vector3, rumo: Vector3, tamanho: float, gir
 				var v: float = (linha + canto.y) / float(dobras)
 				var ponto: Vector3 = (de + rumo * tamanho * 0.98 * v + lado * (u - 0.5) * tamanho
 					- cima * tamanho * absf(u - 0.5) * 0.42 * float(dobras > 1) + Vector3.DOWN * tamanho * 0.2 * v * v)
-				var fora: Vector3 = ponto - MIOLO
+				var fora: Vector3 = ponto - _miolo(ponto)
 				# No miolo chega pouco céu; em cima e nas pontas, muito.
 				var ceu: float = clampf(0.5 + fora.length() * 0.15 + fora.y * 0.05, 0.5, 1.0)
 				lapis.set_uv(Vector2(u, 1.0 - v))

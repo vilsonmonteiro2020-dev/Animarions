@@ -31,8 +31,8 @@ func _ready() -> void:
 
 func _testar_planta() -> void:
 	print("Planta")
-	_checar(PlantaCidade.AREA.size == Vector2(PlantaCidade.COLUNAS, PlantaCidade.LINHAS) * PlantaCidade.LADO and PlantaCidade.AREA.size.x >= 1700.0, "o mapa tem 1,8 por 1,5 km")
-	for letra: String in ["l", "m", "g", "p", "o", "s", "i", "a", "c"]:
+	_checar(PlantaCidade.AREA.size == Vector2(PlantaCidade.COLUNAS, PlantaCidade.LINHAS) * PlantaCidade.LADO and PlantaCidade.AREA.size.x >= 2300.0, "o mapa tem 2,3 por 1,8 km")
+	for letra: String in ["l", "m", "g", "p", "o", "s", "i", "a", "c", "q", "h", "t", "e", "k", "f", "d"]:
 		_checar(not PlantaCidade.procurar(letra).is_empty(), "existe no mapa: " + tr(PlantaCidade.NOMES[letra]))
 	var predios: int = 0
 	var tipos: Dictionary[String, bool] = {}
@@ -42,8 +42,9 @@ func _testar_planta() -> void:
 		for predio: Array in PlantaCidade.montar(casa).predios:
 			predios += 1
 			tipos[predio[0]] = true
-	_checar(predios > 140 and tipos.size() >= 26, "%d construções abertas de %d tipos" % [predios, tipos.size()])
-	_checar(zonas.size() == 13, "cidade, sete fazendas, quatro matas e o campo aparecem")
+	_checar(predios > 250 and tipos.size() >= 37, "%d construções abertas de %d tipos" % [predios, tipos.size()])
+	for terra: String in PlantaCidade.NOMES:
+		_checar(terra.length() == 1 or zonas.has(terra), "a terra %s aparece no mapa" % tr(PlantaCidade.NOMES[terra]))
 	for fazenda: String in PlantaCidade.FAZENDAS:
 		var tem: Dictionary[String, bool] = {}
 		for casa: Vector2i in PlantaCidade.casas():
@@ -51,7 +52,7 @@ func _testar_planta() -> void:
 				if PlantaCidade.zona(casa) == fazenda:
 					tem[predio[0]] = true
 		_checar(tem.has("celeiro") or tem.has("silo"), "%s tem celeiro ou silo" % tr(PlantaCidade.NOMES[fazenda]))
-	_checar(PlantaCidade.zona(PlantaCidade.casa_de(PlantaCidade.procurar("a")[0].origin)) == "corujas", "o jogador acorda dentro da mata")
+	_checar(PlantaCidade.zona(PlantaCidade.casa_de(PlantaCidade.procurar("a")[0].origin)) == PlantaCidade.PARTIDA, "o jogador acorda dentro da mata")
 	_checar(PlantaCidade.endereco(Vector3(1.0, 0.0, 2.0)).has("Avenida Central"), "o zero é o cruzamento do centro")
 	_checar(PlantaCidade.dados().trechos.size() >= 300, "%d trechos de estrada e rua" % [PlantaCidade.dados().trechos.size() / 2.0])
 	var alto: float = 0.0
@@ -65,7 +66,7 @@ func _testar_planta() -> void:
 func _testar_carregamento() -> void:
 	print("Quarteirões")
 	_checar(_jogador.is_on_floor(), "o jogador começa de pé no chão")
-	_checar(_blocos.blocos.size() <= 49 and _blocos.blocos.size() >= 25, "%d quadras à volta, não as 672" % _blocos.blocos.size())
+	_checar(_blocos.blocos.size() <= 49 and _blocos.blocos.size() >= 25, "%d quadras à volta, não as 1008" % _blocos.blocos.size())
 	_checar(_blocos.pronto_em(_jogador.global_position), "o quarteirão da chegada está pronto")
 	# Anda três quarteirões em passos, como quem corre.
 	var aqui: Vector3 = Vector3(130.0, 0.1, 2.5)
@@ -128,6 +129,12 @@ func _testar_itens() -> void:
 	_checar(igual != null and igual.inventario.pilhas.size() == sobrou, "na volta, continua como foi deixado")
 
 
+## Abertos por natureza: não têm porta.
+const SEM_PORTA: Array[String] = ["barracas", "acampamento", "torre_vigia", "hangar", "barraca_militar", "castelo", "vagao", "trapiche"]
+## Sem teto em todo lugar.
+const SEM_TETO: Array[String] = ["barracas", "castelo", "trapiche", "torre_vigia"]
+
+
 ## Em cada tipo de prédio: há piso, porta que abre, algo a pegar e lugar para ficar de pé.
 func _testar_interiores() -> void:
 	print("Interiores")
@@ -146,8 +153,8 @@ func _testar_interiores() -> void:
 			var tipos: Dictionary[StringName, int] = {}
 			for peca: Dictionary in dados.pecas:
 				tipos[peca["tipo"]] = tipos.get(peca["tipo"], 0) + 1
-			_checar(_jogador.is_on_floor() and (_blocos.coberto(_jogador.global_position) or nome == "barracas")
-				and (tipos.get(&"porta", 0) > 0 or nome in ["barracas", "acampamento"]) and tipos.get(&"recipiente", 0) > 0,
+			_checar(_jogador.is_on_floor() and (_blocos.coberto(_jogador.global_position) or nome in SEM_TETO)
+				and (tipos.get(&"porta", 0) > 0 or nome in SEM_PORTA) and tipos.get(&"recipiente", 0) > 0,
 				"%s: chão, teto, %d portas, %d móveis" % [nome, tipos.get(&"porta", 0), tipos.get(&"recipiente", 0)])
 	_checar(vistos.size() >= 10, "%d tipos de construção com interior" % vistos.size())
 	var portas: Array[Node] = _blocos.find_children("*", "Porta", false, false)

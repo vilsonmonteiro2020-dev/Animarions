@@ -275,7 +275,7 @@ func _sobrado(nome: String) -> void:
 	# Laje entre os andares, com o vão da escada.
 	c.base.y = ANDAR
 	c.pe_direito = 2.7
-	for parte: Rect2 in [Rect2(-3.2, -4.3, 7.5, 8.6), Rect2(-4.3, -4.3, 1.1, 2.2), Rect2(-4.3, 1.4, 1.1, 2.9)]:
+	for parte: Rect2 in [Rect2(-3.2, -4.3, 7.5, 8.6), Rect2(-4.3, -4.3, 1.1, 2.4), Rect2(-4.3, 1.4, 1.1, 2.9)]:
 		var meio: Vector2 = parte.get_center()
 		c.caixa(c.dentro, "assoalho", Vector3(meio.x, -0.12, meio.y), Vector3(parte.size.x, 0.12, parte.size.y), Color(0.85, 0.82, 0.8), true)
 	c.caixa(c.dentro, "madeira_velha", Vector3(-3.17, 0.85, -0.35), Vector3(0.06, 0.06, 3.5))

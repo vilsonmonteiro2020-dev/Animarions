@@ -6,6 +6,8 @@ extends Node3D
 const LADO: int = 512
 ## O mesmo tamanho de vale/arvore_longe.tres.
 const MEDIDA: float = 11.0
+## Os pinheiros cabem num quadro maior, com a mesma proporção de vale/ao_longe.gdshader.
+const ESTICA: float = 1.4
 const DESCE: float = 0.4
 
 
@@ -27,15 +29,16 @@ func _ready() -> void:
 		ar.environment.ambient_light_color = Color.WHITE
 		ar.environment.ambient_light_energy = 1.0
 		tela.add_child(ar)
-		for parte: Array in [[arvoredo.troncos[tipo], Arvoredo.CASCA], [arvoredo.copas[tipo], arvoredo.copa]]:
+		for parte: Array in [[arvoredo.troncos[tipo], arvoredo.cascas[tipo]], [arvoredo.copas[tipo], arvoredo.folhagens[tipo]]]:
 			var no: MeshInstance3D = MeshInstance3D.new()
 			no.mesh = parte[0]
 			no.material_override = parte[1]
 			tela.add_child(no)
 		var camera: Camera3D = Camera3D.new()
 		camera.projection = Camera3D.PROJECTION_ORTHOGONAL
-		camera.size = MEDIDA
-		camera.position = Vector3(0.0, MEDIDA * 0.5 - DESCE, 20.0)
+		var medida: float = MEDIDA * (1.0 if tipo < Arvoredo.PINHEIRO else ESTICA)
+		camera.size = medida
+		camera.position = Vector3(0.0, medida * 0.5 - DESCE, 20.0)
 		tela.add_child(camera)
 		for quadro: int in 6:
 			await get_tree().process_frame

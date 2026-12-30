@@ -1,5 +1,5 @@
 extends SceneTree
-## Monta as malhas do vale com o que ferramentas/moldar_vale.py calculou.
+## Monta as malhas do mundo com o que ferramentas/moldar_vale.py calculou.
 ##
 ##   godot --headless -s ferramentas/assar_vale.gd -- PASTA_DOS_MOLDES [parte/total]
 ## Depois rode ferramentas/assar_cidade.gd, que refaz os caminhos dos zumbis.
@@ -9,9 +9,10 @@ const TINTAS: Dictionary[String, String] = {
 	"asfalto": "res://mundo/clima/chao_molhado.tres", "concreto": PASTA + "materiais/concreto_rua.tres", "calcada": PASTA + "materiais/calcada.tres",
 	"pedra": PASTA + "materiais/pedra.tres", "faixa": PASTA + "materiais/faixa.tres", "metal_escuro": "res://mundo/materiais/metal_escuro.tres",
 	"terra": PASTA + "vale/terra.tres", "terra_longe": PASTA + "vale/terra_longe.tres", "serra": PASTA + "vale/serra.tres", "asfalto_longe": PASTA + "vale/asfalto_longe.tres",
+	"mar": PASTA + "vale/mar.tres", "brita": PASTA + "materiais/brita.tres", "madeira": "res://mundo/cidade/materiais/madeira_velha.tres",
 }
 
-const LARGURA: int = 1792
+const LARGURA: int = 2304
 
 var _tudo: PackedByteArray
 var _tintas: Dictionary[String, Material] = {}
@@ -104,7 +105,7 @@ func _malha(partes: Array) -> ArrayMesh:
 		a[Mesh.ARRAY_NORMAL] = _fatia(parte["n"]).to_vector3_array()
 		a[Mesh.ARRAY_INDEX] = _fatia(parte["i"]).to_int32_array()
 		# O relevo é pintado pela posição no mundo e dispensa o resto.
-		if String(parte["m"]) not in ["terra", "terra_longe", "serra", "asfalto_longe"]:
+		if String(parte["m"]) not in ["terra", "terra_longe", "serra", "asfalto_longe", "mar"]:
 			a[Mesh.ARRAY_TEX_UV] = _fatia(parte["uv"]).to_vector2_array()
 			if String(parte["m"]) != "metal_escuro":
 				var tangentes: PackedFloat32Array = []

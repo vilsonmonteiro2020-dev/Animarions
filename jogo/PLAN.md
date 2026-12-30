@@ -99,13 +99,13 @@ Legenda: `[x]` pronto e testado · `[~]` parcial, com o que falta descrito · `[
 - [ ] Balanceamento de dano, munição e materiais: só conta de papel, falta alguém jogar
 
 ## Fase 5: mundo aberto, blocos, dia/noite e clima (0.5.0, aguarda aprovação)
-- [x] Mapa aberto com todos os locais do plano. Na 0.6.0 virou o Vale de Santa Aurora (seção abaixo)
+- [x] Mapa aberto com todos os locais do plano. Na 0.7.0 virou a Costa da Bruma (seção abaixo)
 - [x] Carregamento por blocos de 64 m, aos poucos, sem tela de espera; longe os prédios viram uma versão simples
 - [x] Onze tipos de construção com interior, portas, móveis de guardar e itens próprios de cada lugar; o que se abre ou pega continua assim na volta
 - [~] Os andares de cima dos prédios são só fachada; o hospital, visto da cidade, é fachada fechada
 - [~] Os interiores repetem os mesmos modelos, mudando de lugar e de vizinhos
 - [x] Dia e noite com sol, lua e estrelas; limpo, nublado, neblina, chuva e tempestade mudam sozinhos e mudam a visão e a audição dos zumbis
-- [x] Mais de seiscentos zumbis no vale; só 9, 16 ou 25 têm corpo. Longe, andam pelas ruas em conta simples, vão até barulho alto e formam bandos
+- [x] Mais de novecentos zumbis no mapa; só 9, 16 ou 25 têm corpo. Longe, andam pelas ruas em conta simples, vão até barulho alto e formam bandos
 - [x] Eventos: caixa de paraquedas, bando passando, tiroteio ao longe e alarme de carro
 - [ ] Pedidos de socorro e outros sobreviventes: Fase 7, junto com os humanos
 - [x] Mapa da cidade, nome do lugar na chegada, seis objetivos
@@ -113,7 +113,22 @@ Legenda: `[x]` pronto e testado · `[~]` parcial, com o que falta descrito · `[
 - [~] Tudo fica só na memória: fechar o jogo perde a partida (gravar é da Fase 8). Bandos, eventos e corpos também recomeçam depois de morrer
 - [ ] Desempenho em celular não medido. Números do mapa novo na seção abaixo
 
-## Vale de Santa Aurora (0.6.0, pedido do usuário, aguarda aprovação)
+## Costa da Bruma (0.7.0, pedido do usuário: "mapa igual do DayZ", aguarda aprovação)
+Substitui o Vale de Santa Aurora. Lugar inventado no estilo do DayZ (litoral, vilas, base militar, mata), sem copiar o mapa dele. 2,3 por 1,8 km, gerado por `ferramentas/moldar_vale.py`.
+- [x] Mar com ondas e som, praia, barcos e trapiche; dá para entrar na água até onde dá pé, andando devagar
+- [x] Porto Bruma (a cidade), vilas menores, seis fazendas, matas de pinheiro e cabanas
+- [x] Base militar com quartéis, hangar, torre de controle, barracas, cercas e pista de pouso
+- [x] Castelo em ruínas, farol e torres de vigia: sobe-se a pé até o alto
+- [x] Ferrovia com estação, vagões e passagens de nível
+- [x] 269 construções abertas com saque, 22 mil árvores (três em cada quatro são pinheiros), 930 zumbis
+- [x] Mapa da tela redesenhado no mesmo estilo satélite
+- [x] Zumbis chegam aos andares de cima (antes uma fresta na escada os barrava)
+- [x] Teste novo `testes/teste_fase5_costa.gd`: mar, estradas, trapiche e escadas, andando de verdade
+- [~] Não se nada: água funda é barrada. Barcos, trem e avião são cenário
+- [~] As construções repetem modelos; as novas do litoral são as únicas daqui
+- [ ] Desempenho em celular não medido
+
+## Vale de Santa Aurora (0.6.0, pedido do usuário; substituído na 0.7.0)
 Substitui Manhattan. Lugar inventado, 1,8 por 1,5 km, gerado por `ferramentas/moldar_vale.py`.
 - [x] Começo num acampamento na mata, com pistola de um lado do catre e munição do outro
 - [x] Cidadezinha no centro com hospital, supermercado, posto, delegacia, oficina, escola, capela, lojas e casas

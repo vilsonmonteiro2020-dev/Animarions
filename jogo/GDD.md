@@ -130,7 +130,7 @@ Buzina, alarme, rádio, farol e motor atraem zumbis. Ligar o alarme e fugir para
 
 ## 11. Mundo
 
-O **Vale de Santa Aurora**, um lugar inventado do interior, com 1,8 por 1,5 km, morros e estradas, dividido em blocos de 64 m carregados conforme o jogador anda. A história começa num **acampamento na Mata das Corujas**. No meio fica a **cidadezinha de Santa Aurora** (hospital, supermercado, posto, delegacia, oficina, escola, capela, lojas e casas) e, em volta, **sete fazendas** com celeiro, silo, moinho, roças de milho e trigo onde dá para se esconder. Há mais três matas e cabanas isoladas. Todas as construções abrem. Sem marcas reais. Itens coerentes com o lugar.
+A **Costa da Bruma**, um lugar inventado no litoral, com 2,3 por 1,8 km, morros de até 44 m, dividido em blocos de 64 m carregados conforme o jogador anda. A história começa num **acampamento na mata de pinheiros**. Ao sul fica o mar, com praia, trapiche, barcos e farol, e a cidade de **Porto Bruma** (hospital, supermercado, posto, delegacia, oficina, escola, capela, lojas e casas). Em volta há vilas, seis fazendas com roças onde dá para se esconder, uma estação de trem, um castelo em ruínas e, no alto, uma **base militar com pista de pouso**: o melhor saque e o maior perigo. Todas as construções abrem. Sem marcas reais. Itens coerentes com o lugar.
 
 Dia e noite, chuva, neblina e tempestade mudam o alcance da visão e do som, para o jogador e para os zumbis. Eventos aleatórios: tiroteio, pedido de socorro, queda de suprimentos, horda passando.
 

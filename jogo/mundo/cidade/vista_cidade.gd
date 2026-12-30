@@ -1,6 +1,6 @@
 class_name VistaCidade
 extends Node3D
-## O vale inteiro visto de longe: relevo grosso, casas simples, árvores e roças em cartões, e as serras em volta.
+## O mundo inteiro visto de longe: relevo grosso, casas simples, árvores e roças em cartões, e as serras em volta.
 ##
 ## Fica sempre montada. Cada planta some sozinha onde a de verdade já está de pé, então nada precisa ser trocado aqui.
 
@@ -70,8 +70,9 @@ func _plantar(lista: PackedFloat32Array, tinta: ShaderMaterial) -> void:
 	for vez: int in lista.size() / 4:
 		var de: int = vez * 4
 		var para: int = vez * 12
-		var tamanho: float = lista[de + 3]
-		numeros[para] = tamanho
+		var tamanho: float = fmod(lista[de + 3], Arvoredo.TIPO)
+		# O tipo da árvore vai na largura: vale/ao_longe.gdshader o separa.
+		numeros[para] = tamanho * (1.0 + int(lista[de + 3] / Arvoredo.TIPO))
 		numeros[para + 5] = tamanho
 		numeros[para + 10] = tamanho
 		for eixo: int in 3:
@@ -137,6 +138,6 @@ func _touceiras(tinta: ShaderMaterial, malha: Mesh) -> MultiMeshInstance3D:
 	no.multimesh = grupo
 	no.material_override = tinta
 	no.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	no.custom_aabb = AABB(Vector3(PlantaCidade.AREA.position.x, -20.0, PlantaCidade.AREA.position.y), Vector3(PlantaCidade.AREA.size.x, 80.0, PlantaCidade.AREA.size.y))
+	no.custom_aabb = AABB(Vector3(PlantaCidade.AREA.position.x, -20.0, PlantaCidade.AREA.position.y), Vector3(PlantaCidade.AREA.size.x, 140.0, PlantaCidade.AREA.size.y))
 	add_child(no)
 	return no

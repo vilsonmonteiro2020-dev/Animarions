@@ -23,7 +23,8 @@ uniform sampler2D relevo : repeat_disable, filter_linear;
 
 float chao_em(vec2 p) {
 	if (!no_vale) return 0.0;
-	return textureLod(relevo, ((p - vec2(-896.0, -768.0)) / 4.0 + 0.5) / vec2(textureSize(relevo, 0)), 0.0).r;
+	// Em cima do mar, a chuva bate na água.
+	return max(textureLod(relevo, ((p - vec2(-1152.0, -1216.0)) / 4.0 + 0.5) / vec2(textureSize(relevo, 0)), 0.0).r, -2.2);
 }
 varying float some;
 

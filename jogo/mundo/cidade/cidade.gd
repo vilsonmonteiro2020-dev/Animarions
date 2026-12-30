@@ -1,6 +1,6 @@
 class_name Cidade
 extends Node3D
-## O mundo inteiro do jogo: vale, cidade, hospital, tempo, mortos, eventos e mapa. Também salva e devolve a partida.
+## O mundo inteiro do jogo: campo, cidade, hospital, tempo, mortos, eventos e mapa. Também salva e devolve a partida.
 
 const LIMITE: float = 34.0
 ## O tempo em que o jogo começa, na lista do Clima.
@@ -8,7 +8,7 @@ const NEBLINA: int = 2
 ## Segundos entre um salvamento sozinho e outro.
 const ENTRE_SALVAMENTOS: float = 20.0
 ## Uma partida salva em outro mapa continua com o jogador e a mochila, mas recomeça no acampamento.
-const MAPA: String = "vale"
+const MAPA: String = "costa"
 
 var perto_do_fim: bool = false
 
@@ -16,9 +16,14 @@ var _lugar: StringName = &""
 var _ate_bicho: float = 12.0
 var _vento: AudioStreamPlayer
 var _grilos: AudioStreamPlayer
+var _mar: AudioStreamPlayer
 var _zumbido: AudioStreamPlayer
 var _ate_salvar: float = ENTRE_SALVAMENTOS
 var _estava_dentro: bool = false
+## De 0 a 1.
+var _perto_do_mar: float = 0.0
+var _ate_olhar_o_mar: float = 0.0
+var _no_fundo_do_mar: bool = false
 
 @onready var jogador: Jogador = $Jogador
 @onready var interface: InterfaceJogo = $InterfaceJogo
@@ -60,6 +65,7 @@ func _ready() -> void:
 		interface.hud.mostrar_aviso(StringName("AVISO_" + String(tempo.nome))))
 	(%Graficos as Graficos).qualidade_reduzida.connect(interface.hud.mostrar_aviso.bind(&"AVISO_QUALIDADE"))
 	_vento = _criar_som(&"vento")
+	_mar = _criar_som(&"mar")
 	_grilos = _criar_som(&"grilos")
 	_zumbido = _criar_som(&"ambiente")
 	_estava_dentro = hospital.dentro(jogador.global_position)
@@ -84,6 +90,8 @@ func _exit_tree() -> void:
 func _process(delta: float) -> void:
 	_vento.volume_db = lerpf(-30.0, -13.0, clima.fora) + clima.nuvens * 5.0
 	_grilos.volume_db = lerpf(-60.0, lerpf(-22.0, -12.0, clima.fora), (1.0 - clima.dia) * (1.0 - clima.chuva))
+	# As ondas crescem perto da praia; dentro de casa chegam abafadas.
+	_mar.volume_db = lerpf(-60.0, -9.0, sqrt(_perto_do_mar)) + lerpf(-9.0, 0.0, clima.fora)
 	_zumbido.volume_db = -10.0 if _estava_dentro else -60.0
 	var rua: bool = hospital.visibilidade.rua_a_vista
 	clima.rua_a_vista = rua
@@ -105,7 +113,7 @@ func _process(delta: float) -> void:
 			Sons.tocar_em(&"corvo" if clima.dia > 0.5 else &"coruja", jogador.global_position + longe, -2.0)
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	var aqui: Vector3 = jogador.global_position
 	mapa.vistos[PlantaCidade.casa_de(aqui)] = true
 	_estava_dentro = hospital.dentro(aqui)
@@ -115,7 +123,7 @@ func _physics_process(_delta: float) -> void:
 		interface.hud.mostrar_lugar(lugar)
 		objetivos.registrar_evento(lugar)
 		var terra: String = PlantaCidade.zona(PlantaCidade.casa_de(aqui))
-		if terra != "corujas":
+		if terra != PlantaCidade.PARTIDA:
 			# Quem já saiu da mata não precisa mais procurar o bilhete.
 			objetivos.registrar_evento(&"documento_lido")
 			objetivos.registrar_evento(&"saiu_da_mata")
@@ -127,10 +135,32 @@ func _physics_process(_delta: float) -> void:
 		jogador.global_position.y = chao + 0.5
 		jogador.velocity = Vector3.ZERO
 		jogador.reset_physics_interpolation()
+	_olhar_o_mar(aqui, delta)
 	var beirada: bool = PlantaCidade.ate_a_borda(aqui) < LIMITE
 	if beirada and not perto_do_fim:
 		interface.hud.mostrar_aviso(&"AVISO_FIM_DO_MAPA")
 	perto_do_fim = beirada
+
+
+## O barulho das ondas, o passo pesado dentro da água e o aviso de que não dá pé.
+func _olhar_o_mar(aqui: Vector3, delta: float) -> void:
+	var chao: float = PlantaCidade.altura(aqui)
+	var funda: float = PlantaCidade.MAR - chao if aqui.y < chao + 0.6 else 0.0
+	jogador.na_agua = clampf(funda, 0.0, 1.0)
+	var no_fundo: bool = funda > PlantaCidade.MAR - PlantaCidade.NAO_DA_PE - 0.2
+	if no_fundo and not _no_fundo_do_mar:
+		interface.hud.mostrar_aviso(&"AVISO_AGUA_FUNDA")
+	_no_fundo_do_mar = no_fundo
+	_ate_olhar_o_mar -= delta
+	if _ate_olhar_o_mar > 0.0:
+		return
+	_ate_olhar_o_mar = 0.4
+	var perto: float = 0.0
+	for raio: float in [0.0, 25.0, 55.0, 95.0]:
+		for vez: int in 8:
+			if PlantaCidade.solo_em(aqui + Vector3.RIGHT.rotated(Vector3.UP, vez * TAU / 8.0) * raio) == 7:
+				perto = maxf(perto, 1.0 - raio / 130.0)
+	_perto_do_mar = lerpf(_perto_do_mar, perto, 0.3)
 
 
 func _ao_levantar() -> void:

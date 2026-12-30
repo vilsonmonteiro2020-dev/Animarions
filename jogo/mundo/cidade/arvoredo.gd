@@ -1,11 +1,16 @@
 class_name Arvoredo
 extends RefCounted
-## Árvores, moitas, pedras e lavouras do vale: poucas malhas, desenhadas em grupos de 16 m.
+## Árvores, moitas, pedras e lavouras do mapa: poucas malhas, desenhadas em grupos de 16 m.
 
-const TIPOS: int = 3
+## Três folhosas e dois pinheiros. O mapa guarda tamanho + TIPO × tipo.
+const TIPOS: int = 5
+const PINHEIRO: int = 3
+const TIPO: float = 10.0
 const GRUPO: float = 16.0
 const MOITA: PackedScene = preload("res://mundo/floresta/modelos/arbusto.glb")
 const CASCA: Material = preload("res://mundo/cidade/materiais/casca.tres")
+const CASCA_PINHO: Material = preload("res://mundo/cidade/materiais/casca_pinho.tres")
+const RAMO_PINHO: Texture2D = preload("res://mundo/floresta/fotos/ramo_pinho.png")
 const COPA: Texture2D = preload("res://mundo/floresta/fotos/ramo.png")
 const MODELO_PEDRA: PackedScene = preload("res://mundo/floresta/modelos/pedra.glb")
 const PEDRA: Material = preload("res://mundo/cidade/vale/pedra_da_mata.tres")
@@ -22,23 +27,22 @@ var copas_simples: Array[Mesh] = []
 var moita: Mesh
 var pedra: Mesh
 var lavouras: Dictionary[String, Mesh] = {}
-var copa: ShaderMaterial
+## Um material por tipo.
+var folhagens: Array[ShaderMaterial] = []
+var cascas: Array[Material] = []
 var folha_moita: ShaderMaterial
 
 
 func _init() -> void:
 	var mata: Mata = Mata.new()
-	copa = mata.folha(COPA, Color(1.0, 0.98, 0.9), 0.05)
 	folha_moita = mata.folha(FOLHA_MOITA, Color(0.62, 0.68, 0.46), 0.05)
-	# Sob o sol forte, menos brilho nas folhas.
-	copa.set_shader_parameter(&"brilho", 0.08)
-	copa.set_shader_parameter(&"vivo", 0.72)
-	copa.set_shader_parameter(&"vira", false)
-	copa.set_shader_parameter(&"relevo", ArvoreFolhosa.RELEVO)
-	copa.set_shader_parameter(&"volume", 1.3)
+	var folhosa: ShaderMaterial = _copa(mata.folha(COPA, Color(1.0, 0.98, 0.9), 0.05))
+	var pinheiro: ShaderMaterial = _copa(mata.folha(RAMO_PINHO, Color(1.25, 1.38, 1.2), 0.03))
 	folha_moita.set_shader_parameter(&"brilho", 0.05)
 	for tipo: int in TIPOS:
-		var arvore: ArvoreFolhosa = ArvoreFolhosa.new(40 + tipo * 7)
+		var arvore: ArvoreFolhosa = ArvoreFolhosa.new(40 + tipo * 7) if tipo < PINHEIRO else ArvoreConifera.new(40 + tipo * 7)
+		folhagens.append(folhosa if tipo < PINHEIRO else pinheiro)
+		cascas.append(CASCA if tipo < PINHEIRO else CASCA_PINHO)
 		troncos.append(arvore.tronco())
 		copas.append(arvore.copa())
 		copas_simples.append(arvore.copa(true))
@@ -47,6 +51,16 @@ func _init() -> void:
 	for tipo: String in TOUCEIRA:
 		lavouras[tipo] = _touceira(tipo)
 	mata.free()
+
+
+## Sob o sol forte, menos brilho nas folhas.
+func _copa(tinta: ShaderMaterial) -> ShaderMaterial:
+	tinta.set_shader_parameter(&"brilho", 0.08)
+	tinta.set_shader_parameter(&"vivo", 0.72)
+	tinta.set_shader_parameter(&"vira", false)
+	tinta.set_shader_parameter(&"relevo", ArvoreFolhosa.RELEVO)
+	tinta.set_shader_parameter(&"volume", 1.3)
+	return tinta
 
 
 func _malha_de(modelo: PackedScene) -> Mesh:
@@ -76,9 +90,19 @@ func _touceira(tipo: String) -> Mesh:
 	return malha
 
 
-## Cada grupo usa uma árvore só. vale/ao_longe.gdshader faz a mesma conta.
-static func tipo_de(grupo: Vector2i) -> int:
-	return posmod(grupo.x + grupo.y * 2, TIPOS)
+## O tipo de uma árvore do mapa. ferramentas/moldar_vale.py dá o mesmo a todas de cada grupo.
+static func tipo_de(arvore: Vector3) -> int:
+	return int(arvore.y / TIPO)
+
+
+## Um tipo por grupo, tirado da primeira árvore dele.
+static func tipos_dos_grupos(arvores: PackedVector3Array, canto: Vector3) -> Dictionary[Vector2i, int]:
+	var tipos: Dictionary[Vector2i, int] = {}
+	for arvore: Vector3 in arvores:
+		var grupo: Vector2i = Vector2i(floori((canto.x + arvore.x) / GRUPO), floori((canto.z + arvore.z) / GRUPO))
+		if not tipos.has(grupo):
+			tipos[grupo] = tipo_de(arvore)
+	return tipos
 
 
 ## Divide plantas (x, tamanho e z, a partir do canto) em grupos, já com a altura do chão e contadas do meio de cada um.
@@ -87,7 +111,7 @@ static func agrupar(lugares: PackedVector3Array, canto: Vector3) -> Dictionary[V
 	for lugar: Vector3 in lugares:
 		var no_mundo: Vector3 = canto + Vector3(lugar.x, 0.0, lugar.z)
 		var grupo: Vector2i = Vector2i(floori(no_mundo.x / GRUPO), floori(no_mundo.z / GRUPO))
-		var base: Basis = Basis(Vector3.UP, fposmod(no_mundo.x * 7.3 + no_mundo.z * 3.1, TAU)).scaled(Vector3.ONE * lugar.y)
+		var base: Basis = Basis(Vector3.UP, fposmod(no_mundo.x * 7.3 + no_mundo.z * 3.1, TAU)).scaled(Vector3.ONE * fmod(lugar.y, TIPO))
 		no_mundo.y = PlantaCidade.altura(no_mundo)
 		(grupos.get_or_add(grupo, []) as Array).append(Transform3D(base, no_mundo - _meio(grupo)))
 	return grupos
@@ -112,5 +136,5 @@ static func plantar(malha: Mesh, material: Material, grupo: Vector2i, lugares: A
 	no.position = _meio(grupo) - canto
 	no.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# A distância de sumir conta do meio da caixa: a mesma para tronco e copa.
-	no.custom_aabb = AABB(Vector3(-13.0, alto - 9.0, -13.0), Vector3(26.0, 24.0, 26.0))
+	no.custom_aabb = AABB(Vector3(-13.0, alto - 9.0, -13.0), Vector3(26.0, 32.0, 26.0))
 	return no

@@ -9,9 +9,11 @@ uniform sampler2D folhas_cor : source_color, repeat_enable, filter_linear_mipmap
 uniform sampler2D folhas_normal : hint_normal, repeat_enable, filter_linear_mipmap;
 uniform sampler2D lama_cor : source_color, repeat_enable, filter_linear_mipmap;
 uniform sampler2D lama_normal : hint_normal, repeat_enable, filter_linear_mipmap;
+uniform sampler2D areia_cor : source_color, repeat_enable, filter_linear_mipmap;
+uniform sampler2D pedra_cor : source_color, repeat_enable, filter_linear_mipmap;
 uniform sampler2D manchas : repeat_enable, filter_linear_mipmap;
-uniform vec2 canto = vec2(-896.0, -768.0);
-uniform vec2 tamanho = vec2(1792.0, 1536.0);
+uniform vec2 canto = vec2(-1152.0, -1216.0);
+uniform vec2 tamanho = vec2(2304.0, 1792.0);
 uniform vec3 reflexo_ceu : source_color = vec3(0.42, 0.47, 0.51);
 uniform float molhado : hint_range(0.0, 1.0) = 0.0;
 // 0 de perto; 1 a versão grossa, que afunda onde a de perto já está montada; 2 as serras em volta.
@@ -48,7 +50,9 @@ void fragment() {
 		vec3 mato = mix(texture(mato_cor, uv * 0.8).rgb, textureLod(mato_cor, mundo.xz * 0.11, 5.0).rgb, ao_longe * 0.85);
 		// Tufos verdes e secos em manchas largas, para o pasto não ser um tapete só.
 		mato *= mix(vec3(0.42, 0.56, 0.28), vec3(0.66, 0.62, 0.38), smoothstep(0.25, 0.75, borrao.g)) * mix(0.8, 1.2, miudo.g);
-		vec3 seca = texture(folhas_cor, uv * 1.1).rgb * mix(vec3(0.42, 0.44, 0.36), vec3(0.66, 0.6, 0.5), borrao.r);
+		vec3 seca = texture(folhas_cor, uv * 1.1).rgb * mix(vec3(0.66, 0.68, 0.56), vec3(0.92, 0.84, 0.7), borrao.r);
+		// Folha seca puxa para o marrom apagado, não para o laranja.
+		seca = mix(vec3(dot(seca, vec3(0.34))), seca, 0.6) * vec3(0.9, 0.94, 0.8);
 		vec3 lama = texture(lama_cor, uv * 0.9).rgb;
 		vec3 nm = texture(mato_normal, uv * 0.8).rgb;
 		vec3 nf = texture(folhas_normal, uv * 1.1).rgb;
@@ -60,12 +64,22 @@ void fragment() {
 		vec3 cor = mix(mato, seca, folhas);
 		cor = mix(cor, terra, arado);
 		cor = mix(cor, lama * mix(vec3(0.85, 0.74, 0.62), vec3(1.1, 0.96, 0.8), borrao.b), barro);
-		vec3 n = mix(mix(nm, nf, folhas), nl, max(barro, arado));
-		float poca = smoothstep(0.56, 0.66, borrao.r * 0.5 + miudo.g * 0.5) * barro * molhado * smoothstep(0.96, 0.995, normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz).y);
+		// Praia: areia clara, escura e lisa onde a onda molha.
+		float areia = 1.0 - smoothstep(-0.95, -0.35, mundo.y + solto * 0.7);
+		float onda = 1.0 - smoothstep(-2.0, -1.55, mundo.y + (borrao.g - 0.5) * 0.3);
+		vec3 grao = mix(texture(areia_cor, uv * 0.7).rgb, textureLod(areia_cor, mundo.xz * 0.11, 5.0).rgb, ao_longe * 0.7) * mix(vec3(0.72, 0.68, 0.6), vec3(0.9, 0.85, 0.75), borrao.r);
+		cor = mix(cor, grao * mix(1.0, 0.45, onda), areia);
+		// Barranco íngreme mostra a rocha.
+		vec3 cima = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
+		float rocha = 1.0 - smoothstep(0.76, 0.86, cima.y + solto * 0.12);
+		cor = mix(cor, mix(texture(pedra_cor, mundo.xy * 0.28).rgb, texture(pedra_cor, mundo.zy * 0.28).rgb, step(abs(cima.z), abs(cima.x))) * vec3(0.8, 0.78, 0.74), rocha);
+		vec3 n = mix(mix(mix(nm, nf, folhas), nl, max(barro, arado)), vec3(0.5, 0.5, 1.0), max(areia * 0.6, rocha));
+		float poca = smoothstep(0.56, 0.66, borrao.r * 0.5 + miudo.g * 0.5) * barro * molhado * smoothstep(0.96, 0.995, cima.y);
 		NORMAL_MAP = mix(n, vec3(0.5, 0.5, 1.0), poca * 0.94);
 		NORMAL_MAP_DEPTH = relevo_das_texturas;
 		ALBEDO = cor * mix(1.0, 0.62, molhado) * mix(1.0, 0.45, poca);
 		ROUGHNESS = mix(mix(0.95, mix(0.62, 0.42, barro), molhado), 0.05, poca);
+		ROUGHNESS = mix(ROUGHNESS, 0.3, areia * onda * (1.0 - poca));
 		SPECULAR = mix(0.25, 0.5, molhado);
 		float rasante = 0.25 + 0.75 * pow(1.0 - clamp(dot(normalize(NORMAL), VIEW), 0.0, 1.0), 3.0);
 		EMISSION = reflexo_ceu * (rasante * poca * 0.9 + 0.05 * rasante * molhado);

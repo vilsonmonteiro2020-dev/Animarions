@@ -43,8 +43,11 @@ func _soldar(malha: NavigationMesh) -> void:
 	for indice: int in pontos.size():
 		var dono: int = indice
 		for outro: int in indice:
-			if donos[outro] == outro and pontos[outro].distance_squared_to(pontos[indice]) < 0.0099:
+			if donos[outro] == outro and pontos[outro].distance_squared_to(pontos[indice]) < 0.024:
 				dono = outro
+				# Quem fica é o ponto da divisa, para encaixar na quadra vizinha.
+				if _na_divisa(pontos[indice]) and not _na_divisa(pontos[outro]):
+					pontos[outro] = pontos[indice]
 				break
 		donos.append(dono)
 	var poligonos: Array[PackedInt32Array] = []
@@ -55,9 +58,50 @@ func _soldar(malha: NavigationMesh) -> void:
 				limpo.append(donos[ponto])
 		if limpo.size() >= 3:
 			poligonos.append(limpo)
+	_sem_sobra(pontos, poligonos)
 	malha.clear_polygons()
+	malha.set_vertices(pontos)
 	for poligono: PackedInt32Array in poligonos:
 		malha.add_polygon(poligono)
+
+
+## Uma beirada só pode ter dois donos: onde três polígonos se encostam, sai o menor.
+func _sem_sobra(pontos: PackedVector3Array, poligonos: Array[PackedInt32Array]) -> void:
+	for vez: int in 8:
+		var donos: Dictionary[String, PackedInt32Array] = {}
+		var sobras: Dictionary[int, bool] = {}
+		for qual: int in poligonos.size():
+			var volta: PackedInt32Array = poligonos[qual]
+			for lado: int in volta.size():
+				var de: Vector3i = Vector3i((pontos[volta[lado]] / 0.1).floor())
+				var ate: Vector3i = Vector3i((pontos[volta[(lado + 1) % volta.size()]] / 0.1).floor())
+				var nome: String = str(de, ate) if de < ate else str(ate, de)
+				var lista: PackedInt32Array = donos.get(nome, PackedInt32Array())
+				lista.append(qual)
+				donos[nome] = lista
+		for nome: String in donos:
+			if donos[nome].size() > 2:
+				var menor: int = donos[nome][0]
+				for qual: int in donos[nome]:
+					if _area_de(pontos, poligonos[qual]) < _area_de(pontos, poligonos[menor]):
+						menor = qual
+				sobras[menor] = true
+		if sobras.is_empty():
+			return
+		for qual: int in range(poligonos.size() - 1, -1, -1):
+			if sobras.has(qual):
+				poligonos.remove_at(qual)
+
+
+func _area_de(pontos: PackedVector3Array, volta: PackedInt32Array) -> float:
+	var soma: float = 0.0
+	for passo: int in range(2, volta.size()):
+		soma += (pontos[volta[passo - 1]] - pontos[volta[0]]).cross(pontos[volta[passo]] - pontos[volta[0]]).length() * 0.5
+	return soma
+
+
+func _na_divisa(ponto: Vector3) -> bool:
+	return absf(fposmod(ponto.x + 1.0, PlantaCidade.LADO) - 1.0) < 0.01 or absf(fposmod(ponto.z + 1.0, PlantaCidade.LADO) - 1.0) < 0.01
 
 
 func _nova_malha() -> NavigationMesh:
@@ -68,11 +112,11 @@ func _nova_malha() -> NavigationMesh:
 	malha.agent_height = 1.7
 	malha.agent_max_climb = 0.3
 	malha.agent_max_slope = 46.0
-	malha.region_min_size = 25.0
+	malha.region_min_size = 12.0
 	malha.edge_max_length = 0.0
 	malha.border_size = VIZINHANCA
 	var l: float = PlantaCidade.LADO
-	malha.filter_baking_aabb = AABB(Vector3(-VIZINHANCA, -2.0, -VIZINHANCA), Vector3(l + VIZINHANCA * 2.0, 46.0, l + VIZINHANCA * 2.0))
+	malha.filter_baking_aabb = AABB(Vector3(-VIZINHANCA, -6.0, -VIZINHANCA), Vector3(l + VIZINHANCA * 2.0, 90.0, l + VIZINHANCA * 2.0))
 	return malha
 
 
@@ -82,6 +126,9 @@ func _juntar(casa: Vector2i) -> NavigationMeshSourceGeometryData3D:
 	var q: PlantaCidade.Quarteirao = PlantaCidade.montar(casa)
 	# O relevo e as ruas, com um pouco dos vizinhos, já vêm calculados.
 	var pedaco: Array = _onde["%d_%d" % [casa.x, casa.y]]
+	# No mar aberto não há por onde andar.
+	if int(pedaco[1]) == 0:
+		return fonte
 	fonte.add_faces(_tudo.slice(int(pedaco[0]), int(pedaco[0]) + int(pedaco[1])).to_vector3_array(), Transform3D.IDENTITY)
 	_furar_hospital(fonte, casa)
 	# Na mata fechada seriam furos demais: lá eles esbarram no tronco e deslizam em volta.

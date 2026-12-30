@@ -73,7 +73,17 @@ O `--export-release` lê a chave das variáveis `GODOT_ANDROID_KEYSTORE_RELEASE_
 6. Feche os olhos perto de um zumbi: dá para saber de que lado ele está? E atrás da parede, o som fica abafado?
 7. Se travar, desligue primeiro **Sombras**, depois **Névoa com volume** e **Borrão de movimento**, e me diga o FPS.
 
-## O que conferir na 0.6.0 (mapa novo)
+## O que conferir na 0.7.0 (Costa da Bruma)
+Escolha **Novo jogo** para ver o começo. Quem tinha partida salva continua com a mochila, mas acorda no acampamento novo.
+1. Você acorda na mata de pinheiros, com a pistola de um lado do catre e a munição do outro. Abra o **mapa** e escolha para onde ir.
+2. Desça até **Porto Bruma** e siga até a praia. Entre na água: você anda devagar e só vai até onde dá pé. Ande no trapiche até a ponta.
+3. Suba a pé o **farol**, a **torre do castelo** e a **torre de controle** da base. Diga se emperrou em algum degrau.
+4. Entre na **base militar** pelos portões: quartéis, hangar e barracas têm o melhor saque e muitos zumbis.
+5. Siga os trilhos até a **estação** e entre nos vagões.
+6. Fique no andar de cima de um sobrado e faça barulho: agora os zumbis sobem.
+7. Anote o FPS em três lugares: na mata, na praia e no meio da cidade.
+
+## O que conferir na 0.6.0 (mapa anterior)
 Escolha **Novo jogo** para ver o começo. Quem tinha partida salva continua com a mochila, mas acorda no acampamento novo.
 1. Você acorda debaixo de uma lona, na **Mata das Corujas**. A pistola está de um lado do catre e a munição do outro. Leia o bilhete e abra as duas malas.
 2. Abra o **mapa** (folha dobrada no alto, ou tecla M). Arraste com um dedo, aproxime com dois. **Onde estou** volta para você.

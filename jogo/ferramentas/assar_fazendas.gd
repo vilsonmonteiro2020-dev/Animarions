@@ -277,7 +277,9 @@ func _caixa_dagua(nome: String) -> void:
 	_tubo(c, "metal", Vector3(0.0, 9.0, 0.0), Vector3(0.0, 13.0, 0.0), 2.3, 2.3, Color(1.2, 1.3, 1.3), 18, 5.0)
 	_tubo(c, "metal", Vector3(0.0, 13.0, 0.0), Vector3(0.0, 14.2, 0.0), 2.45, 0.2, Color(1.1, 0.7, 0.6), 18, 5.0)
 	_tubo(c, "metal", Vector3.DOWN * 0.4, Vector3(0.0, 9.0, 0.0), 0.14, 0.14, BRANCO, 7)
-	c.letreiro("SANTA AURORA", Vector3(0.0, 11.0, 2.34), 0.0, 0.62, Color(0.3, 0.12, 0.1))
+	# Em duas linhas: numa só, as letras passariam da curva do tanque.
+	c.letreiro("PORTO", Vector3(0.0, 11.35, 2.34), 0.0, 0.5, Color(0.3, 0.12, 0.1))
+	c.letreiro("BRUMA", Vector3(0.0, 10.7, 2.34), 0.0, 0.5, Color(0.3, 0.12, 0.1))
 	c.volume_longe(4.0, 9.0, 13.6, 4.0, Color(0.4, 0.42, 0.42), 0)
 	for x: float in [-1.7, 1.7]:
 		c.volume_longe(0.25, 0.0, 9.0, 0.25, Color(0.2, 0.19, 0.18), 0, Vector2(x, 1.7))

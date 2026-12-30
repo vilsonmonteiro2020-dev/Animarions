@@ -22,6 +22,7 @@
 [ext_resource type="PackedScene" path="res://mundo/hospital/hospital.tscn" id="hospital"]
 [ext_resource type="PackedScene" path="res://jogador/jogador.tscn" id="jogador"]
 [ext_resource type="PackedScene" path="res://interface/interface_jogo.tscn" id="interface"]
+[ext_resource type="Material" path="res://mundo/cidade/vale/mar.tres" id="mar"]
 [ext_resource type="Resource" path="res://mundo/cidade/tempos/limpo.tres" id="t_limpo"]
 [ext_resource type="Resource" path="res://mundo/cidade/tempos/nublado.tres" id="t_nublado"]
 [ext_resource type="Resource" path="res://mundo/cidade/tempos/neblina.tres" id="t_neblina"]
@@ -206,7 +207,7 @@ ambiente = NodePath("../Ambiente")
 sol = NodePath("../Sol")
 raio = NodePath("../Raio")
 chao = ExtResource("chao")
-terras = Array[ShaderMaterial]([ExtResource("terra"), ExtResource("terra_longe")])
+terras = Array[ShaderMaterial]([ExtResource("terra"), ExtResource("terra_longe"), ExtResource("mar")])
 sempre_fora = true
 
 [node name="LuzesDaRua" type="Node3D" parent="."]

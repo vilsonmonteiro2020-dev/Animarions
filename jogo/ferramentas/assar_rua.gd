@@ -17,6 +17,7 @@ func _initialize() -> void:
 		"ponto_onibus": _ponto_onibus, "sacos_lixo": _sacos_lixo, "luminoso_taxi": _luminoso_taxi,
 		"poste_madeira": _poste_madeira, "placa_rua": _placa_rua, "cerca": _cerca, "feno": _feno, "trator": _trator, "toras": _toras,
 		"espantalho": _espantalho, "cocho": _cocho, "caixa_correio": _caixa_correio,
+		"barco": _barco, "cerca_militar": _cerca_militar, "sacos_areia": _sacos_areia, "tambores": _tambores, "aviao": _aviao, "sinal_trem": _sinal_trem,
 	}
 	var estante: MeshLibrary = MeshLibrary.new()
 	var material: Material = load("res://mundo/cidade/materiais/ao_longe.tres")
@@ -317,3 +318,127 @@ func _cocho() -> void:
 func _caixa_correio() -> void:
 	_caixa(Vector3.ZERO, Vector3(0.09, 1.05, 0.09), PAU)
 	_caixa(Vector3(0.0, 1.05, 0.06), Vector3(0.2, 0.22, 0.46), Color(0.3, 0.32, 0.33), 0.06)
+
+
+## Casco a partir de fatias: em cada z, meia largura em cima, meia largura embaixo, altura da borda e da quilha.
+func _casco(fatias: Array[Array], cor: Color, dentro: Color) -> void:
+	for vez: int in fatias.size() - 1:
+		var a: Array = fatias[vez]
+		var b: Array = fatias[vez + 1]
+		for lado: float in [-1.0, 1.0]:
+			var pontos: Array[Vector3] = [Vector3(lado * a[1], a[3], a[0]), Vector3(lado * a[2], a[4], a[0]), Vector3(lado * b[2], b[4], b[0]), Vector3(lado * b[1], b[3], b[0])]
+			var fora: Vector3 = (pontos[1] - pontos[0]).cross(pontos[2] - pontos[0]).normalized()
+			fora = fora if fora.x * lado > 0.0 else -fora
+			_lapis.set_color(cor)
+			PecaMalha.quadro(_lapis, pontos, [fora, fora, fora, fora], Vector3.ZERO)
+			_lapis.set_color(dentro)
+			PecaMalha.quadro(_lapis, pontos, [-fora, -fora, -fora, -fora], Vector3.ZERO)
+			# Fundo, por fora.
+			var fundo: Array[Vector3] = [Vector3(lado * a[2], a[4], a[0]), Vector3(0.0, a[4] - 0.12, a[0]), Vector3(0.0, b[4] - 0.12, b[0]), Vector3(lado * b[2], b[4], b[0])]
+			_lapis.set_color(Color(0.2, 0.06, 0.04))
+			PecaMalha.quadro(_lapis, fundo, [Vector3.DOWN, Vector3.DOWN, Vector3.DOWN, Vector3.DOWN], Vector3.ZERO)
+
+
+## Barco de pesca de madeira, com a proa em +Z e uma casinha de comando.
+func _barco() -> void:
+	var azul: Color = Color(0.06, 0.16, 0.24)
+	var branco: Color = Color(0.5, 0.49, 0.44)
+	_casco([[-3.2, 1.05, 0.8, 1.0, 0.15], [-1.6, 1.25, 0.95, 0.98, 0.1], [0.4, 1.25, 0.9, 1.0, 0.1], [2.0, 0.9, 0.5, 1.15, 0.16], [3.0, 0.42, 0.14, 1.36, 0.3], [3.5, 0.03, 0.02, 1.5, 0.55]] as Array[Array], azul, PAU * 1.2)
+	_caixa(Vector3(0.0, 0.15, -3.2), Vector3(2.0, 0.85, 0.08), azul)
+	_caixa(Vector3(0.0, 0.5, -1.25), Vector3(2.0, 0.05, 3.9), PAU * 1.35)
+	for lado: float in [-1.0, 1.0]:
+		_tubo(Vector3(lado * 1.07, 1.02, -3.2), Vector3(lado * 1.27, 1.0, -1.6), 0.05, 0.05, branco, 5)
+		_tubo(Vector3(lado * 1.27, 1.0, -1.6), Vector3(lado * 1.27, 1.02, 0.4), 0.05, 0.05, branco, 5)
+		_tubo(Vector3(lado * 1.27, 1.02, 0.4), Vector3(lado * 0.92, 1.17, 2.0), 0.05, 0.05, branco, 5)
+		_tubo(Vector3(lado * 0.92, 1.17, 2.0), Vector3(lado * 0.04, 1.52, 3.5), 0.05, 0.05, branco, 5)
+	_caixa(Vector3(0.0, 0.55, 0.5), Vector3(1.5, 1.5, 1.4), branco, 0.03)
+	_caixa(Vector3(0.0, 2.05, 0.5), Vector3(1.8, 0.08, 1.75), azul, 0.02)
+	_caixa(Vector3(0.0, 1.4, 1.2), Vector3(1.2, 0.42, 0.03), Color(0.03, 0.04, 0.05))
+	for lado: float in [-1.0, 1.0]:
+		_caixa(Vector3(lado * 0.75, 1.4, 0.5), Vector3(0.03, 0.42, 0.9), Color(0.03, 0.04, 0.05))
+	_tubo(Vector3(0.0, 2.1, 0.0), Vector3(0.0, 3.9, 0.0), 0.05, 0.03, PAU, 6)
+	_caixa(Vector3(0.45, 0.55, -2.2), Vector3(0.6, 0.35, 0.8), Color(0.35, 0.2, 0.05))
+	_caixa(Vector3(-0.4, 0.55, -1.7), Vector3(0.9, 0.12, 0.9), Color(0.05, 0.12, 0.1), 0.05)
+
+
+## Um vão de 3 m de alambrado com arame farpado em cima.
+func _cerca_militar() -> void:
+	var cinza: Color = Color(0.3, 0.31, 0.3)
+	_tubo(Vector3(-1.5, 0.0, 0.0), Vector3(-1.5, 2.5, 0.0), 0.045, 0.045, cinza, 6)
+	_tubo(Vector3(-1.5, 2.5, 0.0), Vector3(-1.5, 2.95, 0.35), 0.035, 0.03, cinza, 5)
+	for y: float in [0.08, 2.45]:
+		_tubo(Vector3(-1.5, y, 0.0), Vector3(1.5, y, 0.0), 0.022, 0.022, cinza, 4)
+	for vez: int in 3:
+		_tubo(Vector3(-1.5, 2.6 + vez * 0.16, 0.08 + vez * 0.13), Vector3(1.5, 2.6 + vez * 0.16, 0.08 + vez * 0.13), 0.012, 0.012, cinza * 0.8, 3)
+	# A tela, em arames cruzados.
+	_lapis.set_color(cinza * 0.9)
+	for sinal: float in [-1.0, 1.0]:
+		for vez: int in range(-8, 11):
+			var x: float = vez * 0.3 if sinal > 0.0 else 3.0 - vez * 0.3
+			var de: Vector2 = Vector2(x, 0.1)
+			var ate: Vector2 = Vector2(x + sinal * 2.35, 2.45)
+			var corte: PackedVector2Array = Geometry2D.intersect_polyline_with_polygon(PackedVector2Array([de, ate]), PackedVector2Array([Vector2(0, 0), Vector2(3, 0), Vector2(3, 3), Vector2(0, 3)]))[0] if (maxf(de.x, ate.x) > 0.05 and minf(de.x, ate.x) < 2.95) else PackedVector2Array()
+			if corte.size() < 2:
+				continue
+			var a: Vector3 = Vector3(corte[0].x - 1.5, corte[0].y, 0.0)
+			var b: Vector3 = Vector3(corte[1].x - 1.5, corte[1].y, 0.0)
+			var grosso: Vector3 = (b - a).cross(Vector3.BACK).normalized() * 0.007
+			for olha: Vector3 in [Vector3.BACK, Vector3.FORWARD]:
+				PecaMalha.quadro(_lapis, [a - grosso, a + grosso, b + grosso, b - grosso], [olha, olha, olha, olha], Vector3.ZERO)
+
+
+## Trincheira de sacos de areia.
+func _sacos_areia() -> void:
+	for fila: int in 4:
+		for vez: int in 6 - fila % 2:
+			var x: float = -1.35 + vez * 0.54 + (fila % 2) * 0.27
+			var claro: float = 0.85 + 0.3 * fposmod(vez * 0.37 + fila * 0.61, 1.0)
+			_caixa(Vector3(x, fila * 0.21, sin(vez * 2.1 + fila) * 0.04), Vector3(0.56, 0.23, 0.36), Color(0.27, 0.23, 0.15) * claro, 0.08)
+
+
+func _tambores() -> void:
+	for ficha: Array in [[Vector3(-0.35, 0.0, 0.0), Color(0.12, 0.16, 0.08)], [Vector3(0.32, 0.0, 0.12), Color(0.3, 0.09, 0.03)], [Vector3(0.02, 0.0, -0.58), Color(0.12, 0.16, 0.08)]]:
+		var pe: Vector3 = ficha[0]
+		_tubo(pe, pe + Vector3.UP * 0.88, 0.29, 0.29, ficha[1] as Color, 12, true)
+		for y: float in [0.02, 0.3, 0.58, 0.85]:
+			_tubo(pe + Vector3.UP * y, pe + Vector3.UP * (y + 0.03), 0.303, 0.303, (ficha[1] as Color) * 0.8, 12)
+
+
+## Aviãozinho caído: nariz em +Z, uma asa partida e a cauda torta.
+func _aviao() -> void:
+	var branco: Color = Color(0.46, 0.46, 0.42)
+	var faixa: Color = Color(0.32, 0.07, 0.04)
+	var fatias: Array[Vector3] = [Vector3(3.2, 0.32, 0.95), Vector3(2.6, 0.58, 0.95), Vector3(1.6, 0.72, 1.1), Vector3(-0.4, 0.74, 1.15), Vector3(-2.2, 0.46, 1.2), Vector3(-4.4, 0.16, 1.42)]
+	for vez: int in fatias.size() - 1:
+		_tubo(Vector3(0.0, fatias[vez].z, fatias[vez].x), Vector3(0.0, fatias[vez + 1].z, fatias[vez + 1].x), fatias[vez].y, fatias[vez + 1].y, faixa if vez == 1 else branco, 12)
+	_tubo(Vector3(0.0, 0.95, 3.2), Vector3(0.0, 0.95, 3.5), 0.32, 0.05, faixa, 12)
+	_caixa(Vector3(0.0, 0.1, 3.48), Vector3(0.14, 1.7, 0.05), Color(0.05, 0.05, 0.05))
+	_caixa(Vector3(0.0, 1.52, 0.9), Vector3(1.1, 0.5, 1.6), Color(0.04, 0.05, 0.06), 0.16)
+	_caixa(Vector3(0.0, 1.98, 0.6), Vector3(1.4, 0.12, 1.5), branco, 0.03)
+	# A asa inteira e o toco da outra.
+	_caixa(Vector3(3.0, 1.96, 0.6), Vector3(4.8, 0.14, 1.4), branco, 0.04)
+	_caixa(Vector3(4.9, 1.97, 0.6), Vector3(0.9, 0.15, 1.42), faixa, 0.04)
+	_tubo(Vector3(0.6, 0.8, 0.7), Vector3(2.6, 1.98, 0.7), 0.04, 0.04, branco, 5)
+	_caixa(Vector3(-1.0, 1.96, 0.6), Vector3(0.9, 0.14, 1.4), branco, 0.04)
+	_caixa(Vector3(-3.4, 0.0, -0.4), Vector3(3.6, 0.14, 1.3), branco * 0.9, 0.04)
+	_caixa(Vector3(0.0, 1.45, -4.2), Vector3(2.6, 0.08, 0.7), branco, 0.03)
+	_caixa(Vector3(0.0, 1.45, -4.3), Vector3(0.09, 1.3, 0.8), faixa, 0.03)
+
+
+## Cruz de Santo André na passagem de nível.
+func _sinal_trem() -> void:
+	_tubo(Vector3.ZERO, Vector3(0.0, 3.0, 0.0), 0.05, 0.05, Color(0.4, 0.4, 0.38), 6, true)
+	for sinal: float in [-1.0, 1.0]:
+		var rumo: Vector3 = Vector3(sinal * 0.62, 0.42, 0.0)
+		var meio: Vector3 = Vector3(0.0, 2.7, 0.06 + 0.012 * sinal)
+		var largo: Vector3 = Vector3(-rumo.y, rumo.x, 0.0).normalized() * 0.09
+		for olha: Vector3 in [Vector3.BACK, Vector3.FORWARD]:
+			_lapis.set_color(Color(0.55, 0.54, 0.5))
+			PecaMalha.quadro(_lapis, [meio - rumo - largo, meio - rumo + largo, meio + rumo + largo, meio + rumo - largo], [olha, olha, olha, olha], Vector3.ZERO)
+			_lapis.set_color(Color(0.4, 0.05, 0.03))
+			for ponta: float in [-1.0, 1.0]:
+				var de: Vector3 = meio + rumo * ponta * 0.72 + olha * 0.004
+				PecaMalha.quadro(_lapis, [de - largo * 0.9, de + largo * 0.9, de + rumo * ponta * 0.26 + largo * 0.9, de + rumo * ponta * 0.26 - largo * 0.9], [olha, olha, olha, olha], Vector3.ZERO)
+	_caixa(Vector3(0.0, 2.05, 0.06), Vector3(0.6, 0.22, 0.03), Color(0.55, 0.54, 0.5))
+	for x: float in [-0.2, 0.2]:
+		_tubo(Vector3(x, 2.16, 0.07), Vector3(x, 2.16, 0.12), 0.08, 0.08, Color(0.25, 0.02, 0.01), 8, true)

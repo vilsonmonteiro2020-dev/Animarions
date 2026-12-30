@@ -27,7 +27,7 @@ const ALCANCE_DETALHE: float = 100.0
 const ALCANCE_PLACA: float = 34.0
 ## Tronco do poste; o resto dele fica alto demais para esbarrar.
 const FINOS: Dictionary[String, Vector3] = {"poste_rua": Vector3(0.3, 5.0, 0.3), "semaforo": Vector3(0.34, 5.0, 0.34),
-	"poste_madeira": Vector3(0.32, 5.0, 0.32), "placa_rua": Vector3(0.12, 3.0, 0.12)}
+	"poste_madeira": Vector3(0.32, 5.0, 0.32), "placa_rua": Vector3(0.12, 3.0, 0.12), "sinal_trem": Vector3(0.12, 3.0, 0.12)}
 const CAMINHOS: String = "res://mundo/cidade/caminhos/%d_%d.res"
 const PREDIOS: String = "res://mundo/cidade/predios/%s.res"
 const QUADRAS: String = "res://mundo/cidade/quadras/%d_%d.res"
@@ -36,9 +36,10 @@ const RUA: MeshLibrary = preload("res://mundo/cidade/modelos/rua.res")
 const MOVEIS: PackedScene = preload("res://mundo/cidade/modelos/moveis.glb")
 const TINTA_MOVEIS: Material = preload("res://mundo/cidade/modelos/moveis.tres")
 ## Madeira e cimento soam mais surdos. Os outros prédios têm piso frio.
-const SEM_ECO: Array[String] = ["moradia", "oficina", "hospital", "casa_a", "casa_b", "sobrado", "cabana", "celeiro", "galpao", "galinheiro", "capela"]
+const SEM_ECO: Array[String] = ["moradia", "oficina", "hospital", "casa_a", "casa_b", "sobrado", "cabana", "celeiro", "galpao", "galinheiro", "capela",
+	"quartel", "torre_controle", "torre_vigia", "vagao", "trapiche", "castelo", "farol", "estacao"]
 ## Aqui se pisa no próprio mato.
-const NO_MATO: Array[String] = ["acampamento", "barracas", "moinho", "caixa_dagua"]
+const NO_MATO: Array[String] = ["acampamento", "barracas", "moinho", "caixa_dagua", "barraca_militar"]
 
 ## As árvores de uma quadra de mata são plantadas em tantas vezes.
 const PARTES: int = 4
@@ -282,13 +283,14 @@ func _acender_postes() -> void:
 func _plantar_arvores(parte: int) -> void:
 	var qualidade: int = _qualidade()
 	var grupos: Dictionary[Vector2i, Array] = Arvoredo.agrupar(planta.arvores, position)
+	var tipos: Dictionary[Vector2i, int] = Arvoredo.tipos_dos_grupos(planta.arvores, position)
 	for grupo: Vector2i in grupos:
 		if posmod(grupo.y, PARTES) != parte:
 			continue
-		var tipo: int = Arvoredo.tipo_de(grupo)
-		var troncos: MultiMeshInstance3D = _plantar(arvoredo.troncos[tipo], Arvoredo.CASCA, grupo, grupos[grupo], TROCA_ARVORE[qualidade])
-		var inteiras: MultiMeshInstance3D = _plantar(arvoredo.copas[tipo], arvoredo.copa, grupo, grupos[grupo], TROCA_COPA[qualidade])
-		var simples: MultiMeshInstance3D = _plantar(arvoredo.copas_simples[tipo], arvoredo.copa, grupo, grupos[grupo], TROCA_ARVORE[qualidade])
+		var tipo: int = tipos[grupo]
+		var troncos: MultiMeshInstance3D = _plantar(arvoredo.troncos[tipo], arvoredo.cascas[tipo], grupo, grupos[grupo], TROCA_ARVORE[qualidade])
+		var inteiras: MultiMeshInstance3D = _plantar(arvoredo.copas[tipo], arvoredo.folhagens[tipo], grupo, grupos[grupo], TROCA_COPA[qualidade])
+		var simples: MultiMeshInstance3D = _plantar(arvoredo.copas_simples[tipo], arvoredo.folhagens[tipo], grupo, grupos[grupo], TROCA_ARVORE[qualidade])
 		simples.visibility_range_begin = TROCA_COPA[qualidade]
 		troncos.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 		if qualidade == 2:

@@ -18,6 +18,8 @@ const DEMORA_A_SUMIR: float = 9.0
 const INTERVALO: float = 0.25
 ## As barreiras ficam a esta distância do fim do mapa (m).
 const FIM: float = 20.0
+## Abaixo do fundo do mar há um último chão (m).
+const FUNDO_DO_MAR: float = -14.0
 const TABELA: String = "res://mundo/cidade/saque/%s.tres"
 
 
@@ -48,11 +50,11 @@ func iniciar(quem: Jogador) -> void:
 	chao.set_meta(&"piso", Passos.Piso.CONCRETO)
 	var meio: Vector2 = PlantaCidade.AREA.get_center()
 	var tudo: Vector2 = PlantaCidade.AREA.size
-	_bloquear(chao, Vector3(meio.x, -1.1, meio.y), Vector3(tudo.x + 40.0, 2.0, tudo.y + 40.0))
+	_bloquear(chao, Vector3(meio.x, FUNDO_DO_MAR, meio.y), Vector3(tudo.x + 40.0, 2.0, tudo.y + 40.0))
 	# Paredes invisíveis no fim do mapa.
 	for lado: float in [-0.5, 0.5]:
-		_bloquear(chao, Vector3(meio.x + lado * (tudo.x - FIM * 2.0), 20.0, meio.y), Vector3(2.0, 60.0, tudo.y))
-		_bloquear(chao, Vector3(meio.x, 20.0, meio.y + lado * (tudo.y - FIM * 2.0)), Vector3(tudo.x, 60.0, 2.0))
+		_bloquear(chao, Vector3(meio.x + lado * (tudo.x - FIM * 2.0), 30.0, meio.y), Vector3(2.0, 140.0, tudo.y))
+		_bloquear(chao, Vector3(meio.x, 30.0, meio.y + lado * (tudo.y - FIM * 2.0)), Vector3(tudo.x, 140.0, 2.0))
 	add_child(chao)
 	add_child(VistaCidade.new())
 	Configuracoes.mudou.connect(_arrumar)

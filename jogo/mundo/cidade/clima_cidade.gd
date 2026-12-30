@@ -219,7 +219,7 @@ func _ajustar_luz() -> void:
 	var ar: Environment = ambiente.environment
 	ar.ambient_light_color = cor[3].lerp(Color(0.6, 0.66, 0.72) * cor[3].get_luminance() * 1.5, nuvens * 0.5)
 	# Dentro de casa entra menos luz; de noite, quase nada, mas sem ficar um breu.
-	ar.ambient_light_energy = energia_ambiente * lerpf(lerpf(0.72, 0.95, dia), lerpf(1.75, 1.45, nuvens * dia), fora) * (1.0 + 3.2 * dia * (1.0 - dia) * fora) + _clarao * 0.9 * fora
+	ar.ambient_light_energy = energia_ambiente * lerpf(lerpf(0.72, 0.95, dia), lerpf(1.75, 1.45, nuvens * dia) * (1.0 + 0.3 * dia), fora) * (1.0 + 3.2 * dia * (1.0 - dia) * fora) + _clarao * 0.9 * fora
 	# Lá dentro não há janela: a mesma penumbra verde de dia e de noite.
 	ar.ambient_light_color = ar.ambient_light_color.lerp(Color(0.5, 0.58, 0.62), no_fundo)
 	ar.ambient_light_energy = lerpf(ar.ambient_light_energy, 0.28, no_fundo)

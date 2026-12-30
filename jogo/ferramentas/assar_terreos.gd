@@ -309,7 +309,7 @@ func _capela(nome: String) -> void:
 		PecaMalha.triangulo(empena, [Vector3(-1.5, 8.1, 4.6 + lado * 1.39), Vector3(1.5, 8.1, 4.6 + lado * 1.39), Vector3(0.0, 9.88, 4.6 + lado * 1.39)], [frente, frente, frente], Vector3.ZERO)
 	c.caixa(c.fora, "madeira", Vector3(0.0, 9.9, 4.6), Vector3(0.12, 1.7, 0.12))
 	c.caixa(c.fora, "madeira", Vector3(0.0, 10.8, 4.6), Vector3(0.9, 0.12, 0.12))
-	c.letreiro("IGREJA DE SANTA AURORA", Vector3(0.0, 3.0, 6.08), 0.0, 0.26, Color(0.4, 0.34, 0.26))
+	c.letreiro("IGREJA DE PORTO BRUMA", Vector3(0.0, 3.0, 6.08), 0.0, 0.26, Color(0.4, 0.34, 0.26))
 	c.volume_longe(8.8, 0.0, 3.1, 12.0, Color(0.52, 0.5, 0.46), 1)
 	c.volume_longe(3.0, 3.1, 8.1, 2.8, Color(0.54, 0.52, 0.48), 0, Vector2(0.0, 4.6))
 	c.telhado_longe(8.8, 12.0, 3.1, 3.4, Color(0.34, 0.2, 0.15))

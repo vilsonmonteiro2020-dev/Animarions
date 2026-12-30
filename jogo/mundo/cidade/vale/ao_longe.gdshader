@@ -14,6 +14,9 @@ varying float claro;
 void vertex() {
 	vec3 pe = MODEL_MATRIX[3].xyz;
 	float t = length(MODEL_MATRIX[1].xyz);
+	// A largura do cartão traz também o tipo da árvore; de 3 em diante são pinheiros, mais altos.
+	float qual = round(length(MODEL_MATRIX[0].xyz) / max(t, 0.001) - 1.0);
+	float estica = qual > 2.5 ? 1.4 : 1.0;
 	vec3 olho = CAMERA_POSITION_WORLD;
 	float longe = distance(pe.xz, olho.xz);
 	// A mesma conta dos grupos de 16 m do BlocoCidade: quem troca é o grupo inteiro.
@@ -25,9 +28,8 @@ void vertex() {
 	t *= (1.0 - max(some, fina)) * (1.0 + 0.3 * step(ralo, longe));
 	vec2 rumo = normalize(olho.xz - pe.xz + vec2(0.001));
 	vec3 lado = vec3(rumo.y, 0.0, -rumo.x);
-	vec3 p = pe + (lado * (UV.x - 0.5) * medida.x + vec3(0.0, (1.0 - UV.y) * medida.y - medida.z, 0.0)) * t;
+	vec3 p = pe + (lado * (UV.x - 0.5) * medida.x * estica + vec3(0.0, (1.0 - UV.y) * medida.y * estica - medida.z, 0.0)) * t;
 	claro = mix(0.82, 1.16, sorte);
-	float qual = mod(grupo.x + grupo.y * 2.0, tipos);
 	UV.x = tipos > 1.0 ? (qual + (sorte > 0.4 ? UV.x : 1.0 - UV.x)) / tipos : UV.x * repete + sorte;
 	vec3 fora = vec3(rumo.x, 0.0, rumo.y) * 0.5 + lado * (UV.y * 0.0 + (VERTEX.x) * 1.2) + vec3(0.0, 0.75, 0.0);
 	VERTEX = (VIEW_MATRIX * vec4(p, 1.0)).xyz;

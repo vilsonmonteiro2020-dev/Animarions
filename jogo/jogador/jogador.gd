@@ -30,6 +30,8 @@ var bloqueado: bool = false
 var molhado: float = 0.0
 ## Onde está escondido, ou null.
 var escondido: Esconderijo
+## Quanto da perna está dentro do mar, de 0 a 1: anda-se mais devagar.
+var na_agua: float = 0.0
 var inventario: Inventario = Inventario.new()
 var documentos: Array[DadosDocumento] = []
 
@@ -366,7 +368,7 @@ func _mover(entrada: Vector2, delta: float) -> void:
 		rapidez = dados.velocidade_correr
 	if entrada.y > 0.0:
 		rapidez *= lerpf(1.0, dados.fator_para_tras, entrada.y)
-	rapidez *= sobrevivencia.fator_velocidade() * inventario.fator_velocidade()
+	rapidez *= sobrevivencia.fator_velocidade() * inventario.fator_velocidade() * lerpf(1.0, 0.45, na_agua)
 
 	var direcao: Vector3 = (Basis(Vector3.UP, camera.guinada)
 		* Vector3(entrada.x, 0.0, entrada.y))

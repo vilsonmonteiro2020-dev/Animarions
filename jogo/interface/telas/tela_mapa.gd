@@ -1,6 +1,6 @@
 class_name TelaMapa
 extends TelaModal
-## Mapa do vale em tela cheia: vista de satélite, terras em cores e símbolos. Arrasta e aproxima.
+## Mapa em tela cheia: vista de satélite, terras em cores e símbolos. Arrasta e aproxima.
 
 const FOLHA: String = "res://interface/icones/vale.jpg"
 const SIMBOLO: String = "res://interface/icones/mapa_%s.svg"
@@ -13,14 +13,18 @@ const BEIRA: Color = Color(0.05, 0.045, 0.035, 0.9)
 const EVENTO: Color = Color(1.0, 0.62, 0.28)
 ## O símbolo de cada terra, onde ele fica (x e z do mundo) e o aviso de perigo.
 const TERRAS: Dictionary[String, Array] = {
-	"centro": ["cidade", Vector2(0.0, 4.0), &"MAPA_PERIGO_ALTO"],
-	"corujas": ["mata", Vector2(-640.0, -470.0), &"MAPA_PERIGO_BAIXO"], "gaviao": ["mata", Vector2(640.0, -650.0), &"MAPA_PERIGO_MEDIO"],
-	"capao": ["mata", Vector2(560.0, 670.0), &"MAPA_PERIGO_MEDIO"], "ipes": ["mata", Vector2(-730.0, 640.0), &"MAPA_PERIGO_MEDIO"],
-	"boa_vista": ["fazenda", Vector2(-440.0, -205.0), &"MAPA_PERIGO_BAIXO"], "santa_rita": ["fazenda", Vector2(-560.0, 335.0), &"MAPA_PERIGO_BAIXO"],
-	"tres_irmaos": ["fazenda", Vector2(318.0, -350.0), &"MAPA_PERIGO_BAIXO"], "corvo": ["fazenda", Vector2(650.0, -435.0), &"MAPA_PERIGO_MEDIO"],
-	"rancho": ["fazenda", Vector2(560.0, 190.0), &"MAPA_PERIGO_BAIXO"], "granja": ["fazenda", Vector2(245.0, 470.0), &"MAPA_PERIGO_BAIXO"],
-	"laranjeiras": ["fazenda", Vector2(-400.0, 590.0), &"MAPA_PERIGO_BAIXO"],
+	"centro": ["cidade", Vector2(0.0, 40.0), &"MAPA_PERIGO_ALTO"], "base": ["q", Vector2(640.0, -826.0), &"MAPA_PERIGO_ALTO"],
+	"serra": ["vila", Vector2(-40.0, -840.0), &"MAPA_PERIGO_MEDIO"], "redes": ["vila", Vector2(740.0, 10.0), &"MAPA_PERIGO_MEDIO"],
+	"estacao": ["e", Vector2(-640.0, -190.0), &"MAPA_PERIGO_MEDIO"], "castelo": ["k", Vector2(250.0, -560.0), &"MAPA_PERIGO_MEDIO"],
+	"farol": ["f", Vector2(-640.0, 440.0), &"MAPA_PERIGO_BAIXO"], "pinheiral": ["mata", Vector2(-700.0, -1010.0), &"MAPA_PERIGO_BAIXO"],
+	"gralhas": ["mata", Vector2(620.0, -1060.0), &"MAPA_PERIGO_MEDIO"], "nevoa": ["mata", Vector2(130.0, -640.0), &"MAPA_PERIGO_MEDIO"],
+	"restinga": ["mata", Vector2(-640.0, 230.0), &"MAPA_PERIGO_BAIXO"], "araucaria": ["fazenda", Vector2(-600.0, -640.0), &"MAPA_PERIGO_BAIXO"],
+	"sao_jorge": ["fazenda", Vector2(-350.0, -360.0), &"MAPA_PERIGO_BAIXO"], "ventania": ["fazenda", Vector2(430.0, -330.0), &"MAPA_PERIGO_BAIXO"],
+	"mirante": ["fazenda", Vector2(-960.0, -380.0), &"MAPA_PERIGO_BAIXO"], "moinho": ["fazenda", Vector2(860.0, -500.0), &"MAPA_PERIGO_BAIXO"],
+	"maresia": ["fazenda", Vector2(-900.0, 10.0), &"MAPA_PERIGO_BAIXO"],
 }
+## Lugares que já têm o nome da terra em volta: de longe, uma marca só.
+const REPETIDOS: Array[String] = ["e", "k", "f", "q", "h", "t"]
 const MARCAS: Dictionary[StringName, String] = {&"MAPA_SUPRIMENTOS": "caixa", &"MAPA_TIROS": "tiros"}
 
 var jogador: Jogador
@@ -207,6 +211,8 @@ func _desenhar() -> void:
 		_escrever(tr(PlantaCidade.NOMES[terra]).to_upper(), onde + Vector2(0.0, 24.0), 23, tinta)
 		_escrever(tr(ficha[2] as StringName), onde + Vector2(0.0, 42.0), 13, tinta)
 	for lugar: Array in PlantaCidade.dados().lugares:
+		if escala <= COM_NOMES and lugar[0] in REPETIDOS:
+			continue
 		_marcar(Vector2(lugar[1] as float, lugar[2] as float), lugar[0] as String, tr(PlantaCidade.NOMES[lugar[0]]), PAPEL)
 	if eventos != null:
 		for lugar: Vector3 in eventos.marcas:
@@ -258,7 +264,7 @@ func _por_jogador() -> void:
 
 func _por_legenda() -> void:
 	var tela: Vector2 = _folha.size
-	var tipos: Array[String] = ["l", "p", "m", "g", "o", "s", "i", "c", "a"]
+	var tipos: Array[String] = ["l", "p", "m", "g", "o", "s", "i", "c", "a", "q", "d"]
 	var y: float = tela.y - 44.0
 	_folha.draw_rect(Rect2(0.0, y - 22.0, tela.x, 66.0), Color(0.05, 0.045, 0.035, 0.62))
 	var largos: Array[float] = []

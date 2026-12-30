@@ -1,14 +1,17 @@
 class_name PlantaCidade
 extends RefCounted
-## O mapa do jogo: o Vale de Santa Aurora, com mata, fazendas, estradas e uma cidadezinha. Lugar inventado.
+## O mapa do jogo: a Costa da Bruma, com mar, pinheirais, fazendas, vilas, uma base militar e a cidade de Porto Bruma. Lugar inventado.
 ##
-## x cresce para o leste, z para o sul, e o zero é a Avenida Santa Aurora com a Avenida Central.
+## x cresce para o leste, z para o sul, e o zero é a Avenida do Porto com a Avenida Central.
 ## O chão sobe e desce: use altura(). Os dados vêm prontos de mundo/cidade/vale.res, em quadras de 64 m.
 
 const LADO: float = 64.0
-const COLUNAS: int = 28
-const LINHAS: int = 24
-const AREA: Rect2 = Rect2(-896.0, -768.0, 1792.0, 1536.0)
+const COLUNAS: int = 36
+const LINHAS: int = 28
+const AREA: Rect2 = Rect2(-1152.0, -1216.0, 2304.0, 1792.0)
+## A altura da água, e a altura do fundo a partir da qual já não dá pé.
+const MAR: float = -2.2
+const NAO_DA_PE: float = -3.2
 ## O relevo tem um ponto a cada tantos metros.
 const PASSO: float = 4.0
 ## Altura da calçada e do piso dos prédios.
@@ -18,17 +21,23 @@ const DADOS: String = "res://mundo/cidade/vale.res"
 ## Perto disto de um lugar especial, é o nome dele que aparece (m).
 const VIZINHO: float = 30.0
 
-## Terras do vale e, por letra, os lugares especiais.
+## A mata onde o jogo começa.
+const PARTIDA: String = "pinheiral"
+## As terras do mapa e, por letra, os lugares especiais.
 const NOMES: Dictionary[String, StringName] = {
-	"centro": &"LUGAR_CENTRO", "corujas": &"LUGAR_CORUJAS", "gaviao": &"LUGAR_GAVIAO", "capao": &"LUGAR_CAPAO", "ipes": &"LUGAR_IPES",
-	"boa_vista": &"LUGAR_BOA_VISTA", "santa_rita": &"LUGAR_SANTA_RITA", "tres_irmaos": &"LUGAR_TRES_IRMAOS", "corvo": &"LUGAR_CORVO",
-	"rancho": &"LUGAR_RANCHO", "granja": &"LUGAR_GRANJA", "laranjeiras": &"LUGAR_LARANJEIRAS", "campo": &"LUGAR_CAMPO",
+	"centro": &"LUGAR_CENTRO", "pinheiral": &"LUGAR_PINHEIRAL", "gralhas": &"LUGAR_GRALHAS", "nevoa": &"LUGAR_NEVOA",
+	"restinga": &"LUGAR_RESTINGA", "araucaria": &"LUGAR_ARAUCARIA", "sao_jorge": &"LUGAR_SAO_JORGE", "ventania": &"LUGAR_VENTANIA",
+	"mirante": &"LUGAR_MIRANTE", "moinho": &"LUGAR_MOINHO", "maresia": &"LUGAR_MARESIA", "base": &"LUGAR_BASE",
+	"redes": &"LUGAR_REDES", "serra": &"LUGAR_SERRA", "estacao": &"LUGAR_ESTACAO", "castelo": &"LUGAR_CASTELO",
+	"farol": &"LUGAR_FAROL", "praia": &"LUGAR_PRAIA", "mar": &"LUGAR_MAR", "campo": &"LUGAR_CAMPO",
 	"l": &"LUGAR_HOSPITAL", "m": &"LUGAR_MERCADO", "g": &"LUGAR_POSTO", "p": &"LUGAR_DELEGACIA", "o": &"LUGAR_OFICINA",
 	"s": &"LUGAR_ESCOLA", "i": &"LUGAR_IGREJA", "a": &"LUGAR_ACAMPAMENTO", "c": &"LUGAR_CABANA",
+	"q": &"LUGAR_QUARTEL", "h": &"LUGAR_HANGAR", "t": &"LUGAR_TORRE", "e": &"LUGAR_ESTACAO", "k": &"LUGAR_CASTELO", "f": &"LUGAR_FAROL", "d": &"LUGAR_TRAPICHE",
 }
-const FAZENDAS: Array[String] = ["boa_vista", "santa_rita", "tres_irmaos", "corvo", "rancho", "granja", "laranjeiras"]
+const FAZENDAS: Array[String] = ["araucaria", "sao_jorge", "ventania", "mirante", "moinho", "maresia"]
 ## Chance de haver um morto em cada cômodo marcado, por construção.
-const NA_TOCA: Dictionary[String, float] = {"moradia": 0.4, "mercado": 0.7, "posto": 0.5, "delegacia": 0.8, "oficina": 0.6, "escola": 0.75}
+const NA_TOCA: Dictionary[String, float] = {"moradia": 0.4, "mercado": 0.7, "posto": 0.5, "delegacia": 0.8, "oficina": 0.6, "escola": 0.75,
+	"quartel": 0.7, "hangar": 0.7, "torre_controle": 0.6, "estacao": 0.5, "barraca_militar": 0.35, "castelo": 0.3, "farol": 0.6, "vagao": 0.4}
 
 
 class Quarteirao:
@@ -191,7 +200,7 @@ static func sombra_de(retangulo: Rect2, onde: Transform3D) -> Rect2:
 	return Rect2(Vector2(minf(a.x, b.x), minf(a.z, b.z)), Vector2(absf(a.x - b.x), absf(a.z - b.z)))
 
 
-## 0 fora do mapa, 1 asfalto, 2 calçada, 3 mato, 4 dentro de construção, 5 terra batida.
+## 0 fora do mapa, 1 asfalto, 2 calçada, 3 mato, 4 dentro de construção, 5 terra batida, 6 areia, 7 água.
 static func solo_em(ponto: Vector3) -> int:
 	var x: int = floori(ponto.x - AREA.position.x)
 	var z: int = floori(ponto.z - AREA.position.y)
@@ -207,10 +216,11 @@ static func chao_mais_perto(ponto: Vector3) -> Vector3:
 			var ali: Vector3 = ponto + Vector3.RIGHT.rotated(Vector3.UP, vez * TAU / 24.0) * raio
 			var livre: bool = true
 			for lado: Vector3 in [Vector3.ZERO, Vector3.RIGHT, Vector3.LEFT, Vector3.BACK, Vector3.FORWARD]:
-				livre = livre and solo_em(ali + lado) in [1, 2, 3, 5]
+				livre = livre and solo_em(ali + lado) in [1, 2, 3, 5, 6]
 			if livre:
 				return Vector3(ali.x, altura(ali) + 0.2, ali.z)
-	return ponto
+	# Longe de tudo, no meio do mar: a estrada mais próxima.
+	return na_rua_mais_perto(ponto) + Vector3.UP * 0.2
 
 
 ## No meio do milho alto quase ninguém é visto. De 0 a 1.
@@ -228,7 +238,14 @@ static func escondido_no_milho(ponto: Vector3) -> float:
 
 ## O que se pisa ali, fora dos prédios.
 static func piso_em(ponto: Vector3) -> Passos.Piso:
-	return Passos.Piso.CONCRETO if solo_em(ponto) in [1, 2] else Passos.Piso.MATO
+	match solo_em(ponto):
+		1, 2:
+			return Passos.Piso.CONCRETO
+		6:
+			return Passos.Piso.LAMA
+		7:
+			return Passos.Piso.AGUA
+	return Passos.Piso.MATO
 
 
 # --- Ruas --------------------------------------------------------------------
@@ -300,7 +317,7 @@ static func rota(de: Vector3, ate: Vector3) -> PackedVector3Array:
 	return caminho
 
 
-## Um cruzamento qualquer do vale.
+## Um cruzamento qualquer do mapa.
 static func esquina(sorte: RandomNumberGenerator) -> Vector3:
 	return _no_chao(dados().nos[sorte.randi() % dados().nos.size()])
 

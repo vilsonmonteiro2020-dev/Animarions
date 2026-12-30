@@ -7,7 +7,7 @@
 shader = ExtResource("s")
 shader_parameter/foto = ExtResource("0")
 shader_parameter/medida = Vector3(11, 11, 0.4)
-shader_parameter/tipos = 3.0
+shader_parameter/tipos = 5.0
 shader_parameter/perto = 44.0
 shader_parameter/ralo = 170.0
 shader_parameter/tom = Color(0.7, 0.74, 0.68, 1)

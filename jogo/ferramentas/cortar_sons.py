@@ -107,7 +107,8 @@ for nome, (alvo, pousa, lista) in BATIDAS.items():
 
 # Sons da cidade. Ambientes repetem sem emenda: o fim se mistura com o começo.
 # nome: (volume, gravação, começo, fim, segundos de mistura)
-AMBIENTES = {"vento": (-24, "536776", 0, 7.9, 1.6), "grilos": (-26, "646057", 0.2, 9.2, 1.0)}
+AMBIENTES = {"vento": (-24, "536776", 0, 7.9, 1.6), "grilos": (-26, "646057", 0.2, 9.2, 1.0),
+             "mar": (-22, "829627", 6.0, 22.0, 2.0)}
 CIDADE = {"aviao": (-13, "507446", 0, 9.1), "tiroteio": (-15, "842326", 0, 7.6), "corvo": (-20, "708181", 0, 3.2), "coruja": (-20, "558214", 0, 5.0)}
 for nome, (alvo, *corte) in CIDADE.items():
     salvar(nome, ler(*corte), alvo)

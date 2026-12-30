@@ -1,0 +1,12 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://mundo/cidade/vale/mar.gdshader" id="s"]
+[ext_resource type="Texture2D" path="res://mundo/cidade/vale/agua_normal.png" id="0"]
+[ext_resource type="Texture2D" path="res://mundo/materiais/manchas_clima.png" id="1"]
+[ext_resource type="Texture2D" path="res://mundo/cidade/vale/alturas.res" id="2"]
+
+[resource]
+shader = ExtResource("s")
+shader_parameter/ondas = ExtResource("0")
+shader_parameter/manchas = ExtResource("1")
+shader_parameter/alturas = ExtResource("2")
