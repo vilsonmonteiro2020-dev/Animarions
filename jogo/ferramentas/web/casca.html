@@ -59,20 +59,21 @@ async function abrirEmbutido(id, tipo) {
 	return new Response(fluxo, { headers: { 'Content-Type': tipo } });
 }
 // Na versão publicada, o pacote do jogo vem dividido em arquivos menores.
-async function juntarPartes() {
-	const respostas = await Promise.all(window.PARTES.map(p => redeOriginal(p)));
+async function juntarPartes(partes, tipo) {
+	const respostas = await Promise.all(partes.map(p => redeOriginal(p)));
 	const ruim = respostas.find(r => !r.ok);
 	if (ruim) throw new Error('Não consegui baixar ' + ruim.url + ' (' + ruim.status + ')');
 	// O pacote vai comprimido e em pedaços; aqui volta a ser um só.
 	const tudo = new Blob(await Promise.all(respostas.map(r => r.blob())));
-	return new Response(tudo.stream().pipeThrough(new DecompressionStream('gzip')), { headers: { 'Content-Type': 'application/octet-stream' } });
+	return new Response(tudo.stream().pipeThrough(new DecompressionStream('gzip')), { headers: { 'Content-Type': tipo } });
 }
 const redeOriginal = window.fetch.bind(window);
 window.fetch = (alvo, opcoes) => {
 	const nome = String(alvo.url || alvo);
 	if (nome.endsWith('.wasm') && $('d-wasm')) return abrirEmbutido('d-wasm', 'application/wasm');
 	if (nome.endsWith('.pck') && $('d-pck')) return abrirEmbutido('d-pck', 'application/octet-stream');
-	if (nome.endsWith('.pck') && window.PARTES) return juntarPartes();
+	if (nome.endsWith('.pck') && window.PARTES) return juntarPartes(window.PARTES, 'application/octet-stream');
+	if (nome.endsWith('.wasm') && window.MOTOR) return juntarPartes([window.MOTOR], 'application/wasm');
 	return redeOriginal(alvo, opcoes);
 };
 // Arquivo aberto direto do aparelho: o navegador recusa módulos de som e service

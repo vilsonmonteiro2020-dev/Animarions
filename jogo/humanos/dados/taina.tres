@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="DadosHumano" format=3]
+
+[ext_resource type="Script" path="res://humanos/dados_humano.gd" id="s"]
+[ext_resource type="Script" path="res://humanos/dados_assunto.gd" id="a"]
+[ext_resource type="Script" path="res://humanos/dados_missao.gd" id="m"]
+[ext_resource type="Resource" path="res://itens/dados/rifle.tres" id="arma"]
+[ext_resource type="Resource" path="res://humanos/dados/bolsos_viajante.tres" id="bolsos"]
+[ext_resource type="Resource" path="res://humanos/dados/estoque_taina.tres" id="estoque"]
+[ext_resource type="Resource" path="res://humanos/dados/assunto_taina_quem.tres" id="taina_quem"]
+[ext_resource type="Resource" path="res://humanos/dados/assunto_taina_corvos.tres" id="taina_corvos"]
+[ext_resource type="Resource" path="res://humanos/dados/assunto_taina_base.tres" id="taina_base"]
+[ext_resource type="Resource" path="res://humanos/dados/missao_taina_corvos.tres" id="m_corvos"]
+
+[resource]
+script = ExtResource("s")
+grupo = &"moradores"
+nome = &"PESSOA_TAINA"
+aparencias = Array[StringName]([&"taina"])
+mulher = true
+falas = &"TAINA"
+vida = 120.0
+municao = 30
+pontaria = 1.1
+rajada = Vector2i(1, 2)
+raio_do_passeio = 4.0
+se_rende = 0.0
+arma = ExtResource("arma")
+bolsos = ExtResource("bolsos")
+assuntos = Array[ExtResource("a")]([ExtResource("taina_quem"), ExtResource("taina_corvos"), ExtResource("taina_base")])
+missoes = Array[ExtResource("m")]([ExtResource("m_corvos")])
+estoque = ExtResource("estoque")

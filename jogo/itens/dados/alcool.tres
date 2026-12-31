@@ -7,5 +7,6 @@ script = ExtResource("1")
 id = &"alcool"
 categoria = 6
 peso = 0.45
+valor = 5
 maximo_por_pilha = 4
 tamanho = Vector3(0.071, 0.167, 0.071)

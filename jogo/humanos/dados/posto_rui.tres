@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="DadosPosto" format=3]
+
+[ext_resource type="Script" path="res://humanos/dados_posto.gd" id="s"]
+[ext_resource type="Script" path="res://humanos/dados_humano.gd" id="h"]
+[ext_resource type="Resource" path="res://humanos/dados/rui.tres" id="rui"]
+
+[resource]
+script = ExtResource("s")
+id = &"rui"
+quadra = Vector2i(12, 13)
+predio = "casa_a"
+pessoas = Array[ExtResource("h")]([ExtResource("rui")])
+pontos = Array[Vector3]([Vector3(-2.2, 0, 6.8)])

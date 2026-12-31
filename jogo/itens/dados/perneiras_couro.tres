@@ -21,6 +21,7 @@ script = ExtResource("5")
 id = &"perneiras_couro"
 categoria = 3
 peso = 1.2
+valor = 12
 maximo_por_pilha = 1
 tamanho = Vector3(0.559, 0.256, 0.64)
 lugar = 9

@@ -21,6 +21,7 @@ script = ExtResource("5")
 id = &"joelheiras"
 categoria = 3
 peso = 1.1
+valor = 9
 maximo_por_pilha = 1
 tamanho = Vector3(0.557, 0.251, 0.427)
 lugar = 9

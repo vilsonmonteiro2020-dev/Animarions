@@ -136,6 +136,11 @@ func juntar_bando(de: Vector3, ate: Vector3) -> Array[Ficha]:
 	return bando
 
 
+## Mais um zumbi no mundo, por causa de um encontro.
+func chamar(lugar: Vector3, tipo: DadosZumbi) -> Ficha:
+	return _fichar(lugar, _sorte.randf() * TAU, tipo, &"", Zumbi.Estado.PARADO)
+
+
 ## Quantos estão andando num raio, para avisar o jogador e decidir eventos.
 func quantos_perto(ponto: Vector3, raio: float) -> int:
 	return fichas.reduce(func(soma: int, ficha: Ficha) -> int:

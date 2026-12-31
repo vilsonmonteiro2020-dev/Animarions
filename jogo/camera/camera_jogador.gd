@@ -61,7 +61,7 @@ func iniciar(jogador: Jogador, guinada_inicial: float) -> void:
 	lente.make_current()
 	maos.iniciar(jogador, lente)
 	_lanterna = _criar_lanterna()
-	jogador.combate.acertou.connect(func(_zumbi: Zumbi) -> void:
+	jogador.combate.acertou.connect(func(_alvo: Alvo) -> void:
 		tranco(Vector2(-0.018, 0.012))
 		abalar(0.28, -1.2))
 	jogador.tiro.atirou.connect(func() -> void: abalar(0.42, 3.2))

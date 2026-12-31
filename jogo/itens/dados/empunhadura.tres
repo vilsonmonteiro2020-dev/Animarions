@@ -8,6 +8,7 @@ script = ExtResource("2")
 id = &"empunhadura"
 categoria = 8
 peso = 0.15
+valor = 12
 maximo_por_pilha = 1
 tamanho = Vector3(0.06, 0.056, 0.024)
 peca = ExtResource("1")

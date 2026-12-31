@@ -21,6 +21,7 @@ script = ExtResource("5")
 id = &"colete_tatico"
 categoria = 3
 peso = 5.5
+valor = 40
 maximo_por_pilha = 1
 tamanho = Vector3(0.38, 0.46, 0.26)
 lugar = 6

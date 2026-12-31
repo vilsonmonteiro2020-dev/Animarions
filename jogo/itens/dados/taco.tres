@@ -21,6 +21,7 @@ script = ExtResource("5")
 id = &"taco"
 categoria = 4
 peso = 0.9
+valor = 8
 maximo_por_pilha = 1
 tamanho = Vector3(0.913, 0.064, 0.064)
 lugar = 3

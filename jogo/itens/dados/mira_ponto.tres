@@ -8,6 +8,7 @@ script = ExtResource("2")
 id = &"mira_ponto"
 categoria = 8
 peso = 0.2
+valor = 18
 maximo_por_pilha = 1
 tamanho = Vector3(0.048, 0.042, 0.029)
 peca = ExtResource("1")

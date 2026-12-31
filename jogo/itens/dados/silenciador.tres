@@ -8,6 +8,7 @@ script = ExtResource("2")
 id = &"silenciador"
 categoria = 8
 peso = 0.3
+valor = 20
 maximo_por_pilha = 1
 tamanho = Vector3(0.138, 0.033, 0.033)
 peca = ExtResource("1")

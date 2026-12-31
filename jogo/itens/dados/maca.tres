@@ -7,6 +7,7 @@ script = ExtResource("1")
 id = &"maca"
 categoria = 1
 peso = 0.18
+valor = 2
 maximo_por_pilha = 4
 cor = Color(0.7, 0.13, 0.1, 1)
 tamanho = Vector3(0.08, 0.08, 0.08)

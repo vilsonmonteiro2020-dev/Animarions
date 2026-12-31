@@ -7,6 +7,7 @@ script = ExtResource("1")
 id = &"galao_gasolina"
 categoria = 6
 peso = 4.0
+valor = 18
 maximo_por_pilha = 1
 cor = Color(0.72, 0.14, 0.1, 1)
 tamanho = Vector3(0.28, 0.34, 0.16)

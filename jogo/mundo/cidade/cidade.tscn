@@ -30,6 +30,15 @@
 [ext_resource type="Resource" path="res://mundo/cidade/tempos/neblina.tres" id="t_neblina"]
 [ext_resource type="Resource" path="res://mundo/cidade/tempos/chuva.tres" id="t_chuva"]
 [ext_resource type="Resource" path="res://mundo/cidade/tempos/tempestade.tres" id="t_tempestade"]
+[ext_resource type="Script" path="res://humanos/gente.gd" id="gente"]
+[ext_resource type="Script" path="res://humanos/missoes.gd" id="missoes"]
+[ext_resource type="Script" path="res://humanos/encontros.gd" id="encontros"]
+[ext_resource type="Script" path="res://humanos/dados_posto.gd" id="dp"]
+[ext_resource type="Resource" path="res://humanos/dados/posto_celia.tres" id="p_celia"]
+[ext_resource type="Resource" path="res://humanos/dados/posto_rui.tres" id="p_rui"]
+[ext_resource type="Resource" path="res://humanos/dados/posto_taina.tres" id="p_taina"]
+[ext_resource type="Resource" path="res://humanos/dados/posto_castelo.tres" id="p_castelo"]
+[ext_resource type="Resource" path="res://humanos/dados/posto_estacao.tres" id="p_estacao"]
 
 [sub_resource type="ShaderMaterial" id="tinta_ceu"]
 shader = ExtResource("ceu")
@@ -201,6 +210,19 @@ script = ExtResource("frota")
 [node name="Gps" type="Node" parent="."]
 unique_name_in_owner = true
 script = ExtResource("gps")
+
+[node name="Missoes" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("missoes")
+
+[node name="Gente" type="Node3D" parent="."]
+unique_name_in_owner = true
+script = ExtResource("gente")
+postos = Array[ExtResource("dp")]([ExtResource("p_celia"), ExtResource("p_rui"), ExtResource("p_taina"), ExtResource("p_castelo"), ExtResource("p_estacao")])
+
+[node name="Encontros" type="Node3D" parent="."]
+unique_name_in_owner = true
+script = ExtResource("encontros")
 
 [node name="Eventos" type="Node3D" parent="."]
 unique_name_in_owner = true

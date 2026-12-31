@@ -21,6 +21,7 @@ script = ExtResource("5")
 id = &"bracadeiras"
 categoria = 3
 peso = 0.2
+valor = 8
 maximo_por_pilha = 1
 tamanho = Vector3(0.347, 0.17, 0.147)
 lugar = 7

@@ -42,7 +42,7 @@ python3 ferramentas/montar_html.py saida/web/index.html saida/ultimo-despertar.h
 O terceiro caminho é opcional: uma pasta pronta para publicar em um site.
 
 ## Se o jogo não instalar ou não abrir
-Use `ultimo-despertar-leve-0.8.2.apk` (32 e 64 bits, modo gráfico OpenGL). Precisa de Android 7 ou mais novo. APK não funciona em iPhone.
+Use `ultimo-despertar-leve-0.9.0.apk` (32 e 64 bits, modo gráfico OpenGL). Precisa de Android 7 ou mais novo. APK não funciona em iPhone.
 
 1. Desinstale versões antigas e apague os APKs antigos dos Downloads.
 2. Instale pelo app **Meus Arquivos** do Samsung.
@@ -72,6 +72,18 @@ O `--export-release` lê a chave das variáveis `GODOT_ANDROID_KEYSTORE_RELEASE_
 5. Pausa > **Opções**: desligue e ligue cada efeito para ver a diferença. Na qualidade **baixa**, névoa com volume, borrão e sombras não aparecem; use média ou alta.
 6. Feche os olhos perto de um zumbi: dá para saber de que lado ele está? E atrás da parede, o som fica abafado?
 7. Se travar, desligue primeiro **Sombras**, depois **Névoa com volume** e **Borrão de movimento**, e me diga o FPS.
+
+## O que conferir na 0.9.0 (Fase 7: pessoas)
+Sua partida salva continua valendo. Leve uma pistola, bandagens e comida para trocar.
+1. Vá à **capela da Vila da Serra** e fale com a **Célia** (chegue perto e toque no botão de usar). Aceite o pedido, abra a mochila e veja a aba **Diário**.
+2. Toque em "Vamos trocar alguma coisa?". Ponha coisas suas e dela na mesa até a conta ficar verde.
+3. Aponte uma arma para ela por um segundo: ela levanta as mãos, e a fama cai um pouco.
+4. **Rui** está na fazenda São Jorge e **Tainá** no farol. Cada um tem pedidos e coisas diferentes.
+5. No **castelo** e na **estação** ficam os **Corvos**. Eles gritam antes de atirar. Teste as três saídas: pagar, ir embora e brigar.
+6. Na briga, fique atrás de um muro e veja se eles se escondem e se um dá a volta. O arco vermelho mostra de onde veio o tiro. Ferido, o Corvo foge ou se rende; rendido, dá para conversar.
+7. Atraia zumbis para perto deles com barulho e assista.
+8. Ande pelas estradas até ouvir um **pedido de socorro**. Antes de ajudar, toque em "Observar com atenção". Pode ser armadilha.
+9. Diga: os Corvos estão fáceis ou difíceis demais? As vozes combinam? Qual o FPS durante um tiroteio?
 
 ## O que conferir na 0.8.2 (janelas, estradas, tiros, atropelamento)
 1. Chegue de frente a uma janela de casa ou vitrine: aparece "Pular a janela". Toque no botão de usar ou no de pular. O vidro quebra e você passa.

@@ -593,7 +593,7 @@ func _ao_pegar(ponto: Vector3) -> void:
 	fazer(Gesto.ALCANCAR, _mao_livre(), ponto)
 
 
-func _ao_acertar(_zumbi: Zumbi) -> void:
+func _ao_acertar(_alvo: Alvo) -> void:
 	_sujeira = minf(_sujeira + SUJA_POR_GOLPE[_jogador.combate.arma.movimento], 0.85)
 	_sujeira_seca = 0.0
 

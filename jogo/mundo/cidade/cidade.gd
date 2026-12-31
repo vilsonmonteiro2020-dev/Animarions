@@ -36,6 +36,9 @@ var _no_fundo_do_mar: bool = false
 @onready var eventos: EventosCidade = %Eventos
 @onready var frota: Frota = %Frota
 @onready var gps: Gps = %Gps
+@onready var gente: Gente = %Gente
+@onready var missoes: Missoes = %Missoes
+@onready var encontros: Encontros = %Encontros
 @onready var objetivos: Objetivos = $Objetivos
 @onready var mapa: TelaMapa = interface.mapa
 
@@ -52,7 +55,13 @@ func _ready() -> void:
 	carregador.iniciar(jogador)
 	_olhar_pela_porta()
 	horda.povoar(jogador, carregador, hospital.mortos.get_children(), (Partida.agora["mortos"] if _deste_mapa(Partida.agora) else {}) as Dictionary)
+	var deste_mapa: Dictionary = Partida.agora if _deste_mapa(Partida.agora) else {}
+	gente.iniciar(jogador, carregador, missoes, deste_mapa.get("gente", {}) as Dictionary)
+	missoes.restaurar(deste_mapa.get("missoes", {}) as Dictionary)
+	encontros.iniciar(jogador, gente, horda)
+	eventos.encontros = encontros
 	eventos.iniciar(jogador, horda, carregador)
+	interface.acompanhar_gente(gente, missoes, encontros, gps)
 	eventos.aconteceu.connect(_ao_acontecer)
 	frota.iniciar(jogador, carregador, (Partida.agora.get("frota", {}) if _deste_mapa(Partida.agora) else {}) as Dictionary)
 	frota.descobriu.connect(func(_id: String) -> void: interface.hud.mostrar_aviso(&"AVISO_CARRO_NO_MAPA"))
@@ -219,6 +228,8 @@ func _retrato() -> Dictionary:
 		"clima": clima.retrato(),
 		"mortos": horda.caidos(),
 		"frota": frota.retrato(),
+		"gente": gente.retrato(),
+		"missoes": missoes.retrato(),
 		"soltos": soltos,
 		"feitos": objetivos.feitos.keys().map(func(id: StringName) -> String: return String(id)),
 		"vistos": mapa.vistos.keys(),

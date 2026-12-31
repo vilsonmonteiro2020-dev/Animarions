@@ -7,5 +7,6 @@ script = ExtResource("1")
 id = &"pano"
 categoria = 6
 peso = 0.1
+valor = 1
 maximo_por_pilha = 10
 tamanho = Vector3(0.203, 0.043, 0.15)

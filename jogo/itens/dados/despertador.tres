@@ -8,6 +8,7 @@ script = ExtResource("2")
 id = &"despertador"
 categoria = 4
 peso = 0.35
+valor = 4
 maximo_por_pilha = 2
 tamanho = Vector3(0.062, 0.174, 0.131)
 lugar = 3

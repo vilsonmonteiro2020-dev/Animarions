@@ -7,6 +7,7 @@ script = ExtResource("1")
 id = &"garrafa_vazia"
 categoria = 6
 peso = 0.05
+valor = 1
 maximo_por_pilha = 5
 cor = Color(0.6, 0.75, 0.8, 1)
 tamanho = Vector3(0.07, 0.22, 0.07)

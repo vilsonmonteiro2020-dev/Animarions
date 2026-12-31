@@ -21,6 +21,7 @@ script = ExtResource("5")
 id = &"mascara_beisebol"
 categoria = 3
 peso = 0.9
+valor = 14
 maximo_por_pilha = 1
 tamanho = Vector3(0.176, 0.281, 0.261)
 lugar = 4

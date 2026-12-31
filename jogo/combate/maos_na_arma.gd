@@ -79,7 +79,7 @@ static func _de_lado(medidas: Vector3) -> Vector3:
 
 
 ## Conta o tempo dos gestos. Chame antes de decidir onde a arma fica.
-func calcular(tiro: Tiro, mirando: float) -> void:
+func calcular(tiro: GestoDeTiro, mirando: float) -> void:
 	pose.mirando = mirando
 	pose.calcular(tiro, modelo.pilha.peca(DadosPeca.Tipo.EMPUNHADURA) != null)
 	modelo.animar(pose)

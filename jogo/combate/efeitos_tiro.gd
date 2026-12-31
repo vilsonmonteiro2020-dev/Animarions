@@ -102,13 +102,13 @@ func estilhacar(ponto: Vector3, normal: Vector3) -> void:
 	_cacos.restart()
 
 
-func capsula(jogador: Jogador, dados: DadosArmaFogo) -> void:
+## A cápsula salta para a direita de quem atirou. de é a altura do olho.
+func capsula(de: Vector3, giro: Basis, dados: DadosArmaFogo) -> void:
 	# O revólver guarda as cápsulas no tambor.
 	if dados.familia == DadosArmaFogo.Familia.REVOLVER:
 		return
-	var giro: Basis = Basis(Vector3.UP, jogador.camera.guinada)
 	var nova: Capsula = Capsula.new()
-	nova.lugar = jogador.global_position + Vector3.UP * (jogador.altura_dos_olhos() - 0.12) + giro * Vector3(0.14, 0.0, -0.36)
+	nova.lugar = de + Vector3.DOWN * 0.12 + giro * Vector3(0.14, 0.0, -0.36)
 	nova.rapidez = giro * Vector3(randf_range(1.1, 1.8), randf_range(1.6, 2.4), randf_range(0.0, 0.7))
 	nova.giro = Vector3(randf(), randf(), randf()) * 25.0
 	if _capsulas.size() >= CAPSULAS:

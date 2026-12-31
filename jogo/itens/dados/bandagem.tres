@@ -7,6 +7,7 @@ script = ExtResource("1")
 id = &"bandagem"
 categoria = 0
 peso = 0.05
+valor = 5
 maximo_por_pilha = 5
 cor = Color(0.85, 0.83, 0.76, 1)
 tamanho = Vector3(0.09, 0.07, 0.09)

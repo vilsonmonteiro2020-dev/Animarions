@@ -7,5 +7,6 @@ script = ExtResource("1")
 id = &"municao_revolver"
 categoria = 7
 peso = 0.016
+valor = 1
 maximo_por_pilha = 48
 tamanho = Vector3(0.093, 0.038, 0.101)

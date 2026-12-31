@@ -47,6 +47,9 @@ Um sistema por pasta. Cada pasta guarda cenas, scripts e dados (`.tres`) daquele
 - `camera/cuidados.gd`: gestos de curar, comer e beber; `jogador/pegada.gd` calcula os dedos pelo tamanho do modelo
 - `nucleo/barulho.gd`: tudo que faz barulho chama `Barulho.fazer(lugar, alcance, quem)`; som sem isso não é ouvido por zumbi
 - `zumbis/`: `Zumbi` (sentidos e comportamento), `CorpoZumbi` (animação), `Horda` (fichas, reserva de corpos e limite), `Nascimento` (lugar de cada um) e um `.tres` por tipo. `zumbis/modelos/` é **gerado** por `ferramentas/gerar_zumbis.py`
+- `combate/alvo.gd`: `Alvo`, a base de tudo que apanha (`Zumbi` e `Humano`), no grupo `alvo`. `CorpoArticulado` é a base das duas animações e `GestoDeTiro` a da arma na mão do jogador (`Tiro`) e dos outros (`ArmaDeGente`). `Balistica.disparar` serve para qualquer um
+- `humanos/`: `Humano` (sentidos, tática, fuga, rendição), `CorpoHumano` (animação), `Cobertura` (acha abrigo com raios, sem pontos marcados no mapa), `Gente` (fichas, corpos e luta em grupo), `Encontros` (cenas de estrada), `Reputacao`, `Missoes`. Pessoa, pedido, assunto e posto novos são `.tres` em `humanos/dados/`; os textos seguem o nome (`FALA_<falas>_*`, `ASSUNTO_<ID>`, `MISSAO_<ID>_P/_O/_F`). `humanos/modelos/` é **gerado** por `ferramentas/gerar_zumbis.py`
+- `Humano` também é reaproveitado: todo estado novo precisa voltar ao zero em `encarnar()`, e o que deve durar vai para `Gente.Ficha`
 - `textos/`: traduções
 - `jogador/personagem/`: modelo e texturas **gerados** por `ferramentas/gerar_personagem.py`; não edite à mão. `EsqueletoHumano` põe os ossos em pose; `CorpoPersonagem` anima
 - `ferramentas/`: scripts Python que geram texturas, sons e o hospital. Rodar `gerar_hospital.py` **apaga** mudanças feitas à mão em `hospital.tscn`

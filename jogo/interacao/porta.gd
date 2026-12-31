@@ -133,6 +133,12 @@ func levar_batida(quem: Node3D) -> void:
 		_mover(quem, 12.0)
 
 
+## Outra pessoa abre a porta com a mão. Trancada, não abre.
+func empurrar(quem: Node3D) -> void:
+	if fechada() and chave == &"":
+		_mover(quem, BARULHO)
+
+
 func _atualizar_passagem() -> void:
 	_passagem.enabled = chave == &""
 	_passagem.navigation_layers = Zumbi.CAMINHO_LIVRE if aberta else 2

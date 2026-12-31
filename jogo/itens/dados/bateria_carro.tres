@@ -7,5 +7,6 @@ script = ExtResource("1")
 id = &"bateria_carro"
 categoria = 6
 peso = 5.0
+valor = 14
 maximo_por_pilha = 1
 tamanho = Vector3(0.26, 0.23, 0.18)

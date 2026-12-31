@@ -34,7 +34,7 @@ func _physics_process(delta: float) -> void:
 	cacado = false
 	for no: Node in get_tree().get_nodes_in_group(&"zumbi"):
 		var zumbi: Zumbi = no
-		if zumbi.can_process() and not zumbi.morto():
+		if zumbi.can_process() and not zumbi.morto() and zumbi.presa == null:
 			suspeita = maxf(suspeita, zumbi.suspeita)
 			cacado = cacado or zumbi.cacando()
 

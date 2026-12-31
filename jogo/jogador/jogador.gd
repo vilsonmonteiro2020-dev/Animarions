@@ -18,11 +18,18 @@ signal volante_mudou
 ## As mãos acompanham o que o jogador faz.
 signal pegou(ponto: Vector3)
 signal consumiu(item: DadosItem)
+## Levou um tiro vindo dali: a tela mostra de que lado.
+signal ferido_de(lugar: Vector3)
+## Abre a conversa com uma pessoa.
+signal conversa_aberta(quem: Humano)
+## Alguém por perto falou: a tela mostra o nome e a frase.
+signal ouviu_fala(quem: StringName, frase: StringName)
 
 const LIMITE_QUEDA: float = -30.0
 ## Velocidade de queda, em m/s, a partir da qual machuca e a que quebra a perna.
 const QUEDA_MACHUCA: float = 9.5
 const QUEDA_FRATURA: float = 12.0
+const CHANCE_DE_SANGRAR: float = 0.3
 
 @export var dados: DadosMovimento
 
@@ -407,6 +414,29 @@ func ser_mordido(rasteja: bool, agarrado: bool) -> bool:
 		return false
 	sobrevivencia.levar_mordida()
 	return true
+
+
+## Um tiro de outra pessoa. O colete segura parte do que vai no tronco, e se gasta com isso.
+func levar_tiro(dano: float, parte: Alvo.Parte, de_onde: Vector3) -> void:
+	if sobrevivencia.morto():
+		return
+	var lugar: DadosItem.Lugar = DadosItem.Lugar.TRONCO
+	if parte == Alvo.Parte.CABECA:
+		lugar = DadosItem.Lugar.CABECA
+	elif parte == Alvo.Parte.PERNAS:
+		lugar = DadosItem.Lugar.PERNAS
+	var peca: PilhaItem = inventario.equipados.get(lugar)
+	if peca != null and peca.item.protecao != null:
+		dano *= 1.0 - 0.6 * Protecao.chance(peca)
+		inventario.gastar_peca(lugar, peca.item.protecao.desgaste * 2.0)
+	if randf() < CHANCE_DE_SANGRAR and dano > 6.0:
+		sobrevivencia.sangrar()
+	sobrevivencia.ferir(dano, &"MORTE_TIRO")
+	Sons.tocar(&"golpe_corpo", -2.0)
+	Sons.tocar(&"dor", -4.0)
+	Entrada.vibrar(160, 1.0)
+	camera.abalar(0.35, 1.2)
+	ferido_de.emit(de_onde)
 
 
 func _ao_rasgar(_item: DadosItem) -> void:

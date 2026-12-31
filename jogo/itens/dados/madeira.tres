@@ -7,5 +7,6 @@ script = ExtResource("1")
 id = &"madeira"
 categoria = 6
 peso = 0.6
+valor = 2
 maximo_por_pilha = 6
 tamanho = Vector3(0.46, 0.037, 0.174)

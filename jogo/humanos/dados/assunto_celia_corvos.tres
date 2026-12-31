@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="DadosAssunto" format=3]
+
+[ext_resource type="Script" path="res://humanos/dados_assunto.gd" id="s"]
+
+[resource]
+script = ExtResource("s")
+id = &"celia_corvos"
+mostra = "k"

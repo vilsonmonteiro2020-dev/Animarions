@@ -11,9 +11,9 @@ const DANO_NO_JOGADOR: float = 7.0
 const QUEIMA: DadosArma = preload("res://combate/fogo.tres")
 const CHAMA: Shader = preload("res://combate/chama.gdshader")
 
-## Quanto tempo cada zumbi ainda queima, e a chama presa nele.
-var _ardendo: Dictionary[Zumbi, float] = {}
-var _chamas: Dictionary[Zumbi, CPUParticles3D] = {}
+## Quanto tempo cada um ainda queima, e a chama presa nele.
+var _ardendo: Dictionary[Alvo, float] = {}
+var _chamas: Dictionary[Alvo, CPUParticles3D] = {}
 var _dura: float = DURA
 var _tempo: float = 0.0
 var _pulso: float = 0.0
@@ -75,33 +75,33 @@ func _physics_process(delta: float) -> void:
 	if _pulso <= 0.0:
 		_pulso = INTERVALO
 		_queimar()
-	for zumbi: Zumbi in _chamas:
-		_chamas[zumbi].global_position = zumbi.global_position + Vector3.UP * lerpf(0.9, 0.2, zumbi.quanto_caido())
+	for alvo: Alvo in _chamas:
+		_chamas[alvo].global_position = alvo.global_position + Vector3.UP * lerpf(0.9, 0.2, alvo.quanto_caido())
 	if _tempo > _dura + 3.0 and _ardendo.is_empty():
 		queue_free()
 
 
 func _queimar() -> void:
 	if aceso():
-		for no: Node in get_tree().get_nodes_in_group(&"zumbi"):
-			var zumbi: Zumbi = no
-			if not zumbi.morto() and zumbi.is_visible_in_tree() and _dentro(zumbi.global_position):
-				_ardendo[zumbi] = ARDE
+		for no: Node in get_tree().get_nodes_in_group(&"alvo"):
+			var alvo: Alvo = no
+			if not alvo.morto() and alvo.is_visible_in_tree() and _dentro(alvo.global_position):
+				_ardendo[alvo] = ARDE
 		var jogador: Jogador = get_tree().get_first_node_in_group(&"jogador") as Jogador
 		if jogador != null and _dentro(jogador.global_position) and not jogador.sobrevivencia.morto():
 			jogador.sobrevivencia.ferir(DANO_NO_JOGADOR, &"MORTE_FOGO")
 			Entrada.vibrar(60, 0.5)
-	for zumbi: Zumbi in _ardendo.keys():
-		if not _chamas.has(zumbi):
-			_chamas[zumbi] = _labareda(12, 0.28, 0.45, 0.7)
-			add_child(_chamas[zumbi])
-		_ardendo[zumbi] -= INTERVALO
-		if not zumbi.morto():
-			zumbi.levar_golpe(QUEIMA.dano, QUEIMA, global_position)
-		if _ardendo[zumbi] <= 0.0:
-			_ardendo.erase(zumbi)
-			_chamas[zumbi].queue_free()
-			_chamas.erase(zumbi)
+	for alvo: Alvo in _ardendo.keys():
+		if not _chamas.has(alvo):
+			_chamas[alvo] = _labareda(12, 0.28, 0.45, 0.7)
+			add_child(_chamas[alvo])
+		_ardendo[alvo] -= INTERVALO
+		if not alvo.morto():
+			alvo.levar_golpe(QUEIMA.dano, QUEIMA, global_position, Alvo.Parte.TRONCO, get_tree().get_first_node_in_group(&"jogador") as Node3D)
+		if _ardendo[alvo] <= 0.0:
+			_ardendo.erase(alvo)
+			_chamas[alvo].queue_free()
+			_chamas.erase(alvo)
 
 
 func _dentro(lugar: Vector3) -> bool:

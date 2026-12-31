@@ -7,5 +7,6 @@ script = ExtResource("1")
 id = &"galao_vazio"
 categoria = 6
 peso = 0.8
+valor = 4
 maximo_por_pilha = 1
 tamanho = Vector3(0.28, 0.34, 0.16)

@@ -11,6 +11,8 @@ enum Lugar { NENHUM, MOCHILA, ROUPA, MAO, CABECA, PESCOCO, TRONCO, BRACOS, MAOS,
 @export var categoria: Categoria = Categoria.MATERIAL
 ## Peso de uma unidade, em kg.
 @export var peso: float = 0.1
+## Quanto vale numa troca. Zero = ninguém quer.
+@export var valor: int = 1
 @export var maximo_por_pilha: int = 1
 @export var cor: Color = Color(0.6, 0.6, 0.6)
 ## Medidas do modelo, em metros.

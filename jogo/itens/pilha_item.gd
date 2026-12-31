@@ -37,6 +37,16 @@ func copiar(nova_quantidade: int = quantidade) -> PilhaItem:
 	return copia
 
 
+## Quanto vale numa troca. Coisa gasta ou passada vale menos.
+func valor(quantas: int = quantidade) -> float:
+	var parte: float = 1.0
+	if item.tem_estado():
+		parte = lerpf(0.35, 1.0, durabilidade / 100.0)
+	if estado() != Estado.BOM:
+		parte = 0.3 if estado() == Estado.PASSADO else 0.0
+	return item.valor * quantas * parte
+
+
 ## A pilha em números e textos, para o arquivo do jogo salvo.
 func em_dados() -> Dictionary:
 	return {"item": String(item.id), "quantidade": quantidade, "criado_em": criado_em, "durabilidade": durabilidade,

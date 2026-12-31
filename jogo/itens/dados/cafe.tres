@@ -7,6 +7,7 @@ script = ExtResource("1")
 id = &"cafe"
 categoria = 2
 peso = 0.35
+valor = 3
 maximo_por_pilha = 2
 cor = Color(0.3, 0.18, 0.1, 1)
 tamanho = Vector3(0.08, 0.13, 0.08)

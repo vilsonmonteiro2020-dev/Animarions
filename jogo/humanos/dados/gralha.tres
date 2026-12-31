@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="DadosHumano" format=3]
+
+[ext_resource type="Script" path="res://humanos/dados_humano.gd" id="s"]
+[ext_resource type="Script" path="res://humanos/dados_assunto.gd" id="a"]
+[ext_resource type="Script" path="res://humanos/dados_missao.gd" id="m"]
+[ext_resource type="Resource" path="res://itens/dados/pistola.tres" id="arma"]
+[ext_resource type="Resource" path="res://humanos/dados/bolsos_corvo.tres" id="bolsos"]
+
+[resource]
+script = ExtResource("s")
+grupo = &"corvos"
+nome = &"PESSOA_GRALHA"
+aparencias = Array[StringName]([&"gralha"])
+falas = &"CORVO"
+municao = 30
+pontaria = 2.1
+rajada = Vector2i(2, 4)
+desiste = 0.45
+se_rende = 0.6
+arma = ExtResource("arma")
+bolsos = ExtResource("bolsos")

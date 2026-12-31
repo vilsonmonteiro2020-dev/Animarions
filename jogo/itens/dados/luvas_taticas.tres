@@ -21,6 +21,7 @@ script = ExtResource("5")
 id = &"luvas_taticas"
 categoria = 3
 peso = 0.3
+valor = 12
 maximo_por_pilha = 1
 tamanho = Vector3(0.293, 0.215, 0.181)
 lugar = 8

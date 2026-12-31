@@ -7,5 +7,6 @@ script = ExtResource("1")
 id = &"sucata"
 categoria = 6
 peso = 0.35
+valor = 2
 maximo_por_pilha = 10
 tamanho = Vector3(0.172, 0.042, 0.151)

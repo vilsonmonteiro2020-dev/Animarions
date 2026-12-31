@@ -21,6 +21,7 @@ script = ExtResource("5")
 id = &"cachecol"
 categoria = 3
 peso = 0.15
+valor = 3
 maximo_por_pilha = 1
 tamanho = Vector3(0.178, 0.333, 0.202)
 lugar = 5

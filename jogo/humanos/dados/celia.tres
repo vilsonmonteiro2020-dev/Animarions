@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="DadosHumano" format=3]
+
+[ext_resource type="Script" path="res://humanos/dados_humano.gd" id="s"]
+[ext_resource type="Script" path="res://humanos/dados_assunto.gd" id="a"]
+[ext_resource type="Script" path="res://humanos/dados_missao.gd" id="m"]
+[ext_resource type="Resource" path="res://itens/dados/taco.tres" id="arma"]
+[ext_resource type="Resource" path="res://humanos/dados/bolsos_viajante.tres" id="bolsos"]
+[ext_resource type="Resource" path="res://humanos/dados/estoque_celia.tres" id="estoque"]
+[ext_resource type="Resource" path="res://humanos/dados/assunto_celia_quem.tres" id="celia_quem"]
+[ext_resource type="Resource" path="res://humanos/dados/assunto_celia_remedio.tres" id="celia_remedio"]
+[ext_resource type="Resource" path="res://humanos/dados/assunto_celia_corvos.tres" id="celia_corvos"]
+[ext_resource type="Resource" path="res://humanos/dados/missao_celia_remedios.tres" id="celia_remedios"]
+[ext_resource type="Resource" path="res://humanos/dados/missao_celia_escola.tres" id="celia_escola"]
+
+[resource]
+script = ExtResource("s")
+grupo = &"moradores"
+nome = &"PESSOA_CELIA"
+aparencias = Array[StringName]([&"celia"])
+mulher = true
+falas = &"CELIA"
+vida = 110.0
+raio_do_passeio = 0.8
+se_rende = 0.2
+arma = ExtResource("arma")
+bolsos = ExtResource("bolsos")
+assuntos = Array[ExtResource("a")]([ExtResource("celia_quem"), ExtResource("celia_remedio"), ExtResource("celia_corvos")])
+missoes = Array[ExtResource("m")]([ExtResource("celia_remedios"), ExtResource("celia_escola")])
+estoque = ExtResource("estoque")

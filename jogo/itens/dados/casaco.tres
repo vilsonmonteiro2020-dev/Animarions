@@ -7,6 +7,7 @@ script = ExtResource("1")
 id = &"casaco"
 categoria = 3
 peso = 0.9
+valor = 8
 maximo_por_pilha = 1
 cor = Color(0.25, 0.26, 0.24, 1)
 tamanho = Vector3(0.4, 0.1, 0.3)

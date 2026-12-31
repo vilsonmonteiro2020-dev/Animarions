@@ -8,6 +8,7 @@ script = ExtResource("2")
 id = &"lamina_reforcada"
 categoria = 8
 peso = 0.3
+valor = 10
 maximo_por_pilha = 1
 tamanho = Vector3(0.181, 0.035, 0.009)
 peca = ExtResource("1")

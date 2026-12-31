@@ -7,6 +7,7 @@ script = ExtResource("1")
 id = &"sanduiche"
 categoria = 1
 peso = 0.25
+valor = 3
 maximo_por_pilha = 2
 cor = Color(0.76, 0.6, 0.35, 1)
 tamanho = Vector3(0.13, 0.06, 0.13)

@@ -78,7 +78,7 @@ static func _quadro(x: Vector3, palma: Vector3, lugar: Vector3) -> Transform3D:
 	return Transform3D(Basis(x, y, x.cross(y)), lugar)
 
 
-func calcular(tiro: Tiro, com_empunhadura: bool) -> void:
+func calcular(tiro: GestoDeTiro, com_empunhadura: bool) -> void:
 	ferrolho = 0.0
 	alavanca = 0.0
 	pente = 0.0
@@ -207,20 +207,20 @@ func _encher_tambor(t: float) -> void:
 	leva = 0 if t > 0.44 and t < 0.68 else -1
 
 
-func _por_cartuchos(fase: Tiro.Fase, t: float) -> void:
+func _por_cartuchos(fase: GestoDeTiro.Fase, t: float) -> void:
 	var mostra: float = 1.0
 	var vai: float
 	match fase:
-		Tiro.Fase.ABRE:
+		GestoDeTiro.Fase.ABRE:
 			mostra = smoothstep(0.0, 0.8, t)
 			esquerda = _apoio.interpolate_with(_bolso, smoothstep(0.1, 1.0, t))
-		Tiro.Fase.CARGA:
+		GestoDeTiro.Fase.CARGA:
 			vai = _sobe_e_desce(t, 0.10, 0.52, 0.72, 0.98)
 			var na_janela: Transform3D = _quadro(Vector3(0.90, 0.25, 0.30), Vector3(0.05, 0.95, 0.25),
 				_dados.boca_de_carga + Vector3(-0.030 + 0.045 * smoothstep(0.50, 0.68, t), -0.022, 0.0))
 			esquerda = _bolso.interpolate_with(na_janela, vai)
 			leva = 0 if t > 0.05 and t < 0.64 else -1
-		Tiro.Fase.FECHA:
+		GestoDeTiro.Fase.FECHA:
 			mostra = 1.0 - smoothstep(0.1, 0.6, t)
 			ferrolho = _sobe_e_desce(t, 0.40, 0.58, 0.64, 0.84)
 			esquerda = _bolso.interpolate_with(_apoio, smoothstep(0.0, 0.38, t))
@@ -230,16 +230,16 @@ func _por_cartuchos(fase: Tiro.Fase, t: float) -> void:
 	fecha_esquerda = 1.0 - 0.35 * mostra
 
 
-func _por_balas(fase: Tiro.Fase, t: float) -> void:
+func _por_balas(fase: GestoDeTiro.Fase, t: float) -> void:
 	var bolso: Transform3D = _quadro(Vector3(0.75, 0.65, 0.0), Vector3(0.5, -0.4, -0.75), _dados.punho + Vector3(-0.02, -0.30, 0.10))
 	var mostra: float = 1.0
 	match fase:
-		Tiro.Fase.ABRE:
+		GestoDeTiro.Fase.ABRE:
 			mostra = smoothstep(0.0, 0.7, t)
 			alavanca = smoothstep(0.35, 0.60, t)
 			ferrolho = smoothstep(0.60, 0.95, t)
 			_mao_na_alavanca(smoothstep(0.0, 0.32, t))
-		Tiro.Fase.CARGA:
+		GestoDeTiro.Fase.CARGA:
 			alavanca = 1.0
 			ferrolho = 1.0
 			var vai: float = _sobe_e_desce(t, 0.10, 0.52, 0.70, 0.98)
@@ -249,7 +249,7 @@ func _por_balas(fase: Tiro.Fase, t: float) -> void:
 			leva = 1 if t > 0.05 and t < 0.64 else -1
 			fecha_direita = 0.70
 			aperta = 0.0
-		Tiro.Fase.FECHA:
+		GestoDeTiro.Fase.FECHA:
 			mostra = 1.0 - smoothstep(0.3, 1.0, t)
 			ferrolho = 1.0 - smoothstep(0.22, 0.45, t)
 			alavanca = 1.0 - smoothstep(0.48, 0.66, t)

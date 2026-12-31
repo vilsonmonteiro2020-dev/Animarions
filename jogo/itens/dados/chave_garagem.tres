@@ -7,6 +7,7 @@ script = ExtResource("1")
 id = &"chave_garagem"
 categoria = 5
 peso = 0.02
+valor = 0
 maximo_por_pilha = 1
 cor = Color(0.75, 0.75, 0.78, 1)
 tamanho = Vector3(0.07, 0.01, 0.03)

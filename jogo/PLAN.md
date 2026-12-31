@@ -107,7 +107,7 @@ Legenda: `[x]` pronto e testado · `[~]` parcial, com o que falta descrito · `[
 - [x] Dia e noite com sol, lua e estrelas; limpo, nublado, neblina, chuva e tempestade mudam sozinhos e mudam a visão e a audição dos zumbis
 - [x] Mais de novecentos zumbis no mapa; só 9, 16 ou 25 têm corpo. Longe, andam pelas ruas em conta simples, vão até barulho alto e formam bandos
 - [x] Eventos: caixa de paraquedas, bando passando, tiroteio ao longe e alarme de carro
-- [ ] Pedidos de socorro e outros sobreviventes: Fase 7, junto com os humanos
+- [x] Pedidos de socorro e outros sobreviventes: chegaram na Fase 7
 - [x] Mapa da cidade, nome do lugar na chegada, seis objetivos
 - [x] A saída do hospital leva à cidade com mochila, roupa e ferimentos. Dormir marca o ponto de volta depois de morrer
 - [~] Tudo fica só na memória: fechar o jogo perde a partida (gravar é da Fase 8). Bandos, eventos e corpos também recomeçam depois de morrer
@@ -174,12 +174,21 @@ O carro que anda é o 4x4 laranja das fotos do usuário. Os outros modelos esper
 - [~] A moto terá direção própria quando o modelo dela entrar
 - [ ] Desempenho e direção no toque não medidos em celular
 
-## Fase 7: humanos
-- [ ] Saqueadores com cobertura, flanco, fuga e rendição
-- [ ] Sobreviventes, neutros e emboscadas com pistas
-- [ ] Reputação, diálogos, trocas e missões
-- [ ] Luta entre humanos e zumbis
-- [ ] Eventos de tiroteio e pedido de socorro
+## Fase 7: humanos (0.9.0, aguarda aprovação)
+- [x] Saqueadores ("Os Corvos") com cobertura, flanco, fuga e rendição. Avisam antes de atirar; dá para pagar, ir embora ou brigar
+- [x] Sobreviventes com lugar fixo: Célia (capela da Vila da Serra), Rui (fazenda São Jorge) e Tainá (farol)
+- [x] Neutros: viajantes na estrada, que trocam, dão notícias e levantam as mãos com arma apontada
+- [x] Emboscadas com pistas: sem sangue no chão, olhar para o esconderijo, estacas com pano preto e fumaça. "Observar com atenção" ajuda
+- [x] Reputação de -100 a +100, geral e em três grupos; muda cumprimento, preço, assuntos e quem ataca
+- [x] Diálogos, troca por valor e cinco pedidos (três tipos de tarefa e um recado), com diário, mapa e GPS
+- [x] Pessoas e zumbis se atacam; o barulho dos tiros atrai mais mortos
+- [x] Eventos: socorro, tiroteio com gente de verdade, patrulha e viajante
+- [x] Tudo isso fica no jogo salvo, menos quem está só de passagem
+- [ ] Sobrevivente morar no abrigo: depende do abrigo, na Fase 8
+- [ ] Falas são só texto. Dor, morte e grito de socorro são gravações reais, escolhidas pelo gráfico, sem escutar
+- [~] Pessoas não dirigem, não pulam janelas nem jogam garrafas. São nove modelos: viajantes e Corvos repetem rosto
+- [~] O jogador não toma reféns nem dá ordens a companheiros
+- [~] No computador de teste, um tiroteio com 8 pessoas e 10 zumbis dobra o custo da lógica; limite de 5, 8 ou 11 pessoas conforme a qualidade. Falta medir no celular
 
 ## Fase 8: abrigo, salvamento, menus e dificuldades
 - [ ] Barricadas, cama, baú, bancada, coletor de água

@@ -21,6 +21,7 @@ script = ExtResource("5")
 id = &"luvas_couro"
 categoria = 3
 peso = 0.25
+valor = 7
 maximo_por_pilha = 1
 tamanho = Vector3(0.291, 0.213, 0.179)
 lugar = 8

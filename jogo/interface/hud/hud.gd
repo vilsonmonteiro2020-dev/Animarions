@@ -9,6 +9,7 @@ const DURACAO_OBJETIVO: float = 9.0
 var _animacao_aviso: Tween
 var _animacao_objetivo: Tween
 var _animacao_lugar: Tween
+var _animacao_fala: Tween
 var _objetivos: Objetivos
 var _acao: StringName = &""
 var _tempo_ajuda: float = 0.0
@@ -20,6 +21,7 @@ var _ensinou_a_dirigir: bool = false
 @onready var _rotulo_acao: Label = $Acao
 @onready var _objetivo: Label = $Objetivo
 @onready var _lugar: Label = $Lugar
+@onready var _fala: Label = $Fala
 @onready var _indicadores: IndicadoresCorpo = $Indicadores
 @onready var _ponto: PontoMira = %PontoMira
 @onready var _balas: Label = $Balas
@@ -121,7 +123,22 @@ func mostrar_acao(chave: StringName) -> void:
 
 
 func mostrar_aviso(chave: StringName) -> void:
-	_aviso.text = chave
+	mostrar_recado(chave)
+
+
+## O que uma pessoa por perto acabou de dizer.
+func mostrar_fala(quem: StringName, frase: StringName) -> void:
+	_fala.text = "%s: %s" % [tr(quem), tr(frase)]
+	if _animacao_fala != null:
+		_animacao_fala.kill()
+	_fala.modulate.a = 1.0
+	_animacao_fala = create_tween()
+	_animacao_fala.tween_interval(1.6 + _fala.text.length() * 0.05)
+	_animacao_fala.tween_property(_fala, ^"modulate:a", 0.0, 0.5)
+
+
+func mostrar_recado(texto: String) -> void:
+	_aviso.text = texto
 	if _animacao_aviso != null:
 		_animacao_aviso.kill()
 	_aviso.modulate.a = 1.0

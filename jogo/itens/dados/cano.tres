@@ -21,6 +21,7 @@ script = ExtResource("1")
 id = &"cano"
 categoria = 4
 peso = 1.4
+valor = 6
 maximo_por_pilha = 1
 cor = Color(0.42, 0.42, 0.44, 1)
 tamanho = Vector3(0.7, 0.04, 0.04)

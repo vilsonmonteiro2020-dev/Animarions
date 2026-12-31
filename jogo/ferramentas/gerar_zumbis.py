@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Monta os zumbis: corpos do MakeHuman (CC0) emagrecidos, com feridas, sangue e roupa rasgada.
+"""Monta os zumbis (corpos do MakeHuman, CC0, emagrecidos, com feridas, sangue e roupa rasgada) e a gente viva.
 
 Dados: os mesmos de gerar_personagem.py, mais o meshoptimizer (MIT) para reduzir as malhas:
     npm pack meshoptimizer@0.22.0 && tar xzf meshoptimizer-0.22.0.tgz
@@ -19,6 +19,7 @@ from PIL import Image, ImageFilter
 
 AQUI = Path(__file__).resolve().parent
 PASTA = AQUI.parent / "zumbis" / "modelos"
+PASTA_VIVOS = AQUI.parent / "humanos" / "modelos"
 MESHOPT = sys.argv[2]
 FONTE = (AQUI / "gerar_personagem.py").read_text()
 CORPO = FONTE[:FONTE.index("# --- Rosto:")]
@@ -59,6 +60,33 @@ ZUMBIS = {
     "gritadora": dict(sexo="female", idade={"young": .3, "old": .7}, musculo={"minmuscle": 1.0}, peso={"minweight": 1.0},
                       roupa="outfit_female_elegantsuit01", cabelo="hair_long01", fios=.62, sapato=None, pele="skin_old_caucasian_female_bare",
                       tecido=(.70, .70, .66), morto=(.60, .60, .55), semente=95, pano=None),
+}
+
+
+# Gente viva: a pele e a roupa ficam como são, só com o cansaço e a sujeira de quem anda na estrada.
+# "pele_tom" clareia ou escurece; "pano" repinta a blusa (e apaga o desenho dela); "fio" é a cor do cabelo.
+_JOVEM, _MEIO, _VELHO = {"young": 1.0}, {"young": .5, "old": .5}, {"young": .15, "old": .85}
+_MEDIO = {"averagemuscle": 1.0}
+VIVOS = {
+    "celia": dict(sexo="female", idade=_VELHO, musculo=_MEDIO, peso={"averageweight": .6, "maxweight": .4}, roupa="outfit_female_casualsuit01",
+                  cabelo="hair_rehmanpolanski_hair_bun_brown", fio=(.62, .60, .57), sapato="shoes_shoes02", pele="skin_old_african_female", pele_tom=(1.25, 1.55, 1.7),
+                  tecido=(.62, .58, .52), pano=(.55, .38, .16), olho="eyes_darkbrown.png", semente=7),
+    "rui": dict(sexo="male", idade=_MEIO, musculo={"maxmuscle": .5, "averagemuscle": .5}, peso={"averageweight": .8, "maxweight": .2}, roupa="outfit_male_casualsuit05",
+                cabelo=None, fio=None, sapato="shoes_shoes04", pele="skin_middleage_african_male", pele_tom=(1.1, 1.1, 1.1), tecido=(.72, .70, .62), pano=None, olho="eyes_darkbrown.png", semente=13),
+    "taina": dict(sexo="female", idade=_JOVEM, musculo=_MEDIO, peso={"averageweight": .6, "minweight": .4}, roupa="outfit_female_casualsuit01", cabelo="hair_braid01",
+                  fio=(.55, .45, .38), sapato="shoes_shoes05", pele="skin_young_asian_female", pele_tom=(.86, .76, .68), tecido=(.75, .73, .66), pano=(.20, .30, .19), calca=(.40, .34, .25), olho="eyes_brown.png", semente=19),
+    "davi": dict(sexo="male", idade={"young": .9, "old": .1}, musculo=_MEDIO, peso={"minweight": .4, "averageweight": .6}, roupa="outfit_male_casualsuit04", cabelo="hair_short04",
+                 fio=(.45, .38, .32), sapato="shoes_shoes05", pele="skin_young_asian_male", pele_tom=(.86, .76, .68), tecido=(.72, .68, .60), pano=(.46, .17, .10), olho="eyes_brown.png", semente=29),
+    "andarilho": dict(sexo="male", idade=_VELHO, musculo=_MEDIO, peso={"averageweight": 1.0}, roupa="outfit_male_casualsuit03", cabelo="hair_short02", fio=(1.0, .98, .94),
+                      sapato="shoes_shoes04", pele="skin_old_caucasian_male", pele_tom=(.86, .78, .72), tecido=(.58, .56, .50), pano=None, cinza=.5, olho="eyes_lightblue.png", semente=41),
+    "corvo": dict(sexo="male", idade=_MEIO, musculo={"maxmuscle": 1.0}, peso={"averageweight": .6, "maxweight": .4}, roupa="outfit_male_worksuit01", cabelo=None, fio=None,
+                  sapato="shoes_shoes03", pele="skin_middleage_caucasian_male", pele_tom=(.90, .82, .77), tecido=(.34, .34, .32), pano=None, cinza=.9, olho="eyes_grey.png", semente=47),
+    "gralha": dict(sexo="male", idade={"young": .8, "old": .2}, musculo={"maxmuscle": .3, "averagemuscle": .7}, peso={"averageweight": .7, "minweight": .3}, roupa="outfit_male_casualsuit01",
+                   cabelo="hair_short01", fio=(.8, .72, .6), sapato="shoes_shoes04", pele="skin_young_caucasian_male2", pele_tom=(.86, .80, .74), tecido=(.55, .50, .44), pano=None, cinza=.55, olho="eyes_brownlight.png", semente=59),
+    "corva": dict(sexo="female", idade=_MEIO, musculo={"averagemuscle": .7, "maxmuscle": .3}, peso={"averageweight": .7, "minweight": .3}, roupa="outfit_female_casualsuit01", cabelo="hair_ponytail01",
+                  fio=(.75, .45, .30), sapato="shoes_shoes05", pele="skin_middleage_caucasian_female", pele_tom=(.92, .84, .79), tecido=(.62, .60, .56), pano=(.13, .12, .12), calca=(.17, .17, .18), olho="eyes_green.png", semente=71),
+    "lia": dict(sexo="female", idade={"young": .7, "old": .3}, musculo=_MEDIO, peso={"averageweight": .8, "maxweight": .2}, roupa="outfit_female_casualsuit01", cabelo="hair_ponytail01",
+                fio=(.42, .36, .32), sapato="shoes_shoes02", pele="skin_young_african_female", pele_tom=(1.15, 1.15, 1.15), tecido=(.60, .60, .62), pano=(.20, .33, .48), olho="eyes_darkbrown.png", semente=83),
 }
 
 
@@ -182,8 +210,53 @@ def reduzir(m, alvo):
     return {k: (novo.reshape(-1, 3) if k == "t" else v[usados]) for k, v in m.items()}
 
 
+def repintar(z, cor, qual, pano, P, J):
+    """Troca a cor da blusa, apaga o desenho dela e, se pedido, tinge a calça."""
+    if z["pano"] is None:
+        return
+    X, Y = np.meshgrid((np.arange(LADO) - 1024) / 768, np.arange(1024) / 1024)
+    blusa = (qual == "roupa") & ((Y < .42) | (X > .72) & (Y > .5)) & (P[..., 1] > J["quadril"][1] - .45)
+    luz = cor.mean(-1)
+    lisa = np.asarray(Image.fromarray((np.clip(luz, 0, 1) * 255).astype("u1")).filter(ImageFilter.MedianFilter(31)), float) / 255
+    pano[blusa] = (np.array(z["pano"]) * (.75 + .25 * np.minimum(luz, lisa * 1.15) / .37)[..., None])[blusa]
+    if "calca" in z:
+        calca = (qual == "roupa") & ~blusa
+        pano[calca] = (np.array(z["calca"]) * (.45 + .55 * luz / .38)[..., None])[calca]
+
+
+def pintar_vivo(G, J, z, P, cor, qual, cheio, grosso, fino):
+    """Pele, roupa, olhos e dentes de quem está vivo: cansado, queimado de sol e sujo de estrada."""
+    s = z["semente"]
+    na_pele = np.isin(qual, ("cabeca", "pescoco", "braco_L", "braco_R", "pe_L", "pe_R"))
+    pele = cor * np.array(z["pele_tom"]) * (.90 + .20 * grosso)[..., None]
+    # O sol do jogo é forte: sem isto a pele estoura no branco ou no laranja.
+    pele = (pele * .76 + pele.mean(-1, keepdims=True) * .24) * .84
+    fuligem = suave(.50, .72, turbulencia(P, .55, s + 7)) * .42
+    for l in ("L", "R"):
+        fuligem = np.maximum(fuligem, suave(1.6, .2, np.linalg.norm(P - J[f"mao_{l}"], axis=-1)) * suave(.35, .65, fino) * .55)
+    pele = pele * (1 - fuligem[..., None] * np.array([.55, .60, .62]))
+    pano = cor.copy()
+    repintar(z, cor, qual, pano, P, J)
+    cinzento = z.get("cinza", .25)
+    pano = (pano * (1 - cinzento) + pano.mean(-1, keepdims=True) * cinzento) * np.array(z["tecido"]) * 1.15
+    sujo = turbulencia(P, 1.7, s + 51)
+    pe = suave(3.2, -.5, P[..., 1] - J["pe_L"][1])
+    terra = np.clip(suave(.52, .78, sujo) * .38 + pe * suave(.3, .7, sujo + .2 * pe) * .8, 0, .8)[..., None]
+    barro = np.array([.16, .12, .08]) * (.6 + .8 * fino)[..., None]
+    pano = pano * (1 - terra) + barro * terra
+    final = np.where(na_pele[..., None], pele, cor)
+    final[qual == "roupa"] = pano[qual == "roupa"]
+    couro = qual == "sapato"
+    final[couro] = (cor * .5 * (1 - terra) + barro * terra)[couro]
+    dente = qual == "dentes"
+    final[dente] = (cor * np.array([.82, .76, .66]))[dente]
+    return final, fino * .06 + grosso * .04, cor.mean(-1) * .8 + fino * .2
+
+
 def montar(nome, z):
     print(nome)
+    vivo = z.get("vivo", False)
+    PASTA = PASTA_VIVOS if vivo else globals()["PASTA"]
     s = z["semente"]
     codigo = CORPO.replace("-male-", f"-{z['sexo']}-").replace("/male-", f"/{z['sexo']}-")
     # As medidas entram no lugar das do protagonista, que são as do começo do arquivo.
@@ -195,7 +268,7 @@ def montar(nome, z):
     antes = "corpo = np.where(base["
     assert antes in codigo
     codigo = codigo.replace(antes, "for _n, _p in EXTRA.items():\n    aplicar(_n, _p)\n" + antes, 1)
-    g = {"__file__": str(AQUI / "gerar_personagem.py"), "EXTRA": MAGRO | z.get("extra", {}), "__name__": "corpo"}
+    g = {"__file__": str(AQUI / "gerar_personagem.py"), "EXTRA": ({} if vivo else MAGRO) | z.get("extra", {}), "__name__": "corpo"}
     exec(compile(codigo, "corpo", "exec"), g)
     G = type("G", (), g)
     J = {n: G.juntas[i] for i, n in enumerate(G.NOMES)}
@@ -238,7 +311,7 @@ def montar(nome, z):
     else:
         pecas["pe_L"], pecas["pe_R"] = (G.separar(G.pele, resto & l) for l in (centro[:, 0] > 0, centro[:, 0] < 0))
     material = lambda a: G.ler(f"proxies/{a}.pack")[0]["material"]["diffuse"]
-    fotos = {"roupa": material(z["roupa"]), "dentes": material("teeth_teeth_base"), "olhos": "eyes_ice.png"}
+    fotos = {"roupa": material(z["roupa"]), "dentes": material("teeth_teeth_base"), "olhos": z.get("olho", "eyes_ice.png")}
     if z["sapato"]:
         fotos["sapato"] = material(z["sapato"])
 
@@ -265,84 +338,83 @@ def montar(nome, z):
     dist = lambda c, e=(1, 1, 1): np.linalg.norm((P - c) * e, axis=-1)
     grosso, fino = turbulencia(P, 1.1, s), turbulencia(P, .28, s + 5)
 
-    # Pele morta: sem sangue por dentro, esverdeada, com veias e manchas roxas.
-    cinza = cor.mean(-1, keepdims=True)
-    cinza = cinza / np.median(cinza[(qual == "cabeca") & cheio])
-    pele = (cinza ** 1.5 * .75 + cor / np.median(cor[(qual == "cabeca") & cheio], 0) * .25) * np.array(z["morto"])
-    pele *= (.62 + .62 * grosso)[..., None] * (.8 + .4 * fino)[..., None]
-    roxo = suave(.55, .72, turbulencia(P, .8, s + 11))[..., None] * .55
-    pele = pele * (1 - roxo) + pele * np.array([.80, .58, .68]) * roxo
-    veia = suave(.035, .0, abs(ruido3(P + .35 * fino[..., None], .42, s + 17) - .5)) * suave(.4, .6, turbulencia(P, 1.4, s + 19))
-    pele *= 1 - veia[..., None] * np.array([.30, .26, .19])
-    fundo = np.minimum(dist(olhos[0], (1, 1.05, .6)), dist(olhos[1], (1, 1.05, .6)))
-    pele *= 1 - (.72 * suave(.62, .20, fundo))[..., None] * np.array([.85, 1, .95])
-    # Bochecha funda.
-    for l in (-1, 1):
-        pele *= 1 - (.4 * suave(.5, .1, dist(np.array([.52 * l, boca[1] + .28, boca[2] - .42]))))[..., None]
-    altura = fino * .25 + grosso * .15 - veia * .06
+    if vivo:
+        final, altura, altura_pano = pintar_vivo(G, J, z, P, cor, qual, cheio, grosso, fino)
+        na_roupa = qual == "roupa"
+    else:
+        # Pele morta: sem sangue por dentro, esverdeada, com veias e manchas roxas.
+        cinza = cor.mean(-1, keepdims=True)
+        cinza = cinza / np.median(cinza[(qual == "cabeca") & cheio])
+        pele = (cinza ** 1.5 * .75 + cor / np.median(cor[(qual == "cabeca") & cheio], 0) * .25) * np.array(z["morto"])
+        pele *= (.62 + .62 * grosso)[..., None] * (.8 + .4 * fino)[..., None]
+        roxo = suave(.55, .72, turbulencia(P, .8, s + 11))[..., None] * .55
+        pele = pele * (1 - roxo) + pele * np.array([.80, .58, .68]) * roxo
+        veia = suave(.035, .0, abs(ruido3(P + .35 * fino[..., None], .42, s + 17) - .5)) * suave(.4, .6, turbulencia(P, 1.4, s + 19))
+        pele *= 1 - veia[..., None] * np.array([.30, .26, .19])
+        fundo = np.minimum(dist(olhos[0], (1, 1.05, .6)), dist(olhos[1], (1, 1.05, .6)))
+        pele *= 1 - (.72 * suave(.62, .20, fundo))[..., None] * np.array([.85, 1, .95])
+        # Bochecha funda.
+        for l in (-1, 1):
+            pele *= 1 - (.4 * suave(.5, .1, dist(np.array([.52 * l, boca[1] + .28, boca[2] - .42]))))[..., None]
+        altura = fino * .25 + grosso * .15 - veia * .06
 
-    # Feridas: carne escura com borda seca. As principais têm lugar certo; as outras são sorteadas.
-    sorte = np.random.default_rng(s)
-    lado = 1 if s % 2 else -1
-    lugares = [(np.array([.50 * lado, boca[1] + .22, boca[2] - .32]), .42), (J["pescoco"] + (.42 * -lado, .15, .25), .48),
-               (J["antebraco_L"] * .5 + J["mao_L"] * .5 + (0, 0, .2), .42), (J["antebraco_R"] * .25 + J["mao_R"] * .75, .34),
-               (np.array([-.42 * lado, olhos[0][1] + .62, olhos[0][2] - .1]), .36), (J["mao_L"], .3)]
-    ferida = np.zeros(cheio.shape)
-    for c, r in lugares:
-        d = dist(c) / r + (fino - .5) * 1.5 + (grosso - .5) * .8
-        ferida = np.maximum(ferida, suave(1.0, .72, d))
-    ferida = np.maximum(ferida, suave(.70, .74, turbulencia(P, .6, s + 29)) * .8)
-    borda = suave(.02, .25, ferida) * suave(.75, .35, ferida)
-    fibra = ruido3(P * (1, .35, 1), .07, s + 31)
-    carne = np.array([.17, .034, .026]) * (.35 + 1.1 * fibra)[..., None]
-    pele = pele * (1 - ferida[..., None]) + carne * ferida[..., None]
-    pele *= 1 - .55 * borda[..., None]
-    altura = altura - .55 * ferida + .25 * borda + ferida * fibra * .35
+        # Feridas: carne escura com borda seca. As principais têm lugar certo; as outras são sorteadas.
+        sorte = np.random.default_rng(s)
+        lado = 1 if s % 2 else -1
+        lugares = [(np.array([.50 * lado, boca[1] + .22, boca[2] - .32]), .42), (J["pescoco"] + (.42 * -lado, .15, .25), .48),
+                   (J["antebraco_L"] * .5 + J["mao_L"] * .5 + (0, 0, .2), .42), (J["antebraco_R"] * .25 + J["mao_R"] * .75, .34),
+                   (np.array([-.42 * lado, olhos[0][1] + .62, olhos[0][2] - .1]), .36), (J["mao_L"], .3)]
+        ferida = np.zeros(cheio.shape)
+        for c, r in lugares:
+            d = dist(c) / r + (fino - .5) * 1.5 + (grosso - .5) * .8
+            ferida = np.maximum(ferida, suave(1.0, .72, d))
+        ferida = np.maximum(ferida, suave(.70, .74, turbulencia(P, .6, s + 29)) * .8)
+        borda = suave(.02, .25, ferida) * suave(.75, .35, ferida)
+        fibra = ruido3(P * (1, .35, 1), .07, s + 31)
+        carne = np.array([.17, .034, .026]) * (.35 + 1.1 * fibra)[..., None]
+        pele = pele * (1 - ferida[..., None]) + carne * ferida[..., None]
+        pele *= 1 - .55 * borda[..., None]
+        altura = altura - .55 * ferida + .25 * borda + ferida * fibra * .35
 
-    # Sangue seco: boca, queixo, peito e mãos, escorrendo para baixo.
-    escorre = ruido3(P * (1, .16, 1), .13, s + 41)
-    # Dentro da boca é escuro.
-    d_boca = dist(boca, (.75, 1.15, .7))
-    sangue = suave(.52, .22, d_boca + (fino - .5) * .42)
-    abaixo = suave(.03, -.15, P[..., 1] - boca[1]) * suave(.75, .15, abs(P[..., 0]) + (escorre - .5) * .7) * suave(-.1, .35, N[..., 2])
-    queda = suave(4.6, .2, boca[1] - P[..., 1])
-    sangue = np.maximum(sangue, abaixo * queda * suave(.36, .62, escorre * .7 + grosso * .3 + .16 * queda))
-    for l in ("L", "R"):
-        sangue = np.maximum(sangue, suave(2.0, .3, dist(J[f"mao_{l}"])) * suave(.46, .6, fino * .5 + grosso * .5) * .9)
-    seco = np.array([.125, .022, .015]) * (.6 + .8 * fino)[..., None]
+        # Sangue seco: boca, queixo, peito e mãos, escorrendo para baixo.
+        escorre = ruido3(P * (1, .16, 1), .13, s + 41)
+        # Dentro da boca é escuro.
+        d_boca = dist(boca, (.75, 1.15, .7))
+        sangue = suave(.52, .22, d_boca + (fino - .5) * .42)
+        abaixo = suave(.03, -.15, P[..., 1] - boca[1]) * suave(.75, .15, abs(P[..., 0]) + (escorre - .5) * .7) * suave(-.1, .35, N[..., 2])
+        queda = suave(4.6, .2, boca[1] - P[..., 1])
+        sangue = np.maximum(sangue, abaixo * queda * suave(.36, .62, escorre * .7 + grosso * .3 + .16 * queda))
+        for l in ("L", "R"):
+            sangue = np.maximum(sangue, suave(2.0, .3, dist(J[f"mao_{l}"])) * suave(.46, .6, fino * .5 + grosso * .5) * .9)
+        seco = np.array([.125, .022, .015]) * (.6 + .8 * fino)[..., None]
 
-    # Roupa: desbotada, suja de terra na barra, com rasgos e manchas.
-    pano = cor.copy()
-    if z["pano"] is not None:
-        X, Y = np.meshgrid((np.arange(LADO) - 1024) / 768, np.arange(1024) / 1024)
-        blusa = (qual == "roupa") & ((Y < .42) | (X > .72) & (Y > .5))
-        luz = cor.mean(-1)
-        lisa = np.asarray(Image.fromarray((np.clip(luz, 0, 1) * 255).astype("u1")).filter(ImageFilter.MedianFilter(31)), float) / 255
-        pano[blusa] = (np.array(z["pano"]) * (.75 + .25 * np.minimum(luz, lisa * 1.15) / .37)[..., None])[blusa]
-    cinzento = z.get("cinza", .45)
-    pano = (pano * (1 - cinzento) + pano.mean(-1, keepdims=True) * cinzento) * np.array(z["tecido"]) * 1.05
-    sujo = turbulencia(P, 1.7, s + 51)
-    pe = suave(3.2, -.5, P[..., 1] - J["pe_L"][1])
-    terra = np.clip(suave(.42, .68, sujo) * .65 + pe * suave(.25, .6, sujo + .2 * pe), 0, .92)[..., None]
-    pano = pano * (1 - terra) + np.array([.13, .095, .062]) * (.6 + .8 * fino)[..., None] * terra
-    rasgo = suave(.055, .02, abs(ruido3(P * (1, .55, 1), .75, s + 61) - .5)) * suave(.58, .66, turbulencia(P, 1.5, s + 63))
-    pano = pano * (1 - rasgo[..., None]) + np.array([.055, .03, .025]) * rasgo[..., None]
-    respingo = suave(.62, .68, turbulencia(P, 1.0, s + 71)) * .85
-    sangue_pano = np.maximum(sangue, respingo)[..., None]
-    altura_pano = cor.mean(-1) * .8 + fino * .2 - rasgo * .8
+        # Roupa: desbotada, suja de terra na barra, com rasgos e manchas.
+        pano = cor.copy()
+        repintar(z, cor, qual, pano)
+        cinzento = z.get("cinza", .45)
+        pano = (pano * (1 - cinzento) + pano.mean(-1, keepdims=True) * cinzento) * np.array(z["tecido"]) * 1.05
+        sujo = turbulencia(P, 1.7, s + 51)
+        pe = suave(3.2, -.5, P[..., 1] - J["pe_L"][1])
+        terra = np.clip(suave(.42, .68, sujo) * .65 + pe * suave(.25, .6, sujo + .2 * pe), 0, .92)[..., None]
+        pano = pano * (1 - terra) + np.array([.13, .095, .062]) * (.6 + .8 * fino)[..., None] * terra
+        rasgo = suave(.055, .02, abs(ruido3(P * (1, .55, 1), .75, s + 61) - .5)) * suave(.58, .66, turbulencia(P, 1.5, s + 63))
+        pano = pano * (1 - rasgo[..., None]) + np.array([.055, .03, .025]) * rasgo[..., None]
+        respingo = suave(.62, .68, turbulencia(P, 1.0, s + 71)) * .85
+        sangue_pano = np.maximum(sangue, respingo)[..., None]
+        altura_pano = cor.mean(-1) * .8 + fino * .2 - rasgo * .8
 
-    final = np.where(na_pele[..., None], pele * (1 - sangue[..., None] * .93) + seco * sangue[..., None] * .93, cor)
-    na_roupa = qual == "roupa"
-    final[na_roupa] = (pano * (1 - sangue_pano * .9) + seco * sangue_pano * .9)[na_roupa]
-    couro = qual == "sapato"
-    final[couro] = (cor.mean(-1, keepdims=True) * .28 * (1 - terra) + np.array([.12, .088, .06]) * (.6 + .8 * fino)[..., None] * terra)[couro]
-    # Olho leitoso: a íris quase some, o branco amarela e avermelha.
-    olho = qual == "olhos"
-    leite = cor.mean(-1, keepdims=True) * .35 + .42
-    final[olho] = (leite * np.array([.98, .94, .80]) - .13 * suave(.55, .75, turbulencia(P, .1, s + 81))[..., None] * np.array([.1, 1, 1]))[olho]
-    dente = qual == "dentes"
-    gengiva = (cor[..., 0] - cor[..., 1]) > .18
-    final[dente] = (cor * np.where(gengiva[..., None], [.42, .30, .28], [.62, .52, .34]) * (.45 + .6 * fino)[..., None])[dente]
+        final = np.where(na_pele[..., None], pele * (1 - sangue[..., None] * .93) + seco * sangue[..., None] * .93, cor)
+        na_roupa = qual == "roupa"
+        final[na_roupa] = (pano * (1 - sangue_pano * .9) + seco * sangue_pano * .9)[na_roupa]
+        couro = qual == "sapato"
+        final[couro] = (cor.mean(-1, keepdims=True) * .28 * (1 - terra) + np.array([.12, .088, .06]) * (.6 + .8 * fino)[..., None] * terra)[couro]
+        # Olho leitoso: a íris quase some, o branco amarela e avermelha.
+        olho = qual == "olhos"
+        leite = cor.mean(-1, keepdims=True) * .35 + .42
+        final[olho] = (leite * np.array([.98, .94, .80]) - .13 * suave(.55, .75, turbulencia(P, .1, s + 81))[..., None] * np.array([.1, 1, 1]))[olho]
+        dente = qual == "dentes"
+        gengiva = (cor[..., 0] - cor[..., 1]) > .18
+        final[dente] = (cor * np.where(gengiva[..., None], [.42, .30, .28], [.62, .52, .34]) * (.45 + .6 * fino)[..., None])[dente]
 
     if foto:
         final, usou = projetar(G, J, foto, P, N, qual, final, membro)
@@ -370,13 +442,17 @@ def montar(nome, z):
         # Falhas no cabelo: mechas inteiras somem.
         falha = G.ruido(xx / 21, yy / 60, s) * .6 + G.ruido(xx / 6, yy / 40, s + 1) * .4
         a[..., :3] = a[..., :3].mean(-1, keepdims=True) * np.array([1.0, .90, .76]) * .8 + .025
-        a[..., 3] *= suave(z["fios"] + .1, z["fios"] - .06, falha)
+        if vivo:
+            luz = a[..., :3].mean(-1, keepdims=True)
+            a[..., :3] = (luz / max(np.percentile(luz[a[..., 3] > .5], 90), .05)) ** .8 * np.array(z["fio"]) * .55 + .02
+        else:
+            a[..., 3] *= suave(z["fios"] + .1, z["fios"] - .06, falha)
         Image.fromarray((np.clip(a, 0, 1) * 255).astype("u1")).save(PASTA / f"{nome}_cabelo.png", optimize=True)
     d = dict(g)
     d.update(malhas=malhas, SAIDA=PASTA, topo=G.pos[G.corpo, 1].max())
     exec(compile(GLB.replace('"personagem.glb"', f'"{nome}.glb"').replace("gerar_personagem.py", "gerar_zumbis.py"), "glb", "exec"), d)
 
 
-for nome, z in ZUMBIS.items():
+for nome, z in (ZUMBIS | {n: v | {"vivo": True} for n, v in VIVOS.items()}).items():
     if len(sys.argv) < 4 or sys.argv[3] == nome:
         montar(nome, z)

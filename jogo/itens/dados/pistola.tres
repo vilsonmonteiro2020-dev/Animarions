@@ -21,6 +21,7 @@ script = ExtResource("5")
 id = &"pistola"
 categoria = 4
 peso = 0.95
+valor = 40
 maximo_por_pilha = 1
 tamanho = Vector3(0.222, 0.129, 0.032)
 lugar = 3

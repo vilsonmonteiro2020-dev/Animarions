@@ -44,9 +44,9 @@ func _physics_process(delta: float) -> void:
 		return
 	_rapidez.y -= GRAVIDADE * delta
 	var ate: Vector3 = global_position + _rapidez * delta
-	var zumbi: Zumbi = _no_caminho(ate)
-	if zumbi != null:
-		zumbi.levar_golpe(_dados.dano, _dados, _quem.global_position)
+	var alvo: Alvo = _no_caminho(ate)
+	if alvo != null:
+		alvo.levar_golpe(_dados.dano, _dados, _quem.global_position, Alvo.Parte.TRONCO, _quem)
 		if _dados.tipo != DadosArremesso.Tipo.DESPERTADOR:
 			_quebrar(global_position, Vector3.UP)
 			return
@@ -77,15 +77,15 @@ func _physics_process(delta: float) -> void:
 		global_position = ponto
 
 
-func _no_caminho(ate: Vector3) -> Zumbi:
+func _no_caminho(ate: Vector3) -> Alvo:
 	var rumo: Vector3 = ate - global_position
-	for no: Node in get_tree().get_nodes_in_group(&"zumbi"):
-		var zumbi: Zumbi = no
-		if zumbi.morto() or zumbi.global_position.distance_to(global_position) > 2.6 or not zumbi.is_visible_in_tree():
+	for no: Node in get_tree().get_nodes_in_group(&"alvo"):
+		var alvo: Alvo = no
+		if alvo.morto() or alvo.global_position.distance_to(global_position) > 2.6 or not alvo.is_visible_in_tree():
 			continue
-		var acerto: Balistica.Acerto = Balistica.no_corpo(zumbi, global_position, rumo.normalized())
+		var acerto: Balistica.Acerto = Balistica.no_corpo(alvo, global_position, rumo.normalized())
 		if acerto != null and acerto.distancia < rumo.length() + 0.05:
-			return zumbi
+			return alvo
 	return null
 
 

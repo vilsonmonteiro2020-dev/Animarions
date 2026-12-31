@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="TabelaSaque" format=3]
+
+[ext_resource type="Script" path="res://mundo/cidade/saque/tabela_saque.gd" id="t"]
+[ext_resource type="Script" path="res://itens/dados_item.gd" id="i"]
+[ext_resource type="Resource" path="res://itens/dados/agua_limpa.tres" id="agua_limpa"]
+[ext_resource type="Resource" path="res://itens/dados/lata_feijao.tres" id="lata_feijao"]
+[ext_resource type="Resource" path="res://itens/dados/barra_cereal.tres" id="barra_cereal"]
+[ext_resource type="Resource" path="res://itens/dados/bandagem.tres" id="bandagem"]
+[ext_resource type="Resource" path="res://itens/dados/pano.tres" id="pano"]
+[ext_resource type="Resource" path="res://itens/dados/fita.tres" id="fita"]
+[ext_resource type="Resource" path="res://itens/dados/municao_revolver.tres" id="municao_revolver"]
+[ext_resource type="Resource" path="res://itens/dados/municao_pistola.tres" id="municao_pistola"]
+[ext_resource type="Resource" path="res://itens/dados/analgesico.tres" id="analgesico"]
+[ext_resource type="Resource" path="res://itens/dados/faca_cozinha.tres" id="faca_cozinha"]
+[ext_resource type="Resource" path="res://itens/dados/mochila_media.tres" id="mochila_media"]
+
+[resource]
+script = ExtResource("t")
+vazio = 0
+minimo = 3
+maximo = 5
+itens = Dictionary[ExtResource("i"), Vector3]({
+ExtResource("agua_limpa"): Vector3(4, 1, 2),
+ExtResource("lata_feijao"): Vector3(4, 1, 2),
+ExtResource("barra_cereal"): Vector3(3, 1, 3),
+ExtResource("bandagem"): Vector3(3, 1, 2),
+ExtResource("pano"): Vector3(3, 1, 3),
+ExtResource("fita"): Vector3(2, 1, 2),
+ExtResource("municao_revolver"): Vector3(2, 3, 6),
+ExtResource("municao_pistola"): Vector3(2, 3, 8),
+ExtResource("analgesico"): Vector3(2, 1, 1),
+ExtResource("faca_cozinha"): Vector3(1, 1, 1),
+ExtResource("mochila_media"): Vector3(1, 1, 1)
+})

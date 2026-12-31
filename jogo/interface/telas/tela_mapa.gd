@@ -30,12 +30,16 @@ const REPETIDOS: Array[String] = ["e", "k", "f", "q", "h", "t"]
 const TREMIDA: float = 14.0
 ## Tocar perto assim de um símbolo marca o lugar dele.
 const IMA: float = 30.0
-const MARCAS: Dictionary[StringName, String] = {&"MAPA_SUPRIMENTOS": "caixa", &"MAPA_TIROS": "tiros"}
+const MARCAS: Dictionary[StringName, String] = {&"MAPA_SUPRIMENTOS": "caixa", &"MAPA_TIROS": "tiros", &"MAPA_SOCORRO": "socorro"}
+const AMIGO: Color = Color(0.62, 0.9, 0.62)
+const PEDIDO: Color = Color(1.0, 0.85, 0.35)
 
 var jogador: Jogador
 var eventos: EventosCidade
 var frota: Frota
 var gps: Gps
+var gente: Gente
+var missoes: Missoes
 ## Quadras por onde o jogador já passou.
 var vistos: Dictionary[Vector2i, bool] = {}
 ## Pontos de tela por metro, e o lugar do mundo no meio da tela.
@@ -252,6 +256,9 @@ func _ima(ponto: Vector2) -> Vector2:
 	if frota != null:
 		for id: String in frota.conhecidos:
 			lista.append([_plano(frota.lugar_de(id)), 21.0])
+	if gente != null:
+		for marca: Array in gente_e_pedidos():
+			lista.append([marca[0], 21.0])
 	for item: Array in lista:
 		var onde: Vector2 = na_tela(item[0] as Vector2)
 		var longe: float = minf(onde.distance_to(ponto), (onde - Vector2(0.0, item[1] as float)).distance_to(ponto))
@@ -304,10 +311,25 @@ func _desenhar() -> void:
 		for id: String in frota.conhecidos:
 			if frota.vivos.get(id) == null or frota.vivos[id].motorista == null:
 				_marcar(_plano(frota.lugar_de(id)), "carro", tr(&"MAPA_CARRO"), CARRO)
+	if gente != null:
+		for lugar: Array in gente_e_pedidos():
+			_marcar(lugar[0] as Vector2, lugar[1] as String, lugar[2] as String, lugar[3] as Color)
 	_por_destino()
 	_por_jogador()
 	_folha.draw_rect(Rect2(0.0, 0.0, maxf(_titulo.size.x, _texto.size.x) + 52.0, 104.0), Color(0.05, 0.045, 0.035, 0.55))
 	_por_legenda()
+
+
+## Quem o jogador já conheceu e onde ficam os pedidos aceitos: [lugar, símbolo, nome, cor].
+func gente_e_pedidos() -> Array[Array]:
+	var lista: Array[Array] = []
+	for ficha: Gente.Ficha in gente.fichas:
+		if ficha.id != &"" and ficha.conhecido and ficha.dados.grupo != &"corvos" and not ficha.morta():
+			lista.append([_plano(ficha.casa), "pessoa", tr(ficha.dados.nome), AMIGO])
+	for missao: DadosMissao in missoes.todas.values():
+		if missoes.situacao.get(missao.id) == Missoes.Situacao.ACEITA and missao.lugar != "":
+			lista.append([_plano(Missoes.lugar_de(missao)), "pedido", tr(missao.texto()), PEDIDO])
+	return lista
 
 
 func _por_destino() -> void:

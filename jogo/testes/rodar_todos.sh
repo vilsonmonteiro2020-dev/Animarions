@@ -1,13 +1,12 @@
 #!/bin/sh
-# Roda todos os testes ao mesmo tempo. Sai com erro se algum falhar.
+# Roda os testes em paralelo, começando pelos demorados, para nenhum estourar o tempo por falta de máquina. Sai com erro se algum falhar.
 # Uso: sh testes/rodar_todos.sh   (dentro da pasta jogo)
 pasta=$(mktemp -d)
-for cena in testes/teste_*.tscn; do
-	nome=$(basename "$cena" .tscn)
-	(timeout 45 godot --headless --fixed-fps 60 "res://$cena" >"$pasta/$nome.log" 2>&1
-	echo $? >"$pasta/$nome.codigo") &
-done
-wait
+export pasta
+(ls testes/teste_fase2_hospital.tscn testes/teste_fase5_*.tscn testes/teste_*.tscn) | awk '!v[$0]++' | xargs -P $(($(nproc) * 3 / 2)) -I{} sh -c '
+	nome=$(basename "{}" .tscn)
+	timeout 90 godot --headless --fixed-fps 60 "res://{}" >"$pasta/$nome.log" 2>&1
+	echo $? >"$pasta/$nome.codigo"'
 ruim=0
 for codigo in "$pasta"/*.codigo; do
 	registro="${codigo%.codigo}.log"

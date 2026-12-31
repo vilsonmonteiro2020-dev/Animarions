@@ -11,6 +11,7 @@ const VARIACOES: Dictionary[StringName, int] = {
 	&"geladeira_abre": 2, &"geladeira_fecha": 2, &"tampa_metal_abre": 2, &"roupa": 2, &"batida_carro": 2,
 	&"tiro_pistola": 2, &"tiro_revolver": 2, &"tiro_escopeta": 2, &"tiro_rifle": 2, &"tiro_abafado": 2, &"arma_seca": 3,
 	&"janela_quebra": 2, &"batida_corpo": 2, &"corpo_cai": 2,
+	&"socorro_mulher": 3, &"socorro_homem": 3, &"dor_homem": 4, &"dor_mulher": 3, &"morte_homem": 2,
 	&"ferrolho_pistola": 2, &"bomba": 2, &"cartucho": 2, &"tambor": 2,
 }
 

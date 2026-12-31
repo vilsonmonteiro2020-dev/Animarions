@@ -21,6 +21,8 @@ var _em_cena: bool = false
 @onready var painel: PainelDirecao = %PainelDirecao
 @onready var mini_mapa: MiniMapa = %MiniMapa
 @onready var mapa: TelaMapa = %TelaMapa
+@onready var conversa: TelaConversa = %TelaConversa
+@onready var troca: TelaTroca = %TelaTroca
 @onready var documento: TelaDocumento = %TelaDocumento
 @onready var mensagem: TelaMensagem = %TelaMensagem
 @onready var _pular: Button = %PularCena
@@ -37,6 +39,12 @@ func _ready() -> void:
 	veiculo.jogador = jogador
 	ligacao.jogador = jogador
 	painel.jogador = jogador
+	conversa.jogador = jogador
+	conversa.troca = troca
+	troca.jogador = jogador
+	(%LadoDoTiro as LadoDoTiro).iniciar(jogador)
+	jogador.conversa_aberta.connect(conversa.mostrar)
+	jogador.ouviu_fala.connect(hud.mostrar_fala)
 	mini_mapa.jogador = jogador
 	jogador.veiculo_aberto.connect(veiculo.mostrar)
 	jogador.fiacao_aberta.connect(_mexer_nos_fios)
@@ -92,6 +100,23 @@ func legenda(chave: StringName) -> void:
 	animacao.tween_property(_legenda, ^"modulate:a", 1.0, 0.4)
 	animacao.tween_interval(2.6)
 	animacao.tween_property(_legenda, ^"modulate:a", 0.0, 0.6)
+
+
+## As pessoas do mundo, para as telas de conversa, troca, mapa e diário.
+func acompanhar_gente(gente: Gente, missoes: Missoes, encontros: Encontros, gps: Gps) -> void:
+	conversa.gente = gente
+	conversa.missoes = missoes
+	conversa.encontros = encontros
+	conversa.gps = gps
+	troca.gente = gente
+	mapa.gente = gente
+	mapa.missoes = missoes
+	inventario.gente = gente
+	inventario.missoes = missoes
+	missoes.avancou.connect(func(missao: DadosMissao) -> void: hud.mostrar_recado(tr(&"AVISO_MISSAO_PRONTA") % tr(missao.texto())))
+	gente.reputacao.mudou.connect(func(grupo: StringName, quanto: int) -> void:
+		if absi(quanto) >= 3:
+			hud.mostrar_recado(tr(&"AVISO_FAMA_SUBIU" if quanto > 0 else &"AVISO_FAMA_CAIU") % tr("GRUPO_" + String(grupo).to_upper())))
 
 
 func acompanhar_objetivos(objetivos: Objetivos) -> void:

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="DadosPosto" format=3]
+
+[ext_resource type="Script" path="res://humanos/dados_posto.gd" id="s"]
+[ext_resource type="Script" path="res://humanos/dados_humano.gd" id="h"]
+[ext_resource type="Resource" path="res://humanos/dados/taina.tres" id="taina"]
+
+[resource]
+script = ExtResource("s")
+id = &"taina"
+lugar = "f"
+pessoas = Array[ExtResource("h")]([ExtResource("taina")])
+pontos = Array[Vector3]([Vector3(2.0, 0, 6.0)])

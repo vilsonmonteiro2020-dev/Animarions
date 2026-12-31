@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="DadosMissao" format=3]
+
+[ext_resource type="Script" path="res://humanos/dados_missao.gd" id="s"]
+[ext_resource type="Script" path="res://itens/item_quantidade.gd" id="q"]
+[ext_resource type="Resource" path="res://itens/dados/colete_tatico.tres" id="colete_tatico"]
+[ext_resource type="Resource" path="res://itens/dados/municao_rifle.tres" id="municao_rifle"]
+
+[sub_resource type="Resource" id="paga_colete_tatico"]
+script = ExtResource("q")
+item = ExtResource("colete_tatico")
+quantidade = 1
+
+[sub_resource type="Resource" id="paga_municao_rifle"]
+script = ExtResource("q")
+item = ExtResource("municao_rifle")
+quantidade = 10
+
+[resource]
+script = ExtResource("s")
+id = &"taina_corvos"
+tipo = 3
+quantos = 3
+paga = Array[ExtResource("q")]([SubResource("paga_colete_tatico"), SubResource("paga_municao_rifle")])
+ganha = 18

@@ -1775,3 +1775,570 @@ msgstr "As tábuas caíram. Dá para passar"
 
 msgid "AVISO_JANELA_OBSTRUIDA"
 msgstr "Há alguma coisa do outro lado tapando a passagem"
+
+msgid "PESSOA_CELIA"
+msgstr "Célia"
+
+msgid "PESSOA_RUI"
+msgstr "Rui"
+
+msgid "PESSOA_TAINA"
+msgstr "Tainá"
+
+msgid "PESSOA_VIAJANTE"
+msgstr "Viajante"
+
+msgid "PESSOA_FERIDO"
+msgstr "Homem ferido"
+
+msgid "PESSOA_FERIDA"
+msgstr "Mulher ferida"
+
+msgid "PESSOA_CORVO"
+msgstr "Corvo"
+
+msgid "PESSOA_GRALHA"
+msgstr "Corvo"
+
+msgid "PESSOA_CORVA"
+msgstr "Corva"
+
+msgid "PESSOA_ANDARILHO"
+msgstr "Andarilho"
+
+msgid "GRUPO_GERAL"
+msgstr "Fama geral"
+
+msgid "GRUPO_MORADORES"
+msgstr "Moradores"
+
+msgid "GRUPO_ANDARILHOS"
+msgstr "Andarilhos"
+
+msgid "GRUPO_CORVOS"
+msgstr "Os Corvos"
+
+msgid "HUMOR_ODEIA"
+msgstr "odeia você"
+
+msgid "HUMOR_DESCONFIA"
+msgstr "desconfia de você"
+
+msgid "HUMOR_ESTRANHO"
+msgstr "não conhece você"
+
+msgid "HUMOR_GOSTA"
+msgstr "gosta de você"
+
+msgid "HUMOR_AMIGO"
+msgstr "confia em você"
+
+msgid "ACAO_CONVERSAR"
+msgstr "Conversar"
+
+msgid "ACAO_REVISTAR"
+msgstr "Revistar"
+
+msgid "RECIPIENTE_BOLSOS"
+msgstr "Bolsos"
+
+msgid "CONVERSA_TCHAU"
+msgstr "Ir embora"
+
+msgid "CONVERSA_TROCAR"
+msgstr "Vamos trocar alguma coisa?"
+
+msgid "CONVERSA_MISSAO"
+msgstr "Precisa de ajuda? (%s)"
+
+msgid "CONVERSA_ENTREGAR"
+msgstr "Está feito: %s"
+
+msgid "CONVERSA_FALTA"
+msgstr "Ainda falta: %s"
+
+msgid "CONVERSA_ACEITAR"
+msgstr "Pode contar comigo"
+
+msgid "CONVERSA_RECUSAR"
+msgstr "Agora não"
+
+msgid "CONVERSA_ANOTADO"
+msgstr "Obrigado. Anotei tudo no seu diário para você não esquecer."
+
+msgid "CONVERSA_ASSALTAR"
+msgstr "[Ameaçar] Passa tudo o que você tem"
+
+msgid "CONVERSA_OBSERVAR"
+msgstr "[Observar com atenção]"
+
+msgid "CONVERSA_CURAR"
+msgstr "Fazer um curativo"
+
+msgid "CONVERSA_SEM_CURATIVO"
+msgstr "Fazer um curativo (falta uma bandagem)"
+
+msgid "CONVERSA_ACUSAR"
+msgstr "Isto é uma armadilha. Levanta!"
+
+msgid "CONVERSA_PAGAR"
+msgstr "Pagar para passar: %s"
+
+msgid "CONVERSA_NADA_PARA_PAGAR"
+msgstr "Pagar para passar (você não tem o bastante)"
+
+msgid "CONVERSA_SAIR_ANDANDO"
+msgstr "Calma, já estou indo embora"
+
+msgid "CONVERSA_DESAFIAR"
+msgstr "Sai da minha frente"
+
+msgid "CONVERSA_REVISTAR"
+msgstr "Esvazia os bolsos"
+
+msgid "CONVERSA_ONDE_OS_OUTROS"
+msgstr "Onde estão os outros?"
+
+msgid "CONVERSA_SOLTAR"
+msgstr "Vai embora e não volta"
+
+msgid "OBSERVA_FERIDO"
+msgstr "A camisa está molhada de sangue e há uma poça embaixo da pessoa. A respiração é curta. A dor parece verdadeira."
+
+msgid "OBSERVA_ISCA"
+msgstr "Não há sangue nenhum no chão. A pessoa aperta a barriga, mas os olhos fogem toda hora para o mesmo ponto no mato. Ali perto há uma estaca com pano preto, e dá para ver um fio de fumaça."
+
+msgid "TROCA_COM"
+msgstr "Trocar com %s"
+
+msgid "TROCA_DICA"
+msgstr "Toque nas coisas para pôr na mesa. Cada toque põe mais uma."
+
+msgid "TROCA_SEU"
+msgstr "VOCÊ OFERECE"
+
+msgid "TROCA_DELE"
+msgstr "VOCÊ PEDE"
+
+msgid "TROCA_CONTA"
+msgstr "Sua oferta vale %d. O que você pede vale %d."
+
+msgid "TROCA_FECHAR_NEGOCIO"
+msgstr "Fechar negócio"
+
+msgid "TROCA_LIMPAR"
+msgstr "Tirar tudo da mesa"
+
+msgid "TROCA_NADA"
+msgstr "Nada para trocar"
+
+msgid "DIARIO_PEDIDOS"
+msgstr "PEDIDOS"
+
+msgid "DIARIO_SEM_PEDIDOS"
+msgstr "Ninguém pediu nada ainda"
+
+msgid "DIARIO_FAMA"
+msgstr "O QUE PENSAM DE VOCÊ"
+
+msgid "DIARIO_VOLTE"
+msgstr "Pronto! Volte para contar"
+
+msgid "AVISO_MARCADO_NO_MAPA"
+msgstr "Lugar marcado no mapa"
+
+msgid "AVISO_MISSAO_PRONTA"
+msgstr "Pedido cumprido: %s"
+
+msgid "AVISO_FAMA_SUBIU"
+msgstr "%s: pensam melhor de você"
+
+msgid "AVISO_FAMA_CAIU"
+msgstr "%s: pensam pior de você"
+
+msgid "MAPA_SOCORRO"
+msgstr "Pedido de socorro"
+
+msgid "MORTE_TIRO"
+msgstr "Um tiro acabou com a sua história."
+
+msgid "MORTE_GENTE"
+msgstr "Você perdeu a briga."
+
+msgid "EVENTO_SOCORRO"
+msgstr "Alguém grita por ajuda. Veja no mapa"
+
+msgid "EVENTO_PATRULHA"
+msgstr "Vozes na estrada. Os Corvos estão passando"
+
+msgid "EVENTO_VIAJANTE"
+msgstr "Alguém vem vindo pela estrada"
+
+msgid "FALA_CELIA_OI"
+msgstr "Oi. Pode chegar, mas devagar."
+
+msgid "FALA_CELIA_OI_0"
+msgstr "Some daqui. Eu sei o que você fez."
+
+msgid "FALA_CELIA_OI_1"
+msgstr "Fala logo o que quer. E mãos onde eu veja."
+
+msgid "FALA_CELIA_OI_2"
+msgstr "Rosto novo... Sou a Célia. Se veio em paz, a porta está aberta."
+
+msgid "FALA_CELIA_OI_3"
+msgstr "Olha só quem voltou! Entra, tem água."
+
+msgid "FALA_CELIA_OI_4"
+msgstr "Você é de casa. Do que precisa?"
+
+msgid "FALA_CELIA_MIRA"
+msgstr "Abaixa isso! Aqui ninguém quer briga!"
+
+msgid "FALA_CELIA_LUTA"
+msgstr "Para trás de mim!"
+
+msgid "FALA_CELIA_PERDEU"
+msgstr "Acho que foi embora..."
+
+msgid "FALA_CELIA_FOGE"
+msgstr "Me deixa em paz!"
+
+msgid "FALA_CELIA_RENDE"
+msgstr "Chega! Eu me rendo, não atira!"
+
+msgid "FALA_CELIA_FLANCO"
+msgstr "Vou pelo lado!"
+
+msgid "FALA_RUI_OI"
+msgstr "Opa. Boa tarde, ou o que sobrou dela."
+
+msgid "FALA_RUI_OI_0"
+msgstr "Você não pisa mais nesta terra."
+
+msgid "FALA_RUI_OI_1"
+msgstr "Estou de olho em você."
+
+msgid "FALA_RUI_OI_2"
+msgstr "Rui. Mexo com motor. Você não é daqueles Corvos, é?"
+
+msgid "FALA_RUI_OI_3"
+msgstr "Bom te ver inteiro. Como está o carro?"
+
+msgid "FALA_RUI_OI_4"
+msgstr "Meu amigo! Senta aí, já te ajudo."
+
+msgid "FALA_RUI_MIRA"
+msgstr "Calma aí! Abaixa essa arma!"
+
+msgid "FALA_RUI_LUTA"
+msgstr "Na minha terra não!"
+
+msgid "FALA_RUI_PERDEU"
+msgstr "Sumiu... melhor assim."
+
+msgid "FALA_RUI_FOGE"
+msgstr "Não vale a pena morrer por isso!"
+
+msgid "FALA_RUI_RENDE"
+msgstr "Tá bom, tá bom! Você venceu!"
+
+msgid "FALA_RUI_FLANCO"
+msgstr "Vou dar a volta!"
+
+msgid "FALA_TAINA_OI"
+msgstr "Te vi chegando faz tempo."
+
+msgid "FALA_TAINA_OI_0"
+msgstr "Dou três segundos para você sumir."
+
+msgid "FALA_TAINA_OI_1"
+msgstr "Fica aí mesmo. Falo daqui."
+
+msgid "FALA_TAINA_OI_2"
+msgstr "Tainá. Lá de cima do farol eu vejo tudo. Inclusive você."
+
+msgid "FALA_TAINA_OI_3"
+msgstr "Chegou na hora boa. A costa está calma."
+
+msgid "FALA_TAINA_OI_4"
+msgstr "Se eu tiver que descer deste farol com alguém, que seja com você."
+
+msgid "FALA_TAINA_MIRA"
+msgstr "Péssima ideia. Abaixa essa arma."
+
+msgid "FALA_TAINA_LUTA"
+msgstr "Contato! Vou atirar!"
+
+msgid "FALA_TAINA_PERDEU"
+msgstr "Perdi de vista."
+
+msgid "FALA_TAINA_FOGE"
+msgstr "Recuando!"
+
+msgid "FALA_TAINA_RENDE"
+msgstr "Está bem. Parei."
+
+msgid "FALA_TAINA_FLANCO"
+msgstr "Indo pelo lado!"
+
+msgid "FALA_VIAJANTE_OI"
+msgstr "Oi! Só estou de passagem."
+
+msgid "FALA_VIAJANTE_OI_0"
+msgstr "Já ouvi falar de você. Fica longe de mim."
+
+msgid "FALA_VIAJANTE_OI_1"
+msgstr "Não quero confusão, tá?"
+
+msgid "FALA_VIAJANTE_OI_2"
+msgstr "Gente viva! Fazia dias que eu não via. Quer trocar alguma coisa?"
+
+msgid "FALA_VIAJANTE_OI_3"
+msgstr "Falaram bem de você na estrada."
+
+msgid "FALA_VIAJANTE_OI_4"
+msgstr "Que bom encontrar você de novo!"
+
+msgid "FALA_VIAJANTE_MIRA"
+msgstr "Não atira! Leva o que quiser!"
+
+msgid "FALA_VIAJANTE_LUTA"
+msgstr "Sai de perto!"
+
+msgid "FALA_VIAJANTE_PERDEU"
+msgstr "Ufa... acho que passou."
+
+msgid "FALA_VIAJANTE_FOGE"
+msgstr "Corre, corre!"
+
+msgid "FALA_VIAJANTE_RENDE"
+msgstr "Por favor, não me mata! Eu entrego tudo!"
+
+msgid "FALA_VIAJANTE_FLANCO"
+msgstr "Vou por ali!"
+
+msgid "FALA_FERIDO_OI"
+msgstr "Obrigado por não me deixar aqui."
+
+msgid "FALA_FERIDO_OI_0"
+msgstr "Você? Não... fica longe."
+
+msgid "FALA_FERIDO_OI_1"
+msgstr "Eu só quero seguir viagem."
+
+msgid "FALA_FERIDO_OI_2"
+msgstr "Eu estava indo para a vila quando eles apareceram."
+
+msgid "FALA_FERIDO_OI_3"
+msgstr "Você salvou a minha vida."
+
+msgid "FALA_FERIDO_OI_4"
+msgstr "Você salvou a minha vida."
+
+msgid "FALA_FERIDO_PEDE"
+msgstr "Socorro! Me ajuda, por favor! Estou ferido!"
+
+msgid "FALA_FERIDO_MIRA"
+msgstr "Não, não! Por favor!"
+
+msgid "FALA_FERIDO_LUTA"
+msgstr "Não chega perto!"
+
+msgid "FALA_FERIDO_PERDEU"
+msgstr "Já foi?"
+
+msgid "FALA_FERIDO_FOGE"
+msgstr "Socorro!"
+
+msgid "FALA_FERIDO_RENDE"
+msgstr "Chega! Não me machuca!"
+
+msgid "FALA_FERIDO_FLANCO"
+msgstr "Por aqui!"
+
+msgid "FALA_FERIDO_OBRIGADO"
+msgstr "Obrigado... Pega, é o que eu tenho. Nunca vou esquecer isso."
+
+msgid "FALA_FERIDO_MAGOA"
+msgstr "Armadilha? Olha o estado em que estou! Por favor, só me ajuda..."
+
+msgid "FALA_FERIDO_ARMADILHA"
+msgstr "Agora! Pega!"
+
+msgid "FALA_CORVO_OI"
+msgstr "O que foi?"
+
+msgid "FALA_CORVO_MIRA"
+msgstr "Ei! Ele está armado!"
+
+msgid "FALA_CORVO_AVISO"
+msgstr "Ei, você! Esta passagem é dos Corvos. Paga ou some!"
+
+msgid "FALA_CORVO_LUTA"
+msgstr "Atira! Atira!"
+
+msgid "FALA_CORVO_PERDEU"
+msgstr "Para onde foi? Procurem!"
+
+msgid "FALA_CORVO_FOGE"
+msgstr "Não aguento mais, vou sair daqui!"
+
+msgid "FALA_CORVO_RENDE"
+msgstr "Chega! Larguei a arma! Não atira!"
+
+msgid "FALA_CORVO_FLANCO"
+msgstr "Segura aí que eu vou pelo lado!"
+
+msgid "FALA_CORVO_ARMADILHA"
+msgstr "Caiu direitinho! Pega!"
+
+msgid "FALA_CORVO_PAZ"
+msgstr "Já pagou, pode passar. Não abusa."
+
+msgid "FALA_CORVO_PAGOU"
+msgstr "Assim que eu gosto. Pode passar."
+
+msgid "FALA_CORVO_ENTREGA"
+msgstr "No castelo, na serra! O resto fica na estação, vigiando os trilhos. É só isso que eu sei, juro!"
+
+msgid "FALA_CORVO_OBRIGADO"
+msgstr "Hum. Valeu."
+
+msgid "FALA_CORVO_PEDE"
+msgstr "Socorro! Me ajuda!"
+
+msgid "ASSUNTO_CELIA_QUEM"
+msgstr "Quem é você?"
+
+msgid "ASSUNTO_CELIA_QUEM_R"
+msgstr "Fui parteira por trinta anos. Quando tudo caiu, trouxe para a capela quem ainda andava. Hoje cuido de quem aparece."
+
+msgid "ASSUNTO_CELIA_REMEDIO"
+msgstr "Onde acho remédio?"
+
+msgid "ASSUNTO_CELIA_REMEDIO_R"
+msgstr "No hospital do centro ainda tem muita coisa. Mas entra em silêncio: lá dentro cada barulho acorda um corredor inteiro. Marquei no seu mapa."
+
+msgid "ASSUNTO_CELIA_CORVOS"
+msgstr "Quem são os Corvos?"
+
+msgid "ASSUNTO_CELIA_CORVOS_R"
+msgstr "Gente que resolveu viver do que é dos outros. O bando dorme no castelo da serra. Quando te mandarem parar, dá para pagar, dá para sair andando... ou dá para morrer. Marquei o castelo."
+
+msgid "ASSUNTO_RUI_QUEM"
+msgstr "Quem é você?"
+
+msgid "ASSUNTO_RUI_QUEM_R"
+msgstr "Mecânico. Esta casa era do meu irmão. Tenho peça, combustível quando dá, e uma escopeta para quem confunde visita com assalto."
+
+msgid "ASSUNTO_RUI_CARRO"
+msgstr "Alguma dica sobre carro?"
+
+msgid "ASSUNTO_RUI_CARRO_R"
+msgstr "Motor é igual sino de igreja: chama todo mundo. Desce as ladeiras em ponto morto, estaciona longe de onde vai entrar e nunca deixa o tanque chegar no fim."
+
+msgid "ASSUNTO_RUI_ESTACAO"
+msgstr "O que tem na estação?"
+
+msgid "ASSUNTO_RUI_ESTACAO_R"
+msgstr "Vagão cheio de carga que ninguém teve tempo de tirar. Os Corvos sabem disso e ficam de guarda. Se for, chega pelo lado do mato. Marquei para você."
+
+msgid "ASSUNTO_TAINA_QUEM"
+msgstr "Quem é você?"
+
+msgid "ASSUNTO_TAINA_QUEM_R"
+msgstr "Fui bombeira. Aqui do alto vigio a costa e aviso quem vale a pena avisar. Tenho munição para trocar, mas não de graça."
+
+msgid "ASSUNTO_TAINA_CORVOS"
+msgstr "Como enfrento os Corvos?"
+
+msgid "ASSUNTO_TAINA_CORVOS_R"
+msgstr "Eles nunca vêm sozinhos. Enquanto um atira, outro dá a volta. Fica atrás de alguma coisa firme, não fica parado e escuta os passos. Ferido, quase todo Corvo larga a arma. Marquei o ninho deles."
+
+msgid "ASSUNTO_TAINA_BASE"
+msgstr "Viu alguma coisa diferente?"
+
+msgid "ASSUNTO_TAINA_BASE_R"
+msgstr "Luz na base do exército, duas noites seguidas. Não sei se é gente ou gerador esquecido. Marquei para você, mas vai com calma."
+
+msgid "ASSUNTO_ESTRADA_NOTICIAS"
+msgstr "Quais são as notícias?"
+
+msgid "ASSUNTO_ESTRADA_NOTICIAS_R"
+msgstr "Bando grande de mortos andando pelas estradas de noite. De dia, o perigo é gente. Se ouvir tiro, tem Corvo por perto, e logo depois tem morto também."
+
+msgid "ASSUNTO_ESTRADA_EMBOSCADA"
+msgstr "Já caiu em emboscada?"
+
+msgid "ASSUNTO_ESTRADA_EMBOSCADA_R"
+msgstr "Uma vez só. Alguém no chão gritando, e sem uma gota de sangue. Aprendi: olha o chão, olha para onde a pessoa olha, e procura pano preto amarrado em estaca. É o sinal deles."
+
+msgid "ASSUNTO_ESTRADA_MORADORES"
+msgstr "Tem algum lugar seguro?"
+
+msgid "ASSUNTO_ESTRADA_MORADORES_R"
+msgstr "Tem uma mulher na capela, a Célia. Trata bem quem chega em paz. Deixa eu marcar no seu mapa."
+
+msgid "MISSAO_CELIA_REMEDIOS"
+msgstr "Remédios para a capela"
+
+msgid "MISSAO_CELIA_REMEDIOS_P"
+msgstr "Tem uma família com febre no quarto dos fundos e eu não tenho mais nada para dar. Me traz três bandagens e um analgésico? O hospital e as farmácias devem ter."
+
+msgid "MISSAO_CELIA_REMEDIOS_O"
+msgstr "Leve 3 bandagens e 1 analgésico para a Célia, na capela."
+
+msgid "MISSAO_CELIA_REMEDIOS_F"
+msgstr "Graças a Deus. Isso vai salvar gente hoje. Leva este estojo, foi o último que guardei."
+
+msgid "MISSAO_CELIA_ESCOLA"
+msgstr "Silêncio na escola"
+
+msgid "MISSAO_CELIA_ESCOLA_P"
+msgstr "As crianças da vila deixaram as coisas na escola do centro. Ninguém consegue entrar, está cheia. Se você acabar com pelo menos seis daqueles mortos, a gente busca o resto."
+
+msgid "MISSAO_CELIA_ESCOLA_O"
+msgstr "Acabe com 6 zumbis em volta da escola, no centro."
+
+msgid "MISSAO_CELIA_ESCOLA_F"
+msgstr "Você não faz ideia do que isso significa para eles. Toma, você vai precisar mais do que eu."
+
+msgid "MISSAO_RUI_COMBUSTIVEL"
+msgstr "Um galão de gasolina"
+
+msgid "MISSAO_RUI_COMBUSTIVEL_P"
+msgstr "Meu gerador está seco e a bomba do poço não puxa água. Me arranja um galão de gasolina? Posto e oficina costumam ter."
+
+msgid "MISSAO_RUI_COMBUSTIVEL_O"
+msgstr "Leve 1 galão de gasolina para o Rui, na fazenda São Jorge."
+
+msgid "MISSAO_RUI_COMBUSTIVEL_F"
+msgstr "Agora sim! Escuta esse motor. Toma umas peças e uma bateria, carro parado não leva ninguém."
+
+msgid "MISSAO_RUI_RECADO"
+msgstr "Recado para o farol"
+
+msgid "MISSAO_RUI_RECADO_P"
+msgstr "Tem uma moça no farol da praia, a Tainá. Avisa que a estrada da ponte está limpa e que, se ela precisar, tem lugar aqui. Faz isso por mim?"
+
+msgid "MISSAO_RUI_RECADO_O"
+msgstr "Fale com a Tainá, no farol."
+
+msgid "MISSAO_RUI_RECADO_F"
+msgstr "Ela mandou lembrança? Hum. Obrigado, de verdade. Pega este machado, era do meu irmão."
+
+msgid "MISSAO_TAINA_CORVOS"
+msgstr "Menos três Corvos"
+
+msgid "MISSAO_TAINA_CORVOS_P"
+msgstr "Os Corvos pegaram dois dos nossos na estrada. Quero três deles fora do caminho. Mortos, rendidos ou correndo, tanto faz. Só não quero mais ver na estrada."
+
+msgid "MISSAO_TAINA_CORVOS_O"
+msgstr "Vença 3 Corvos: vale matar, render ou pôr para correr."
+
+msgid "MISSAO_TAINA_CORVOS_F"
+msgstr "Vi daqui de cima. Bom trabalho. Este colete era do meu parceiro. Usa direito."
+
+msgid "MISSAO_RUI_RECADO_R"
+msgstr "O Rui mandou dizer isso? Então ele ainda está vivo... Diz a ele que guardo o rádio ligado. E que venha ver o mar um dia desses."

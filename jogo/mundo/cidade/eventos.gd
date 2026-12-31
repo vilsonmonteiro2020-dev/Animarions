@@ -1,13 +1,13 @@
 class_name EventosCidade
 extends Node3D
-## De tempos em tempos acontece alguma coisa: avião com suprimentos, bando passando, tiroteio, alarme.
-##
-## Nada aqui depende de gente viva por perto: pedidos de socorro e sobreviventes são da Fase 7.
+## De tempos em tempos acontece alguma coisa: avião com suprimentos, bando passando, tiroteio, alarme,
+## pedido de socorro, patrulha e viajante. As cenas com gente ficam em Encontros.
 
 signal aconteceu(qual: StringName, onde: Vector3)
 
 const ENTRE: Vector2 = Vector2(210.0, 420.0)
-const PESOS: Dictionary[StringName, float] = {&"suprimento": 3.0, &"bando": 3.0, &"tiroteio": 3.0, &"alarme": 2.0}
+const PESOS: Dictionary[StringName, float] = {&"suprimento": 2.5, &"bando": 2.5, &"tiroteio": 2.5, &"alarme": 1.5,
+	&"socorro": 3.0, &"patrulha": 2.0, &"viajante": 2.5}
 const MILITAR: TabelaSaque = preload("res://mundo/cidade/saque/militar.tres")
 const RASTRO: TabelaSaque = preload("res://mundo/cidade/saque/rastro.tres")
 const ALTURA: float = 75.0
@@ -18,6 +18,7 @@ const FUMACA_DURA: float = 5.0
 var jogador: Jogador
 var horda: HordaCidade
 var carregador: Carregador
+var encontros: Encontros
 ## Marcas para o mapa: lugar → nome da chave do texto.
 var marcas: Dictionary[Vector3, StringName] = {}
 ## Segundos até o próximo.
@@ -78,6 +79,12 @@ func acontecer(nome: StringName) -> void:
 			_tiroteio()
 		&"alarme":
 			_alarme()
+		&"socorro":
+			_socorro()
+		&"patrulha":
+			aconteceu.emit(&"patrulha", encontros.patrulha())
+		&"viajante":
+			aconteceu.emit(&"viajante", encontros.viajante())
 
 
 ## Uma esquina a certa distância do jogador. INF se não houver.
@@ -224,9 +231,18 @@ func _bando() -> void:
 	aconteceu.emit(&"bando", de)
 
 
-## Tiros ao longe. Quem atirou já não está lá; ficam os mortos, o que caiu e quem veio ver.
+## Um grito na beira da estrada. Pode ser verdade ou não.
+func _socorro() -> void:
+	var lugar: Vector3 = _rua_por_perto(45.0, 85.0)
+	encontros.socorro(lugar)
+	marcas[lugar] = &"MAPA_SOCORRO"
+	aconteceu.emit(&"socorro", lugar)
+
+
+## Tiros ao longe: Corvos contra zumbis, e às vezes contra quem viajava. Dá para ir ver, ou esperar acabar.
 func _tiroteio() -> void:
 	var lugar: Vector3 = _rua_por_perto(80.0, 170.0)
+	encontros.tiroteio(lugar)
 	_soar(&"tiroteio", lugar + Vector3.UP * 1.5)
 	var mochila: Recipiente = Recipiente.new()
 	mochila.tipo = Recipiente.Tipo.TAMPA

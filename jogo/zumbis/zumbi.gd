@@ -1,5 +1,5 @@
 class_name Zumbi
-extends CharacterBody3D
+extends Alvo
 ## Morto-vivo: vaga, come, desconfia, investiga, persegue e ataca.
 ##
 ## Percebe pela visão (cone, luz e postura da presa), pelo barulho e pelo cheiro de sangue.
@@ -10,9 +10,7 @@ signal morreu
 
 enum Estado {PARADO, VAGANDO, PERSEGUINDO, ATACANDO, CAIDO, ATORDOADO, MORTO, INVESTIGANDO, COMENDO,
 	AGARRANDO, GRITANDO}
-enum Parte {CABECA, TRONCO, PERNAS}
 
-const GRAVIDADE: float = 18.0
 const INTERVALO_SENTIDOS: float = 0.25
 const CALMOS: Array[Estado] = [Estado.PARADO, Estado.VAGANDO, Estado.COMENDO, Estado.INVESTIGANDO]
 const OCUPADOS: Array[Estado] = [Estado.CAIDO, Estado.ATACANDO, Estado.ATORDOADO, Estado.AGARRANDO, Estado.GRITANDO]
@@ -25,22 +23,21 @@ const TEMPO_GRITO: float = 1.7
 const NOITE_VISAO: float = 0.65
 const NOITE_OUVIDO: float = 1.35
 const NOITE_RAPIDEZ: float = 1.15
-## Camadas do mapa de navegação: 1 = livre, 2 = porta fechada que dá para arrombar.
-const CAMINHO_LIVRE: int = 1
-const CAMINHO_COM_PORTAS: int = 3
+## Gente a esta distância é notada mesmo pelas costas (m).
+const SENTE_GENTE: float = 2.2
 
 @export var dados: DadosZumbi
 @export var aparencia: StringName = &"faminto"
 
 var jogador: Jogador
 var jipe: Jipe
+## Gente que ele escolheu atacar. null = a presa é o jogador.
+var presa: Humano
 var estado: Estado = Estado.PARADO
 var vida: float = 100.0
 ## 0 = nem imagina, 1 = tem certeza de que há gente.
 var suspeita: float = 0.0
 
-var _casa: Vector3
-var _destino: Vector3
 var _tempo: float = 0.0
 var _sentidos: float = 0.0
 var _sem_ver: float = 0.0
@@ -54,26 +51,19 @@ var _desvio: float = 0.0
 var _tempo_desvio: float = 0.0
 var _preso: float = 0.0
 var _batida: float = 0.0
-var _rota: PackedVector3Array = []
-var _passo: int = 0
-var _tempo_rota: float = 0.0
-var _fim_da_rota: Vector3 = Vector3.INF
 var _proximo_gemido: float = 0.0
-## Jogado por um carro: voa, quica e rola até parar.
-var _jogado: bool = false
-var _rolagem: float = 0.0
-var _giro_no_ar: float = 0.0
 var _voz: AudioStreamPlayer3D
-var _corpo: CorpoZumbi
 
 @onready var _colisao: CollisionShape3D = $Colisao
 
 
 func _ready() -> void:
 	add_to_group(&"zumbi")
-	_corpo = CorpoZumbi.new()
-	add_child(_corpo)
-	_corpo.iniciar(self, aparencia)
+	add_to_group(&"alvo")
+	var novo: CorpoZumbi = CorpoZumbi.new()
+	_corpo = novo
+	add_child(novo)
+	novo.iniciar(self, aparencia)
 	_voz = AudioStreamPlayer3D.new()
 	_voz.bus = &"Mundo"
 	_voz.max_distance = 32.0
@@ -93,6 +83,7 @@ func renascer(novos: DadosZumbi, lugar: Vector3, como: Estado) -> void:
 	velocity = Vector3.ZERO
 	estado = como
 	suspeita = 0.0
+	presa = null
 	_casa = lugar
 	_destino = lugar
 	_tempo = randf_range(1.0, 5.0)
@@ -111,7 +102,7 @@ func renascer(novos: DadosZumbi, lugar: Vector3, como: Estado) -> void:
 	_colisao.shape = capsula
 	_colisao.position.y = capsula.height * 0.5
 	_colisao.disabled = como == Estado.MORTO
-	_corpo.vestir(dados)
+	(_corpo as CorpoZumbi).vestir(dados)
 	if como == Estado.MORTO:
 		_tempo = -1.9
 	set_physics_process(true)
@@ -177,15 +168,12 @@ func cacando() -> bool:
 
 # --- Apanhar ---------------------------------------------------------------
 
-func levar_golpe(dano: float, arma: DadosArma, de_onde: Vector3, parte: Parte = Parte.TRONCO) -> void:
+func levar_golpe(dano: float, arma: DadosArma, de_onde: Vector3, parte: Parte = Parte.TRONCO, quem: Node3D = null) -> void:
 	if morto():
 		return
-	match parte:
-		Parte.CABECA:
-			dano *= dados.dano_na_cabeca
-		Parte.TRONCO:
-			dano *= dados.dano_no_tronco
-	vida -= dano
+	vida -= dano * passa(parte)
+	if quem is Humano and not cacando():
+		presa = quem
 	var derruba: float = arma.derruba + (arma.derruba_na_perna if parte == Parte.PERNAS else 0.0)
 	if vida <= 0.0:
 		_morrer(de_onde)
@@ -202,12 +190,19 @@ func levar_golpe(dano: float, arma: DadosArma, de_onde: Vector3, parte: Parte = 
 		_destino = de_onde
 
 
-## ponto é o lugar da pele que o golpe acertou, no mundo.
-func abrir_ferida(ponto: Vector3, parte: Parte, forca: float) -> void:
-	_corpo.abrir_ferida(ponto, parte, forca)
+func passa(parte: Parte) -> float:
+	match parte:
+		Parte.CABECA:
+			return dados.dano_na_cabeca
+		Parte.TRONCO:
+			return dados.dano_no_tronco
+	return 1.0
 
 
-## De costas e sem desconfiar: dá para acabar com ele em silêncio.
+func no_chao() -> bool:
+	return dados.rasteja or estado == Estado.CAIDO
+
+
 func desprevenido(de_onde: Vector3) -> bool:
 	var ate: Vector3 = de_onde - global_position
 	ate.y = 0.0
@@ -246,6 +241,7 @@ func _morrer(de_onde: Vector3) -> void:
 	suspeita = 0.0
 	velocity = Vector3.ZERO
 	morreu.emit()
+	get_tree().call_group(&"missoes", &"ao_morrer", self)
 
 
 ## Vai ao chão, caindo para longe de quem bateu.
@@ -265,8 +261,6 @@ func _cair(de_onde: Vector3) -> void:
 	Sons.tocar_em(&"zumbi_ataque", global_position)
 
 
-## Um carro passou por cima. dano já vem da rapidez dele.
-## impulso é a velocidade do carro.
 func atropelar(dano: float, de_onde: Vector3, impulso: Vector3) -> void:
 	if morto():
 		return
@@ -276,78 +270,8 @@ func atropelar(dano: float, de_onde: Vector3, impulso: Vector3) -> void:
 		_morrer(de_onde)
 	else:
 		derrubar(de_onde)
-	_ser_jogado(de_onde, impulso)
-
-
-## O para-choque o joga de lado, para fora do caminho, e ele vai rolando no comprido do próprio corpo.
-func _ser_jogado(de_onde: Vector3, impulso: Vector3) -> void:
-	impulso.y = 0.0
-	var forca: float = impulso.length()
-	if forca < 3.0 or dados.rasteja:
-		return
-	var frente: Vector3 = impulso / forca
-	var de_lado: Vector3 = Vector3(-frente.z, 0.0, frente.x)
-	var desvio: float = (global_position - de_onde).dot(de_lado)
-	var lado: float = signf(desvio) if absf(desvio) > 0.12 else (1.0 if randf() < 0.5 else -1.0)
-	velocity = frente * forca * 0.8 + de_lado * lado * (3.4 + forca * 0.24) + Vector3.UP * minf(2.4 + forca * 0.17, 5.2)
-	# Deitado ao longo da pista, rolar é ir para o lado.
-	rotation.y = atan2(-frente.x, -frente.z) + lado * randf_range(0.1, 0.5)
-	_jogado = true
-	_rolagem = 0.0
-	_giro_no_ar = -lado * clampf(forca * 0.75, 4.0, 11.0)
-	set_physics_process(true)
-
-
-func _voar(delta: float) -> void:
-	velocity.y -= GRAVIDADE * 0.8 * delta
-	var anda: Vector3 = velocity * delta
-	var meio: Vector3 = global_position + Vector3.UP * 0.35
-	var espaco: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
-	var parede: Vector3 = Vector3(anda.x, 0.0, anda.z)
-	var batida: Dictionary = espaco.intersect_ray(PhysicsRayQueryParameters3D.create(meio, meio + parede + parede.normalized() * 0.4, 1))
-	if not batida.is_empty() and (batida[&"normal"] as Vector3).y < 0.5:
-		# Contra a parede o corpo para e escorrega até o chão.
-		velocity = velocity.bounce(batida[&"normal"] as Vector3) * Vector3(0.15, 1.0, 0.15)
-		anda = velocity * delta
-	global_position += anda
-	_rolagem += _giro_no_ar * delta
-	var chao: Dictionary = espaco.intersect_ray(PhysicsRayQueryParameters3D.create(
-		global_position + Vector3.UP * 1.0, global_position + Vector3.DOWN * 0.06, 1))
-	if chao.is_empty() or (velocity.y > 0.0 and global_position.y > (chao[&"position"] as Vector3).y + 0.01):
-		if global_position.y < -20.0:
-			_jogado = false
-		return
-	global_position.y = (chao[&"position"] as Vector3).y
-	if velocity.y < -1.5:
-		Sons.tocar_em(&"corpo_cai", global_position, clampf(-velocity.y - 5.0, -8.0, 2.0))
-	velocity.y = -velocity.y * 0.22 if velocity.y < -2.0 else 0.0
-	var no_chao: Vector3 = Vector3(velocity.x, 0.0, velocity.z).move_toward(Vector3.ZERO, 11.0 * delta)
-	velocity.x = no_chao.x
-	velocity.z = no_chao.z
-	# No chão ele rola conforme desliza, e termina de costas ou de bruços, nunca de quina.
-	_giro_no_ar = signf(_giro_no_ar) * minf(absf(_giro_no_ar), no_chao.length() * 2.6)
-	if no_chao.length() < 0.35:
-		_giro_no_ar = 0.0
-		var pousa: float = roundf(_rolagem / PI) * PI
-		_rolagem = move_toward(_rolagem, pousa, delta * 5.0)
-		velocity = Vector3.ZERO
-		if is_equal_approx(_rolagem, pousa):
-			_jogado = false
-			_casa = global_position
-
-
-## Quanto o corpo rolou no comprido, em radianos. Volta a zero quando ele se levanta.
-func rolagem() -> float:
-	return _rolagem
-
-
-## Altura do corpo jogado acima do chão (m).
-func altura_do_voo() -> float:
-	return maxf(global_position.y - PlantaCidade.altura(global_position), 0.0) if _jogado else 0.0
-
-
-func sendo_jogado() -> bool:
-	return _jogado
+	if not dados.rasteja:
+		_ser_jogado(de_onde, impulso)
 
 
 ## Um farol aceso no escuro chama a atenção de longe.
@@ -357,7 +281,6 @@ func notar_luz(de_onde: Vector3) -> void:
 		_investigar(de_onde)
 
 
-## 0 de pé, 1 deitado.
 func quanto_caido() -> float:
 	if _jogado:
 		return clampf(absf(_rolagem) * 0.9, 0.0, 1.0)
@@ -384,24 +307,42 @@ func abalo() -> float:
 	return smoothstep(0.0, dados.tempo_atordoado, _tempo) if estado == Estado.ATORDOADO else 0.0
 
 
-func ponto_da_cabeca() -> Vector3:
-	return _corpo.ponto_da_cabeca()
-
-
-## Cada parte que um tiro pode acertar: [parte, de, até, raio], no mundo.
-func volumes() -> Array[Array]:
-	var cabeca: Vector3 = _corpo.ponto_da_cabeca()
-	var lista: Array[Array] = [
-		[Parte.CABECA, cabeca - Vector3.UP * 0.02, cabeca + Vector3.UP * 0.03, 0.115],
-		[Parte.TRONCO, _corpo.ponto_do_osso("quadril"), _corpo.ponto_do_osso("pescoco"), 0.185],
-	]
-	for l: String in EsqueletoHumano.LADOS:
-		lista.append([Parte.PERNAS, _corpo.ponto_do_osso("coxa_" + l), _corpo.ponto_do_osso("canela_" + l), 0.095])
-		lista.append([Parte.PERNAS, _corpo.ponto_do_osso("canela_" + l), _corpo.ponto_do_osso("pe_" + l), 0.075])
-	return lista
-
-
 # --- Perceber --------------------------------------------------------------
+
+## Onde está quem ele caça agora.
+func _onde_a_presa() -> Vector3:
+	return presa.global_position if presa != null else jogador.global_position
+
+
+## A presa que escolheu ainda vale a pena? Senão, volta a pensar no jogador.
+func _conferir_presa() -> void:
+	if presa != null and (not is_instance_valid(presa) or presa.morto() or not presa.is_visible_in_tree() or not presa.can_process()):
+		presa = null
+		if cacando():
+			estado = Estado.PARADO
+			suspeita = 0.3
+			_tempo = 1.0
+
+
+## Gente à vista, a mais próxima. O jogador ganha a preferência se estiver mais perto.
+func _gente_a_vista() -> Humano:
+	var melhor: Humano = null
+	var menor: float = dados.visao * (NOITE_VISAO if TempoJogo.noite() else 1.0)
+	for no: Node in get_tree().get_nodes_in_group(&"humano"):
+		var gente: Humano = no
+		if gente.morto() or not gente.can_process() or not gente.is_visible_in_tree():
+			continue
+		var ate: Vector3 = gente.global_position - global_position
+		var longe: float = ate.length()
+		if longe >= menor or (longe > SENTE_GENTE and not cacando() and (-global_basis.z).angle_to(ate) > deg_to_rad(dados.cone)):
+			continue
+		var raio: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
+			global_position + Vector3.UP * _altura_dos_olhos(), gente.global_position + Vector3.UP * 1.0, 1)
+		if get_world_3d().direct_space_state.intersect_ray(raio).is_empty():
+			menor = longe
+			melhor = gente
+	return melhor
+
 
 func ve_o_jogador() -> bool:
 	if jogador == null or jogador.sobrevivencia.morto() or jogador.escondido != null:
@@ -472,7 +413,23 @@ func _perceber(delta: float) -> void:
 	if _sentidos > 0.0 or estado in OCUPADOS:
 		return
 	_sentidos = INTERVALO_SENTIDOS
-	if ve_o_jogador():
+	_conferir_presa()
+	var gente: Humano = _gente_a_vista()
+	var ve_jogador: bool = ve_o_jogador()
+	if gente != null and not (ve_jogador and _falta(jogador.global_position) < _falta(gente.global_position)):
+		if estado == Estado.PERSEGUINDO:
+			presa = gente
+			_sem_ver = -INTERVALO_SENTIDOS * 1.5
+		else:
+			suspeita += INTERVALO_SENTIDOS / dados.tempo_para_notar * 1.6
+			if suspeita >= 1.0:
+				_cacar(gente)
+			elif suspeita > DESCONFIA:
+				_investigar(gente.global_position)
+		return
+	if ve_jogador and presa != null and estado == Estado.PERSEGUINDO:
+		presa = null
+	if ve_jogador:
 		if estado == Estado.PERSEGUINDO:
 			# Vale até a próxima olhada.
 			_sem_ver = -INTERVALO_SENTIDOS * 1.5
@@ -498,13 +455,14 @@ func _sente_sangue() -> bool:
 	return global_position.distance_to(jogador.global_position) < dados.faro * lerpf(1.0, 0.5, jogador.molhado)
 
 
-func _cacar() -> void:
+func _cacar(quem: Humano = presa) -> void:
 	if cacando():
 		return
+	presa = quem
 	suspeita = 1.0
 	_proximo_gemido = minf(_proximo_gemido, 0.3)
 	_sem_ver = -INTERVALO_SENTIDOS * 1.5
-	_destino = jogador.global_position
+	_destino = _onde_a_presa()
 	estado = Estado.PERSEGUINDO
 	if dados.grito > 0.0 and _descanso_grito <= 0.0:
 		_descanso_grito = 25.0
@@ -568,7 +526,7 @@ func _investigando(delta: float) -> float:
 
 func _perseguindo() -> float:
 	if _sem_ver <= 0.0:
-		_destino = jogador.global_position
+		_destino = _onde_a_presa()
 		if _ate_a_presa() < dados.alcance and absf(_destino.y - global_position.y) < 1.2:
 			_atacar()
 	elif _viu_esconder and jogador.escondido != null:
@@ -580,6 +538,7 @@ func _perseguindo() -> float:
 		# Perdeu de vista: procura em volta do último lugar.
 		estado = Estado.PARADO
 		suspeita = 0.7
+		presa = null
 		_viu_esconder = false
 		_investigar(_destino)
 	return dados.rapidez_perseguindo * (NOITE_RAPIDEZ if TempoJogo.noite() else 1.0)
@@ -596,9 +555,16 @@ func _atacar() -> void:
 
 
 func _golpear() -> void:
-	_destino = jogador.global_position
+	_conferir_presa()
+	if estado != Estado.ATACANDO:
+		return
+	_destino = _onde_a_presa()
 	if not _golpeou and _tempo <= dados.duracao - dados.preparo:
 		_golpeou = true
+		if presa != null:
+			if _ate_a_presa() < dados.alcance_do_golpe:
+				presa.ser_atacado(dados.dano, self)
+			return
 		if _ate_a_presa() < dados.alcance_do_golpe and not jogador.sobrevivencia.morto():
 			if jogador.dirigindo != null:
 				_bater_no_carro(jogador.dirigindo)
@@ -624,6 +590,8 @@ func _golpear() -> void:
 
 ## Quem dirige está atrás da lataria: conta a distância até ela.
 func _ate_a_presa() -> float:
+	if presa != null:
+		return _falta(presa.global_position)
 	if jogador.dirigindo != null:
 		return jogador.dirigindo.distancia_ate(global_position)
 	return _falta(jogador.global_position)
@@ -639,6 +607,7 @@ func _bater_no_carro(carro: VeiculoVivo) -> void:
 
 
 func agarrar() -> bool:
+	presa = null
 	if not jogador.agarrao.comecar(self):
 		return false
 	estado = Estado.AGARRANDO
@@ -648,43 +617,13 @@ func agarrar() -> bool:
 
 # --- Andar -----------------------------------------------------------------
 
-func _falta(lugar: Vector3) -> float:
-	return Vector2(lugar.x - global_position.x, lugar.z - global_position.z).length()
-
-
-## O caminho acabou antes do destino: porta trancada ou lugar fora do mapa.
-func _sem_saida() -> bool:
-	return not _rota.is_empty() and _passo >= _rota.size() and _rota[-1].distance_to(_destino) > 1.3
-
-
-## Próximo ponto do caminho até o destino, contornando paredes quando há mapa de navegação.
-func _proximo_ponto(delta: float) -> Vector3:
-	_tempo_rota -= delta
-	if _tempo_rota <= 0.0 or _fim_da_rota.distance_to(_destino) > 0.8:
-		_tempo_rota = randf_range(0.6, 1.0)
-		_fim_da_rota = _destino
-		_rota = NavigationServer3D.map_get_path(get_world_3d().navigation_map, global_position, _destino, true,
-			CAMINHO_LIVRE if estado == Estado.VAGANDO else CAMINHO_COM_PORTAS)
-		_passo = 1
-		# Quem já está no vão da porta não volta para o começo dela.
-		while _passo + 1 < _rota.size() and _falta(_rota[_passo + 1]) < _rota[_passo].distance_to(_rota[_passo + 1]):
-			_passo += 1
-	while _passo < _rota.size() and _falta(_rota[_passo]) < 0.35:
-		_passo += 1
-	if _rota.is_empty():
-		return _destino
-	if _passo < _rota.size():
-		return _rota[_passo]
-	return global_position if _sem_saida() else _destino
-
-
 func _mover(rapidez: float, delta: float) -> void:
 	if estado == Estado.CAIDO:
 		return
 	var vira: bool = estado in [Estado.VAGANDO, Estado.PERSEGUINDO, Estado.ATACANDO, Estado.AGARRANDO] or (
 		estado == Estado.INVESTIGANDO and _procurando <= 0.0)
 	if vira and _falta(_destino) > 0.05:
-		var ponto: Vector3 = _proximo_ponto(delta) if rapidez > 0.0 else _destino
+		var ponto: Vector3 = _proximo_ponto(delta, CAMINHO_LIVRE if estado == Estado.VAGANDO else CAMINHO_COM_PORTAS) if rapidez > 0.0 else _destino
 		var rumo: Vector3 = ponto - global_position
 		_tempo_desvio -= delta
 		if Vector2(rumo.x, rumo.z).length() > 0.05:

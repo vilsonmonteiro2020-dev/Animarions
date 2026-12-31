@@ -9,6 +9,8 @@ const NOMES_ABAS: Array[StringName] = [&"ABA_ITENS", &"ABA_TRAJE", &"ABA_SAUDE",
 
 var jogador: Jogador
 var objetivos: Objetivos
+var gente: Gente
+var missoes: Missoes
 
 var _aba: Aba = Aba.ITENS
 var _recipiente: Recipiente
@@ -394,6 +396,8 @@ func _montar_diario() -> void:
 			rotulo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			rotulo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			lista.add_child(rotulo)
+	if gente != null:
+		_conteudo.add_child(_coluna_de_gente())
 	var papeis: VBoxContainer = _coluna(&"DIARIO_DOCUMENTOS")
 	_conteudo.add_child(papeis)
 	var documentos: VBoxContainer = _lista_rolavel(papeis)
@@ -401,6 +405,39 @@ func _montar_diario() -> void:
 		documentos.add_child(_linha(tr(documento.titulo()), false, _reler.bind(documento)))
 	if jogador.documentos.is_empty():
 		documentos.add_child(_rotulo(&"DIARIO_VAZIO", 20))
+
+
+## Os pedidos aceitos e o que cada grupo pensa do jogador.
+func _coluna_de_gente() -> Control:
+	var coluna: VBoxContainer = _coluna(&"DIARIO_PEDIDOS")
+	var lista: VBoxContainer = _lista_rolavel(coluna)
+	for missao: DadosMissao in missoes.todas.values():
+		if not missoes.situacao.has(missao.id):
+			continue
+		var paga: bool = missoes.situacao[missao.id] == Missoes.Situacao.PAGA
+		var texto: String = tr(missao.texto())
+		if missoes.situacao[missao.id] == Missoes.Situacao.PRONTA:
+			texto += "\n" + tr(&"DIARIO_VOLTE")
+		elif not paga:
+			texto += "\n" + tr(missao.texto("_O"))
+			if missao.quantos > 0:
+				texto += " (%d/%d)" % [missoes.conta[missao.id], missao.quantos]
+		var rotulo: Label = _rotulo(("✓ " if paga else "• ") + texto, 18)
+		rotulo.modulate.a = 0.5 if paga else 1.0
+		rotulo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		rotulo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		lista.add_child(rotulo)
+	if lista.get_child_count() == 0:
+		lista.add_child(_rotulo(&"DIARIO_SEM_PEDIDOS", 18))
+	var titulo: Label = _rotulo(&"DIARIO_FAMA", 18)
+	titulo.modulate.a = 0.6
+	coluna.add_child(titulo)
+	for grupo: StringName in Reputacao.GRUPOS:
+		var valor: int = gente.reputacao.pontos[grupo]
+		var linha: Label = _rotulo("%s: %+d" % [tr("GRUPO_" + String(grupo).to_upper()), valor], 18)
+		linha.modulate = TelaConversa.COR_HUMOR[0 if valor < -50 else 1 if valor < -10 else 2 if valor < 20 else 3 if valor < 55 else 4]
+		coluna.add_child(linha)
+	return coluna
 
 
 func _reler(documento: DadosDocumento) -> void:

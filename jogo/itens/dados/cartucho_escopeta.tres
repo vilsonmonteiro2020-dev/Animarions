@@ -7,5 +7,6 @@ script = ExtResource("1")
 id = &"cartucho_escopeta"
 categoria = 7
 peso = 0.045
+valor = 2
 maximo_por_pilha = 32
 tamanho = Vector3(0.103, 0.063, 0.138)

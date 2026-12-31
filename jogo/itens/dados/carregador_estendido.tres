@@ -8,6 +8,7 @@ script = ExtResource("2")
 id = &"carregador_estendido"
 categoria = 8
 peso = 0.25
+valor = 14
 maximo_por_pilha = 1
 tamanho = Vector3(0.036, 0.167, 0.021)
 peca = ExtResource("1")

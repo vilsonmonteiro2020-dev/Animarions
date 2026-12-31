@@ -21,6 +21,7 @@ script = ExtResource("1")
 id = &"faca_cozinha"
 categoria = 4
 peso = 0.25
+valor = 8
 maximo_por_pilha = 1
 cor = Color(0.7, 0.72, 0.74, 1)
 tamanho = Vector3(0.26, 0.018, 0.035)

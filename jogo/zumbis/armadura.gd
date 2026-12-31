@@ -22,7 +22,7 @@ func _init(ossos: EsqueletoHumano) -> void:
 		var preso: Node3D = prender(ossos, peca[0] as String, peca[1] as String, peca[2] as Vector3, peca[3] as Vector3,
 			TONS[_feitas % TONS.size()], Vector2(0.37, 0.61) * _feitas)
 		for malha: MeshInstance3D in preso.find_children("*", "MeshInstance3D", true, false):
-			malha.visibility_range_end = CorpoZumbi.SOME
+			malha.visibility_range_end = CorpoZumbi.VISTO_ATE
 		_pecas.append(preso)
 
 

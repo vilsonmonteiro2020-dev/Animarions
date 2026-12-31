@@ -7,6 +7,7 @@ script = ExtResource("1")
 id = &"tala"
 categoria = 0
 peso = 0.4
+valor = 4
 maximo_por_pilha = 2
 cor = Color(0.55, 0.42, 0.26, 1)
 tamanho = Vector3(0.4, 0.03, 0.09)

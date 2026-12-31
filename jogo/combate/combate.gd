@@ -5,7 +5,7 @@ extends Node
 ## As mãos e o corpo leem preparo() e golpe() para se mexer; quem manda no dano é este script.
 
 signal comecou
-signal acertou(zumbi: Zumbi)
+signal acertou(alvo: Alvo)
 
 const PUNHOS: DadosArma = preload("res://combate/punhos.tres")
 ## Sem fôlego o golpe ainda sai, só que lento e fraco.
@@ -22,7 +22,7 @@ var arma: DadosArma = PUNHOS
 var lado: int = 1
 
 ## O que aconteceu no último acerto.
-var ultima_parte: Zumbi.Parte = Zumbi.Parte.TRONCO
+var ultima_parte: Alvo.Parte = Alvo.Parte.TRONCO
 var ultimo_furtivo: bool = false
 
 var _passou: float = 0.0
@@ -103,10 +103,10 @@ func _acertar() -> void:
 	if arma is DadosArremesso:
 		_jogador.arremesso.soltar()
 		return
-	var alvo: Zumbi = _alvo(arma)
+	var alvo: Alvo = _alvo(arma)
 	if alvo == null:
 		return
-	var parte: Zumbi.Parte = parte_mirada(alvo)
+	var parte: Alvo.Parte = parte_mirada(alvo)
 	var pilha: PilhaItem = _jogador.inventario.na_mao()
 	# Peças de arma de fogo não ajudam na coronhada; a lâmina ajuda no corte.
 	var dano: float = arma.dano * _fator * (pilha.fator(&"dano") if pilha != null else 1.0)
@@ -114,21 +114,21 @@ func _acertar() -> void:
 	ultimo_furtivo = alvo.desprevenido(_jogador.global_position)
 	if ultimo_furtivo:
 		# Pelas costas o golpe vai no ponto fraco: a proteção não ajuda.
-		dano *= arma.furtivo / minf(alvo.dados.dano_no_tronco, 1.0)
-		parte = Zumbi.Parte.TRONCO
+		dano *= arma.furtivo / minf(alvo.passa(Alvo.Parte.TRONCO), 1.0)
+		parte = Alvo.Parte.TRONCO
 		barulho *= 0.5
-	elif parte == Zumbi.Parte.CABECA:
+	elif parte == Alvo.Parte.CABECA:
 		dano *= arma.na_cabeca
-	elif parte == Zumbi.Parte.PERNAS:
+	elif parte == Alvo.Parte.PERNAS:
 		dano *= 0.7
 	ultima_parte = parte
-	alvo.levar_golpe(dano, arma, _jogador.global_position, parte)
-	var ponto: Vector3 = alvo.ponto_da_cabeca() if parte == Zumbi.Parte.CABECA else (
-		alvo.global_position + Vector3.UP * (0.5 if parte == Zumbi.Parte.PERNAS or alvo.dados.rasteja else 1.2))
+	alvo.levar_golpe(dano, arma, _jogador.global_position, parte, _jogador)
+	var ponto: Vector3 = alvo.ponto_da_cabeca() if parte == Alvo.Parte.CABECA else (
+		alvo.global_position + Vector3.UP * (0.5 if parte == Alvo.Parte.PERNAS or alvo.no_chao() else 1.2))
 	Sons.tocar_em(&"golpe_corte" if arma.movimento == DadosArma.Movimento.CORTE else &"golpe_corpo", ponto)
 	Barulho.fazer(_jogador.global_position, barulho, _jogador)
 	_respingar(alvo, ponto, parte)
-	Entrada.vibrar(70 if parte == Zumbi.Parte.CABECA else 45, 0.6)
+	Entrada.vibrar(70 if parte == Alvo.Parte.CABECA else 45, 0.6)
 	if ultimo_furtivo and alvo.morto():
 		_jogador.aviso.emit(&"AVISO_GOLPE_FURTIVO")
 	if pilha != null:
@@ -140,7 +140,7 @@ func _acertar() -> void:
 
 
 ## Cabeça só quando a mira passa nela; abaixo do joelho, pernas; o resto é tronco.
-func parte_mirada(alvo: Zumbi) -> Zumbi.Parte:
+func parte_mirada(alvo: Alvo) -> Alvo.Parte:
 	var olhos: Vector3 = _jogador.global_position + Vector3.UP * _jogador.altura_dos_olhos()
 	var rumo: Vector3 = Basis.from_euler(Vector3(_jogador.camera.inclinacao, _jogador.camera.guinada, 0.0)) * Vector3.FORWARD
 	var folga: float = RAIO_DA_CABECA
@@ -148,24 +148,24 @@ func parte_mirada(alvo: Zumbi) -> Zumbi.Parte:
 	if Configuracoes.obter_bool(&"assistencia_mira"):
 		folga += AJUDA_DA_MIRA
 	if (alvo.ponto_da_cabeca() - olhos).cross(rumo).length() < folga:
-		return Zumbi.Parte.CABECA
-	if alvo.dados.rasteja or alvo.estado == Zumbi.Estado.CAIDO:
-		return Zumbi.Parte.TRONCO
+		return Alvo.Parte.CABECA
+	if alvo.no_chao():
+		return Alvo.Parte.TRONCO
 	var ate: Vector2 = Vector2(alvo.global_position.x - olhos.x, alvo.global_position.z - olhos.z)
 	var altura: float = olhos.y + tan(_jogador.camera.inclinacao) * ate.length() - alvo.global_position.y
-	return Zumbi.Parte.PERNAS if altura < ALTURA_DAS_PERNAS else Zumbi.Parte.TRONCO
+	return Alvo.Parte.PERNAS if altura < ALTURA_DAS_PERNAS else Alvo.Parte.TRONCO
 
 
 ## O corte jorra; o soco só respinga. Bater em armadura quase não tira sangue.
-func _respingar(alvo: Zumbi, ponto: Vector3, parte: Zumbi.Parte) -> void:
+func _respingar(alvo: Alvo, ponto: Vector3, parte: Alvo.Parte) -> void:
 	var forca: float = FORCA_DO_SANGUE[arma.movimento] * (1.0 if _fator >= 1.0 else 0.7)
-	if parte == Zumbi.Parte.CABECA:
+	if parte == Alvo.Parte.CABECA:
 		forca *= 1.25
-	var protegido: bool = not ultimo_furtivo and ((parte == Zumbi.Parte.TRONCO and alvo.dados.dano_no_tronco < 0.7)
-		or (parte == Zumbi.Parte.CABECA and alvo.dados.dano_na_cabeca < 0.7))
+	var protegido: bool = not ultimo_furtivo and ((parte == Alvo.Parte.TRONCO and alvo.passa(Alvo.Parte.TRONCO) < 0.7)
+		or (parte == Alvo.Parte.CABECA and alvo.passa(Alvo.Parte.CABECA) < 0.7))
 	var olhos: Vector3 = _jogador.global_position + Vector3.UP * _jogador.altura_dos_olhos()
 	var volta: Vector3 = (olhos - ponto).normalized()
-	var pele: Vector3 = ponto + volta * (0.10 if parte == Zumbi.Parte.CABECA else 0.14)
+	var pele: Vector3 = ponto + volta * (0.10 if parte == Alvo.Parte.CABECA else 0.14)
 	if protegido:
 		forca *= 0.3
 	else:
@@ -177,29 +177,29 @@ func _respingar(alvo: Zumbi, ponto: Vector3, parte: Zumbi.Parte) -> void:
 		Sons.tocar_em(&"respingo", ponto, lerpf(-14.0, -4.0, clampf(forca, 0.0, 1.0)))
 
 
-## O zumbi mais próximo do centro da visão, ao alcance e sem parede no meio.
-func _alvo(golpe_: DadosArma) -> Zumbi:
-	var escolhido: Zumbi = null
+## O corpo mais próximo do centro da visão, ao alcance e sem parede no meio.
+func _alvo(golpe_: DadosArma) -> Alvo:
+	var escolhido: Alvo = null
 	var menor: float = INF
 	var frente: Vector3 = Basis(Vector3.UP, _jogador.camera.guinada) * Vector3.FORWARD
-	for no: Node in get_tree().get_nodes_in_group(&"zumbi"):
-		var zumbi: Zumbi = no
-		var ate: Vector3 = zumbi.global_position - _jogador.global_position
-		if zumbi.morto() or absf(ate.y) > 1.4 or not zumbi.is_visible_in_tree():
+	for no: Node in get_tree().get_nodes_in_group(&"alvo"):
+		var alvo: Alvo = no
+		var ate: Vector3 = alvo.global_position - _jogador.global_position
+		if alvo.morto() or absf(ate.y) > 1.4 or not alvo.is_visible_in_tree():
 			continue
 		ate.y = 0.0
 		var angulo: float = frente.angle_to(ate) if ate.length() > 0.2 else 0.0
 		if ate.length() > golpe_.alcance or angulo > deg_to_rad(golpe_.abertura):
 			continue
 		var nota: float = ate.length() + angulo
-		if nota < menor and _livre(zumbi):
+		if nota < menor and _livre(alvo):
 			menor = nota
-			escolhido = zumbi
+			escolhido = alvo
 	return escolhido
 
 
-func _livre(zumbi: Zumbi) -> bool:
+func _livre(alvo: Alvo) -> bool:
 	var raio: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
 		_jogador.global_position + Vector3.UP * _jogador.altura_dos_olhos(),
-		zumbi.global_position + Vector3.UP * (0.3 if zumbi.estado == Zumbi.Estado.CAIDO or zumbi.dados.rasteja else 1.3), 1)
+		alvo.global_position + Vector3.UP * (0.3 if alvo.no_chao() else 1.3), 1)
 	return _jogador.get_world_3d().direct_space_state.intersect_ray(raio).is_empty()

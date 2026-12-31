@@ -21,6 +21,7 @@ script = ExtResource("5")
 id = &"escopeta"
 categoria = 4
 peso = 3.3
+valor = 60
 maximo_por_pilha = 1
 tamanho = Vector3(0.93, 0.16, 0.046)
 lugar = 3

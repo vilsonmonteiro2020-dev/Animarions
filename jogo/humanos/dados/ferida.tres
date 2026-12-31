@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="DadosHumano" format=3]
+
+[ext_resource type="Script" path="res://humanos/dados_humano.gd" id="s"]
+[ext_resource type="Script" path="res://humanos/dados_assunto.gd" id="a"]
+[ext_resource type="Script" path="res://humanos/dados_missao.gd" id="m"]
+[ext_resource type="Resource" path="res://humanos/dados/bolsos_viajante.tres" id="bolsos"]
+[ext_resource type="Resource" path="res://humanos/dados/assunto_estrada_emboscada.tres" id="estrada_emboscada"]
+[ext_resource type="Resource" path="res://humanos/dados/assunto_estrada_moradores.tres" id="estrada_moradores"]
+
+[resource]
+script = ExtResource("s")
+grupo = &"andarilhos"
+nome = &"PESSOA_FERIDA"
+aparencias = Array[StringName]([&"lia"])
+mulher = true
+falas = &"FERIDO"
+desiste = 0.9
+se_rende = 0.3
+bolsos = ExtResource("bolsos")
+assuntos = Array[ExtResource("a")]([ExtResource("estrada_emboscada"), ExtResource("estrada_moradores")])

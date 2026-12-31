@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="DadosMissao" format=3]
+
+[ext_resource type="Script" path="res://humanos/dados_missao.gd" id="s"]
+[ext_resource type="Script" path="res://itens/item_quantidade.gd" id="q"]
+[ext_resource type="Resource" path="res://itens/dados/antibiotico.tres" id="antibiotico"]
+[ext_resource type="Resource" path="res://itens/dados/mochila_media.tres" id="mochila_media"]
+
+[sub_resource type="Resource" id="paga_antibiotico"]
+script = ExtResource("q")
+item = ExtResource("antibiotico")
+quantidade = 1
+
+[sub_resource type="Resource" id="paga_mochila_media"]
+script = ExtResource("q")
+item = ExtResource("mochila_media")
+quantidade = 1
+
+[resource]
+script = ExtResource("s")
+id = &"celia_escola"
+tipo = 1
+quantos = 6
+lugar = "s"
+raio = 60.0
+depois_de = &"celia_remedios"
+paga = Array[ExtResource("q")]([SubResource("paga_antibiotico"), SubResource("paga_mochila_media")])
+ganha = 16

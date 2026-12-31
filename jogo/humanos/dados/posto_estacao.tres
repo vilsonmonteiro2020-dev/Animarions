@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="DadosPosto" format=3]
+
+[ext_resource type="Script" path="res://humanos/dados_posto.gd" id="s"]
+[ext_resource type="Script" path="res://humanos/dados_humano.gd" id="h"]
+[ext_resource type="Resource" path="res://humanos/dados/gralha.tres" id="gralha"]
+[ext_resource type="Resource" path="res://humanos/dados/corvo.tres" id="corvo"]
+[ext_resource type="Resource" path="res://humanos/dados/corva.tres" id="corva"]
+
+[resource]
+script = ExtResource("s")
+id = &"estacao"
+lugar = "e"
+pessoas = Array[ExtResource("h")]([ExtResource("gralha"), ExtResource("corvo"), ExtResource("corva")])
+pontos = Array[Vector3]([Vector3(-4, 0, 8), Vector3(3, 0, 8), Vector3(8, 0, 10)])
+volta_em = 5.0

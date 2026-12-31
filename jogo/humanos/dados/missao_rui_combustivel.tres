@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="DadosMissao" format=3]
+
+[ext_resource type="Script" path="res://humanos/dados_missao.gd" id="s"]
+[ext_resource type="Script" path="res://itens/item_quantidade.gd" id="q"]
+[ext_resource type="Resource" path="res://itens/dados/pecas.tres" id="pecas"]
+[ext_resource type="Resource" path="res://itens/dados/bateria_carro.tres" id="bateria_carro"]
+[ext_resource type="Resource" path="res://itens/dados/galao_gasolina.tres" id="galao_gasolina"]
+
+[sub_resource type="Resource" id="pede_galao_gasolina"]
+script = ExtResource("q")
+item = ExtResource("galao_gasolina")
+quantidade = 1
+
+[sub_resource type="Resource" id="paga_pecas"]
+script = ExtResource("q")
+item = ExtResource("pecas")
+quantidade = 4
+
+[sub_resource type="Resource" id="paga_bateria_carro"]
+script = ExtResource("q")
+item = ExtResource("bateria_carro")
+quantidade = 1
+
+[resource]
+script = ExtResource("s")
+id = &"rui_combustivel"
+tipo = 0
+itens = Array[ExtResource("q")]([SubResource("pede_galao_gasolina")])
+paga = Array[ExtResource("q")]([SubResource("paga_pecas"), SubResource("paga_bateria_carro")])
+ganha = 12

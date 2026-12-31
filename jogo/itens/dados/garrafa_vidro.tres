@@ -8,6 +8,7 @@ script = ExtResource("2")
 id = &"garrafa_vidro"
 categoria = 4
 peso = 0.35
+valor = 1
 maximo_por_pilha = 5
 tamanho = Vector3(0.062, 0.232, 0.061)
 lugar = 3

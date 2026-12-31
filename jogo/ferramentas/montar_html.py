@@ -55,8 +55,11 @@ def main():
 def publicar(origem, pasta):
     pasta.mkdir(parents=True, exist_ok=True)
     base = origem.with_suffix("")
-    for sufixo in (".js", ".wasm", ".audio.worklet.js", ".audio.position.worklet.js"):
+    for sufixo in (".js", ".audio.worklet.js", ".audio.position.worklet.js"):
         (pasta / (base.name + sufixo)).write_bytes(pathlib.Path(str(base) + sufixo).read_bytes())
+    # O motor também vai comprimido: são uns 24 MB a menos para baixar.
+    motor = f"motor-{MARCA}.bin"
+    (pasta / motor).write_bytes(gzip.compress(pathlib.Path(str(base) + ".wasm").read_bytes(), 9, mtime=0))
     pacote = gzip.compress(pathlib.Path(str(base) + ".pck").read_bytes(), 9, mtime=0)
     partes = []
     for i in range(0, len(pacote), PARTE):
@@ -64,7 +67,7 @@ def publicar(origem, pasta):
         (pasta / partes[-1]).write_bytes(pacote[i:i + PARTE])
     html = origem.read_text("utf-8")
     (pasta / "index.html").write_text(
-        html.replace("<!--DADOS-->", f"<script>window.PARTES = {json.dumps(partes)};</script>"), "utf-8")
+        html.replace("<!--DADOS-->", f"<script>window.PARTES = {json.dumps(partes)}; window.MOTOR = {json.dumps(motor)};</script>"), "utf-8")
     print("Pasta para publicar:", pasta)
 
 

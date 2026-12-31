@@ -21,6 +21,7 @@ script = ExtResource("5")
 id = &"protetor_braco"
 categoria = 3
 peso = 0.8
+valor = 8
 maximo_por_pilha = 1
 tamanho = Vector3(0.538, 0.266, 0.239)
 lugar = 7

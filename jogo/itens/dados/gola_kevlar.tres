@@ -21,6 +21,7 @@ script = ExtResource("5")
 id = &"gola_kevlar"
 categoria = 3
 peso = 0.5
+valor = 16
 maximo_por_pilha = 1
 tamanho = Vector3(0.153, 0.129, 0.125)
 lugar = 5

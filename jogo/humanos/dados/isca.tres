@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="DadosHumano" format=3]
+
+[ext_resource type="Script" path="res://humanos/dados_humano.gd" id="s"]
+[ext_resource type="Script" path="res://humanos/dados_assunto.gd" id="a"]
+[ext_resource type="Script" path="res://humanos/dados_missao.gd" id="m"]
+[ext_resource type="Resource" path="res://itens/dados/faca_cozinha.tres" id="arma"]
+[ext_resource type="Resource" path="res://humanos/dados/bolsos_corvo.tres" id="bolsos"]
+
+[resource]
+script = ExtResource("s")
+grupo = &"corvos"
+nome = &"PESSOA_FERIDO"
+aparencias = Array[StringName]([&"andarilho"])
+falas = &"FERIDO"
+desiste = 0.6
+se_rende = 0.7
+correndo = 4.4
+arma = ExtResource("arma")
+bolsos = ExtResource("bolsos")

@@ -1,0 +1,14 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://humanos/modelos/taina.png" id="1"]
+[ext_resource type="Texture2D" path="res://humanos/modelos/taina_normal.png" id="2"]
+
+[resource]
+albedo_color = Color(1, 0.97, 0.92, 1)
+albedo_texture = ExtResource("1")
+roughness = 0.68
+metallic_specular = 0.35
+normal_enabled = true
+normal_texture = ExtResource("2")
+normal_scale = 0.8
+cull_mode = 2

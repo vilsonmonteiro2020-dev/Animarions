@@ -45,7 +45,13 @@ func _initialize() -> void:
 	var vistas: int = ResourceLoader.list_directory("res://mundo/cidade/vistas").size()
 	var cheia: bool = fichas > 500 and blocos.size() >= 20 and predios >= 30 and ruas == 1008 and quadras == 1008 and vistas > 30 and moveis > 0
 	print("cidade: %d mortos, %d de %d quadras montadas, %d vistas, %d construções, %d mapas de caminho, %d móveis por perto" % [fichas, blocos.size(), quadras, vistas, predios, ruas, moveis])
-	var bom: bool = cheia and zumbis > 0 and sem_cor == 0 and itens >= 60 and carros == 6 and caminhos > 100 and nascimentos == 10
-	print("%s: %d zumbis, %d peças sem material, %d itens com modelo e imagem, %d veículos pintados, %d caminhos, %d zumbis no hospital" % [
-		"PACOTE BOM" if bom else "PACOTE RUIM", zumbis, sem_cor, itens, carros, caminhos, nascimentos])
+	# Cada pessoa precisa de corpo e pele: a exportação já perdeu material antes.
+	var pessoas: int = 0
+	for nome: String in ["celia", "rui", "taina", "davi", "andarilho", "corvo", "gralha", "corva", "lia"]:
+		var pele: StandardMaterial3D = load("res://humanos/modelos/%s.tres" % nome) as StandardMaterial3D
+		if ResourceLoader.exists("res://humanos/modelos/%s.glb" % nome) and pele != null and pele.albedo_texture != null:
+			pessoas += 1
+	var bom: bool = pessoas == 9 and cheia and zumbis > 0 and sem_cor == 0 and itens >= 60 and carros == 6 and caminhos > 100 and nascimentos == 10
+	print("%s: %d zumbis, %d peças sem material, %d itens com modelo e imagem, %d veículos pintados, %d caminhos, %d zumbis no hospital, %d pessoas" % [
+		"PACOTE BOM" if bom else "PACOTE RUIM", zumbis, sem_cor, itens, carros, caminhos, nascimentos, pessoas])
 	quit(0 if bom else 1)

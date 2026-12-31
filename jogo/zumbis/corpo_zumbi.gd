@@ -1,19 +1,14 @@
 class_name CorpoZumbi
-extends Node3D
+extends CorpoArticulado
 ## Corpo do zumbi: anda mancando, pende a cabeça, estica os braços e dá o bote.
 ##
 ## Usa o mesmo esqueleto do protagonista. Malhas saem de ferramentas/gerar_zumbis.py.
 
 const PASTA: String = "res://zumbis/modelos/"
+const VISTO_ATE: float = 46.0
 const PASSADA: float = 0.95
-## Depois disso a neblina esconde tudo (m).
-const SOME: float = 46.0
-const PERTO: float = 14.0
-## Da base do crânio ao meio do rosto.
-const CENTRO_DA_CABECA: Vector3 = Vector3(0.0, 0.09, -0.03)
 
 var _zumbi: Zumbi
-var _ossos: EsqueletoHumano
 var _fase: float = 0.0
 var _andar: float = 0.0
 var _passada: float = PASSADA
@@ -22,18 +17,12 @@ var _semente: float = 0.0
 ## Lado da perna que arrasta: 0 esquerda, 1 direita.
 var _manco: int = 0
 var _pendor: float = 0.0
-var _pulos: int = 0
-var _acumulado: float = 0.0
 ## Torção do tronco que sobra de uma pancada.
 var _pancada: float = 0.0
 ## 0 a 1: quanto está comendo agachado e quanto está gritando.
 var _come: float = 0.0
 var _grita: float = 0.0
 var _armadura: Armadura
-var _feridas: Feridas
-var _pinga: float = 0.0
-var _empocou: bool = false
-var _tamanho: float = 1.0
 
 
 func iniciar(zumbi: Zumbi, aparencia: StringName) -> void:
@@ -42,27 +31,8 @@ func iniciar(zumbi: Zumbi, aparencia: StringName) -> void:
 	_fase = randf()
 	_manco = randi() % 2
 	_pendor = randf_range(0.16, 0.34) * (1.0 if randf() < 0.5 else -1.0)
-	var modelo: Node = (load(PASTA + aparencia + ".glb") as PackedScene).instantiate()
-	add_child(modelo)
-	for no: Node in modelo.find_children("*", "MeshInstance3D", true, false):
-		var malha: MeshInstance3D = no as MeshInstance3D
-		var cabelo: bool = malha.name == &"malha_cabelo"
-		malha.material_override = load(PASTA + aparencia + ("_cabelo.tres" if cabelo else ".tres")) as Material
-		malha.visibility_range_end = SOME * (0.5 if cabelo else 1.0)
-		# Celular: troca cedo pelas versões com menos triângulos.
-		malha.lod_bias = 0.45
-		if cabelo:
-			malha.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		# O corpo se estica para fora da caixa medida em repouso.
-		malha.extra_cull_margin = 0.8
-	var pele: Array[MeshInstance3D] = []
-	for no: Node in modelo.find_children("*", "MeshInstance3D", true, false):
-		if no.name != &"malha_cabelo":
-			pele.append(no as MeshInstance3D)
-	_ossos = EsqueletoHumano.new(modelo.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D)
-	_feridas = Feridas.new(_ossos.esqueleto, pele)
-	_tamanho = randf_range(0.96, 1.05)
-	scale = Vector3.ONE * _tamanho
+	some = VISTO_ATE
+	montar(zumbi, PASTA, aparencia, randf_range(0.96, 1.05))
 	_animar(0.016)
 
 
@@ -76,73 +46,6 @@ func vestir(dados: DadosZumbi) -> void:
 	_empocou = false
 	_come = 0.0
 	_animar(0.5)
-
-
-## Marca a pele no osso mais perto do golpe. ponto está no mundo.
-func abrir_ferida(ponto: Vector3, parte: Zumbi.Parte, forca: float) -> void:
-	var nome: String = "cabeca"
-	if parte != Zumbi.Parte.CABECA:
-		var nomes: Array[String] = ["coluna2", "peito"]
-		if parte == Zumbi.Parte.PERNAS:
-			nomes = ["coxa_L", "coxa_R"]
-		var esqueleto: Skeleton3D = _ossos.esqueleto
-		var menor: float = INF
-		for candidato: String in nomes:
-			var longe: float = (esqueleto.global_transform * esqueleto.get_bone_global_pose(_ossos.osso(candidato))).origin.distance_to(ponto)
-			if longe < menor:
-				menor = longe
-				nome = candidato
-	var osso: int = _ossos.osso(nome)
-	var volta: Transform3D = (_ossos.esqueleto.get_bone_global_rest(osso)
-		* (_ossos.esqueleto.global_transform * _ossos.esqueleto.get_bone_global_pose(osso)).affine_inverse())
-	var lugar: Vector3 = volta * ponto + Vector3(randf_range(-0.04, 0.04), randf_range(-0.04, 0.05), 0.0)
-	_feridas.abrir(osso, lugar, lerpf(0.04, 0.085, clampf(forca, 0.0, 1.0)) * (0.62 if nome == "cabeca" else 1.0))
-	_pinga = 0.12
-
-
-## A ferida nova espirra em pulsos; depois só pinga. Morto, o sangue empoça embaixo dele.
-func _sangrar(delta: float) -> void:
-	if _feridas.lista.is_empty():
-		return
-	_feridas.atualizar(delta)
-	var ferida: Feridas.Ferida = _feridas.lista.back()
-	if _zumbi.morto() and not _empocou and _zumbi.quanto_caido() >= 1.0:
-		_empocou = true
-		Sangue.de(self).empocar(_feridas.ponto(ferida), randf_range(1.15, 1.6), 16.0)
-	_pinga -= delta
-	if _pinga > 0.0 or ferida.idade > 25.0 or _zumbi.quanto_caido() > 0.5:
-		return
-	var fresca: bool = ferida.idade < 2.6
-	_pinga = randf_range(0.28, 0.42) if fresca else randf_range(0.7, 1.6)
-	var lugar: Vector3 = _feridas.ponto(ferida)
-	var fora: Vector3 = (lugar - global_position) * Vector3(1.0, 0.0, 1.0)
-	fora = fora.normalized() if fora.length() > 0.02 else -global_basis.z
-	for i: int in (3 if fresca else 1):
-		Sangue.de(self).pingar(lugar + fora * 0.03, randf_range(0.004, 0.008), fora * (randf_range(0.5, 1.3) if fresca else 0.1)
-			+ Vector3.UP * (0.5 if fresca else 0.0))
-
-
-func ponto_da_cabeca() -> Vector3:
-	var osso: Transform3D = _ossos.esqueleto.global_transform * _ossos.esqueleto.get_bone_global_pose(_ossos.osso("cabeca"))
-	return osso * (_ossos.esqueleto.get_bone_global_rest(_ossos.osso("cabeca")).basis.inverse() * CENTRO_DA_CABECA)
-
-
-func ponto_do_osso(nome: String) -> Vector3:
-	return _ossos.esqueleto.global_transform * _ossos.esqueleto.get_bone_global_pose(_ossos.osso(nome)).origin
-
-
-func _process(delta: float) -> void:
-	var camera: Camera3D = get_viewport().get_camera_3d()
-	var longe: float = 0.0 if camera == null else camera.global_position.distance_to(global_position)
-	_acumulado += delta
-	_pulos += 1
-	# De longe, metade dos quadros basta; atrás da neblina, nenhum.
-	if longe > SOME or (longe > PERTO and _pulos % 2 == 0):
-		return
-	_animar(minf(_acumulado, 0.1))
-	if longe < PERTO:
-		_sangrar(_acumulado)
-	_acumulado = 0.0
 
 
 func _animar(delta: float) -> void:

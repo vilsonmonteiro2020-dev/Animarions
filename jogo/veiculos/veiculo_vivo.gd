@@ -570,28 +570,28 @@ func distancia_ate(ponto: Vector3) -> float:
 func _atropelar() -> void:
 	if absf(rapidez) < ATROPELA:
 		return
-	for no: Node in get_tree().get_nodes_in_group(&"zumbi"):
-		var zumbi: Zumbi = no
-		if zumbi.morto() or zumbi.estado == Zumbi.Estado.CAIDO or absf(zumbi.global_position.y - global_position.y) > 1.6:
+	for no: Node in get_tree().get_nodes_in_group(&"alvo"):
+		var alvo: Alvo = no
+		if alvo.morto() or alvo.quanto_caido() > 0.0 or absf(alvo.global_position.y - global_position.y) > 1.6:
 			continue
-		if distancia_ate(zumbi.global_position) > 0.38:
+		if distancia_ate(alvo.global_position) > 0.38:
 			continue
 		# Só apanha quem está do lado para onde o carro vai.
-		var ate: Vector3 = zumbi.global_position - global_position
+		var ate: Vector3 = alvo.global_position - global_position
 		if ate.dot(-global_basis.z) * signf(rapidez) < 0.0:
 			continue
 		var grade: bool = estado.melhorias.has(&"grade") and rapidez > 0.0
-		var filme: bool = cena != null and cena.cabe(self)
-		zumbi.atropelar(rapidez * rapidez * (2.0 if grade else 1.5), global_position, -global_basis.z * rapidez)
+		var filme: bool = alvo is Zumbi and cena != null and cena.cabe(self)
+		alvo.atropelar(rapidez * rapidez * (2.0 if grade else 1.5), global_position, -global_basis.z * rapidez)
 		estado.gastar(&"lataria", (0.3 if grade else 0.9) * clampf(absf(rapidez) / 8.0, 0.3, 2.0))
 		rapidez *= 0.96 if grade else 0.9
-		Sons.tocar_em(&"batida_corpo", zumbi.global_position, 2.0)
+		Sons.tocar_em(&"batida_corpo", alvo.global_position, 2.0)
 		Barulho.fazer(global_position, 14.0, self)
 		if motorista != null:
 			motorista.camera.abalar(0.22, -0.6)
 			Entrada.vibrar(60, 0.5)
 		if filme:
-			cena.comecar(self, zumbi, zumbi.velocity)
+			cena.comecar(self, alvo as Zumbi, alvo.velocity)
 
 
 ## Um zumbi bateu no carro. Devolve a parte do golpe que chega a quem dirige.

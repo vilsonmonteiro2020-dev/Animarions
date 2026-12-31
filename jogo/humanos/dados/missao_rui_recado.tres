@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="DadosMissao" format=3]
+
+[ext_resource type="Script" path="res://humanos/dados_missao.gd" id="s"]
+[ext_resource type="Script" path="res://itens/item_quantidade.gd" id="q"]
+[ext_resource type="Resource" path="res://itens/dados/machado.tres" id="machado"]
+[ext_resource type="Resource" path="res://itens/dados/cartucho_escopeta.tres" id="cartucho_escopeta"]
+
+[sub_resource type="Resource" id="paga_machado"]
+script = ExtResource("q")
+item = ExtResource("machado")
+quantidade = 1
+
+[sub_resource type="Resource" id="paga_cartucho_escopeta"]
+script = ExtResource("q")
+item = ExtResource("cartucho_escopeta")
+quantidade = 6
+
+[resource]
+script = ExtResource("s")
+id = &"rui_recado"
+tipo = 2
+para = &"taina"
+depois_de = &"rui_combustivel"
+paga = Array[ExtResource("q")]([SubResource("paga_machado"), SubResource("paga_cartucho_escopeta")])
+ganha = 14
