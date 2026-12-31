@@ -107,16 +107,19 @@ TERRA = {'Trilha do Pinheiral': [(-860, -836), (-820, -790), (-740, -760), (-690
          'Caminho da Ventania': [(250, -530), (330, -450), (430, -348)],
          'Trilha da Névoa': [(-80, -884), (-260, -900), (-420, -870), (-640, -910), (-780, -890), (-852, -858)]}
 TERRA = {n: macio(p) for n, p in TERRA.items()}
+# O que se chama estrada é asfaltado, mais estreito que rodovia; trilha, caminho e subida são de terra.
+VICINAIS = {n: l for n, l in TERRA.items() if n.startswith('Estrada')}
+ESTREITA = 6.0
 PISTA = LineString([(400, -895), (880, -895)])
 VIAS = {**ASFALTO, **RODOVIAS, **TERRA, 'Pista de Pouso': PISTA}
 TRILHOS = {'Ferrovia': macio([(-1152, -60), (-980, -70), (-860, -130), (-750, -180), (-700, -180), (-540, -180), (-420, -180), (-200, -190), (-40, -190), (40, -190), (200, -190), (420, -150), (640, -130), (800, -170), (900, -260), (1010, -380), (1152, -420)]),
            'Desvio': macio([(-705, -180), (-690, -178), (-672, -172), (-650, -172), (-575, -172), (-558, -178), (-543, -180)], 2)}
 
 pista = PISTA.buffer(11, cap_style='flat')
-rua = unary_union([l.buffer(RUA / 2, cap_style='flat' if n in RODOVIAS else 'square') for n, l in {**ASFALTO, **RODOVIAS}.items()] + [pista]).intersection(MUNDO)
+rua = unary_union([l.buffer(RUA / 2, cap_style='flat' if n in RODOVIAS else 'square') for n, l in {**ASFALTO, **RODOVIAS}.items()] + [l.buffer(ESTREITA / 2) for l in VICINAIS.values()] + [pista]).intersection(MUNDO)
 ruas_da_cidade = unary_union([l.buffer(RUA / 2, cap_style='square') for l in ASFALTO.values()])
 calcada = unary_union([l.buffer(RUA / 2 + CALCADA, cap_style='square', join_style='mitre') for l in ASFALTO.values()]).difference(rua.buffer(0.001))
-terra = unary_union([l.buffer(2.3) for l in TERRA.values()]).difference(rua)
+terra = unary_union([l.buffer(2.3) for n, l in TERRA.items() if n not in VICINAIS]).difference(rua)
 lastro = unary_union([l.buffer(1.9, cap_style='flat') for l in TRILHOS.values()]).difference(rua).difference(terra.buffer(-0.6)).intersection(MUNDO)
 
 # ------------------------------------------------------------------ relevo
@@ -296,7 +299,7 @@ presos = unary_union([cidade.buffer(4), box(228, -580, 272, -536), box(-652, 418
 prontas = None
 for nome, linha in {**RODOVIAS, **TRILHOS, **TERRA}.items():
     if nome not in ('Rua do Quartel', 'Acesso da Pista'):
-        assentar(linha, *((6, 42, 2500) if nome in RODOVIAS else (4, 34, 30000) if nome in TRILHOS else (3.4, 18, 120)), presos, prontas)
+        assentar(linha, *((6, 42, 2500) if nome in RODOVIAS else (4, 34, 30000) if nome in TRILHOS else (4.6, 22, 160) if nome in VICINAIS else (3.4, 18, 120)), presos, prontas)
     prontas = linha if prontas is None else unary_union([prontas, linha])
 # Por último, a praia: a terra desce até a água e continua por baixo dela.
 largo_da_praia = 26 - 15 * np.exp(-((gx + 645) ** 2 + (gz - 450) ** 2) / 130 ** 2)
@@ -552,7 +555,7 @@ def placa(x, z, g, em_cima, embaixo):
 for x, z, g, a, b in ((-93, -742, 0.0, 'Vila da Serra', 'Estrada da Serra'), (606, 22, MEIA, 'Vila das Redes', 'Rodovia do Leste'), (-630, -56, 0.0, 'Estação Velha', 'Estrada do Oeste'), (-650, -306, 0.0, 'Estação Velha', 'Estrada do Oeste'),
                       (-250, 12, -MEIA, 'Porto Bruma', 'Rodovia do Litoral'), (256, 12, MEIA, 'Porto Bruma', 'Rodovia do Leste'), (366, -788, -MEIA, 'Área Militar', 'Estrada da Base'), (-630, 134, 0.0, 'Ponta do Farol', 'Rodovia do Litoral')):
     placa(x, z, g, a, b)
-# Placa na entrada de cada caminho de terra.
+# Placa na entrada de cada estrada de fazenda.
 for n, l in TERRA.items():
     p, q = Point(l.coords[0]), l.interpolate(9)
     if n.startswith('Estrada'):
@@ -858,6 +861,8 @@ for n, l in {**ASFALTO, **RODOVIAS}.items():
         faixas.append(LineString([l.interpolate(s), l.interpolate(s + 3.4)]).buffer(0.07, cap_style='flat'))
     if cheia:
         faixas += [l.offset_curve(o).buffer(0.06, cap_style='flat') for o in (-3.5, 3.5)]
+for l in VICINAIS.values():
+    faixas += [LineString([l.interpolate(s), l.interpolate(s + 3.0)]).buffer(0.06, cap_style='flat') for s in np.arange(8, l.length - 8, 9.0)]
 for x in COLS:
     for z in (0, 80):
         for u in np.arange(-3.4, 3.5, 1.05):
@@ -870,6 +875,9 @@ faixas = unary_union(faixas).intersection(rua).difference(construido)
 faixa_fio = rua.buffer(0.2).difference(rua).intersection(calcada); calcada_lisa = calcada.difference(faixa_fio)
 fio_da_calcada = rua.boundary.intersection(calcada.buffer(0.01))
 
+# Onde a encosta despenca na praia, a conta de metro em metro deixa passar uma ou outra árvore molhada.
+for q in quadras.values():
+    q['arvores'] = [v for v in q['arvores'] if cota(v[0], v[2]) > -0.6]
 dados = bytearray(); indice = {'vistas': {}, 'chaos': {}, 'detalhes': {}, 'duros': {}, 'navegar': {}}
 
 
@@ -892,7 +900,7 @@ for casa, q in quadras.items():
     g.terreno(ox, oz, LADO, PASSO)
     solo = [m for m in (np.array(g['terra'].p)[g['terra'].i],)]
     duro_ = Grupo()
-    for tinta, forma, y in (('asfalto', rua, 0.0), ('calcada', calcada_lisa, DEGRAU), ('concreto', faixa_fio, DEGRAU + 0.005), ('concreto', largos, 0.02), ('pedra', alamedas, 0.03), ('faixa', faixas, 0.012), ('brita', lastro, 0.05)):
+    for tinta, forma, y in (('asfalto', rua, 0.0), ('calcada', calcada_lisa, DEGRAU), ('concreto', faixa_fio, DEGRAU + 0.005), ('concreto', largos, 0.02), ('pedra', alamedas, 0.03), ('faixa', faixas, 0.022), ('brita', lastro, 0.05)):
         p = recorta(forma, quadro); g.cobrir(tinta, p, y, x0=ox, z0=oz)
         if tinta not in ('faixa', 'brita'):
             duro_.cobrir('x', p, y, x0=ox, z0=oz)

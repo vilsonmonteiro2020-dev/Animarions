@@ -55,6 +55,7 @@ var _ponto_inicial: Vector3
 @onready var tiro: Tiro = $Tiro
 @onready var arremesso: Arremesso = $Arremesso
 @onready var agarrao: Agarrao = $Agarrao
+@onready var salto: SaltoJanela = $Salto
 @onready var furtividade: Furtividade = $Furtividade
 @onready var passos: Passos = $Passos
 @onready var _colisao: CollisionShape3D = $Colisao
@@ -81,6 +82,11 @@ func _physics_process(delta: float) -> void:
 	if dirigindo != null:
 		_dirigir()
 		return
+	if salto.ativo:
+		_parar_acoes()
+		_pegar_chuva(delta)
+		salto.mover(delta)
+		return
 	var preso: bool = bloqueado or agarrao.ativo()
 	var entrada: Vector2 = Vector2.ZERO if preso else Entrada.mover()
 	if escondido != null and Input.is_action_just_pressed(&"interagir"):
@@ -106,6 +112,23 @@ func _physics_process(delta: float) -> void:
 		_machucar_queda(queda)
 	if global_position.y < LIMITE_QUEDA:
 		voltar_ao_inicio()
+
+
+## Passando pela janela: o corpo se dobra e não esbarra em nada até o outro lado.
+func encolher() -> void:
+	agachado = true
+	collision_layer = 0
+	_colisao.disabled = true
+
+
+func desencolher(continua_agachado: bool) -> void:
+	collision_layer = 2
+	_colisao.disabled = false
+	_ajustar_capsula(dados.altura_agachado)
+	agachado = continua_agachado or not tem_espaco_para_levantar()
+	if not agachado:
+		_ajustar_capsula(dados.altura_em_pe)
+	estado_mudou.emit()
 
 
 ## Entra num esconderijo, ou sai dele com null. Escondido, ninguém o vê nem esbarra nele.
@@ -164,6 +187,7 @@ func fixar_inicio() -> void:
 
 
 func voltar_ao_inicio() -> void:
+	salto.cancelar()
 	if escondido != null:
 		escondido.sair()
 	if dirigindo != null:
@@ -442,6 +466,10 @@ func _pular(delta: float) -> void:
 
 	_tempo_pulo_pedido += delta
 	if Input.is_action_just_pressed(&"pular") and not bloqueado and not agarrao.ativo():
+		var janela: Janela = salto.na_frente()
+		if janela != null:
+			janela.interagir(self)
+			return
 		# Agachado, o botão de pulo só levanta, como a maioria dos jogadores espera.
 		if agachado:
 			_levantar()

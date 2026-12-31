@@ -28,6 +28,7 @@ var _em_cena: bool = false
 
 
 func _ready() -> void:
+	add_to_group(&"interface_jogo")
 	visao.corpo = jogador.sobrevivencia
 	hud.iniciar(jogador)
 	(%Agarrao as TelaAgarrao).jogador = jogador

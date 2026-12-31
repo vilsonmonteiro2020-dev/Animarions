@@ -155,20 +155,7 @@ salvar("faixa", juntar(3.2, *[(k * 0.40, volta() * rng.uniform(0.55, 1)) for k i
                        (2.86, 1.2 * ruido(0.16, 500, 5000) * cai(eixo(0.16), 16))), 0.42)
 
 # --- Armas -----------------------------------------------------------------
-def tiro(nome, corpo, estalo, dura, eco, pico=0.95):
-    """Estampido seco, coice grave e a rolagem do som pelo lugar."""
-    t = eixo(dura)
-    x = 1.3 * ruido(dura, 500, 9000) * cai(t, estalo) + 1.1 * ruido(dura, 60, 900) * cai(t, estalo * .35)
-    x += 1.5 * np.sin(2 * np.pi * (corpo * np.exp(-t * 9) + corpo * .45) * t) * cai(t, 13)
-    x += eco * ruido(dura, 90, 1700) * cai(t, 4.2) * (0.6 + 0.4 * ruido(dura, 6, 40))
-    salvar(nome, np.tanh(2.6 * x / np.abs(x).max()), pico)
-
-
-tiro("tiro_pistola", 150, 60, 0.75, 0.22)
-tiro("tiro_revolver", 115, 46, 0.95, 0.30)
-tiro("tiro_escopeta", 82, 30, 1.25, 0.42)
-tiro("tiro_rifle", 98, 50, 1.6, 0.50)
-t = eixo(0.32); salvar("tiro_abafado", ruido(0.32, 300, 3200) * cai(t, 34) + 0.6 * np.sin(2 * np.pi * 120 * t) * cai(t, 30) + 0.35 * ruido(0.32, 2500, 8000) * cai(t, 80), 0.6)
+# Tiros, pente, ferrolho, tambor, bomba e cápsulas são gravações: veja cortar_sons.py.
 # Peças de metal: cada estalo soma alguns modos agudos e um toque de ruído.
 def metal(f, dura=0.09, seco=55):
     t = eixo(dura)
@@ -176,16 +163,7 @@ def metal(f, dura=0.09, seco=55):
 
 
 raspa_ = lambda d, a=800, b=6000: ruido(d, a, b) * np.sin(np.pi * eixo(d) / d) ** .7
-salvar("arma_seca", metal(2100, 0.05, 110), 0.5)
-salvar("pente_fora", juntar(0.3, (0, metal(1500)), (0.03, 0.5 * raspa_(0.2))), 0.55)
-salvar("pente_dentro", juntar(0.3, (0, 0.5 * raspa_(0.1)), (0.09, 1.3 * metal(900, 0.15, 34))), 0.65)
-salvar("ferrolho", juntar(0.36, (0, metal(1300)), (0.03, 0.55 * raspa_(0.12)), (0.17, 1.3 * metal(980, 0.16, 32))), 0.65)
-salvar("bomba", juntar(0.5, (0, 0.7 * raspa_(0.12, 400, 4500)), (0.11, metal(720, 0.14, 34)), (0.24, 0.7 * raspa_(0.11, 400, 4500)), (0.34, 1.3 * metal(640, 0.16, 30))), 0.75)
-salvar("cartucho", juntar(0.2, (0, 0.5 * raspa_(0.07)), (0.06, metal(1050, 0.12, 44))), 0.5)
-salvar("tambor", juntar(0.34, (0, metal(1700)), *[(0.06 + 0.035 * k, 0.35 * metal(2300, 0.03, 160)) for k in range(5)], (0.25, metal(1200, 0.09, 45))), 0.55)
 latao = lambda f, s=0.16: sum(p * np.sin(2 * np.pi * f * k * eixo(s)) for k, p in ((1, 1), (2.76, .5), (5.4, .25))) * cai(eixo(s), 26)
-salvar("capsula", juntar(0.42, (0, latao(3100)), (0.12, .5 * latao(3350)), (0.2, .25 * latao(3000))), 0.4)
-salvar("capsulas", juntar(0.7, *[(rng.uniform(0, 0.4), latao(rng.uniform(2700, 3600)) * rng.uniform(0.3, 0.9)) for _ in range(9)]), 0.45)
 t = eixo(0.22); salvar("impacto", ruido(0.22, 300, 5200) * cai(t, 36) + 0.6 * np.sin(2 * np.pi * 170 * t) * cai(t, 40), 0.6)
 salvar("garrafa_quebra", juntar(0.9, (0, 1.4 * ruido(0.12, 1500, 9500) * cai(eixo(0.12), 38)),
                                 *[(rng.uniform(0.01, 0.5) ** 1.4, latao(rng.uniform(2300, 6200), 0.12) * rng.uniform(0.1, 0.5)) for _ in range(34)]), 0.85)

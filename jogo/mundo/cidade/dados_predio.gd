@@ -20,6 +20,9 @@ extends Resource
 @export var teto: float = 2.8
 ## Portas, móveis com itens, camas e placas. Cada uma é um dicionário com "tipo" e "onde".
 @export var pecas: Array[Dictionary] = []
+## Janelas por onde uma pessoa passa: "onde" (peitoril, no meio), "giro" (+Z para a rua), "largura", "alto", "peitoril",
+## "tipo" e "caixa" (qual das caixas de colisão é o vidro).
+@export var janelas: Array[Dictionary] = []
 ## Onde pode haver zumbi lá dentro.
 @export var tocas: PackedVector3Array = []
 ## Chance de cada um desses lugares ter um morto. PlantaCidade.NA_TOCA vale mais.

@@ -16,6 +16,8 @@ var inclinacao: float = 0.0
 ## Posição imposta por uma cena, como o jogador deitado. Vale conforme peso_cena.
 var pose_cena: Transform3D = Transform3D.IDENTITY
 var peso_cena: float = 0.0
+## A cena é vista por outra pessoa, e não pelos olhos do jogador: o corpo dele aparece inteiro.
+var de_fora: bool = false
 ## De dentro do esconderijo dá para espiar um pouco para os lados.
 var _espiada: Vector2 = Vector2.ZERO
 
@@ -218,11 +220,13 @@ func _girar(delta: float) -> void:
 	if _jogador.escondido != null:
 		_espiada = (_espiada - Vector2(olhar.x, olhar.y)).clamp(Vector2(-0.6, -0.25), Vector2(0.6, 0.25))
 	else:
-		_espiada = Vector2.ZERO if peso_cena <= 0.0 else _espiada
+		_espiada = Vector2.ZERO if peso_cena <= 0.0 or de_fora else _espiada
 	if _jogador.bloqueado:
 		return
 	if _jogador.agarrao.ativo():
 		_encarar(_jogador.agarrao.zumbi, delta)
+		return
+	if de_fora:
 		return
 	if _jogador.mirando:
 		olhar *= dados.fator_sensibilidade_mira
@@ -299,6 +303,9 @@ func _atualizar_lente(peso: float, delta: float) -> void:
 	var campo: float = lerpf(dados.campo_primeira, dados.campo_terceira, peso)
 	if _jogador.mirando:
 		campo -= dados.zoom_mira + _aproximacao()
+	elif de_fora:
+		campo = 44.0
+		_campo = campo
 	elif _jogador.dirigindo != null:
 		if Configuracoes.obter_bool(&"campo_dinamico"):
 			campo += 9.0 * clampf(absf(_jogador.dirigindo.rapidez) / 24.0, 0.0, 1.0)
@@ -320,7 +327,7 @@ func _aproximacao() -> float:
 func _atualizar_visibilidade(olhos: Vector3) -> void:
 	# Encostada na parede, a câmera entraria na cabeça do personagem: melhor escondê-lo.
 	# Numa cena, a câmera é o próprio jogador deitado: o corpo em pé não pode aparecer.
-	var longe: bool = (peso_cena <= 0.0
+	var longe: bool = de_fora or (peso_cena <= 0.0
 		and global_position.distance_to(olhos) > dados.distancia_esconder_corpo)
 	# Sentado ao volante o corpo aparece sempre; em primeira pessoa, sem a cabeça.
 	var sentado: bool = _jogador.dirigindo != null

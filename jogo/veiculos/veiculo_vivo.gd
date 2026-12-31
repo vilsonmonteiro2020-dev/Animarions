@@ -32,6 +32,8 @@ var estado: EstadoVeiculo
 var dados: DadosVeiculo
 var motorista: Jogador
 var carregador: Carregador
+## O filme do atropelamento, da Frota. Pode não haver.
+var cena: CenaAtropelo
 var ligado: bool = false
 var farol: bool = false
 var radio: bool = false
@@ -353,7 +355,10 @@ func _physics_process(delta: float) -> void:
 	var gas: float = 0.0
 	var vira: float = 0.0
 	var mao: bool = motorista == null
-	if motorista != null and not get_tree().paused:
+	if cena != null and cena.ativa and motorista != null:
+		# Durante a cena ninguém vê a pista: o carro segue reto, sem acelerar.
+		mao = false
+	elif motorista != null and not get_tree().paused:
 		gas = _ler_pedais()
 		vira = Entrada.mover().x
 		mao = Input.is_action_pressed(&"freio_de_mao")
@@ -576,14 +581,17 @@ func _atropelar() -> void:
 		if ate.dot(-global_basis.z) * signf(rapidez) < 0.0:
 			continue
 		var grade: bool = estado.melhorias.has(&"grade") and rapidez > 0.0
-		zumbi.atropelar(rapidez * rapidez * (2.0 if grade else 1.5), global_position)
+		var filme: bool = cena != null and cena.cabe(self)
+		zumbi.atropelar(rapidez * rapidez * (2.0 if grade else 1.5), global_position, -global_basis.z * rapidez)
 		estado.gastar(&"lataria", (0.3 if grade else 0.9) * clampf(absf(rapidez) / 8.0, 0.3, 2.0))
 		rapidez *= 0.96 if grade else 0.9
-		Sons.tocar_em(&"batida_carro", zumbi.global_position, -12.0)
+		Sons.tocar_em(&"batida_corpo", zumbi.global_position, 2.0)
 		Barulho.fazer(global_position, 14.0, self)
 		if motorista != null:
 			motorista.camera.abalar(0.22, -0.6)
 			Entrada.vibrar(60, 0.5)
+		if filme:
+			cena.comecar(self, zumbi, zumbi.velocity)
 
 
 ## Um zumbi bateu no carro. Devolve a parte do golpe que chega a quem dirige.

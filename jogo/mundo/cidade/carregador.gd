@@ -14,6 +14,7 @@ const TEMPO_POR_QUADRO: float = 3.0
 const PERTO: float = 45.0
 ## Há móveis em todo prédio: só os dos lugares mais próximos existem de verdade.
 const PERTO_DENTRO: float = 24.0
+const PERTO_DA_JANELA: float = 9.0
 const DEMORA_A_SUMIR: float = 9.0
 const INTERVALO: float = 0.25
 ## As barreiras ficam a esta distância do fim do mapa (m).
@@ -25,6 +26,7 @@ const TABELA: String = "res://mundo/cidade/saque/%s.tres"
 
 class Peca:
 	var chave: String
+	var casa: Vector2i
 	var dados: Dictionary
 	var onde: Transform3D
 	var no: Node3D
@@ -43,6 +45,7 @@ var _fila: Array[Peca] = []
 
 func iniciar(quem: Jogador) -> void:
 	jogador = quem
+	BlocoCidade.memoria = memoria
 	if BlocoCidade.arvoredo == null:
 		BlocoCidade.arvoredo = Arvoredo.new()
 	var chao: StaticBody3D = StaticBody3D.new()
@@ -157,15 +160,27 @@ func _mais_urgente() -> BlocoCidade:
 
 # --- Telhados ----------------------------------------------------------------
 
+## Só telhado de casa conta. A capota do carro segura a chuva, mas não deixa o dia escuro como um quarto.
 func coberto(ponto: Vector3) -> bool:
-	for teto: Array in telhados_perto(ponto, 1.0):
+	for teto: Array in _telhados(ponto, 1.0):
 		if (teto[0] as Rect2).has_point(Vector2(ponto.x, ponto.z)) and ponto.y < float(teto[1]):
 			return true
 	return false
 
 
-## [retângulo em x e z, altura], do mais perto ao mais longe.
+## Onde a chuva não entra: [retângulo em x e z, altura], do mais perto ao mais longe.
 func telhados_perto(ponto: Vector3, raio: float) -> Array[Array]:
+	var lista: Array[Array] = _telhados(ponto, raio)
+	if jogador != null and jogador.dirigindo != null:
+		# A capota também segura a chuva. Um quadrado cabe em qualquer giro do carro.
+		var carro: VeiculoVivo = jogador.dirigindo
+		var meio: Vector2 = Vector2(carro.global_position.x, carro.global_position.z)
+		lista.append([Rect2(meio - Vector2.ONE * 1.15, Vector2.ONE * 2.3), carro.global_position.y + carro.dados.tamanho.y, 0.0])
+	lista.sort_custom(func(a: Array, b: Array) -> bool: return a[2] < b[2])
+	return lista
+
+
+func _telhados(ponto: Vector3, raio: float) -> Array[Array]:
 	var lista: Array[Array] = []
 	var aqui: Vector2 = Vector2(ponto.x, ponto.z)
 	var casa: Vector2i = PlantaCidade.casa_de(ponto)
@@ -184,12 +199,6 @@ func telhados_perto(ponto: Vector3, raio: float) -> Array[Array]:
 					var distancia: float = aqui.distance_to(aqui.clamp(no_chao.position, no_chao.end))
 					if distancia < raio:
 						lista.append([no_chao, dados.teto + onde.origin.y, distancia])
-	if jogador != null and jogador.dirigindo != null:
-		# A capota também segura a chuva. Um quadrado cabe em qualquer giro do carro.
-		var carro: VeiculoVivo = jogador.dirigindo
-		var meio: Vector2 = Vector2(carro.global_position.x, carro.global_position.z)
-		lista.append([Rect2(meio - Vector2.ONE * 1.15, Vector2.ONE * 2.3), carro.global_position.y + carro.dados.tamanho.y, 0.0])
-	lista.sort_custom(func(a: Array, b: Array) -> bool: return a[2] < b[2])
 	return lista
 
 
@@ -211,6 +220,14 @@ func _pecas_de(casa: Vector2i) -> Array:
 			peca.dados = pecas[indice]
 			peca.onde = onde * Transform3D(Basis(Vector3.UP, pecas[indice]["giro"]), pecas[indice]["onde"])
 			lista.append(peca)
+		var janelas: Array[Dictionary] = BlocoCidade.dados_de(planta.predios[qual][0]).janelas
+		for indice: int in janelas.size():
+			var peca: Peca = Peca.new()
+			peca.chave = BlocoCidade.chave_da_janela(casa, qual, indice)
+			peca.casa = casa
+			peca.dados = janelas[indice].merged({"tipo": &"janela", "pregada": janelas[indice]["tipo"] == &"tapada", "predio": qual}, true)
+			peca.onde = onde * Transform3D(Basis(Vector3.UP, janelas[indice]["giro"]), janelas[indice]["onde"])
+			lista.append(peca)
 	_pecas[casa] = lista
 	return lista
 
@@ -223,7 +240,7 @@ func _procurar_pecas() -> void:
 			continue
 		for peca: Peca in _pecas_de(casa):
 			var longe: float = peca.onde.origin.distance_to(aqui)
-			var limite: float = PERTO if peca.dados["tipo"] in [&"porta", &"veiculo", &"lampada"] else PERTO_DENTRO
+			var limite: float = PERTO if peca.dados["tipo"] in [&"porta", &"veiculo", &"lampada"] else PERTO_DA_JANELA if peca.dados["tipo"] == &"janela" else PERTO_DENTRO
 			if peca.no == null and longe < limite and not (peca.dados["tipo"] == &"solto" and memoria.has(peca.chave)):
 				_fila.append(peca)
 			elif peca.no != null and longe > limite + DEMORA_A_SUMIR:
@@ -295,6 +312,8 @@ func _criar_peca(peca: Peca) -> void:
 			movel.nome = d["nome"]
 			movel.material = _material(d["material"])
 			no = movel
+		&"janela":
+			no = _criar_janela(peca)
 		&"solto":
 			no = _criar_solto(peca)
 		&"cama":
@@ -356,6 +375,21 @@ func _encher(peca: Peca) -> void:
 			for pilha: PilhaItem in tabela.sortear(sorte):
 				dentro.adicionar(pilha)
 	dentro.mudou.connect(func() -> void: memoria[peca.chave] = dentro.pilhas.duplicate())
+
+
+func _criar_janela(peca: Peca) -> Janela:
+	var janela: Janela = Janela.new()
+	janela.largura = peca.dados["largura"]
+	janela.alto = peca.dados["alto"]
+	janela.peitoril = peca.dados["peitoril"]
+	janela.pregada = peca.dados["pregada"]
+	janela.aberta = memoria.has(peca.chave)
+	janela.ao_abrir = func() -> void:
+		memoria[peca.chave] = true
+		var casa: Vector2i = peca.casa
+		if blocos.has(casa):
+			blocos[casa].abrir_janelas(int(peca.dados["predio"]))
+	return janela
 
 
 func _criar_solto(peca: Peca) -> ItemNoChao:

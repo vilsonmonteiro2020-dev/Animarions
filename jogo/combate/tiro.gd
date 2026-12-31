@@ -242,17 +242,20 @@ func _soar(antes: float, agora: float) -> void:
 	var dados: DadosArmaFogo = _de.item.arma
 	var momentos: Dictionary[float, StringName] = {}
 	if destravando:
-		momentos = {0.35: &"ferrolho", 0.7: &"ferrolho"}
+		momentos = {0.35: &"ferrolho_pistola", 0.7: &"ferrolho_pistola"}
 	elif fase == Fase.CARGA:
 		match dados.familia:
 			DadosArmaFogo.Familia.PISTOLA:
-				momentos = {0.14: &"pente_fora", 0.62: &"pente_dentro", 0.84: &"ferrolho"}
+				momentos = {0.14: &"pente_fora", 0.62: &"pente_dentro", 0.84: &"ferrolho_pistola"}
 			DadosArmaFogo.Familia.REVOLVER:
 				momentos = {0.08: &"tambor", 0.24: &"capsulas", 0.62: &"cartucho", 0.84: &"tambor"}
 			_:
 				momentos = {0.62: &"cartucho"}
 	elif dados.familia == DadosArmaFogo.Familia.FERROLHO:
-		momentos[0.55 if fase == Fase.ABRE else 0.35] = &"ferrolho"
+		if fase == Fase.ABRE:
+			momentos = {0.1: &"ferrolho_abre"}
+		else:
+			momentos = {0.1: &"ferrolho_fecha"}
 	elif fase == Fase.FECHA:
 		momentos = {0.45: &"bomba"}
 	for quando: float in momentos:

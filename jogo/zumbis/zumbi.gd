@@ -59,6 +59,10 @@ var _passo: int = 0
 var _tempo_rota: float = 0.0
 var _fim_da_rota: Vector3 = Vector3.INF
 var _proximo_gemido: float = 0.0
+## Jogado por um carro: voa, quica e rola até parar.
+var _jogado: bool = false
+var _rolagem: float = 0.0
+var _giro_no_ar: float = 0.0
 var _voz: AudioStreamPlayer3D
 var _corpo: CorpoZumbi
 
@@ -97,6 +101,8 @@ func renascer(novos: DadosZumbi, lugar: Vector3, como: Estado) -> void:
 	_rota = []
 	_viu_esconder = false
 	_marcha = false
+	_jogado = false
+	_rolagem = 0.0
 	_descanso_grito = 0.0
 	_voz.pitch_scale = randf_range(0.92, 1.06) * dados.tom_da_voz * (1.2 if aparencia == &"mulher" else 1.0)
 	var capsula: CapsuleShape3D = CapsuleShape3D.new()
@@ -114,9 +120,11 @@ func renascer(novos: DadosZumbi, lugar: Vector3, como: Estado) -> void:
 func _physics_process(delta: float) -> void:
 	_tempo -= delta
 	_descanso_grito -= delta
+	if _jogado:
+		_voar(delta)
 	if estado == Estado.MORTO:
 		# Depois de cair, o corpo só fica ali.
-		set_physics_process(_tempo > -2.0)
+		set_physics_process(_tempo > -2.0 or _jogado)
 		return
 	_gemer(delta)
 	if estado != Estado.CAIDO and jipe != null and jipe.atropela(global_position):
@@ -147,10 +155,14 @@ func _physics_process(delta: float) -> void:
 				estado = Estado.PERSEGUINDO
 				_sem_ver = 0.01
 		Estado.CAIDO:
+			if _jogado:
+				# Só começa a se levantar depois que para de rolar.
+				_tempo = maxf(_tempo, dados.tempo_para_levantar + 0.4)
 			if _tempo <= 0.0:
 				_colisao.disabled = false
 				estado = Estado.PARADO
 				_tempo = 0.5
+				_rolagem = 0.0
 	_mover(rapidez, delta)
 
 
@@ -254,7 +266,8 @@ func _cair(de_onde: Vector3) -> void:
 
 
 ## Um carro passou por cima. dano já vem da rapidez dele.
-func atropelar(dano: float, de_onde: Vector3) -> void:
+## impulso é a velocidade do carro.
+func atropelar(dano: float, de_onde: Vector3, impulso: Vector3) -> void:
 	if morto():
 		return
 	vida -= dano
@@ -263,10 +276,78 @@ func atropelar(dano: float, de_onde: Vector3) -> void:
 		_morrer(de_onde)
 	else:
 		derrubar(de_onde)
-	# Voa para o lado em que foi jogado.
-	var longe: Vector3 = global_position - de_onde
-	longe.y = 0.0
-	velocity = longe.normalized() * minf(dano * 0.04, 4.0)
+	_ser_jogado(de_onde, impulso)
+
+
+## O para-choque o joga de lado, para fora do caminho, e ele vai rolando no comprido do próprio corpo.
+func _ser_jogado(de_onde: Vector3, impulso: Vector3) -> void:
+	impulso.y = 0.0
+	var forca: float = impulso.length()
+	if forca < 3.0 or dados.rasteja:
+		return
+	var frente: Vector3 = impulso / forca
+	var de_lado: Vector3 = Vector3(-frente.z, 0.0, frente.x)
+	var desvio: float = (global_position - de_onde).dot(de_lado)
+	var lado: float = signf(desvio) if absf(desvio) > 0.12 else (1.0 if randf() < 0.5 else -1.0)
+	velocity = frente * forca * 0.8 + de_lado * lado * (3.4 + forca * 0.24) + Vector3.UP * minf(2.4 + forca * 0.17, 5.2)
+	# Deitado ao longo da pista, rolar é ir para o lado.
+	rotation.y = atan2(-frente.x, -frente.z) + lado * randf_range(0.1, 0.5)
+	_jogado = true
+	_rolagem = 0.0
+	_giro_no_ar = -lado * clampf(forca * 0.75, 4.0, 11.0)
+	set_physics_process(true)
+
+
+func _voar(delta: float) -> void:
+	velocity.y -= GRAVIDADE * 0.8 * delta
+	var anda: Vector3 = velocity * delta
+	var meio: Vector3 = global_position + Vector3.UP * 0.35
+	var espaco: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
+	var parede: Vector3 = Vector3(anda.x, 0.0, anda.z)
+	var batida: Dictionary = espaco.intersect_ray(PhysicsRayQueryParameters3D.create(meio, meio + parede + parede.normalized() * 0.4, 1))
+	if not batida.is_empty() and (batida[&"normal"] as Vector3).y < 0.5:
+		# Contra a parede o corpo para e escorrega até o chão.
+		velocity = velocity.bounce(batida[&"normal"] as Vector3) * Vector3(0.15, 1.0, 0.15)
+		anda = velocity * delta
+	global_position += anda
+	_rolagem += _giro_no_ar * delta
+	var chao: Dictionary = espaco.intersect_ray(PhysicsRayQueryParameters3D.create(
+		global_position + Vector3.UP * 1.0, global_position + Vector3.DOWN * 0.06, 1))
+	if chao.is_empty() or (velocity.y > 0.0 and global_position.y > (chao[&"position"] as Vector3).y + 0.01):
+		if global_position.y < -20.0:
+			_jogado = false
+		return
+	global_position.y = (chao[&"position"] as Vector3).y
+	if velocity.y < -1.5:
+		Sons.tocar_em(&"corpo_cai", global_position, clampf(-velocity.y - 5.0, -8.0, 2.0))
+	velocity.y = -velocity.y * 0.22 if velocity.y < -2.0 else 0.0
+	var no_chao: Vector3 = Vector3(velocity.x, 0.0, velocity.z).move_toward(Vector3.ZERO, 11.0 * delta)
+	velocity.x = no_chao.x
+	velocity.z = no_chao.z
+	# No chão ele rola conforme desliza, e termina de costas ou de bruços, nunca de quina.
+	_giro_no_ar = signf(_giro_no_ar) * minf(absf(_giro_no_ar), no_chao.length() * 2.6)
+	if no_chao.length() < 0.35:
+		_giro_no_ar = 0.0
+		var pousa: float = roundf(_rolagem / PI) * PI
+		_rolagem = move_toward(_rolagem, pousa, delta * 5.0)
+		velocity = Vector3.ZERO
+		if is_equal_approx(_rolagem, pousa):
+			_jogado = false
+			_casa = global_position
+
+
+## Quanto o corpo rolou no comprido, em radianos. Volta a zero quando ele se levanta.
+func rolagem() -> float:
+	return _rolagem
+
+
+## Altura do corpo jogado acima do chão (m).
+func altura_do_voo() -> float:
+	return maxf(global_position.y - PlantaCidade.altura(global_position), 0.0) if _jogado else 0.0
+
+
+func sendo_jogado() -> bool:
+	return _jogado
 
 
 ## Um farol aceso no escuro chama a atenção de longe.
@@ -278,6 +359,8 @@ func notar_luz(de_onde: Vector3) -> void:
 
 ## 0 de pé, 1 deitado.
 func quanto_caido() -> float:
+	if _jogado:
+		return clampf(absf(_rolagem) * 0.9, 0.0, 1.0)
 	if estado == Estado.MORTO:
 		return smoothstep(0.0, 0.6, -_tempo)
 	if estado != Estado.CAIDO:

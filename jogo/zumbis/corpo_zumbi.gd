@@ -33,6 +33,7 @@ var _armadura: Armadura
 var _feridas: Feridas
 var _pinga: float = 0.0
 var _empocou: bool = false
+var _tamanho: float = 1.0
 
 
 func iniciar(zumbi: Zumbi, aparencia: StringName) -> void:
@@ -60,7 +61,8 @@ func iniciar(zumbi: Zumbi, aparencia: StringName) -> void:
 			pele.append(no as MeshInstance3D)
 	_ossos = EsqueletoHumano.new(modelo.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D)
 	_feridas = Feridas.new(_ossos.esqueleto, pele)
-	scale = Vector3.ONE * randf_range(0.96, 1.05)
+	_tamanho = randf_range(0.96, 1.05)
+	scale = Vector3.ONE * _tamanho
 	_animar(0.016)
 
 
@@ -158,8 +160,11 @@ func _animar(delta: float) -> void:
 		_rastejar(caido)
 		return
 	position.z = 0.0
-	rotation.x = caido * PI * 0.5
+	basis = Basis(Vector3.RIGHT, caido * PI * 0.5) * Basis(Vector3.UP, _zumbi.rolagem()) * Basis.from_scale(Vector3.ONE * _tamanho)
 	position.y = caido * 0.14
+	if _zumbi.sendo_jogado():
+		# Deitado, o corpo fica todo para um lado da origem: puxa para o meio dele girar em volta de si.
+		position.y += 0.10 * absf(sin(_zumbi.rolagem()))
 	_animar_tronco(caido)
 	_animar_pernas(caido)
 	_animar_bracos(caido)

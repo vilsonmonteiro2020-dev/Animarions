@@ -42,7 +42,7 @@ python3 ferramentas/montar_html.py saida/web/index.html saida/ultimo-despertar.h
 O terceiro caminho é opcional: uma pasta pronta para publicar em um site.
 
 ## Se o jogo não instalar ou não abrir
-Use `ultimo-despertar-leve-0.8.1.apk` (32 e 64 bits, modo gráfico OpenGL). Precisa de Android 7 ou mais novo. APK não funciona em iPhone.
+Use `ultimo-despertar-leve-0.8.2.apk` (32 e 64 bits, modo gráfico OpenGL). Precisa de Android 7 ou mais novo. APK não funciona em iPhone.
 
 1. Desinstale versões antigas e apague os APKs antigos dos Downloads.
 2. Instale pelo app **Meus Arquivos** do Samsung.
@@ -72,6 +72,14 @@ O `--export-release` lê a chave das variáveis `GODOT_ANDROID_KEYSTORE_RELEASE_
 5. Pausa > **Opções**: desligue e ligue cada efeito para ver a diferença. Na qualidade **baixa**, névoa com volume, borrão e sombras não aparecem; use média ou alta.
 6. Feche os olhos perto de um zumbi: dá para saber de que lado ele está? E atrás da parede, o som fica abafado?
 7. Se travar, desligue primeiro **Sombras**, depois **Névoa com volume** e **Borrão de movimento**, e me diga o FPS.
+
+## O que conferir na 0.8.2 (janelas, estradas, tiros, atropelamento)
+1. Chegue de frente a uma janela de casa ou vitrine: aparece "Pular a janela". Toque no botão de usar ou no de pular. O vidro quebra e você passa.
+2. Janela com tábuas: toque três vezes para arrancá-las, depois pule.
+3. No mapa, linha cheia é asfalto e linha marrom tracejada é terra. Vá a uma fazenda de carro: a estrada é asfaltada até a porteira.
+4. Atire com cada arma: o som é de tiro gravado, sem o tilintar no fim.
+5. Dirija de dia em primeira pessoa: continua claro.
+6. Acelere acima de 25 km/h e atropele um zumbi numa estrada livre: câmera lenta, vista de fora e o corpo voando de lado. Um toque corta a cena. Para desligar: Pausa > Opções > "Cena em câmera lenta ao atropelar".
 
 ## O que conferir na 0.8.1 (GPS)
 1. Abra o **mapa** e dê um toque rápido em qualquer lugar: cai um pino vermelho e a rota aparece em azul. Tocar em um símbolo marca o lugar exato dele.

@@ -28,6 +28,8 @@ signal descobriu(id: String)
 
 var jogador: Jogador
 var carregador: Carregador
+## O filme do atropelamento: um só para todos os carros.
+var cena: CenaAtropelo
 var estados: Dictionary[String, EstadoVeiculo] = {}
 var vivos: Dictionary[String, VeiculoVivo] = {}
 var conhecidos: Dictionary[String, bool] = {}
@@ -39,6 +41,8 @@ var _espera: float = 0.0
 func iniciar(quem: Jogador, blocos: Carregador, antes: Dictionary) -> void:
 	jogador = quem
 	carregador = blocos
+	cena = CenaAtropelo.new()
+	add_child(cena)
 	for id: String in VAGAS:
 		var estado: EstadoVeiculo = EstadoVeiculo.new(JIPE, id)
 		var vaga: Vector3 = VAGAS[id]
@@ -104,6 +108,7 @@ func _procurar() -> void:
 func _criar(id: String) -> void:
 	var carro: VeiculoVivo = VeiculoVivo.new(estados[id])
 	carro.carregador = carregador
+	carro.cena = cena
 	vivos[id] = carro
 	add_child(carro)
 

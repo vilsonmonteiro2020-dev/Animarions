@@ -157,6 +157,17 @@ O carro que anda é o 4x4 laranja das fotos do usuário. Os outros modelos esper
 - [x] Teste novo `testes/teste_fase6_veiculos.gd`, dirigindo de verdade
 - [x] GPS (0.8.1, pedido do usuário): um toque no mapa marca o destino; no carro, um mini mapa no canto de cima à direita gira com você, mostra a rota pelas estradas, a próxima curva e quanto falta. Teste: `testes/teste_gps.gd`
 - [~] O GPS é só visual, sem voz; a pé a rota aparece apenas no mapa grande
+
+## Janelas, estradas, tiros e atropelamento (0.8.2, pedidos do usuário)
+- [x] Pular janelas: 88 janelas em 27 tipos de prédio, dos dois lados, pelo botão de usar ou o de pular. O vidro se quebra (barulho que atrai) e fica quebrado no jogo salvo. Do andar de cima se cai na rua
+- [x] Janela pregada: três puxões arrancam as tábuas
+- [x] Tudo o que se chama estrada, rodovia, rua ou avenida é asfaltado de ponta a ponta; trilhas, caminhos e a subida do castelo são de terra e aparecem tracejados no mapa
+- [x] Tiros, recarga, ferrolho, bomba, tambor e gatilho seco são gravações reais; o tilintar da cápsula saiu
+- [x] Corrigido: dentro do carro a luz caía como se fosse noite, porque a capota contava como telhado de casa
+- [x] Atropelar a 25 km/h ou mais joga o morto de lado, com cena em câmera lenta (no máximo uma a cada 25 s, só com a pista livre; dá para cortar com um toque e desligar nas opções)
+- [ ] O hospital não tem janela por onde passar: por dentro ele é outra construção
+- [ ] Os zumbis não pulam janelas: continuam usando as portas
+- [ ] Sons escolhidos pelo gráfico, sem escutar: conferir no celular
 - [~] Zumbis batem no carro, mas não sobem nele. Não dá para atirar dirigindo nem levar passageiro
 - [~] Os espelhos têm cor de espelho, mas não mostram o que está atrás
 - [~] As luzes e o amassado mudam a pintura, mas a forma da lataria não entorta
@@ -244,7 +255,7 @@ O carro que anda é o 4x4 laranja das fotos do usuário. Os outros modelos esper
 - [x] Porta, gaveta, armário, geladeira, caixa e fechadura com gravações reais CC0: abrir e fechar separados, por material, com versões que se alternam
 - [x] A batida gravada cai no instante em que a porta ou a gaveta encosta; agachado, a porta fecha devagar e baixo
 - [ ] Ouvir no celular: a escolha foi pelo gráfico do som, sem escutar
-- [ ] Passos, tiros, zumbis, gerador e portão continuam sintéticos
+- [ ] Passos, zumbis, gerador e portão continuam sintéticos
 
 ## Pendência urgente
 - [ ] Confirmar que o APK 0.2.2 ou 0.2.3 instala no celular do usuário (a 0.2.1 foi recusada; causa não confirmada)

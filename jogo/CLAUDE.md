@@ -28,16 +28,20 @@ Um sistema por pasta. Cada pasta guarda cenas, scripts e dados (`.tres`) daquele
 - `traje/`: `Traje` veste as peças no corpo e nas mãos de perto; `traje/modelos/` é **gerado** por `ferramentas/gerar_traje.py`. Luva esconde a pele da mão; peça nova precisa cobrir o que some
 - `jogador/pulso_macio.gd`: osso extra que evita o pulso fino quando a mão dobra; vem de `ferramentas/pulso_macio.py`
 - `interacao/`: tudo que o botão "interagir" aciona; herda de `Interagivel`
+- Janelas: `DadosPredio.janelas` (gerado) diz por onde se passa; `Janela` é o que se aciona, `SaltoJanela` move o jogador, `JanelaQuebrada` recorta a malha daquela casa e `Cacos` são os estilhaços. Quebradas ficam em `Carregador.memoria` com chave `x_z_predio_jN`
 - `historia/`: documentos, objetivos e a cena de acordar (`Abertura`)
 - `sons/`: efeitos em `.wav`
 - `interface/`: controles de toque, HUD, menus, telas (`TelaModal`) e efeitos de visão
 - `interface/gps/`: `Gps` (destino marcado, rota pelas vias, próxima curva; não desenha nada) e `MiniMapa` (só no carro). `folha.jpg` é `icones/vale.jpg` reduzida para 2304 x 1792: mudou o mapa, refaça as duas
+- Vias: em `ferramentas/moldar_vale.py`, nome que começa com "Estrada" é asfaltado; trilha, caminho e subida são de terra e saem tracejados no mapa. `teste_janelas` confere
+- `Carregador.coberto()` é telhado de casa (escurece, abafa); `telhados_perto()` inclui a capota do carro e só serve para a chuva
 - `mundo/`: peças de construção (`Bloco`, `Escada`) e cenários
 - `mundo/floresta/`: estrada na floresta com zumbis e jipe, à parte da história; abre pelo menu de pausa
 - `mundo/cidade/`: o mapa aberto, a Costa da Bruma (inventada; os arquivos ainda se chamam `vale`). `PlantaCidade` (consulta o mapa: quadras, **`altura()` do chão**, estradas, terras, lugares), `BlocoCidade` (monta uma quadra de 64 m), `Arvoredo` (plantas em grupos de 16 m), `VistaCidade` (o mapa inteiro ao longe, o mar e o capim), `Acampamento` (onde se começa), `Carregador` (o que está montado, portas, móveis, itens e memória), `HordaCidade`, `EventosCidade`, `ClimaCidade` (hora e tempo). São **gerados**: `quadras/`, `vistas/`, `caminhos/`, `predios/`, `modelos/`, `vale.res`, `vale/*.png`, `vale/alturas.res` e as fotos de `materiais/`
 - `mundo/cidade/saque/`: tabelas do que se acha em cada tipo de móvel; `tempos/`: um `.tres` por tempo
 - `nucleo/partida.gd`: autoload `Partida`, o que passa de um cenário ao outro e o ponto de volta
 - `veiculos/`: `VeiculoVivo` é o carro que se dirige; `EstadoVeiculo` guarda peças, gasolina, porta-malas e vai para o jogo salvo; `ChassiVeiculo` é só a aparência; `Frota` cria perto e guarda longe; `Mecanica` conserta (`servicos/*.tres`). Veículo novo: uma ficha em `dados/` e o modelo; não precisa de código. `modelar_jipe.py` gera o 4x4
+- `veiculos/cena_atropelo.gd`: câmera lenta do atropelamento. Mexe em `Engine.time_scale` e em `camera.de_fora`; `terminar()` devolve tudo
 - `veiculos/veiculo.gd`: `Veiculo` (cenário: parado, com luzes e alarme). `veiculos/modelos/` é **gerado** por `ferramentas/gerar_veiculos.py`
 - `sangue/`: `Sangue.de(no)` (gotas e manchas em lotes), `Feridas` (pele de um corpo) e `Sangramento` (jogador). `sangue.png` é **gerado** por `ferramentas/gerar_sangue.py`
 - `camera/cuidados.gd`: gestos de curar, comer e beber; `jogador/pegada.gd` calcula os dedos pelo tamanho do modelo

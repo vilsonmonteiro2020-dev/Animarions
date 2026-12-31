@@ -1,4 +1,5 @@
 """O mapa da tela: vista de satélite escura, vias acesas e terras em cores. Parte de moldar_vale.py, que o executa."""
+from shapely.ops import substring
 GROSSO, FINO = 3, 1.5  # desenha a 3 pontos por metro e reduz à metade: as beiradas saem lisas
 ZF = (int(LARGO * FINO), int(FUNDO * FINO))
 sobe = lambda a: np.asarray(Image.fromarray(a.astype('f4')).resize(ZF, Image.BILINEAR))
@@ -71,8 +72,14 @@ CORES = {'centro': (196, 48, 28), 'pinheiral': (44, 150, 60), 'gralhas': (36, 14
 zonas = {k: g for k, g in zonas.items() if k in CORES}
 for k, g in zonas.items():
     imprimir(g.buffer(-3, join_style='mitre'), CORES[k], 0.17 if k in MATAS else 0.26)
-for l in TERRA.values():
-    acender(l, (24, 21, 16), 12); acender(l, (206, 188, 146), 5)
+for n, l in TERRA.items():
+    if n in VICINAIS:
+        acender(l, (24, 21, 16), 15); acender(l, (232, 222, 194), 8)
+        continue
+    # Terra batida: tracejado marrom, para ninguém achar que é asfalto.
+    for s in np.arange(0, l.length, 9.0):
+        acender(substring(l, s, min(s + 5.5, l.length)), (26, 18, 10), 9)
+        acender(substring(l, s, min(s + 5.5, l.length)), (170, 118, 66), 5)
 for l in ASFALTO.values():
     acender(l, (24, 21, 16), 11); acender(l, (232, 222, 194), 5)
 for l in RODOVIAS.values():

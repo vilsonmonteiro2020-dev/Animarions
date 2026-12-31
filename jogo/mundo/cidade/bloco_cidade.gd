@@ -48,6 +48,8 @@ const MOLES: Array[String] = ["papelao", "cadeira_plastica"]
 
 static var arvoredo: Arvoredo
 static var _dados: Dictionary[String, DadosPredio] = {}
+## A memória da partida, do Carregador: diz quais janelas já foram quebradas.
+static var memoria: Dictionary[String, Variant] = {}
 static var _moveis: Dictionary[String, Mesh] = {}
 
 var casa: Vector2i
@@ -57,6 +59,9 @@ var perto: bool = false
 var _tarefas: Array[Callable] = []
 var _de_perto: Node3D
 var _forma: DadosQuadra
+## Paredes e corpo de cada prédio montado, para abrir as janelas.
+var _paredes: Dictionary[int, MeshInstance3D] = {}
+var _corpos: Dictionary[int, StaticBody3D] = {}
 
 
 static func _qualidade() -> int:
@@ -88,6 +93,7 @@ static func corpo_do_movel(nome: String) -> Vector3:
 ## Ao sair da cidade, solta as malhas guardadas.
 static func esquecer() -> void:
 	arvoredo = null
+	memoria = {}
 	_dados.clear()
 	_moveis.clear()
 	PlantaCidade.esquecer()
@@ -122,6 +128,8 @@ func aproximar(ligado: bool) -> void:
 		if _de_perto != null:
 			_de_perto.queue_free()
 			_de_perto = null
+			_paredes.clear()
+			_corpos.clear()
 		_tarefas = _tarefas.filter(func(tarefa: Callable) -> bool: return tarefa.get_method() == &"_criar_chao")
 		return
 	_tarefas.append(_criar_base)
@@ -208,9 +216,33 @@ func _criar_predio(indice: int) -> void:
 		corpo.shape_owner_set_transform(dono, Transform3D(Basis.from_euler(giro), dados.caixas[vez * 3]))
 		corpo.shape_owner_add_shape(dono, formas[vez])
 	no.add_child(corpo)
+	_paredes[indice] = paredes
+	_corpos[indice] = corpo
+	if not dados.janelas.is_empty():
+		abrir_janelas(indice)
 	for peca: Dictionary in dados.pecas:
 		if peca["tipo"] == &"letreiro":
 			no.add_child(_criar_letreiro(peca, indice + casa.x * 7 + casa.y * 13))
+
+
+# --- Janelas quebradas ----------------------------------------------------------
+
+static func chave_da_janela(qual: Vector2i, predio: int, janela: int) -> String:
+	return "%d_%d_%d_j%d" % [qual.x, qual.y, predio, janela]
+
+
+## Tira vidro, tábuas e o caixilho do meio das janelas que a memória diz que estão abertas.
+func abrir_janelas(indice: int) -> void:
+	if not _paredes.has(indice):
+		return
+	var dados: DadosPredio = dados_de(planta.predios[indice][0])
+	var abertas: Array[Dictionary] = []
+	for qual: int in dados.janelas.size():
+		if memoria.has(chave_da_janela(casa, indice, qual)):
+			abertas.append(dados.janelas[qual])
+			_corpos[indice].shape_owner_set_disabled(int(dados.janelas[qual]["caixa"]), true)
+	if not abertas.is_empty():
+		_paredes[indice].mesh = JanelaQuebrada.recortar(dados.fora, abertas)
 
 
 func _criar_letreiro(peca: Dictionary, qual: int) -> Label3D:

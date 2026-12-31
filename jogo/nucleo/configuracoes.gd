@@ -34,6 +34,7 @@ const PADROES: Dictionary[StringName, Variant] = {
 	&"poeira": true,
 	&"som_espacial": true,
 	&"tremor_camera": true,
+	&"cena_atropelo": true,
 	&"campo_dinamico": true,
 	&"borrao_movimento": true,
 	&"primeira_pessoa": true,

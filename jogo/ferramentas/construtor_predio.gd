@@ -144,6 +144,10 @@ func _acabar_vao(em_x: bool, onde: float, furo: Dictionary, olha: float) -> void
 	var centro: Vector3 = _ponto(em_x, meio, (baixo + alto) * 0.5, onde + olha * 0.02)
 	# O vidro só tem o lado da rua: de dentro, nada atrapalha a vista.
 	placa(fora, vidro, centro, direita, Vector3.UP, larg, alto - baixo)
+	# Por aqui dá para passar? Então o jogo precisa saber que há uma janela.
+	if vidro == "vidro_loja" and baixo <= 1.3 and alto - baixo >= 0.9 and larg >= 0.8:
+		dados.janelas.append({"onde": base + _ponto(em_x, meio, baixo, onde), "giro": atan2(rua.x, rua.z), "largura": larg,
+			"alto": alto - baixo, "peitoril": baixo, "tipo": StringName(tipo), "caixa": dados.caixas.size() / 3})
 	colisao(centro, _tamanho(em_x, larg, alto - baixo, 0.06))
 	var moldura: String = "metal_escuro" if tipo == "vitrine" else "madeira_velha"
 	var g: float = 0.06

@@ -9,7 +9,7 @@ const BARRAS: Array[StringName] = [
 const CHAVES: Array[StringName] = [
 	&"ajuste_automatico", &"texturas_pbr", &"luz_dinamica", &"sombras", &"neblina", &"neblina_volumetrica", &"poeira",
 	&"chuva_forte", &"relampagos", &"sangue", &"pos_processamento", &"borrao_movimento",
-	&"tremor_camera", &"campo_dinamico", &"balanco_camera", &"som_espacial",
+	&"tremor_camera", &"cena_atropelo", &"campo_dinamico", &"balanco_camera", &"som_espacial",
 	&"inverter_vertical", &"vibracao", &"correr_ao_empurrar", &"assistencia_mira", &"mostrar_fps"]
 ## (mínimo, máximo) de cada barra.
 const FAIXAS: Dictionary[StringName, Vector2] = {

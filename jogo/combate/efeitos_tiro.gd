@@ -139,8 +139,6 @@ func _voar(c: Capsula, delta: float) -> void:
 		return
 	c.lugar = (batida[&"position"] as Vector3) + (batida[&"normal"] as Vector3) * 0.006
 	c.rapidez = c.rapidez.bounce(batida[&"normal"] as Vector3) * 0.35
-	if c.idade < 1.5:
-		Sons.tocar_em(&"capsula", c.lugar, -16.0)
 	if c.rapidez.length() < 0.5:
 		c.parada = true
 		c.giro = Vector3(0.0, c.giro.y, 0.0)

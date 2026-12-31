@@ -3,7 +3,7 @@ extends TesteBase
 
 const OPCOES: Array[StringName] = [
 	&"texturas_pbr", &"luz_dinamica", &"sombras", &"neblina_volumetrica", &"poeira", &"som_espacial",
-	&"tremor_camera", &"campo_dinamico", &"borrao_movimento", &"pos_processamento",
+	&"tremor_camera", &"cena_atropelo", &"campo_dinamico", &"borrao_movimento", &"pos_processamento",
 ]
 
 

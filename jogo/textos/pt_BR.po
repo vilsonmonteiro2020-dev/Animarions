@@ -1760,3 +1760,18 @@ msgstr "Destino: %s, a %s. Toque no pino para apagar"
 
 msgid "AVISO_CHEGOU"
 msgstr "Você chegou ao destino"
+
+msgid "OPCAO_CENA_ATROPELO"
+msgstr "Cena em câmera lenta ao atropelar"
+
+msgid "ACAO_PULAR_JANELA"
+msgstr "Pular a janela"
+
+msgid "ACAO_ARRANCAR_TABUAS"
+msgstr "Arrancar as tábuas"
+
+msgid "AVISO_TABUAS_SOLTAS"
+msgstr "As tábuas caíram. Dá para passar"
+
+msgid "AVISO_JANELA_OBSTRUIDA"
+msgstr "Há alguma coisa do outro lado tapando a passagem"
