@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="DadosMovel" format=3]
+
+[ext_resource type="Script" path="res://abrigo/dados_movel.gd" id="m"]
+[ext_resource type="Script" path="res://itens/item_quantidade.gd" id="q"]
+[ext_resource type="Resource" path="res://itens/dados/madeira.tres" id="madeira"]
+[ext_resource type="Resource" path="res://itens/dados/pano.tres" id="pano"]
+
+[sub_resource type="Resource" id="q_madeira"]
+script = ExtResource("q")
+item = ExtResource("madeira")
+quantidade = 4
+
+[sub_resource type="Resource" id="q_pano"]
+script = ExtResource("q")
+item = ExtResource("pano")
+quantidade = 6
+
+[resource]
+script = ExtResource("m")
+id = &"cama"
+tipo = 1
+custo = Array[ExtResource("q")]([SubResource("q_madeira"), SubResource("q_pano")])
+tamanho = Vector3(1.0, 0.5, 2.05)
+debaixo_de_teto = true
+ordem = 1

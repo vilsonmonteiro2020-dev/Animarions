@@ -39,6 +39,7 @@ var _no_fundo_do_mar: bool = false
 @onready var gente: Gente = %Gente
 @onready var missoes: Missoes = %Missoes
 @onready var encontros: Encontros = %Encontros
+@onready var abrigo: Abrigo = %Abrigo
 @onready var objetivos: Objetivos = $Objetivos
 @onready var mapa: TelaMapa = interface.mapa
 
@@ -59,9 +60,13 @@ func _ready() -> void:
 	gente.iniciar(jogador, carregador, missoes, deste_mapa.get("gente", {}) as Dictionary)
 	missoes.restaurar(deste_mapa.get("missoes", {}) as Dictionary)
 	encontros.iniciar(jogador, gente, horda)
+	abrigo.iniciar(jogador, carregador, clima, gente, horda, deste_mapa.get("abrigo", []) as Array)
 	eventos.encontros = encontros
+	eventos.abrigo = abrigo
 	eventos.iniciar(jogador, horda, carregador)
 	interface.acompanhar_gente(gente, missoes, encontros, gps)
+	interface.acompanhar_abrigo(abrigo)
+	interface.menu.ao_salvar = salvar_aqui
 	eventos.aconteceu.connect(_ao_acontecer)
 	frota.iniciar(jogador, carregador, (Partida.agora.get("frota", {}) if _deste_mapa(Partida.agora) else {}) as Dictionary)
 	frota.descobriu.connect(func(_id: String) -> void: interface.hud.mostrar_aviso(&"AVISO_CARRO_NO_MAPA"))
@@ -122,6 +127,8 @@ func _process(delta: float) -> void:
 	if fundo != clima.no_fundo:
 		clima.no_fundo = move_toward(clima.no_fundo, fundo, delta * 1.5)
 		clima.ajustar_ja()
+	if pode_salvar():
+		Partida.jogado += delta
 	luzes.acender(clampf(1.0 - clima.dia * 1.6, 0.0, 1.0))
 	_ate_salvar -= delta
 	if _ate_salvar <= 0.0:
@@ -213,6 +220,23 @@ func salvar() -> void:
 		Partida.guardar(_retrato())
 
 
+## O jogador pediu: além de gravar, este vira o ponto de volta de quem morre. Com perigo por perto, não.
+func salvar_aqui() -> StringName:
+	if not pode_salvar():
+		return &"AVISO_SALVAR_AGORA_NAO"
+	if em_perigo():
+		return &"AVISO_SALVAR_PERIGO"
+	Partida.guardar_na_cama(_retrato())
+	_ate_salvar = ENTRE_SALVAMENTOS
+	return &"AVISO_SALVO" if Partida.dura() or Partida.caminho == "" else &"AVISO_SEM_SALVAR"
+
+
+## Alguém está atrás do jogador, ou ele está caindo, sangrando ou agarrado.
+func em_perigo() -> bool:
+	return horda.cacando(45.0) or gente.brigando_com_o_jogador() or jogador.sobrevivencia.sangrando or jogador.agarrao.ativo() \
+		or (jogador.dirigindo == null and not jogador.is_on_floor())
+
+
 ## Tudo o que muda no mundo, só com números e textos: é o que vai para o arquivo.
 func _retrato() -> Dictionary:
 	var soltos: Array[Array] = []
@@ -230,6 +254,7 @@ func _retrato() -> Dictionary:
 		"frota": frota.retrato(),
 		"gente": gente.retrato(),
 		"missoes": missoes.retrato(),
+		"abrigo": abrigo.retrato(),
 		"soltos": soltos,
 		"feitos": objetivos.feitos.keys().map(func(id: StringName) -> String: return String(id)),
 		"vistos": mapa.vistos.keys(),

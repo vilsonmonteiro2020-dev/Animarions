@@ -5,6 +5,7 @@ extends Control
 ## Abriu o menu: boa hora de salvar.
 signal pausou
 
+const INICIO: String = "res://interface/menu_inicial/menu_inicial.tscn"
 const CIDADE: String = "res://mundo/cidade/cidade.tscn"
 const FLORESTA: String = "res://mundo/floresta/floresta.tscn"
 
@@ -15,8 +16,8 @@ var jogador: Jogador
 
 var _tela: Tela = Tela.FECHADO
 var _simulava_toque: bool = false
-## "Novo jogo" só vale no segundo toque.
-var _confirmando: bool = false
+## Quem sabe salvar a partida. Devolve a chave do texto que conta como foi. Sem isto, o botão some.
+var ao_salvar: Callable = Callable()
 
 @onready var _fundo: ColorRect = $Fundo
 @onready var _pausa: Control = $Margem/Area/Pausa
@@ -34,7 +35,8 @@ func _ready() -> void:
 	_continuar.pressed.connect(_abrir.bind(Tela.FECHADO))
 	(%BotaoOpcoes as Button).pressed.connect(_abrir.bind(Tela.OPCOES))
 	(%EditarBotoes as Button).pressed.connect(_abrir.bind(Tela.EDITOR))
-	(%NovoJogo as Button).pressed.connect(_novo_jogo)
+	(%Salvar as Button).pressed.connect(_salvar)
+	(%Inicio as Button).pressed.connect(ir_ao_inicio)
 	_criar_viagens()
 	(%Sair as Button).pressed.connect(_sair)
 	# No navegador quem fecha o jogo é a aba.
@@ -96,7 +98,8 @@ func _abrir(nova: Tela) -> void:
 		controles.editando = false
 		Input.emulate_touch_from_mouse = _simulava_toque
 	_tela = nova
-	_confirmar(false)
+	(%Salvar as Button).text = &"MENU_SALVAR"
+	(%Salvar as Button).visible = ao_salvar.is_valid()
 	Entrada.soltar_tudo()
 	get_tree().paused = nova != Tela.FECHADO
 	if nova == Tela.EDITOR:
@@ -182,19 +185,19 @@ func _criar_testes() -> void:
 		_testes.add_child(botao)
 
 
-## Apaga o jogo salvo, então pergunta antes.
-func _novo_jogo() -> void:
-	if not _confirmando:
-		_confirmar(true)
-		return
-	Partida.nova()
-	_abrir(Tela.FECHADO)
-	get_tree().change_scene_to_file(CIDADE)
+## O próprio botão conta se deu certo.
+func _salvar() -> void:
+	(%Salvar as Button).text = ao_salvar.call() as StringName
 
 
-func _confirmar(ligado: bool) -> void:
-	_confirmando = ligado
-	(%NovoJogo as Button).text = &"MENU_NOVO_JOGO_CERTEZA" if ligado else &"MENU_NOVO_JOGO"
+## Sai da partida. Antes, grava onde se parou; morto, não há o que gravar.
+func ir_ao_inicio(grava: bool = true) -> void:
+	if grava:
+		pausou.emit()
+	Configuracoes.salvar()
+	get_tree().paused = false
+	Entrada.em_cena = false
+	get_tree().change_scene_to_file(INICIO)
 
 
 ## A cidade é um mundo só. A floresta é um passeio à parte: o jogo salvo da cidade fica esperando.

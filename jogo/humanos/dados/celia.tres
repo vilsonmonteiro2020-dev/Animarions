@@ -11,6 +11,7 @@
 [ext_resource type="Resource" path="res://humanos/dados/assunto_celia_corvos.tres" id="celia_corvos"]
 [ext_resource type="Resource" path="res://humanos/dados/missao_celia_remedios.tres" id="celia_remedios"]
 [ext_resource type="Resource" path="res://humanos/dados/missao_celia_escola.tres" id="celia_escola"]
+[ext_resource type="Resource" path="res://humanos/dados/ajuda_celia.tres" id="ajuda"]
 
 [resource]
 script = ExtResource("s")
@@ -27,3 +28,5 @@ bolsos = ExtResource("bolsos")
 assuntos = Array[ExtResource("a")]([ExtResource("celia_quem"), ExtResource("celia_remedio"), ExtResource("celia_corvos")])
 missoes = Array[ExtResource("m")]([ExtResource("celia_remedios"), ExtResource("celia_escola")])
 estoque = ExtResource("estoque")
+ajuda = ExtResource("ajuda")
+cuida = true

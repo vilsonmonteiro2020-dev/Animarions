@@ -1,13 +1,16 @@
 class_name TelaInventario
-extends TelaModal
+extends TelaOficina
 ## Itens, saúde e diário do jogador, e a troca de itens com armários e gavetas.
 
-enum Aba { ITENS, TRAJE, SAUDE, DIARIO }
+enum Aba { ITENS, TRAJE, SAUDE, DIARIO, ABRIGO }
 
 const ALTURA_CONTEUDO: float = 430.0
-const NOMES_ABAS: Array[StringName] = [&"ABA_ITENS", &"ABA_TRAJE", &"ABA_SAUDE", &"ABA_DIARIO"]
+## Só se desmonta o que está ao alcance (m).
+const DESMONTA_ATE: float = 4.0
+const NOMES_ABAS: Array[StringName] = [&"ABA_ITENS", &"ABA_TRAJE", &"ABA_SAUDE", &"ABA_DIARIO", &"ABA_ABRIGO"]
 
-var jogador: Jogador
+## Só no mundo aberto: sem ele, a aba do abrigo some.
+var abrigo: Abrigo
 var objetivos: Objetivos
 var gente: Gente
 var missoes: Missoes
@@ -24,6 +27,7 @@ var _quadros_aberta: int = 0
 
 func _ready() -> void:
 	super()
+	largura_do_nome = 130.0
 	var lista: VBoxContainer = VBoxContainer.new()
 	lista.custom_minimum_size = Vector2(1080.0, 0.0)
 	_painel.add_child(lista)
@@ -57,6 +61,7 @@ func iniciar(novo_jogador: Jogador) -> void:
 
 func mostrar(recipiente: Recipiente = null) -> void:
 	_recipiente = recipiente
+	_abas[Aba.ABRIGO].visible = abrigo != null
 	_selecionada = null
 	_aviso.text = ""
 	_trocar_aba(Aba.ITENS)
@@ -102,6 +107,62 @@ func _atualizar() -> void:
 			_montar_saude()
 		Aba.DIARIO:
 			_montar_diario()
+		Aba.ABRIGO:
+			_montar_abrigo()
+
+
+# --- Abrigo ----------------------------------------------------------------
+
+func _montar_abrigo() -> void:
+	var montar: VBoxContainer = _coluna(&"ABRIGO_MONTAR")
+	montar.size_flags_stretch_ratio = 3.2
+	_conteudo.add_child(montar)
+	var lista: VBoxContainer = _lista_rolavel(montar)
+	for dados: DadosMovel in Abrigo.catalogo():
+		_linha_de_trabalho(lista, dados.icone(), tr(dados.nome()), dados.custo, &"ABRIGO_ESCOLHER", _comecar_a_montar.bind(dados))
+	var aqui: VBoxContainer = _coluna(&"ABRIGO_AQUI")
+	_conteudo.add_child(aqui)
+	lista = _lista_rolavel(aqui)
+	_contar_do_lugar(lista)
+	for movel: Abrigo.Movel in abrigo.moveis:
+		if movel.onde.origin.distance_to(jogador.global_position) < DESMONTA_ATE:
+			var botao: Button = _linha(tr(&"ABRIGO_DESMONTAR") % tr(movel.dados.nome()), false, _desmontar.bind(movel))
+			botao.disabled = not abrigo.pode_desmontar(movel)
+			lista.add_child(botao)
+
+
+## Quanto da casa está protegido e quem mora nela.
+func _contar_do_lugar(lista: VBoxContainer) -> void:
+	var textos: PackedStringArray = []
+	var onde: Vector3 = jogador.global_position
+	var conta: Vector2i = abrigo.protecao(onde)
+	if conta.y > 0:
+		textos.append(tr(&"ABRIGO_PROTECAO") % [conta.x, conta.y])
+	else:
+		textos.append(tr(&"ABRIGO_NA_RUA"))
+	if abrigo.em(onde) != null:
+		var gente_daqui: PackedStringArray = []
+		for ficha: Gente.Ficha in abrigo.moradores():
+			gente_daqui.append(tr(ficha.dados.nome) + (tr(&"ABRIGO_A_CAMINHO") if ficha.chega_em >= 0.0 else ""))
+		textos.append(tr(&"ABRIGO_MORADORES") % (", ".join(gente_daqui) if not gente_daqui.is_empty() else tr(&"ABRIGO_NINGUEM")))
+	elif conta.y > 0:
+		textos.append(tr(&"ABRIGO_FALTA_CAMA"))
+	for texto: String in textos:
+		var rotulo: Label = _rotulo(texto, 18)
+		rotulo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		rotulo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		lista.add_child(rotulo)
+
+
+func _comecar_a_montar(dados: DadosMovel) -> void:
+	fechar()
+	abrigo.montador.comecar(dados)
+
+
+func _desmontar(movel: Abrigo.Movel) -> void:
+	abrigo.desmontar(movel)
+	Sons.tocar(&"conserto", -6.0)
+	_atualizar()
 
 
 # --- Itens -----------------------------------------------------------------

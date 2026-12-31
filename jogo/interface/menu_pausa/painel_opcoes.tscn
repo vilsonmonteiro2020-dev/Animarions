@@ -1,0 +1,47 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://interface/menu_pausa/painel_opcoes.gd" id="po"]
+
+[node name="Opcoes" type="PanelContainer"]
+custom_minimum_size = Vector2(760, 0)
+script = ExtResource("po")
+
+[node name="Lista" type="VBoxContainer" parent="."]
+layout_mode = 2
+
+[node name="Titulo" type="Label" parent="Lista"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "MENU_OPCOES"
+horizontal_alignment = 1
+
+[node name="Rolagem" type="ScrollContainer" parent="Lista"]
+custom_minimum_size = Vector2(720, 470)
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Linhas" type="VBoxContainer" parent="Lista/Rolagem"]
+size_flags_horizontal = 3
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="Rodape" type="HBoxContainer" parent="Lista"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="RestaurarOpcoes" type="Button" parent="Lista/Rodape"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "MENU_RESTAURAR"
+
+[node name="Voltar" type="Button" parent="Lista/Rodape"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "MENU_VOLTAR"
+

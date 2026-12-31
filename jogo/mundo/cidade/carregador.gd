@@ -14,13 +14,15 @@ const TEMPO_POR_QUADRO: float = 3.0
 const PERTO: float = 45.0
 ## Há móveis em todo prédio: só os dos lugares mais próximos existem de verdade.
 const PERTO_DENTRO: float = 24.0
-const PERTO_DA_JANELA: float = 9.0
+const PERTO_DA_JANELA: float = 12.0
 const DEMORA_A_SUMIR: float = 9.0
 const INTERVALO: float = 0.25
 ## As barreiras ficam a esta distância do fim do mapa (m).
 const FIM: float = 20.0
 ## Abaixo do fundo do mar há um último chão (m).
 const FUNDO_DO_MAR: float = -14.0
+## Fim da chave que guarda as tábuas de uma porta ou janela.
+const TABUAS: String = "_t"
 const TABELA: String = "res://mundo/cidade/saque/%s.tres"
 
 
@@ -351,10 +353,88 @@ func _criar_peca(peca: Peca) -> void:
 	no.transform = peca.onde
 	peca.no = no
 	add_child(no)
+	if no is Porta or no is Janela:
+		_lembrar_tabuas(peca)
 	if no is Porta and memoria.has(peca.chave):
 		(no as Porta).escancarar()
 	elif no is Recipiente:
 		_encher(peca)
+
+
+## As tábuas que o jogador pregou ficam na memória, com o que resta delas.
+func _lembrar_tabuas(peca: Peca) -> void:
+	var tabuas: Tabuas = (peca.no as Porta).tabuas if peca.no is Porta else (peca.no as Janela).tabuas
+	if peca.no is Porta:
+		(peca.no as Porta).aceita_tabuas = true
+	tabuas.por(memoria.get(peca.chave + TABUAS, 0) as int)
+	tabuas.mudou.emit(tabuas.valor())
+	tabuas.mudou.connect(func(valor: int) -> void:
+		if valor == 0:
+			memoria.erase(peca.chave + TABUAS)
+		else:
+			memoria[peca.chave + TABUAS] = valor)
+
+
+## O prédio em volta deste ponto: [chave dele, lugar no mundo, DadosPredio]. Vazio na rua.
+func predio_em(ponto: Vector3) -> Array:
+	var casa: Vector2i = PlantaCidade.casa_de(ponto)
+	for z: int in range(-1, 2):
+		for x: int in range(-1, 2):
+			var qual: Vector2i = casa + Vector2i(x, z)
+			if not PlantaCidade.dentro(qual):
+				continue
+			var predios: Array[Array] = PlantaCidade.montar(qual).predios
+			for indice: int in predios.size():
+				var onde: Transform3D = PlantaCidade.no_mundo(predios[indice][1], qual)
+				if onde.origin.distance_to(ponto) > 45.0:
+					continue
+				var dados: DadosPredio = BlocoCidade.dados_de(predios[indice][0])
+				for area: Rect2 in dados.cobertos:
+					if ponto.y < dados.teto + onde.origin.y and PlantaCidade.sombra_de(area, onde).has_point(Vector2(ponto.x, ponto.z)):
+						return ["%d_%d_%d_" % [qual.x, qual.y, indice], onde, dados]
+	return []
+
+
+## Por onde se entra naquela casa vindo da rua: portas de fora e janelas do térreo. [lugar, força das tábuas].
+func entradas(ponto: Vector3) -> Array[Array]:
+	var predio: Array = predio_em(ponto)
+	var lista: Array[Array] = []
+	if predio.is_empty():
+		return lista
+	var casa: Vector2i = Vector2i(int((predio[0] as String).get_slice("_", 0)), int((predio[0] as String).get_slice("_", 1)))
+	for peca: Peca in _pecas_de(casa):
+		if not peca.chave.begins_with(predio[0] as String):
+			continue
+		var da_rua: float = peca.onde.origin.y - PlantaCidade.altura(peca.onde.origin)
+		if peca.dados["tipo"] == &"porta" and da_rua < 1.2:
+			var meio: Vector3 = peca.onde * Vector3(0.54, 0.5, 0.0)
+			# Porta entre dois cômodos não conta.
+			if coberto(meio + peca.onde.basis.z * 1.3) and coberto(meio - peca.onde.basis.z * 1.3):
+				continue
+		elif peca.dados["tipo"] != &"janela" or da_rua > Janela.SOBE_ATE or da_rua < 0.2:
+			continue
+		var forca: int = absi(memoria.get(peca.chave + TABUAS, 0) as int)
+		if peca.dados.get("pregada", false) and not memoria.has(peca.chave):
+			forca = maxi(forca, Janela.PREGADA_AGUENTA)
+		lista.append([peca.onde.origin, forca, peca.chave])
+	return lista
+
+
+## Volta à força inteira todas as tábuas daquela casa. Devolve quantas entradas consertou.
+func consertar_tabuas(ponto: Vector3) -> int:
+	var feitas: int = 0
+	for entrada: Array in entradas(ponto):
+		var chave: String = (entrada[2] as String) + TABUAS
+		var valor: int = memoria.get(chave, 0)
+		var cheia: int = ceili(float(absi(valor)) / Tabuas.DADOS.resistencia) * Tabuas.DADOS.resistencia
+		if valor != 0 and absi(valor) < cheia:
+			feitas += 1
+			memoria[chave] = cheia * signi(valor)
+			for casa: Vector2i in _pecas:
+				for peca: Peca in _pecas[casa]:
+					if peca.chave + TABUAS == chave and peca.no != null:
+						((peca.no as Porta).tabuas if peca.no is Porta else (peca.no as Janela).tabuas).consertar()
+	return feitas
 
 
 ## A mesma partida dá sempre os mesmos itens no mesmo lugar.
@@ -372,7 +452,7 @@ func _encher(peca: Peca) -> void:
 		var tabela: TabelaSaque = load(TABELA % peca.dados["tabela"])
 		var sorte: RandomNumberGenerator = _sorte_de(peca.chave)
 		if sorte.randf() >= float(peca.dados.get("saqueado", 0.0)):
-			for pilha: PilhaItem in tabela.sortear(sorte):
+			for pilha: PilhaItem in tabela.sortear(sorte, Partida.dificuldade.itens):
 				dentro.adicionar(pilha)
 	dentro.mudou.connect(func() -> void: memoria[peca.chave] = dentro.pilhas.duplicate())
 
@@ -395,7 +475,7 @@ func _criar_janela(peca: Peca) -> Janela:
 func _criar_solto(peca: Peca) -> ItemNoChao:
 	var sorte: RandomNumberGenerator = _sorte_de(peca.chave)
 	var tabela: TabelaSaque = load(TABELA % peca.dados["tabela"])
-	var pilhas: Array[PilhaItem] = tabela.sortear(sorte) if sorte.randf() < float(peca.dados["chance"]) else ([] as Array[PilhaItem])
+	var pilhas: Array[PilhaItem] = tabela.sortear(sorte) if sorte.randf() < float(peca.dados["chance"]) * Partida.dificuldade.itens else ([] as Array[PilhaItem])
 	if pilhas.is_empty():
 		memoria[peca.chave] = true
 		return null

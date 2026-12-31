@@ -6,6 +6,7 @@ extends TelaModal
 const FALTA: Color = Color(1.0, 0.45, 0.35)
 
 var jogador: Jogador
+var largura_do_nome: float = 330.0
 
 
 ## Foto, nome, o que gasta e o botão, em uma faixa.
@@ -15,7 +16,7 @@ func _linha_de_trabalho(lista: VBoxContainer, foto: Texture2D, nome: String, gas
 	linha.add_theme_constant_override(&"separation", 14)
 	linha.add_child(_foto(foto, 64.0))
 	var rotulo: Label = _rotulo(nome, 20)
-	rotulo.custom_minimum_size.x = 330.0
+	rotulo.custom_minimum_size.x = largura_do_nome
 	rotulo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	linha.add_child(rotulo)
 	for parte: ItemQuantidade in gasta:

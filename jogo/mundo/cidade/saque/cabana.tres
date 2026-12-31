@@ -9,6 +9,7 @@
 [ext_resource type="Resource" path="res://itens/dados/cartucho_escopeta.tres" id="cartucho_escopeta"]
 [ext_resource type="Resource" path="res://itens/dados/mochila_media.tres" id="mochila_media"]
 [ext_resource type="Resource" path="res://itens/dados/facao.tres" id="facao"]
+[ext_resource type="Resource" path="res://itens/dados/madeira.tres" id="madeira"]
 
 [resource]
 script = ExtResource("t")
@@ -22,5 +23,6 @@ ExtResource("lata_feijao"): Vector3(3, 1, 2),
 ExtResource("tala"): Vector3(1, 1, 1),
 ExtResource("cartucho_escopeta"): Vector3(2, 2, 6),
 ExtResource("mochila_media"): Vector3(1, 1, 1),
-ExtResource("facao"): Vector3(1, 1, 1)
+ExtResource("facao"): Vector3(1, 1, 1),
+ExtResource("madeira"): Vector3(2, 1, 3)
 })

@@ -23,6 +23,10 @@ const VIDRO: Material = preload("res://mundo/materiais/vidro_escuro.tres")
 var aberta: bool = false
 ## Batidas que ainda aguenta antes de ceder.
 var resiste: int = BATIDAS
+## Tábuas pregadas pelo jogador, no meio do vão.
+var tabuas: Tabuas
+## Só se prega tábua em porta cuja memória alguém guarda.
+var aceita_tabuas: bool = false
 var _movendo: bool = false
 
 var _folha: AnimatableBody3D
@@ -67,6 +71,10 @@ func _ready() -> void:
 	_passagem.start_position = Vector3(largura * 0.5, 0.0, -0.75)
 	_passagem.end_position = Vector3(largura * 0.5, 0.0, 0.75)
 	add_child(_passagem)
+	tabuas = Tabuas.new(largura, altura)
+	tabuas.position.x = largura * 0.5
+	tabuas.mudou.connect(func(_valor: int) -> void: _atualizar_passagem())
+	add_child(tabuas)
 	_atualizar_passagem()
 
 
@@ -94,6 +102,8 @@ func fechada() -> bool:
 func texto_acao(jogador: Jogador) -> StringName:
 	if _movendo:
 		return &""
+	if tabuas.forca > 0:
+		return &"ACAO_ARRANCAR_TABUAS"
 	if chave != &"":
 		return &"ACAO_DESTRANCAR" if jogador.inventario.tem(chave) else &"ACAO_TRANCADA"
 	return &"ACAO_FECHAR_PORTA" if aberta else &"ACAO_ABRIR_PORTA"
@@ -101,6 +111,9 @@ func texto_acao(jogador: Jogador) -> StringName:
 
 func interagir(jogador: Jogador) -> void:
 	if _movendo:
+		return
+	if tabuas.forca > 0:
+		tabuas.arrancar(jogador)
 		return
 	if chave != &"":
 		if not jogador.inventario.tem(chave):
@@ -117,7 +130,7 @@ func interagir(jogador: Jogador) -> void:
 
 ## Um zumbi do outro lado esmurra a porta até ela ceder. Trancada, aguenta.
 func levar_batida(quem: Node3D) -> void:
-	if not fechada():
+	if not fechada() or tabuas.bater(quem):
 		return
 	Sons.tocar_em(&"batida_porta", ponto_foco())
 	Barulho.fazer(ponto_foco() + Vector3.DOWN, 9.0, quem)
@@ -135,12 +148,14 @@ func levar_batida(quem: Node3D) -> void:
 
 ## Outra pessoa abre a porta com a mão. Trancada, não abre.
 func empurrar(quem: Node3D) -> void:
-	if fechada() and chave == &"":
+	if fechada() and chave == &"" and tabuas.forca == 0:
 		_mover(quem, BARULHO)
 
 
 func _atualizar_passagem() -> void:
 	_passagem.enabled = chave == &""
+	# Quem procura um caminho prefere dar a volta a quebrar tábuas.
+	_passagem.enter_cost = tabuas.forca * 0.2 if tabuas != null else 0.0
 	_passagem.navigation_layers = Zumbi.CAMINHO_LIVRE if aberta else 2
 
 

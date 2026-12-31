@@ -6,7 +6,7 @@
 [ext_resource type="Script" path="res://interface/hud/hud.gd" id="h"]
 [ext_resource type="Script" path="res://interface/hud/ponto_mira.gd" id="p"]
 [ext_resource type="Script" path="res://interface/menu_pausa/menu_pausa.gd" id="mp"]
-[ext_resource type="Script" path="res://interface/menu_pausa/painel_opcoes.gd" id="po"]
+[ext_resource type="PackedScene" path="res://interface/menu_pausa/painel_opcoes.tscn" id="po"]
 [ext_resource type="Script" path="res://interface/efeitos/efeitos_visao.gd" id="ev"]
 [ext_resource type="Script" path="res://interface/hud/indicadores_corpo.gd" id="ic"]
 [ext_resource type="Script" path="res://interface/hud/olho_furtivo.gd" id="of"]
@@ -24,6 +24,7 @@
 [ext_resource type="Script" path="res://interface/telas/tela_troca.gd" id="ttr"]
 [ext_resource type="Script" path="res://interface/hud/lado_do_tiro.gd" id="lt"]
 [ext_resource type="Resource" path="res://interface/controles_toque/layout_padrao.tres" id="l"]
+[ext_resource type="Script" path="res://interface/hud/barra_montagem.gd" id="barra_montagem"]
 
 [node name="InterfaceJogo" type="CanvasLayer"]
 script = ExtResource("s")
@@ -226,6 +227,15 @@ horizontal_alignment = 1
 theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
 theme_override_constants/outline_size = 6
 
+[node name="BarraMontagem" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_top = 14.0
+grow_horizontal = 2
+script = ExtResource("barra_montagem")
+
 [node name="PularCena" type="Button" parent="."]
 unique_name_in_owner = true
 anchors_preset = 3
@@ -398,17 +408,23 @@ custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
 text = "MENU_EDITAR_BOTOES"
 
-[node name="NovoJogo" type="Button" parent="MenuPausa/Margem/Area/Pausa/Lista"]
+[node name="Salvar" type="Button" parent="MenuPausa/Margem/Area/Pausa/Lista"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
-text = "MENU_NOVO_JOGO"
+text = "MENU_SALVAR"
 
 [node name="Viajar" type="Button" parent="MenuPausa/Margem/Area/Pausa/Lista"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
 text = "MENU_IR_FLORESTA"
+
+[node name="Inicio" type="Button" parent="MenuPausa/Margem/Area/Pausa/Lista"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+text = "MENU_INICIAL"
 
 [node name="Sair" type="Button" parent="MenuPausa/Margem/Area/Pausa/Lista"]
 unique_name_in_owner = true
@@ -425,7 +441,7 @@ anchor_bottom = 0.5
 offset_left = 24.0
 grow_vertical = 2
 
-[node name="Opcoes" type="PanelContainer" parent="MenuPausa/Margem/Area"]
+[node name="Opcoes" parent="MenuPausa/Margem/Area" instance=ExtResource("po")]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -434,47 +450,6 @@ anchor_right = 0.5
 anchor_bottom = 0.5
 grow_horizontal = 2
 grow_vertical = 2
-custom_minimum_size = Vector2(760, 0)
-script = ExtResource("po")
-
-[node name="Lista" type="VBoxContainer" parent="MenuPausa/Margem/Area/Opcoes"]
-layout_mode = 2
-
-[node name="Titulo" type="Label" parent="MenuPausa/Margem/Area/Opcoes/Lista"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 26
-text = "MENU_OPCOES"
-horizontal_alignment = 1
-
-[node name="Rolagem" type="ScrollContainer" parent="MenuPausa/Margem/Area/Opcoes/Lista"]
-custom_minimum_size = Vector2(720, 470)
-layout_mode = 2
-size_flags_vertical = 3
-horizontal_scroll_mode = 0
-
-[node name="Linhas" type="VBoxContainer" parent="MenuPausa/Margem/Area/Opcoes/Lista/Rolagem"]
-size_flags_horizontal = 3
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_constants/separation = 2
-
-[node name="Rodape" type="HBoxContainer" parent="MenuPausa/Margem/Area/Opcoes/Lista"]
-layout_mode = 2
-theme_override_constants/separation = 12
-
-[node name="RestaurarOpcoes" type="Button" parent="MenuPausa/Margem/Area/Opcoes/Lista/Rodape"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 52)
-layout_mode = 2
-size_flags_horizontal = 3
-text = "MENU_RESTAURAR"
-
-[node name="Voltar" type="Button" parent="MenuPausa/Margem/Area/Opcoes/Lista/Rodape"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 52)
-layout_mode = 2
-size_flags_horizontal = 3
-text = "MENU_VOLTAR"
 
 [node name="Editor" type="Control" parent="MenuPausa/Margem/Area"]
 layout_mode = 1

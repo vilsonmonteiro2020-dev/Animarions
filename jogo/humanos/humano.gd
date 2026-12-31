@@ -904,7 +904,7 @@ func _passear() -> void:
 	estado = Estado.ANDANDO
 	_tempo = 25.0
 	if ficha.rota.is_empty():
-		var passeio: Vector2 = Vector2.from_angle(randf() * TAU) * randf() * dados.raio_do_passeio
+		var passeio: Vector2 = Vector2.from_angle(randf() * TAU) * randf() * (minf(dados.raio_do_passeio, 0.9) if ficha.mora else dados.raio_do_passeio)
 		_destino = _casa + Vector3(passeio.x, 0.0, passeio.y)
 	else:
 		_destino = ficha.proximo_ponto(global_position)

@@ -16,6 +16,8 @@ const CALOR_PERIGOSO: float = 40.0
 const AMBIENTE_PADRAO: float = 19.0
 const AMBIENTE_CONFORTAVEL: float = 18.0
 const LIMITE_CRITICO: float = 20.0
+## Minutos de jogo até o osso com tala sarar.
+const TALA: float = 2.0 * 1440.0
 
 @export var dados: DadosSobrevivencia
 
@@ -125,7 +127,7 @@ func _passar_temperatura(minutos: float) -> void:
 func _passar_doencas(minutos: float) -> void:
 	if infectado:
 		var fator: float = dados.fator_com_antibiotico if minutos_antibiotico > 0.0 else 1.0
-		infeccao = _limitar(infeccao + _por_dia(dados.dias_ate_o_fim) * minutos * fator)
+		infeccao = _limitar(infeccao + _por_dia(Partida.dificuldade.dias_infeccao) * minutos * fator)
 	minutos_antibiotico = maxf(minutos_antibiotico - minutos, 0.0)
 	minutos_analgesico = maxf(minutos_analgesico - minutos, 0.0)
 	minutos_doente = maxf(minutos_doente - minutos, 0.0)
@@ -141,8 +143,19 @@ func _passar_doencas(minutos: float) -> void:
 
 func ferir(dano: float, causa: StringName) -> void:
 	if not morto():
-		_perder_vida(dano, causa)
+		_perder_vida(dano * Partida.dificuldade.dano, causa)
 		mudou.emit()
+
+
+## Alguém que entende do assunto limpou, costurou e imobilizou.
+func receber_cuidado(quanto: float) -> void:
+	sangrando = false
+	mordida = false
+	if fratura and not fratura_imobilizada:
+		fratura_imobilizada = true
+		_minutos_fratura = TALA
+	vida = _limitar(vida + quanto)
+	mudou.emit()
 
 
 func sangrar() -> void:
@@ -208,7 +221,7 @@ func aplicar(item: DadosItem, estado: PilhaItem.Estado) -> void:
 		sangrando = false
 	if item.imobiliza_fratura and fratura and not fratura_imobilizada:
 		fratura_imobilizada = true
-		_minutos_fratura = 2.0 * 1440.0
+		_minutos_fratura = TALA
 	if item.limpa_mordida:
 		mordida = false
 	minutos_analgesico = maxf(minutos_analgesico, item.horas_analgesico * 60.0)

@@ -8,6 +8,7 @@ signal aconteceu(qual: StringName, onde: Vector3)
 const ENTRE: Vector2 = Vector2(210.0, 420.0)
 const PESOS: Dictionary[StringName, float] = {&"suprimento": 2.5, &"bando": 2.5, &"tiroteio": 2.5, &"alarme": 1.5,
 	&"socorro": 3.0, &"patrulha": 2.0, &"viajante": 2.5}
+const CHANCE_DE_CERCO: float = 0.45
 const MILITAR: TabelaSaque = preload("res://mundo/cidade/saque/militar.tres")
 const RASTRO: TabelaSaque = preload("res://mundo/cidade/saque/rastro.tres")
 const ALTURA: float = 75.0
@@ -19,6 +20,7 @@ var jogador: Jogador
 var horda: HordaCidade
 var carregador: Carregador
 var encontros: Encontros
+var abrigo: Abrigo
 ## Marcas para o mapa: lugar → nome da chave do texto.
 var marcas: Dictionary[Vector3, StringName] = {}
 ## Segundos até o próximo.
@@ -55,6 +57,10 @@ func _physics_process(delta: float) -> void:
 
 
 func sortear() -> void:
+	# De noite, com o jogador dentro do abrigo, às vezes é para lá que o bando vai.
+	if _ultimo != &"cerco" and pode_cercar() and _sorte.randf() < CHANCE_DE_CERCO:
+		acontecer(&"cerco")
+		return
 	var total: float = 0.0
 	for nome: StringName in PESOS:
 		total += PESOS[nome] if nome != _ultimo else 0.0
@@ -83,6 +89,8 @@ func acontecer(nome: StringName) -> void:
 			_socorro()
 		&"patrulha":
 			aconteceu.emit(&"patrulha", encontros.patrulha())
+		&"cerco":
+			_cerco()
 		&"viajante":
 			aconteceu.emit(&"viajante", encontros.viajante())
 
@@ -229,6 +237,17 @@ func _bando() -> void:
 	horda.juntar_bando(de, ate)
 	_soar(&"gemido1", de + Vector3.UP * 1.6)
 	aconteceu.emit(&"bando", de)
+
+
+func pode_cercar() -> bool:
+	return abrigo != null and TempoJogo.noite() and abrigo.em(jogador.global_position) != null and carregador.coberto(jogador.global_position)
+
+
+## Um bando fareja o abrigo e tenta entrar. Tábuas dão tempo para reagir.
+func _cerco() -> void:
+	if abrigo.visita() > 0:
+		_soar(&"gemido2", jogador.global_position + Vector3.FORWARD.rotated(Vector3.UP, _sorte.randf() * TAU) * 14.0)
+		aconteceu.emit(&"cerco", jogador.global_position)
 
 
 ## Um grito na beira da estrada. Pode ser verdade ou não.

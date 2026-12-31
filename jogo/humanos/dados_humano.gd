@@ -56,3 +56,11 @@ extends Resource
 @export var missoes: Array[DadosMissao] = []
 ## O que tem para trocar. Vazio = não troca.
 @export var estoque: TabelaSaque
+
+@export_group("Morando no abrigo")
+## O que põe no baú a cada dia. Vazio = não aceita morar com ninguém.
+@export var ajuda: TabelaSaque
+## Volta as tábuas à força inteira todo dia.
+@export var conserta_tabuas: bool = false
+## Cuida de ferimentos uma vez por dia.
+@export var cuida: bool = false

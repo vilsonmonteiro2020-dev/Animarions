@@ -264,7 +264,7 @@ func _testar_menu_e_editor() -> void:
 	var opcoes: Control = menu.get_node(^"Margem/Area/Opcoes")
 	_checar(_interface.get_viewport().get_visible_rect().encloses(opcoes.get_global_rect()),
 		"a tela de opções cabe na tela")
-	(menu.get_node(^"%Voltar") as Button).pressed.emit()
+	(opcoes.get_node(^"%Voltar") as Button).pressed.emit()
 	(menu.get_node(^"%EditarBotoes") as Button).pressed.emit()
 	await _quadros(4)
 	_checar(_controles.editando and _controles.mostrando(), "abre o editor de botões")

@@ -42,7 +42,7 @@ python3 ferramentas/montar_html.py saida/web/index.html saida/ultimo-despertar.h
 O terceiro caminho é opcional: uma pasta pronta para publicar em um site.
 
 ## Se o jogo não instalar ou não abrir
-Use `ultimo-despertar-leve-0.9.0.apk` (32 e 64 bits, modo gráfico OpenGL). Precisa de Android 7 ou mais novo. APK não funciona em iPhone.
+Use `ultimo-despertar-leve-0.10.0.apk` (32 e 64 bits, modo gráfico OpenGL). Precisa de Android 7 ou mais novo. APK não funciona em iPhone.
 
 1. Desinstale versões antigas e apague os APKs antigos dos Downloads.
 2. Instale pelo app **Meus Arquivos** do Samsung.
@@ -72,6 +72,18 @@ O `--export-release` lê a chave das variáveis `GODOT_ANDROID_KEYSTORE_RELEASE_
 5. Pausa > **Opções**: desligue e ligue cada efeito para ver a diferença. Na qualidade **baixa**, névoa com volume, borrão e sombras não aparecem; use média ou alta.
 6. Feche os olhos perto de um zumbi: dá para saber de que lado ele está? E atrás da parede, o som fica abafado?
 7. Se travar, desligue primeiro **Sombras**, depois **Névoa com volume** e **Borrão de movimento**, e me diga o FPS.
+
+## O que conferir na 0.10.0 (Fase 8: abrigo, menus e dificuldades)
+O jogo agora abre num menu. Sua partida antiga está em **Continuar**, na dificuldade normal.
+1. **Novo jogo** > escolha a dificuldade. A partida nova usa uma vaga livre: a antiga não se perde. Veja **Partidas**.
+2. Junte madeira (depósitos, oficinas, cabanas e tábuas arrancadas de janelas), sucata, pano e peças.
+3. Entre numa casa, abra a **mochila** e toque na aba **Abrigo**. Ela diz quantas entradas a casa tem e quantas estão fechadas.
+4. Em **Tábuas**, toque em **Montar**, olhe para uma janela ou porta fechada e toque em **Colocar**. Três vezes deixa mais forte. Usar a janela arranca as tábuas.
+5. Monte a **cama** e o **baú**. Verde é onde dá; vermelho diz o motivo. **Girar** vira o móvel. O **coletor** só vai ao ar livre e enche com chuva.
+6. Fique em casa de noite, ou durma com janelas abertas: um bando pode aparecer. Veja se dá tempo de reagir.
+7. Ajude a Célia, o Rui ou a Tainá até a pessoa confiar em você, monte **duas camas** e convide na conversa. Volte mais tarde: ela estará lá, e no dia seguinte haverá algo no baú.
+8. Pausa > **Salvar jogo**: é para cá que você volta se morrer. Com perigo por perto, não salva.
+9. Diga: as tábuas duram pouco ou muito? O cerco assusta ou irrita? Os botões de montar atrapalham?
 
 ## O que conferir na 0.9.0 (Fase 7: pessoas)
 Sua partida salva continua valendo. Leve uma pistola, bandagens e comida para trocar.

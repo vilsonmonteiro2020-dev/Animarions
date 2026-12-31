@@ -55,9 +55,9 @@ func entregar(missao: DadosMissao, jogador: Jogador, reputacao: Reputacao, grupo
 
 static func dar(jogador: Jogador, pilha: PilhaItem) -> void:
 	var inteira: PilhaItem = pilha.copiar()
-	var entrou: int = jogador.inventario.adicionar(pilha)
-	if entrou < inteira.quantidade:
-		ItemNoChao.largar(inteira.copiar(inteira.quantidade - entrou), jogador.get_parent(), jogador.global_position)
+	var sobrou: int = jogador.inventario.adicionar(pilha)
+	if sobrou > 0:
+		ItemNoChao.largar(inteira.copiar(sobrou), jogador.get_parent(), jogador.global_position)
 
 
 ## Falou com alguém: pode ser quem esperava um recado.

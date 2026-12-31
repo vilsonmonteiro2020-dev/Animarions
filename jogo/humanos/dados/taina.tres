@@ -10,6 +10,7 @@
 [ext_resource type="Resource" path="res://humanos/dados/assunto_taina_corvos.tres" id="taina_corvos"]
 [ext_resource type="Resource" path="res://humanos/dados/assunto_taina_base.tres" id="taina_base"]
 [ext_resource type="Resource" path="res://humanos/dados/missao_taina_corvos.tres" id="m_corvos"]
+[ext_resource type="Resource" path="res://humanos/dados/ajuda_taina.tres" id="ajuda"]
 
 [resource]
 script = ExtResource("s")
@@ -29,3 +30,5 @@ bolsos = ExtResource("bolsos")
 assuntos = Array[ExtResource("a")]([ExtResource("taina_quem"), ExtResource("taina_corvos"), ExtResource("taina_base")])
 missoes = Array[ExtResource("m")]([ExtResource("m_corvos")])
 estoque = ExtResource("estoque")
+ajuda = ExtResource("ajuda")
+conserta_tabuas = true

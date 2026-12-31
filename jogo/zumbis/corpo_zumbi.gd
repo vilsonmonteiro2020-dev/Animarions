@@ -6,6 +6,7 @@ extends CorpoArticulado
 
 const PASTA: String = "res://zumbis/modelos/"
 const VISTO_ATE: float = 46.0
+const QUADRIL: float = 0.9
 const PASSADA: float = 0.95
 
 var _zumbi: Zumbi
@@ -65,6 +66,12 @@ func _animar(delta: float) -> void:
 	position.z = 0.0
 	basis = Basis(Vector3.RIGHT, caido * PI * 0.5) * Basis(Vector3.UP, _zumbi.rolagem()) * Basis.from_scale(Vector3.ONE * _tamanho)
 	position.y = caido * 0.14
+	var debruca: float = _zumbi.debrucado()
+	if debruca > 0.0:
+		# Gira em volta do quadril, que passa por cima do peitoril.
+		var vira: float = debruca * 1.45
+		basis = Basis(Vector3.LEFT, vira) * basis
+		position = Vector3(0.0, QUADRIL * (1.0 - cos(vira)) * (1.0 - debruca) + 0.3 * debruca, QUADRIL * sin(vira))
 	if _zumbi.sendo_jogado():
 		# Deitado, o corpo fica todo para um lado da origem: puxa para o meio dele girar em volta de si.
 		position.y += 0.10 * absf(sin(_zumbi.rolagem()))

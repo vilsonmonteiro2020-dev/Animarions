@@ -174,7 +174,7 @@ O carro que anda é o 4x4 laranja das fotos do usuário. Os outros modelos esper
 - [~] A moto terá direção própria quando o modelo dela entrar
 - [ ] Desempenho e direção no toque não medidos em celular
 
-## Fase 7: humanos (0.9.0, aguarda aprovação)
+## Fase 7: humanos (0.9.0, aprovada)
 - [x] Saqueadores ("Os Corvos") com cobertura, flanco, fuga e rendição. Avisam antes de atirar; dá para pagar, ir embora ou brigar
 - [x] Sobreviventes com lugar fixo: Célia (capela da Vila da Serra), Rui (fazenda São Jorge) e Tainá (farol)
 - [x] Neutros: viajantes na estrada, que trocam, dão notícias e levantam as mãos com arma apontada
@@ -184,17 +184,25 @@ O carro que anda é o 4x4 laranja das fotos do usuário. Os outros modelos esper
 - [x] Pessoas e zumbis se atacam; o barulho dos tiros atrai mais mortos
 - [x] Eventos: socorro, tiroteio com gente de verdade, patrulha e viajante
 - [x] Tudo isso fica no jogo salvo, menos quem está só de passagem
-- [ ] Sobrevivente morar no abrigo: depende do abrigo, na Fase 8
+- [x] Sobrevivente morar no abrigo (feito na Fase 8)
 - [ ] Falas são só texto. Dor, morte e grito de socorro são gravações reais, escolhidas pelo gráfico, sem escutar
 - [~] Pessoas não dirigem, não pulam janelas nem jogam garrafas. São nove modelos: viajantes e Corvos repetem rosto
 - [~] O jogador não toma reféns nem dá ordens a companheiros
 - [~] No computador de teste, um tiroteio com 8 pessoas e 10 zumbis dobra o custo da lógica; limite de 5, 8 ou 11 pessoas conforme a qualidade. Falta medir no celular
 
-## Fase 8: abrigo, salvamento, menus e dificuldades
-- [ ] Barricadas, cama, baú, bancada, coletor de água
-- [ ] Salvamento automático e manual
-- [ ] Menu inicial, novo jogo, continuar
-- [ ] Quatro dificuldades
+## Fase 8: abrigo, salvamento, menus e dificuldades (0.10.0, aguarda aprovação)
+- [x] Tábuas em portas e janelas, em até três camadas; quebram com pancada, devolvem madeira ao serem arrancadas
+- [x] Cama, baú sem limite, bancada e coletor de chuva, montados onde o jogador escolher, com prévia verde ou vermelha; desmontar devolve metade
+- [x] Zumbis que caçam entram por janelas e portas; à noite um bando pode cercar o abrigo, e dormir mal protegido é arriscado
+- [x] Célia, Rui e Tainá podem morar no abrigo: precisam confiar no jogador e ter cama. Cada um ajuda uma vez por dia
+- [x] Salvamento automático (a cada 20 s, ao pausar e ao sair) e pelo menu de pausa
+- [x] Menu inicial com continuar, novo jogo, três partidas, opções e créditos com a licença da Godot
+- [x] Quatro dificuldades: itens, força das pancadas, prazo da infecção; na última, morrer apaga a partida
+- [x] Corrigido: na 0.9.0, recompensas e trocas também caíam no chão, em dobro
+- [~] As portas e janelas do hospital não aceitam tábuas
+- [~] Móveis montados ao ar livre não entram no caminho calculado dos zumbis: eles esbarram e contornam
+- [~] Zumbis não quebram móveis; Corvos não invadem o abrigo; moradores só mudam de conversa em poucos assuntos
+- [ ] Equilíbrio das dificuldades e do cerco: precisa de alguém jogando
 
 ## Fase 9: visual, áudio, otimização e APK final
 - [ ] Modelos, texturas e animações definitivos; ragdoll

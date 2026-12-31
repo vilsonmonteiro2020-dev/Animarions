@@ -4,6 +4,8 @@ extends TelaModal
 
 ## Um saqueador se dá por satisfeito com coisas que valham isto.
 const PEDAGIO: float = 14.0
+## Vida que um curativo bem feito devolve.
+const CUIDADO: float = 40.0
 const HUMOR: Array[StringName] = [&"HUMOR_ODEIA", &"HUMOR_DESCONFIA", &"HUMOR_ESTRANHO", &"HUMOR_GOSTA", &"HUMOR_AMIGO"]
 const COR_HUMOR: Array[Color] = [Color(0.95, 0.3, 0.25), Color(0.95, 0.6, 0.3), Color(0.85, 0.85, 0.82), Color(0.65, 0.88, 0.6), Color(0.45, 0.92, 0.55)]
 ## O que cura quem está caído, do mais simples ao mais caro.
@@ -13,6 +15,7 @@ var jogador: Jogador
 var gente: Gente
 var missoes: Missoes
 var encontros: Encontros
+var abrigo: Abrigo
 var gps: Gps
 var troca: TelaTroca
 
@@ -125,11 +128,46 @@ func _opcoes_da_conversa() -> void:
 			_opcao(tr(&"CONVERSA_ENTREGAR" if pronta else &"CONVERSA_FALTA") % tr(missao.texto()), _entregar.bind(missao), pronta)
 	if pessoa.dados.estoque != null:
 		_opcao(tr(&"CONVERSA_TROCAR"), _trocar)
+	_opcoes_do_abrigo()
 	for assunto: DadosAssunto in pessoa.dados.assuntos:
 		if pontos >= assunto.reputacao:
 			_opcao(tr(assunto.pergunta()), _perguntar.bind(assunto))
 	if jogador.tiro.arma() != null and pessoa.ficha.id == &"" and not pessoa.ficha.vencido:
 		_opcao(tr(&"CONVERSA_ASSALTAR"), _assaltar)
+
+
+## Quem confia no jogador pode ir morar com ele, se houver cama.
+func _opcoes_do_abrigo() -> void:
+	var ficha: Gente.Ficha = pessoa.ficha
+	if abrigo == null or ficha.chega_em >= 0.0:
+		return
+	if ficha.mora:
+		if ficha.dados.cuida:
+			_opcao(tr(&"CONVERSA_CUIDAR"), _pedir_cuidado)
+		_opcao(tr(&"CONVERSA_DESPEDIR"), func() -> void:
+			abrigo.despedir(ficha)
+			_montar("FALA_%s_VOLTA" % ficha.dados.falas))
+	elif abrigo.pode_convidar(ficha):
+		var cabe: bool = abrigo.cama_livre() != null
+		_opcao(tr(&"CONVERSA_CONVIDAR" if cabe else &"CONVERSA_SEM_CAMA"), func() -> void:
+			if abrigo.convidar(ficha):
+				_montar("FALA_%s_MUDA" % ficha.dados.falas), cabe)
+
+
+## Uma vez por dia: limpa, costura e imobiliza.
+func _pedir_cuidado() -> void:
+	var ficha: Gente.Ficha = pessoa.ficha
+	var corpo: Sobrevivencia = jogador.sobrevivencia
+	if TempoJogo.minutos - ficha.cuidou_em < Abrigo.DIA:
+		_montar("FALA_%s_JA_CUIDOU" % ficha.dados.falas)
+		return
+	if corpo.vida > 95.0 and not corpo.sangrando and not corpo.fratura and not corpo.mordida:
+		_montar("FALA_%s_ESTA_BEM" % ficha.dados.falas)
+		return
+	ficha.cuidou_em = TempoJogo.minutos
+	corpo.receber_cuidado(CUIDADO)
+	Sons.tocar(&"faixa")
+	_montar("FALA_%s_CUIDA" % ficha.dados.falas)
 
 
 func _perguntar(assunto: DadosAssunto) -> void:

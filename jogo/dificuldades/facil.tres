@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="DadosDificuldade" format=3]
+
+[ext_resource type="Script" path="res://dificuldades/dados_dificuldade.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"facil"
+itens = 1.5
+dano = 0.6
+dias_infeccao = 4.0
+permanente = false

@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="DadosMovel" format=3]
+
+[ext_resource type="Script" path="res://abrigo/dados_movel.gd" id="m"]
+[ext_resource type="Script" path="res://itens/item_quantidade.gd" id="q"]
+[ext_resource type="Resource" path="res://itens/dados/madeira.tres" id="madeira"]
+[ext_resource type="Resource" path="res://itens/dados/pecas.tres" id="pecas"]
+[ext_resource type="Resource" path="res://itens/dados/sucata.tres" id="sucata"]
+
+[sub_resource type="Resource" id="q_madeira"]
+script = ExtResource("q")
+item = ExtResource("madeira")
+quantidade = 6
+
+[sub_resource type="Resource" id="q_pecas"]
+script = ExtResource("q")
+item = ExtResource("pecas")
+quantidade = 3
+
+[sub_resource type="Resource" id="q_sucata"]
+script = ExtResource("q")
+item = ExtResource("sucata")
+quantidade = 4
+
+[resource]
+script = ExtResource("m")
+id = &"bancada"
+tipo = 3
+custo = Array[ExtResource("q")]([SubResource("q_madeira"), SubResource("q_pecas"), SubResource("q_sucata")])
+tamanho = Vector3(1.7, 0.95, 0.7)
+debaixo_de_teto = true
+ordem = 3

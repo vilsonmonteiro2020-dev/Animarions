@@ -15,6 +15,9 @@ const COMPANHEIROS: float = 40.0
 ## Dias de jogo até quem troca coisas renovar o que tem.
 const RENOVA_ESTOQUE: float = 2.0
 const DIA: float = 1440.0
+## Distância em que alguém de mudança pode sumir de um lugar e surgir no outro (m).
+const SAI_DE_VISTA: float = 30.0
+const CHEGA_SEM_SER_VISTO: float = 7.0
 const SOM_LONGE: float = 0.45
 
 
@@ -47,6 +50,15 @@ class Ficha:
 	var vencido: bool = false
 	var conhecido: bool = false
 	var caiu_em: float = -1.0
+	## Mora no abrigo do jogador.
+	var mora: bool = false
+	## Casa de quem tem posto, para poder voltar a ela.
+	var origem: Vector3
+	## Minuto em que chega à casa nova. -1 = não está de mudança.
+	var chega_em: float = -1.0
+	## Último minuto em que ajudou no abrigo, e em que cuidou do jogador.
+	var ajudou_em: float = -10000.0
+	var cuidou_em: float = -10000.0
 	var humano: Humano
 
 	## Segue pela estrada; no fim, volta pelo mesmo caminho.
@@ -88,6 +100,7 @@ func iniciar(quem: Jogador, blocos: Carregador, pedidos: Missoes, antes: Diction
 			var ficha: Ficha = fichar(posto.pessoas[vez], lugar, predio.basis.get_euler().y + PI)
 			ficha.id = StringName("%s_%d" % [posto.id, vez])
 			ficha.bando = posto.id
+			ficha.origem = ficha.casa
 			for missao: DadosMissao in ficha.dados.missoes:
 				missoes.registrar(missao)
 	if not antes.is_empty():
@@ -146,8 +159,9 @@ func atualizar() -> void:
 			_recolher(ficha)
 		return false)
 	_repovoar()
+	_mudar_se(aqui)
 	var ordem: Array[Ficha] = fichas.filter(func(ficha: Ficha) -> bool:
-		return ficha.humano != null or ficha.lugar.distance_squared_to(aqui) < ALCANCE * ALCANCE)
+		return ficha.humano != null or (ficha.chega_em < 0.0 and ficha.lugar.distance_squared_to(aqui) < ALCANCE * ALCANCE))
 	ordem.sort_custom(func(a: Ficha, b: Ficha) -> bool:
 		return a.lugar.distance_squared_to(aqui) < b.lugar.distance_squared_to(aqui))
 	var limite: int = LIMITE[clampi(Configuracoes.obter_int(&"qualidade"), 0, LIMITE.size() - 1)]
@@ -165,6 +179,23 @@ func atualizar() -> void:
 func _pode_sumir(ficha: Ficha, aqui: Vector3) -> bool:
 	var longe: float = ficha.lugar.distance_to(aqui)
 	return longe > 230.0 or (ficha.sumiu and longe > 45.0)
+
+
+## Arruma as coisas e parte assim que ninguém estiver vendo; aparece na casa nova na hora marcada.
+func mudar_de_casa(ficha: Ficha, casa: Vector3, quando: float) -> void:
+	ficha.casa = casa
+	ficha.chega_em = quando
+
+
+func _mudar_se(aqui: Vector3) -> void:
+	for ficha: Ficha in fichas:
+		if ficha.chega_em < 0.0 or ficha.morta():
+			continue
+		if ficha.humano != null and ficha.lugar.distance_to(aqui) > SAI_DE_VISTA:
+			_recolher(ficha)
+		if ficha.humano == null and TempoJogo.minutos >= ficha.chega_em and ficha.casa.distance_to(aqui) > CHEGA_SEM_SER_VISTO:
+			ficha.lugar = ficha.casa
+			ficha.chega_em = -1.0
 
 
 ## Um posto vazio volta a ter gente depois de alguns dias.
@@ -267,6 +298,11 @@ func estoque_de(ficha: Ficha) -> Inventario:
 		for pilha: PilhaItem in ficha.dados.estoque.sortear(_sorte):
 			ficha.estoque.adicionar(pilha)
 	return ficha.estoque
+
+
+func brigando_com_o_jogador() -> bool:
+	return fichas.any(func(ficha: Ficha) -> bool:
+		return ficha.humano != null and ficha.humano.estado == Humano.Estado.LUTANDO and ficha.humano.inimigo is Jogador)
 
 
 # --- Lutar junto -------------------------------------------------------------
@@ -383,7 +419,8 @@ func retrato() -> Dictionary:
 			"itens": PilhaItem.guardar_varias(ficha.itens.pilhas), "estoque": PilhaItem.guardar_varias(ficha.estoque.pilhas),
 			"estoque_ate": ficha.estoque_ate, "arma": ficha.arma.em_dados() if ficha.arma != null else {}, "municao": ficha.municao,
 			"provocado": ficha.provocado, "em_paz": ficha.em_paz, "conhecido": ficha.conhecido, "sumiu": ficha.sumiu,
-			"vencido": ficha.vencido, "caiu_em": ficha.caiu_em}
+			"vencido": ficha.vencido, "caiu_em": ficha.caiu_em,
+			"casa": ficha.casa, "mora": ficha.mora, "chega_em": ficha.chega_em, "ajudou_em": ficha.ajudou_em, "cuidou_em": ficha.cuidou_em}
 	return {"pessoas": pessoas, "reputacao": reputacao.retrato()}
 
 
@@ -396,6 +433,9 @@ func _restaurar(antes: Dictionary) -> void:
 		ficha.estado = velha["estado"] as Humano.Estado
 		for campo: StringName in [&"vida", &"lugar", &"estoque_ate", &"municao", &"provocado", &"em_paz", &"conhecido", &"sumiu", &"vencido", &"caiu_em"]:
 			ficha.set(campo, velha[campo])
+		# Partidas de antes do abrigo não têm estes.
+		for campo: StringName in [&"casa", &"mora", &"chega_em", &"ajudou_em", &"cuidou_em"]:
+			ficha.set(campo, velha.get(campo, ficha.get(campo)))
 		ficha.itens.pilhas = PilhaItem.refazer_varias(velha["itens"] as Array)
 		ficha.estoque.pilhas = PilhaItem.refazer_varias(velha["estoque"] as Array)
 		ficha.arma = PilhaItem.de_dados(velha["arma"] as Dictionary) if not (velha["arma"] as Dictionary).is_empty() else null

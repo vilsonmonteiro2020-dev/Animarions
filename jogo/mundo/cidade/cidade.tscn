@@ -31,6 +31,7 @@
 [ext_resource type="Resource" path="res://mundo/cidade/tempos/chuva.tres" id="t_chuva"]
 [ext_resource type="Resource" path="res://mundo/cidade/tempos/tempestade.tres" id="t_tempestade"]
 [ext_resource type="Script" path="res://humanos/gente.gd" id="gente"]
+[ext_resource type="Script" path="res://abrigo/abrigo.gd" id="abrigo"]
 [ext_resource type="Script" path="res://humanos/missoes.gd" id="missoes"]
 [ext_resource type="Script" path="res://humanos/encontros.gd" id="encontros"]
 [ext_resource type="Script" path="res://humanos/dados_posto.gd" id="dp"]
@@ -223,6 +224,10 @@ postos = Array[ExtResource("dp")]([ExtResource("p_celia"), ExtResource("p_rui"),
 [node name="Encontros" type="Node3D" parent="."]
 unique_name_in_owner = true
 script = ExtResource("encontros")
+
+[node name="Abrigo" type="Node3D" parent="."]
+unique_name_in_owner = true
+script = ExtResource("abrigo")
 
 [node name="Eventos" type="Node3D" parent="."]
 unique_name_in_owner = true

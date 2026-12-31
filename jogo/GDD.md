@@ -136,7 +136,7 @@ A **Costa da Bruma**, um lugar inventado no litoral, com 2,3 por 1,8 km, morros 
 
 Dia e noite, chuva, neblina e tempestade mudam o alcance da visão e do som, para o jogador e para os zumbis. Eventos aleatórios: tiroteio, pedido de socorro, queda de suprimentos, horda passando.
 
-**Abrigo:** qualquer casa pode virar abrigo. Barricadas, cama, baú, bancada, coletor de água.
+**Abrigo:** qualquer casa pode virar abrigo. Tábuas em portas e janelas, cama, baú, bancada, coletor de chuva. Zumbis que caçam entram por portas e janelas; à noite um bando pode cercar a casa. Quem confia no jogador pode ir morar com ele e ajuda uma vez por dia.
 
 ## 12. Interface
 

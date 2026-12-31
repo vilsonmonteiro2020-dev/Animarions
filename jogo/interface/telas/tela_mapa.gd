@@ -38,6 +38,7 @@ var jogador: Jogador
 var eventos: EventosCidade
 var frota: Frota
 var gps: Gps
+var abrigo: Abrigo
 var gente: Gente
 var missoes: Missoes
 ## Quadras por onde o jogador já passou.
@@ -311,6 +312,8 @@ func _desenhar() -> void:
 		for id: String in frota.conhecidos:
 			if frota.vivos.get(id) == null or frota.vivos[id].motorista == null:
 				_marcar(_plano(frota.lugar_de(id)), "carro", tr(&"MAPA_CARRO"), CARRO)
+	for lugar: Vector3 in abrigos():
+		_marcar(_plano(lugar), "abrigo", tr(&"MAPA_ABRIGO"), AMIGO)
 	if gente != null:
 		for lugar: Array in gente_e_pedidos():
 			_marcar(lugar[0] as Vector2, lugar[1] as String, lugar[2] as String, lugar[3] as Color)
@@ -318,6 +321,11 @@ func _desenhar() -> void:
 	_por_jogador()
 	_folha.draw_rect(Rect2(0.0, 0.0, maxf(_titulo.size.x, _texto.size.x) + 52.0, 104.0), Color(0.05, 0.045, 0.035, 0.55))
 	_por_legenda()
+
+
+## Um por abrigo do jogador.
+func abrigos() -> Array[Vector3]:
+	return abrigo.lugares() if abrigo != null else ([] as Array[Vector3])
 
 
 ## Quem o jogador já conheceu e onde ficam os pedidos aceitos: [lugar, símbolo, nome, cor].

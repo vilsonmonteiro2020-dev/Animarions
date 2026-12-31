@@ -11,6 +11,9 @@ const GRAVIDADE: float = 18.0
 ## Camadas do mapa de navegação: 1 = livre, 2 = porta fechada que dá para abrir ou arrombar.
 const CAMINHO_LIVRE: int = 1
 const CAMINHO_COM_PORTAS: int = 3
+## Só os mortos que caçam passam por janelas.
+const SO_JANELAS: int = 4
+const CAMINHO_POR_TUDO: int = 7
 
 var _corpo: CorpoArticulado
 ## O lugar aonde volta quando não tem o que fazer.
@@ -163,7 +166,8 @@ func _sem_saida() -> bool:
 func _proximo_ponto(delta: float, camadas: int) -> Vector3:
 	_tempo_rota -= delta
 	if _tempo_rota <= 0.0 or _fim_da_rota.distance_to(_destino) > 0.8:
-		_tempo_rota = randf_range(0.6, 1.0)
+		# Entre duas entradas parecidas, quem recalcula demais fica indo e voltando.
+		_tempo_rota = randf_range(0.6, 1.0) * (3.0 if camadas == CAMINHO_POR_TUDO else 1.0)
 		_fim_da_rota = _destino
 		_rota = NavigationServer3D.map_get_path(get_world_3d().navigation_map, global_position, _destino, true, camadas)
 		_passo = 1

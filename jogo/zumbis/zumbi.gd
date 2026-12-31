@@ -25,6 +25,8 @@ const NOITE_OUVIDO: float = 1.35
 const NOITE_RAPIDEZ: float = 1.15
 ## Gente a esta distância é notada mesmo pelas costas (m).
 const SENTE_GENTE: float = 2.2
+## Segundos para se arrastar por uma janela.
+const TEMPO_NA_JANELA: float = 2.2
 
 @export var dados: DadosZumbi
 @export var aparencia: StringName = &"faminto"
@@ -43,6 +45,11 @@ var _sentidos: float = 0.0
 var _sem_ver: float = 0.0
 ## Andando com um bando, a passo firme.
 var _marcha: bool = false
+## Sabe que há gente lá dentro: tenta portas e janelas mesmo sem ver ninguém.
+var _cercando: bool = false
+## Passando por uma janela: de onde, pelo peitoril, até onde. Vazio = não está.
+var _travessia: PackedVector3Array = []
+var _passou: float = 0.0
 var _golpeou: bool = false
 var _procurando: float = 0.0
 var _viu_esconder: bool = false
@@ -92,6 +99,8 @@ func renascer(novos: DadosZumbi, lugar: Vector3, como: Estado) -> void:
 	_rota = []
 	_viu_esconder = false
 	_marcha = false
+	_cercando = false
+	_travessia = []
 	_jogado = false
 	_rolagem = 0.0
 	_descanso_grito = 0.0
@@ -118,6 +127,9 @@ func _physics_process(delta: float) -> void:
 		set_physics_process(_tempo > -2.0 or _jogado)
 		return
 	_gemer(delta)
+	if not _travessia.is_empty():
+		_atravessar(delta)
+		return
 	if estado != Estado.CAIDO and jipe != null and jipe.atropela(global_position):
 		derrubar(jipe.global_position)
 	_perceber(delta)
@@ -254,6 +266,7 @@ func derrubar(de_onde: Vector3) -> void:
 
 
 func _cair(de_onde: Vector3) -> void:
+	_soltar_da_janela()
 	var rumo: Vector3 = de_onde - global_position
 	rotation.y = atan2(-rumo.x, -rumo.z)
 	# O jipe passa por cima; ninguém tropeça em quem está no chão.
@@ -290,6 +303,14 @@ func quanto_caido() -> float:
 		return 0.0
 	var passou: float = dados.tempo_caido + dados.tempo_para_levantar - _tempo
 	return minf(smoothstep(0.0, 0.45, passou), smoothstep(0.0, dados.tempo_para_levantar, _tempo))
+
+
+## Passando por uma janela: 0 de pé, 1 deitado de barriga no peitoril.
+func debrucado() -> float:
+	if _travessia.is_empty():
+		return 0.0
+	var parte: float = clampf(_passou / TEMPO_NA_JANELA, 0.0, 1.0)
+	return smoothstep(0.0, 0.38, parte) * smoothstep(1.0, 0.7, parte)
 
 
 ## 0 fora do ataque; cresce até 1 no momento do golpe e volta.
@@ -375,6 +396,9 @@ func ve_o_jogador() -> bool:
 
 func ouvir(origem: Vector3, alcance: float, de: Node) -> void:
 	if de == self or not can_process() or cacando() or estado in OCUPADOS or morto():
+		return
+	# Quem já sabe onde está a gente não se distrai com outro morto esmurrando uma porta.
+	if cercando() and de is Zumbi:
 		return
 	var distancia: float = origem.distance_to(global_position)
 	alcance *= dados.ouvido * (NOITE_OUVIDO if TempoJogo.noite() else 1.0)
@@ -491,6 +515,20 @@ func _passear() -> void:
 	_tempo = 14.0
 
 
+## Alguém dentro daquela casa: vai até lá e tenta entrar por onde der.
+func cercar(lugar: Vector3) -> void:
+	if estado in CALMOS:
+		suspeita = 0.95
+		_destino = lugar
+		_cercando = true
+		_investigar(lugar)
+
+
+## Mesmo caído ou atordoado, ele volta a tentar.
+func cercando() -> bool:
+	return _cercando and estado not in [Estado.PARADO, Estado.VAGANDO, Estado.COMENDO, Estado.MORTO]
+
+
 ## Vai andando com o bando até lá, a menos que já esteja ocupado com alguém.
 func rumar(lugar: Vector3) -> void:
 	if estado not in [Estado.PARADO, Estado.VAGANDO]:
@@ -505,9 +543,10 @@ func rumar(lugar: Vector3) -> void:
 func _investigar(lugar: Vector3) -> void:
 	if estado not in CALMOS:
 		return
+	_cercando = _cercando and lugar.distance_to(_destino) < 6.0
 	estado = Estado.INVESTIGANDO
 	_destino = lugar
-	_tempo = 30.0
+	_tempo = 90.0 if _cercando else 30.0
 	_procurando = 0.0
 
 
@@ -623,7 +662,7 @@ func _mover(rapidez: float, delta: float) -> void:
 	var vira: bool = estado in [Estado.VAGANDO, Estado.PERSEGUINDO, Estado.ATACANDO, Estado.AGARRANDO] or (
 		estado == Estado.INVESTIGANDO and _procurando <= 0.0)
 	if vira and _falta(_destino) > 0.05:
-		var ponto: Vector3 = _proximo_ponto(delta, CAMINHO_LIVRE if estado == Estado.VAGANDO else CAMINHO_COM_PORTAS) if rapidez > 0.0 else _destino
+		var ponto: Vector3 = _proximo_ponto(delta, _por_onde()) if rapidez > 0.0 else _destino
 		var rumo: Vector3 = ponto - global_position
 		_tempo_desvio -= delta
 		if Vector2(rumo.x, rumo.z).length() > 0.05:
@@ -645,9 +684,17 @@ func _mover(rapidez: float, delta: float) -> void:
 		_esbarrar(delta)
 
 
+func _por_onde() -> int:
+	if estado == Estado.VAGANDO:
+		return CAMINHO_LIVRE
+	return CAMINHO_POR_TUDO if (cacando() or _cercando) and not dados.rasteja else CAMINHO_COM_PORTAS
+
+
 func _esbarrar(delta: float) -> void:
 	_preso += delta
-	if estado != Estado.VAGANDO and _bater_na_porta(delta):
+	if estado != Estado.VAGANDO and (_bater_na_porta(delta) or _bater_na_janela(delta)):
+		# Insiste nesta entrada até ela ceder.
+		_tempo_rota = maxf(_tempo_rota, 1.5)
 		return
 	# Bateu em uma árvore, ou emperrou numa quina: contorna por um lado durante um instante.
 	if _tempo_desvio <= 0.0 and (_rota.is_empty() or _preso > 0.8):
@@ -668,6 +715,58 @@ func _bater_na_porta(delta: float) -> bool:
 				porta.levar_batida(self)
 			return true
 	return false
+
+
+## O caminho passa por uma janela e ele já está encostado nela: quebra o que houver e se arrasta para dentro.
+func _bater_na_janela(delta: float) -> bool:
+	if _por_onde() != CAMINHO_POR_TUDO or _passo >= _rota.size():
+		return false
+	for no: Node in get_tree().get_nodes_in_group(&"janelas"):
+		var janela: Janela = no
+		if not janela.alcancavel or janela.lado_de(global_position) == janela.lado_de(_rota[_passo]):
+			continue
+		var vao: Vector3 = janela.travessia(self)
+		if _falta(vao) > 0.95 or absf(vao.y - global_position.y) > Janela.SOBE_ATE + 0.3:
+			continue
+		_batida -= delta
+		if _batida <= 0.0:
+			_batida = randf_range(0.7, 1.1)
+			if janela.levar_batida(self):
+				_entrar_pela_janela(vao, _rota[_passo])
+		return true
+	return false
+
+
+func _entrar_pela_janela(vao: Vector3, pouso: Vector3) -> void:
+	_travessia = [global_position, vao, pouso]
+	_passou = 0.0
+	_rota = []
+	_tempo_rota = 0.0
+	velocity = Vector3.ZERO
+	_colisao.disabled = true
+	var rumo: Vector3 = pouso - global_position
+	rotation.y = atan2(-rumo.x, -rumo.z)
+
+
+func _atravessar(delta: float) -> void:
+	_passou += delta
+	var parte: float = clampf(_passou / TEMPO_NA_JANELA, 0.0, 1.0)
+	var de: Vector3 = _travessia[0].lerp(_travessia[1], parte * 2.0) if parte < 0.5 else _travessia[1].lerp(_travessia[2], parte * 2.0 - 1.0)
+	# Os pés sobem até o peitoril e descem do outro lado.
+	var chao: float = lerpf(_travessia[0].y, _travessia[2].y, parte)
+	de.y = chao + (_travessia[1].y - chao) * sin(parte * PI) * 0.92
+	global_position = de
+	if parte >= 1.0:
+		_soltar_da_janela()
+
+
+## Chegou, ou foi derrubado no meio: fica do lado de que está mais perto.
+func _soltar_da_janela() -> void:
+	if _travessia.is_empty():
+		return
+	global_position = _travessia[2] if _passou > TEMPO_NA_JANELA * 0.5 else _travessia[0]
+	_travessia = []
+	_colisao.disabled = false
 
 
 func _gemer(delta: float) -> void:

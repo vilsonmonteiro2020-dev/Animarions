@@ -10,7 +10,17 @@ extends Resource
 @export var itens: Dictionary[DadosItem, Vector3] = {}
 
 
-func sortear(sorte: RandomNumberGenerator) -> Array[PilhaItem]:
+## fartura muda a quantidade média: 0,6 tira quatro em cada dez coisas; 1,5 dá meia rodada a mais.
+func sortear(sorte: RandomNumberGenerator, fartura: float = 1.0) -> Array[PilhaItem]:
+	var saida: Array[PilhaItem] = _rodada(sorte)
+	if fartura > 1.0 and sorte.randf() < fartura - 1.0:
+		saida.append_array(_rodada(sorte))
+	elif fartura < 1.0:
+		saida = saida.filter(func(_pilha: PilhaItem) -> bool: return sorte.randf() < fartura)
+	return saida
+
+
+func _rodada(sorte: RandomNumberGenerator) -> Array[PilhaItem]:
 	var saida: Array[PilhaItem] = []
 	if sorte.randf() < vazio:
 		return saida

@@ -8,6 +8,7 @@ signal acordou
 
 @export var jogador: Jogador
 
+var abrigo: Abrigo
 var _em_cena: bool = false
 
 @onready var visao: EfeitosVisao = %EfeitosVisao
@@ -119,12 +120,24 @@ func acompanhar_gente(gente: Gente, missoes: Missoes, encontros: Encontros, gps:
 			hud.mostrar_recado(tr(&"AVISO_FAMA_SUBIU" if quanto > 0 else &"AVISO_FAMA_CAIU") % tr("GRUPO_" + String(grupo).to_upper())))
 
 
+func acompanhar_abrigo(novo: Abrigo) -> void:
+	abrigo = novo
+	conversa.abrigo = novo
+	mapa.abrigo = novo
+	inventario.abrigo = novo
+	(%BarraMontagem as BarraMontagem).acompanhar(novo.montador)
+
+
 func acompanhar_objetivos(objetivos: Objetivos) -> void:
 	inventario.objetivos = objetivos
 	hud.acompanhar_objetivos(objetivos)
 
 
 func _dormir() -> void:
+	var cidade: Cidade = get_parent() as Cidade
+	if cidade != null and cidade.em_perigo():
+		hud.mostrar_aviso(&"AVISO_DORMIR_PERIGO")
+		return
 	jogador.bloqueado = true
 	controles.oculto = true
 	var animacao: Tween = create_tween()
@@ -132,6 +145,11 @@ func _dormir() -> void:
 	await animacao.finished
 	var corpo: Sobrevivencia = jogador.sobrevivencia
 	var horas: float = ceilf(corpo.dados.horas_para_dormir_tudo * (100.0 - corpo.sono) / 100.0)
+	# Mal protegido, a noite pode acabar antes da hora.
+	var visita: bool = abrigo != null and not cidade.hospital.dentro(jogador.global_position) \
+		and _pega_noite(horas) and randf() < abrigo.risco(jogador.global_position)
+	if visita:
+		horas = maxf(floorf(horas * randf_range(0.35, 0.75)), 1.0)
 	corpo.passar_minutos(horas * 60.0, true)
 	TempoJogo.avancar(horas * 60.0)
 	if corpo.morto():
@@ -142,20 +160,40 @@ func _dormir() -> void:
 	await animacao.finished
 	jogador.bloqueado = false
 	controles.oculto = false
+	if visita:
+		# O ponto de volta é gravado antes de os mortos chegarem.
+		acordou.emit()
+		abrigo.visita()
+		hud.mostrar_aviso(&"AVISO_ACORDOU_VISITA")
+		return
 	hud.mostrar_aviso(&"AVISO_ACORDOU")
 	acordou.emit()
+
+
+## O sono, a partir de agora, passa pela noite?
+func _pega_noite(horas: float) -> bool:
+	for vez: int in int(horas) + 1:
+		var hora: int = floori(TempoJogo.minutos / 60.0 + vez) % 24
+		if hora < 5 or hora >= 20:
+			return true
+	return false
 
 
 func _ao_morrer(causa: StringName) -> void:
 	jogador.bloqueado = true
 	Sons.tocar(&"dor")
 	mensagem.pode_voltar = false
-	mensagem.mostrar(&"MORTE_TITULO", causa, {&"MORTE_TENTAR": _recomecar})
+	var acabou: bool = tem_mapa() and Partida.dificuldade.permanente
+	if tem_mapa():
+		# Já: fechar o jogo nesta tela não desfaz a morte.
+		Partida.voltar_a_cama()
+	if acabou:
+		mensagem.mostrar(&"MORTE_FIM_TITULO", causa, {&"MENU_INICIAL": menu.ir_ao_inicio.bind(false)})
+		return
+	mensagem.mostrar(&"MORTE_TITULO", causa, {&"MORTE_TENTAR": _recomecar, &"MENU_INICIAL": menu.ir_ao_inicio.bind(false)})
 
 
 func _recomecar() -> void:
-	if tem_mapa():
-		Partida.voltar_a_cama()
 	get_tree().paused = false
 	get_tree().reload_current_scene()
 

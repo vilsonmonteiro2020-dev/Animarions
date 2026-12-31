@@ -13,6 +13,7 @@
 [ext_resource type="Resource" path="res://itens/dados/bateria_carro.tres" id="bateria_carro"]
 [ext_resource type="Resource" path="res://itens/dados/pneu.tres" id="pneu"]
 [ext_resource type="Resource" path="res://itens/dados/galao_vazio.tres" id="galao_vazio"]
+[ext_resource type="Resource" path="res://itens/dados/madeira.tres" id="madeira"]
 
 [resource]
 script = ExtResource("t")
@@ -30,5 +31,6 @@ ExtResource("cano"): Vector3(2, 1, 1),
 ExtResource("galao_gasolina"): Vector3(1, 1, 1),
 ExtResource("lamina_reforcada"): Vector3(1, 1, 1),
 ExtResource("silenciador"): Vector3(1, 1, 1),
-ExtResource("empunhadura"): Vector3(1, 1, 1)
+ExtResource("empunhadura"): Vector3(1, 1, 1),
+ExtResource("madeira"): Vector3(2, 1, 3)
 })

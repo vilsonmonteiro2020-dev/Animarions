@@ -36,9 +36,6 @@ msgstr "Opções"
 msgid "MENU_EDITAR_BOTOES"
 msgstr "Editar botões"
 
-msgid "MENU_NOVO_JOGO"
-msgstr "Novo jogo"
-
 msgid "MENU_SAIR"
 msgstr "Sair do jogo"
 
@@ -1350,9 +1347,6 @@ msgstr "Baixar portão"
 msgid "AVISO_PORTAO_OCUPADO"
 msgstr "Há alguém embaixo do portão"
 
-msgid "MENU_NOVO_JOGO_CERTEZA"
-msgstr "Apagar tudo? Toque de novo"
-
 msgid "MENU_VOLTAR_CIDADE"
 msgstr "Voltar à cidade"
 
@@ -2342,3 +2336,278 @@ msgstr "Vi daqui de cima. Bom trabalho. Este colete era do meu parceiro. Usa dir
 
 msgid "MISSAO_RUI_RECADO_R"
 msgstr "O Rui mandou dizer isso? Então ele ainda está vivo... Diz a ele que guardo o rádio ligado. E que venha ver o mar um dia desses."
+
+msgid "CREDITOS_TEXTO"
+msgstr ""
+"ÚLTIMO DESPERTAR\n"
+"Jogo, história, código, mapa, prédios e 4x4 laranja: obra deste projeto.\n"
+"\n"
+"MOTOR\n"
+"Godot Engine 4.8, de Juan Linietsky, Ariel Manzur e colaboradores. Licença MIT, reproduzida abaixo.\n"
+"Fonte Open Sans, de Steve Matteson. Licença SIL OFL 1.1.\n"
+"\n"
+"CORPOS E ROUPAS\n"
+"MakeHuman: Data Collection AB, Joel Palmius, Jonas Hauquier. CC0 1.0.\n"
+"\n"
+"MODELOS E TEXTURAS\n"
+"Poly Haven (polyhaven.com). CC0 1.0.\n"
+"Mint (mint.gg). CC0 1.0.\n"
+"\n"
+"SONS\n"
+"Kenney, RPG Audio (kenney.nl). CC0 1.0.\n"
+"Gravações do Freesound (freesound.org), CC0 1.0, de: -+Fugu+-, 5plus5equalspatata, AnthonyChan0, areniporgen, audible-edge, baidonovan, Bratish, Breviceps, brianhanson2nd, CastIronCarousel, CeebFrack, Cinetony, cognito perceptu, dasBUTCHER84, davdud101, Davor, deleted_user_2104797, DeVern, egomassive, GiocoSound, guamorims, Guy_Personface, iainmccurdy, ihitokage, Ika.Komura, jackjames_tomknevitt, jackthemurray, JapanYoshiTheGamer, JarredGibb, JDax88, jriches1, Julibellule, KieranKeegan, Kodack, Krovi, kyles, LampEight, leonelmail, LloydEvans09, magnuswaker, Manindhra_D, michorvath, Mickael_Leroi, mudflea2, NeoSpica, nikkolaus, ninebilly, Nox_Sound, paulprit, quantumriver, qubodup, randbsoundbites, RangoAnimations, Reitanna, RichieMcMullen, Rudmer_Rotteveel, SamsterBirdies, serøutōnin--deprivəd, Shark_Anthony, SuperPhat, swiftoid, Thanra, The_Isot_is_Back, ThunderQuads, TiesWijnen, TILIADESIGN, toddcircle, tommy_mooney, trettfilms, Walking.With.Microphones, wlabarron.\n"
+"\n"
+"OBRIGADO\n"
+"A todos que gravam, modelam e dão o que fazem de presente para o mundo."
+
+msgid "MOVEL_TABUAS"
+msgstr "Tábuas"
+
+msgid "MOVEL_TABUAS_DESC"
+msgstr "Fecham uma porta ou janela. Os mortos precisam quebrá-las para entrar."
+
+msgid "MOVEL_CAMA"
+msgstr "Cama"
+
+msgid "MOVEL_CAMA_DESC"
+msgstr "Faz da casa um abrigo: dormir aqui grava o ponto de volta."
+
+msgid "MOVEL_BAU"
+msgstr "Baú"
+
+msgid "MOVEL_BAU_DESC"
+msgstr "Guarda quanta coisa você quiser."
+
+msgid "MOVEL_BANCADA"
+msgstr "Bancada"
+
+msgid "MOVEL_BANCADA_DESC"
+msgstr "Para consertar e fabricar em casa."
+
+msgid "MOVEL_COLETOR"
+msgstr "Coletor de chuva"
+
+msgid "MOVEL_COLETOR_DESC"
+msgstr "Enche de água limpa quando chove. Só ao ar livre."
+
+msgid "ABA_ABRIGO"
+msgstr "Abrigo"
+
+msgid "ABRIGO_MONTAR"
+msgstr "Montar"
+
+msgid "ABRIGO_ESCOLHER"
+msgstr "Montar"
+
+msgid "ABRIGO_AQUI"
+msgstr "Este lugar"
+
+msgid "ABRIGO_DESMONTAR"
+msgstr "Desmontar: %s"
+
+msgid "ABRIGO_PROTECAO"
+msgstr "Entradas com tábuas: %d de %d"
+
+msgid "ABRIGO_NA_RUA"
+msgstr "Você está ao ar livre. Entre numa casa para montar o abrigo."
+
+msgid "ABRIGO_MORADORES"
+msgstr "Moram com você: %s"
+
+msgid "ABRIGO_NINGUEM"
+msgstr "ninguém ainda"
+
+msgid "ABRIGO_A_CAMINHO"
+msgstr " (a caminho)"
+
+msgid "ABRIGO_FALTA_CAMA"
+msgstr "Monte uma cama para fazer desta casa o seu abrigo."
+
+msgid "MONTAR_COLOCAR"
+msgstr "Colocar"
+
+msgid "MONTAR_GIRAR"
+msgstr "Girar"
+
+msgid "MONTAR_CANCELAR"
+msgstr "Cancelar"
+
+msgid "MONTAR_PODE"
+msgstr "Aqui dá."
+
+msgid "MONTAR_SEM_MATERIAL"
+msgstr "Falta material."
+
+msgid "MONTAR_CHAO_TORTO"
+msgstr "O chão precisa ser plano."
+
+msgid "MONTAR_PRECISA_TETO"
+msgstr "Só debaixo de um telhado."
+
+msgid "MONTAR_PRECISA_CEU"
+msgstr "Só ao ar livre, para pegar chuva."
+
+msgid "MONTAR_SEM_ESPACO"
+msgstr "Não cabe aqui."
+
+msgid "MONTAR_NA_PORTA"
+msgstr "Taparia uma porta."
+
+msgid "MONTAR_SEM_VAO"
+msgstr "Chegue perto de uma porta ou janela."
+
+msgid "MONTAR_PORTA_ABERTA"
+msgstr "Feche a porta primeiro."
+
+msgid "MONTAR_JA_FIRME"
+msgstr "Já está bem fechada."
+
+msgid "ACAO_CAMA_OCUPADA"
+msgstr "Cama de outra pessoa"
+
+msgid "ACAO_COLETOR_VAZIO"
+msgstr "Coletor vazio"
+
+msgid "ACAO_BEBER_COLETOR"
+msgstr "Beber"
+
+msgid "AVISO_COLETOR_VAZIO"
+msgstr "Ainda não há água. Espere chover."
+
+msgid "AVISO_SALVAR_AGORA_NAO"
+msgstr "Agora não dá para salvar"
+
+msgid "AVISO_SALVAR_PERIGO"
+msgstr "Há perigo por perto"
+
+msgid "AVISO_SALVO"
+msgstr "Jogo salvo"
+
+msgid "AVISO_DORMIR_PERIGO"
+msgstr "Não dá para dormir com perigo por perto."
+
+msgid "AVISO_ACORDOU_VISITA"
+msgstr "Barulho lá fora. Eles acharam você!"
+
+msgid "MAPA_ABRIGO"
+msgstr "Seu abrigo"
+
+msgid "MENU_SALVAR"
+msgstr "Salvar jogo"
+
+msgid "MENU_INICIAL"
+msgstr "Menu inicial"
+
+msgid "MORTE_FIM_TITULO"
+msgstr "Fim da história"
+
+msgid "CONVERSA_CONVIDAR"
+msgstr "Quer morar no meu abrigo?"
+
+msgid "CONVERSA_SEM_CAMA"
+msgstr "Quer morar comigo? (falta uma cama livre no abrigo)"
+
+msgid "CONVERSA_DESPEDIR"
+msgstr "É melhor você voltar para o seu lugar."
+
+msgid "CONVERSA_CUIDAR"
+msgstr "Pode cuidar dos meus ferimentos?"
+
+msgid "FALA_CELIA_MUDA"
+msgstr "Morar com você? Aceito. Deixa eu juntar minhas coisas, chego ainda hoje."
+
+msgid "FALA_CELIA_VOLTA"
+msgstr "Tudo bem. A capela também precisa de mim. Se cuida."
+
+msgid "FALA_CELIA_CUIDA"
+msgstr "Fica quieto um minuto... pronto. Limpo e costurado. Amanhã eu olho de novo."
+
+msgid "FALA_CELIA_JA_CUIDOU"
+msgstr "Já cuidei de você hoje. O corpo precisa de tempo. Descansa."
+
+msgid "FALA_CELIA_ESTA_BEM"
+msgstr "Você está inteiro. Guarda o meu material para quando precisar."
+
+msgid "FALA_RUI_MUDA"
+msgstr "Olha, a fazenda anda grande demais para um homem só. Vou arrumar a caminhonete e apareço lá."
+
+msgid "FALA_RUI_VOLTA"
+msgstr "Sem mágoa. As vacas vão gostar de me ver. A porteira fica aberta."
+
+msgid "FALA_TAINA_MUDA"
+msgstr "Um teto que não balança com o vento? Fechado. Eu cuido das tábuas, você cuida da comida."
+
+msgid "FALA_TAINA_VOLTA"
+msgstr "Entendi. Volto para o farol. De lá eu enxergo você chegar."
+
+msgid "MENU_TITULO"
+msgstr "ÚLTIMO DESPERTAR"
+
+msgid "MENU_SUBTITULO"
+msgstr "Sobreviva à Costa da Bruma"
+
+msgid "MENU_NOVO"
+msgstr "Novo jogo"
+
+msgid "MENU_CARREGAR"
+msgstr "Partidas"
+
+msgid "MENU_CREDITOS"
+msgstr "Créditos"
+
+msgid "MENU_CONTINUAR_DE"
+msgstr "%s · %s · dia %d"
+
+msgid "MENU_ESCOLHA_DIFICULDADE"
+msgstr "Escolha a dificuldade"
+
+msgid "MENU_ESCOLHA_VAGA"
+msgstr "As três vagas estão cheias. Qual partida apagar?"
+
+msgid "MENU_PARTIDAS"
+msgstr "Partidas salvas"
+
+msgid "MENU_VAGA"
+msgstr "Vaga %d"
+
+msgid "MENU_VAGA_LIVRE"
+msgstr "Livre"
+
+msgid "MENU_VAGA_RESUMO"
+msgstr "%s · dia %d, %02d:%02d · jogou %dh%02d"
+
+msgid "MENU_JOGAR"
+msgstr "Jogar"
+
+msgid "MENU_APAGAR"
+msgstr "Apagar"
+
+msgid "MENU_APAGAR_CERTEZA"
+msgstr "Apagar mesmo?"
+
+msgid "MENU_CARREGANDO"
+msgstr "Carregando o mundo..."
+
+msgid "DIFICULDADE_FACIL"
+msgstr "Fácil"
+
+msgid "DIFICULDADE_FACIL_DESC"
+msgstr "Mais itens, pancadas mais fracas e quatro dias para tratar uma mordida."
+
+msgid "DIFICULDADE_NORMAL"
+msgstr "Normal"
+
+msgid "DIFICULDADE_NORMAL_DESC"
+msgstr "O jogo como foi pensado. Dois dias para tratar uma mordida."
+
+msgid "DIFICULDADE_DIFICIL"
+msgstr "Difícil"
+
+msgid "DIFICULDADE_DIFICIL_DESC"
+msgstr "Poucos itens, pancadas mais fortes e um dia para tratar uma mordida."
+
+msgid "DIFICULDADE_PERMANENTE"
+msgstr "Morte permanente"
+
+msgid "DIFICULDADE_PERMANENTE_DESC"
+msgstr "Como no difícil, e uma vida só: se morrer, a partida é apagada."

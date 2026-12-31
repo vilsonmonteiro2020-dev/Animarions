@@ -38,6 +38,8 @@ var correndo: bool = false
 var mirando: bool = false
 ## Verdadeiro em cenas, dormindo ou morto: o jogador não obedece aos controles.
 var bloqueado: bool = false
+## Escolhendo onde montar um móvel: anda e olha, mas não ataca nem usa nada.
+var construindo: bool = false
 ## 0 seco, 1 encharcado. Só muda a aparência.
 var molhado: float = 0.0
 ## Onde está escondido, ou null.
@@ -310,6 +312,10 @@ func _atualizar_estados(entrada: Vector2) -> void:
 	if correndo and agachado and not _levantar():
 		correndo = false
 
+	if construindo:
+		if antes != [agachado, correndo, mirando]:
+			estado_mudou.emit()
+		return
 	if Input.is_action_just_pressed(&"atacar"):
 		if tiro.arma() != null:
 			tiro.puxar_gatilho()

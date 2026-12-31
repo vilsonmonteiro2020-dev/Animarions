@@ -12,8 +12,8 @@ config_version=5
 
 config/name="Último Despertar"
 config/description="Sobrevivência ao apocalipse zumbi em mundo aberto, offline."
-config/version="0.9.0"
-run/main_scene="res://mundo/cidade/cidade.tscn"
+config/version="0.10.0"
+run/main_scene="res://interface/menu_inicial/menu_inicial.tscn"
 config/quit_on_go_back=false
 config/features=PackedStringArray("4.8", "Mobile")
 boot_splash/bg_color=Color(0.05, 0.06, 0.065, 1)

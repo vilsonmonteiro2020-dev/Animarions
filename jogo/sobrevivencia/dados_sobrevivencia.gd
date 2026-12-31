@@ -26,7 +26,6 @@ extends Resource
 @export var minimo_para_correr: float = 20.0
 
 @export_group("Infecção")
-@export var dias_ate_o_fim: float = 2.0
 @export var fator_com_antibiotico: float = 0.1
 @export var horas_doente: float = 4.0
 

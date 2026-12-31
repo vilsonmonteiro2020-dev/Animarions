@@ -11,6 +11,7 @@
 [ext_resource type="Resource" path="res://humanos/dados/assunto_rui_estacao.tres" id="rui_estacao"]
 [ext_resource type="Resource" path="res://humanos/dados/missao_rui_combustivel.tres" id="rui_combustivel"]
 [ext_resource type="Resource" path="res://humanos/dados/missao_rui_recado.tres" id="rui_recado"]
+[ext_resource type="Resource" path="res://humanos/dados/ajuda_rui.tres" id="ajuda"]
 
 [resource]
 script = ExtResource("s")
@@ -29,3 +30,4 @@ bolsos = ExtResource("bolsos")
 assuntos = Array[ExtResource("a")]([ExtResource("rui_quem"), ExtResource("rui_carro"), ExtResource("rui_estacao")])
 missoes = Array[ExtResource("m")]([ExtResource("rui_combustivel"), ExtResource("rui_recado")])
 estoque = ExtResource("estoque")
+ajuda = ExtResource("ajuda")

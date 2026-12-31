@@ -31,7 +31,7 @@ func na_frente() -> Janela:
 	var menor: float = 1.25
 	for no: Node in get_tree().get_nodes_in_group(&"janelas"):
 		var janela: Janela = no
-		if janela.texto_acao(_jogador) == &"" or (janela.pregada and not janela.aberta):
+		if janela.texto_acao(_jogador) == &"" or janela.tabuas.forca > 0 or (janela.pregada and not janela.aberta):
 			continue
 		var ate: Vector3 = janela.travessia(_jogador) - _jogador.global_position
 		ate.y = 0.0

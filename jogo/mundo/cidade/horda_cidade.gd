@@ -141,6 +141,20 @@ func chamar(lugar: Vector3, tipo: DadosZumbi) -> Ficha:
 	return _fichar(lugar, _sorte.randf() * TAU, tipo, &"", Zumbi.Estado.PARADO)
 
 
+## Os que estão perto dali sabem que há gente dentro e tentam entrar.
+func cercar(lugar: Vector3, raio: float) -> void:
+	for ficha: Ficha in fichas:
+		if ficha.zumbi != null and not ficha.zumbi.morto() and ficha.lugar.distance_to(lugar) < raio:
+			marchas.erase(ficha)
+			ficha.zumbi.cercar(lugar)
+
+
+## Algum deles está atrás do jogador agora, ou tentando entrar onde ele está?
+func cacando(raio: float) -> bool:
+	return fichas.any(func(ficha: Ficha) -> bool:
+		return ficha.zumbi != null and (ficha.zumbi.cercando() or (ficha.zumbi.cacando() and ficha.zumbi.presa == null)) and ficha.zumbi.global_position.distance_to(_jogador.global_position) < raio)
+
+
 ## Quantos estão andando num raio, para avisar o jogador e decidir eventos.
 func quantos_perto(ponto: Vector3, raio: float) -> int:
 	return fichas.reduce(func(soma: int, ficha: Ficha) -> int:
