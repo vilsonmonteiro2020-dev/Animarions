@@ -90,13 +90,17 @@ func _ser_jogado(de_onde: Vector3, impulso: Vector3) -> void:
 	var de_lado: Vector3 = Vector3(-frente.z, 0.0, frente.x)
 	var desvio: float = (global_position - de_onde).dot(de_lado)
 	var lado: float = signf(desvio) if absf(desvio) > 0.12 else (1.0 if randf() < 0.5 else -1.0)
-	velocity = frente * forca * 0.8 + de_lado * lado * (3.4 + forca * 0.24) + Vector3.UP * minf(2.4 + forca * 0.17, 5.2)
+	var voa: Vector3 = frente * forca * 0.8 + de_lado * lado * (3.4 + forca * 0.24) + Vector3.UP * minf(2.4 + forca * 0.17, 5.2)
+	set_physics_process(true)
+	if _corpo.solto() != null:
+		_corpo.solto().lancar(voa, frente * -lado * clampf(forca * 0.55, 3.0, 8.0) + Vector3.UP * randf_range(-2.0, 2.0))
+		return
+	velocity = voa
 	# Deitado ao longo da pista, rolar é ir para o lado.
 	rotation.y = atan2(-frente.x, -frente.z) + lado * randf_range(0.1, 0.5)
 	_jogado = true
 	_rolagem = 0.0
 	_giro_no_ar = -lado * clampf(forca * 0.75, 4.0, 11.0)
-	set_physics_process(true)
 
 
 func _voar(delta: float) -> void:
@@ -144,6 +148,8 @@ func rolagem() -> float:
 
 ## Altura do corpo jogado acima do chão (m).
 func altura_do_voo() -> float:
+	if _corpo != null and _corpo.solto() != null:
+		return maxf(_corpo.solto().meio().y - global_position.y - 0.15, 0.0)
 	return maxf(global_position.y - PlantaCidade.altura(global_position), 0.0) if _jogado else 0.0
 
 

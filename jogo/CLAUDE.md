@@ -52,6 +52,9 @@ Um sistema por pasta. Cada pasta guarda cenas, scripts e dados (`.tres`) daquele
 - `nucleo/barulho.gd`: tudo que faz barulho chama `Barulho.fazer(lugar, alcance, quem)`; som sem isso não é ouvido por zumbi
 - `zumbis/`: `Zumbi` (sentidos e comportamento), `CorpoZumbi` (animação), `Horda` (fichas, reserva de corpos e limite), `Nascimento` (lugar de cada um) e um `.tres` por tipo. `zumbis/modelos/` é **gerado** por `ferramentas/gerar_zumbis.py`
 - `combate/alvo.gd`: `Alvo`, a base de tudo que apanha (`Zumbi` e `Humano`), no grupo `alvo`. `CorpoArticulado` é a base das duas animações e `GestoDeTiro` a da arma na mão do jogador (`Tiro`) e dos outros (`ArmaDeGente`). `Balistica.disparar` serve para qualquer um
+- `combate/corpo_solto.gd`: `CorpoSolto`, o corpo com física. `CorpoArticulado.soltar()` o cria ao morrer e `_recolher_solto()` desfaz quando o corpo é reaproveitado. Joelho e cotovelo têm faixa com sinal: trocar inverte a dobra. Velocidade tem teto, porque a câmera lenta muda o passo da física
+- `nucleo/trilha.gd`: música em camadas do mesmo tamanho, tocando juntas; só o volume muda. `sentir` diz o tom
+- `interface/medidor/`: `Medidor`, mede três qualidades no aparelho. `set_process(false)` vai no `_ready`: a Godot liga o `_process` ao entrar na árvore
 - `humanos/`: `Humano` (sentidos, tática, fuga, rendição), `CorpoHumano` (animação), `Cobertura` (acha abrigo com raios, sem pontos marcados no mapa), `Gente` (fichas, corpos e luta em grupo), `Encontros` (cenas de estrada), `Reputacao`, `Missoes`. Pessoa, pedido, assunto e posto novos são `.tres` em `humanos/dados/`; os textos seguem o nome (`FALA_<falas>_*`, `ASSUNTO_<ID>`, `MISSAO_<ID>_P/_O/_F`). `humanos/modelos/` é **gerado** por `ferramentas/gerar_zumbis.py`
 - `Humano` também é reaproveitado: todo estado novo precisa voltar ao zero em `encarnar()`, e o que deve durar vai para `Gente.Ficha`
 - `textos/`: traduções
@@ -89,6 +92,8 @@ Um sistema por pasta. Cada pasta guarda cenas, scripts e dados (`.tres`) daquele
 - Efeito de tela perto da câmera (chuva, borrifo, bruma) fica na camada 2, fora do reflexo das poças.
 
 ## Receitas
+- **Peça miúda de cenário:** passe por `PecaMalha.so_de_perto(no, alcance)`, que tira a sombra e some de longe. Prédio faz sombra por `BlocoCidade._sombra_de`, não pelas paredes.
+- **Pacote da loja:** `godot --headless --install-android-build-template --export-release "Loja Android" saida/ultimo-despertar.aab`, com o Android SDK 36 instalado e a chave nas variáveis `GODOT_ANDROID_KEYSTORE_RELEASE_*`. A chave nunca entra no repositório.
 - **Mapa do vale:** `moldar_vale.py PASTA` (relevo, estradas, fazendas, cidade e o mapa da tela; precisa de numpy, scipy, shapely, mapbox_earcut e pillow) → `godot --headless -s ferramentas/assar_vale.gd -- PASTA k/3` (k = 0, 1 e 2, ao mesmo tempo) → `godot --headless -s ferramentas/assar_cidade.gd -- PASTA` (caminhos dos zumbis; aceita `x,z` de algumas quadras). PASTA fica fora do projeto. O chão não é plano: some `PlantaCidade.altura()` a qualquer y.
 - **Árvore, milho e capim:** o cartão de longe (`vale/ao_longe.gdshader`) e o grupo de 16 m do `BlocoCidade` trocam na mesma distância; mudou um, mude o outro.
 - **Interior novo ou mudado:** mude `ferramentas/assar_predios.gd`, rode `godot --headless -s ferramentas/assar_predios.gd -- nome` e refaça os caminhos. Objetos de rua: `assar_rua.gd`.

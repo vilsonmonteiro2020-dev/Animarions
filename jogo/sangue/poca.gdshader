@@ -29,6 +29,7 @@ void fragment() {
 	ALPHA = forma * mix(0.90, 0.985, espessura) * dados.w;
 	vec2 inclina = (t.ba * 2.0 - 1.0) * vec2(1.0, -1.0) * chegou * (1.0 - 0.7 * seco);
 	NORMAL = normalize(NORMAL + (TANGENT * inclina.x + BINORMAL * inclina.y) * 0.9);
-	ROUGHNESS = aspereza_do_sangue(seco);
-	SPECULAR = mix(0.75, 0.3, seco);
+	// Brilho contido: ao sol, refletindo o céu inteiro, a poça ficava rosada.
+	ROUGHNESS = aspereza_do_sangue(seco) + 0.07;
+	SPECULAR = mix(0.2, 0.12, seco);
 }

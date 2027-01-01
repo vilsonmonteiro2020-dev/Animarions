@@ -5,6 +5,8 @@ extends Node3D
 ## quantas vezes por segundo a pose é calculada.
 
 const PERTO: float = 14.0
+## Mais longe que isto, a queda calculada basta (m).
+const SOLTA_ATE: float = 34.0
 ## Da base do crânio ao meio do rosto.
 const CENTRO_DA_CABECA: Vector3 = Vector3(0.0, 0.09, -0.03)
 
@@ -19,6 +21,11 @@ var _pulos: int = 0
 var _acumulado: float = 0.0
 var _pinga: float = 0.0
 var _empocou: bool = false
+var _solto: CorpoSolto
+## Já caiu com física: a pose no chão é a que ficou.
+var _assentado: bool = false
+var _golpe: Vector3 = Vector3.INF
+var _forca_do_golpe: float = 0.0
 
 
 ## Calcula a pose deste instante.
@@ -51,6 +58,8 @@ func montar(dono: Alvo, pasta: String, aparencia: StringName, tamanho: float) ->
 
 ## Marca a pele no osso mais perto do golpe. ponto está no mundo.
 func abrir_ferida(ponto: Vector3, parte: Alvo.Parte, forca: float) -> void:
+	_golpe = ponto
+	_forca_do_golpe = forca
 	var nome: String = "cabeca"
 	if parte != Alvo.Parte.CABECA:
 		var nomes: Array[String] = ["coluna2", "peito"]
@@ -93,6 +102,42 @@ func _sangrar(delta: float) -> void:
 			+ Vector3.UP * (0.5 if fresca else 0.0))
 
 
+## Morreu: larga o corpo na física. Devolve falso se não couber mais um; aí vale a queda calculada.
+func soltar(de_onde: Vector3, rapidez: Vector3) -> bool:
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	if _solto != null or _assentado or not CorpoSolto.cabe() or not Configuracoes.obter_bool(&"corpos_soltos") \
+			or camera == null or camera.global_position.distance_to(global_position) > SOLTA_ATE:
+		return false
+	var rumo: Vector3 = global_position - de_onde
+	rumo.y = 0.0
+	rumo = rumo.normalized() * lerpf(1.4, 3.6, clampf(_forca_do_golpe, 0.0, 1.0))
+	_solto = CorpoSolto.new()
+	_dono.add_child(_solto)
+	_solto.comecar(_dono, _ossos, rapidez, _golpe, rumo)
+	_solto.parou.connect(func() -> void:
+		_solto = null
+		_assentado = true)
+	return true
+
+
+func solto() -> CorpoSolto:
+	return _solto
+
+
+func assentado() -> bool:
+	return _assentado
+
+
+## O corpo vai servir a outro: volta a ser animado.
+func _recolher_solto() -> void:
+	if _solto != null:
+		_solto.terminar()
+		_solto = null
+	_assentado = false
+	_golpe = Vector3.INF
+	_forca_do_golpe = 0.0
+
+
 func ponto_da_cabeca() -> Vector3:
 	var osso: Transform3D = _ossos.esqueleto.global_transform * _ossos.esqueleto.get_bone_global_pose(_ossos.osso("cabeca"))
 	return osso * (_ossos.esqueleto.get_bone_global_rest(_ossos.osso("cabeca")).basis.inverse() * CENTRO_DA_CABECA)
@@ -113,7 +158,10 @@ func _process(delta: float) -> void:
 	# Atrás de quem olha, um quadro em cada quatro: ninguém vê, mas os tiros ainda acham a cabeça no lugar.
 	if longe > 3.0 and _pulos % 4 != 0 and camera.is_position_behind(global_position + camera.global_basis.z * -1.5):
 		return
-	_animar(minf(_acumulado, 0.1))
+	if _solto != null:
+		_solto.posar()
+	elif not _assentado:
+		_animar(minf(_acumulado, 0.1))
 	if longe < PERTO:
 		_sangrar(_acumulado)
 	_acumulado = 0.0

@@ -2,11 +2,11 @@ class_name Passos
 extends Node
 ## Som e barulho de cada pisada, conforme o piso e o jeito de andar.
 
-enum Piso {AZULEJO, CONCRETO, LAMA, MATO, AGUA}
+enum Piso {AZULEJO, CONCRETO, LAMA, MATO, AGUA, MADEIRA}
 
-const SONS: Array[StringName] = [&"passo_azulejo", &"passo_concreto", &"passo_lama", &"passo_mato", &"passo_agua"]
+const SONS: Array[StringName] = [&"passo_azulejo", &"passo_concreto", &"passo_lama", &"passo_mato", &"passo_agua", &"passo_madeira"]
 ## Quanto cada piso aumenta ou diminui o barulho.
-const FATOR: Array[float] = [1.1, 1.0, 0.85, 1.25, 1.35]
+const FATOR: Array[float] = [1.1, 1.0, 0.85, 1.25, 1.35, 1.15]
 const FATOR_VIDRO: float = 2.2
 const PASSADA_ANDANDO: float = 0.78
 const PASSADA_CORRENDO: float = 1.15
@@ -83,6 +83,8 @@ func _descobrir_piso() -> Piso:
 			return Piso.AGUA
 		if nome.begins_with("piso") or nome.begins_with("azulejo"):
 			return Piso.AZULEJO
+		if nome.begins_with("madeira"):
+			return Piso.MADEIRA
 	return Piso.CONCRETO
 
 

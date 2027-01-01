@@ -42,7 +42,7 @@ python3 ferramentas/montar_html.py saida/web/index.html saida/ultimo-despertar.h
 O terceiro caminho é opcional: uma pasta pronta para publicar em um site.
 
 ## Se o jogo não instalar ou não abrir
-Use `ultimo-despertar-leve-0.10.0.apk` (32 e 64 bits, modo gráfico OpenGL). Precisa de Android 7 ou mais novo. APK não funciona em iPhone.
+Use `ultimo-despertar-leve-0.11.0.apk` (32 e 64 bits, modo gráfico OpenGL). Precisa de Android 7 ou mais novo. APK não funciona em iPhone.
 
 1. Desinstale versões antigas e apague os APKs antigos dos Downloads.
 2. Instale pelo app **Meus Arquivos** do Samsung.
@@ -58,6 +58,14 @@ godot --headless --export-release "Android leve" /tmp/bruto.apk
 CHAVE_APK=... SENHA_APK=... python3 ferramentas/finalizar_apk.py /tmp/bruto.apk saida/ultimo-despertar-leve-0.5.3.apk
 ```
 O `--export-release` lê a chave das variáveis `GODOT_ANDROID_KEYSTORE_RELEASE_PATH`, `_USER` e `_PASSWORD`.
+
+## O que conferir na Fase 9 (0.11.0)
+1. **Medir o desempenho:** entre no jogo, fique num lugar seguro, e abra Pausa > Opções > **Medir desempenho**. A câmera dá três voltas sozinha, em 30 segundos. No fim, toque em **Copiar resultado** e mande para nós.
+2. Mate alguns zumbis: cada um deve cair de um jeito. Atropele um.
+3. Ande em madeira, azulejo, grama, lama e asfalto: o som do passo muda.
+4. Corra até cansar: a respiração fica pesada.
+5. Deixe um zumbi perseguir você: a música entra, e some quando ele perde seu rastro.
+6. Em Opções há **Música** e **Corpos caem com física**.
 
 ## O que conferir na 0.5.3 (prédios ocos)
 

@@ -24,3 +24,6 @@ func _ready() -> void:
 	(%Graficos as Graficos).qualidade_reduzida.connect(
 		interface.hud.mostrar_aviso.bind(&"AVISO_QUALIDADE"))
 	interface.hud.mostrar_aviso(&"FLORESTA_DICA")
+	var trilha: Trilha = Trilha.new()
+	trilha.sentir = Trilha.pelo_perigo.bind(jogador, horda)
+	add_child(trilha)

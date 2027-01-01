@@ -261,6 +261,12 @@ msgstr "Fechar"
 msgid "OPCAO_VOLUME"
 msgstr "Volume"
 
+msgid "OPCAO_CORPOS_SOLTOS"
+msgstr "Corpos caem com física"
+
+msgid "OPCAO_MUSICA"
+msgstr "Música"
+
 msgid "BOTAO_MOCHILA"
 msgstr "Mochila"
 
@@ -2355,7 +2361,7 @@ msgstr ""
 "\n"
 "SONS\n"
 "Kenney, RPG Audio (kenney.nl). CC0 1.0.\n"
-"Gravações do Freesound (freesound.org), CC0 1.0, de: -+Fugu+-, 5plus5equalspatata, AnthonyChan0, areniporgen, audible-edge, baidonovan, Bratish, Breviceps, brianhanson2nd, CastIronCarousel, CeebFrack, Cinetony, cognito perceptu, dasBUTCHER84, davdud101, Davor, deleted_user_2104797, DeVern, egomassive, GiocoSound, guamorims, Guy_Personface, iainmccurdy, ihitokage, Ika.Komura, jackjames_tomknevitt, jackthemurray, JapanYoshiTheGamer, JarredGibb, JDax88, jriches1, Julibellule, KieranKeegan, Kodack, Krovi, kyles, LampEight, leonelmail, LloydEvans09, magnuswaker, Manindhra_D, michorvath, Mickael_Leroi, mudflea2, NeoSpica, nikkolaus, ninebilly, Nox_Sound, paulprit, quantumriver, qubodup, randbsoundbites, RangoAnimations, Reitanna, RichieMcMullen, Rudmer_Rotteveel, SamsterBirdies, serøutōnin--deprivəd, Shark_Anthony, SuperPhat, swiftoid, Thanra, The_Isot_is_Back, ThunderQuads, TiesWijnen, TILIADESIGN, toddcircle, tommy_mooney, trettfilms, Walking.With.Microphones, wlabarron.\n"
+"Gravações do Freesound (freesound.org), CC0 1.0, de: -+Fugu+-, 5plus5equalspatata, adharca, aidansamuel, AnthonyChan0, Anuj_Shrestha1, areniporgen, audible-edge, baidonovan, Bratish, Breviceps, brianhanson2nd, CastIronCarousel, CeebFrack, ChristopherJngs, Cinetony, cognito perceptu, darranambler, dasBUTCHER84, davdud101, Davor, deleted_user_2104797, DeVern, egomassive, ElevatorFan2020, EphJayMusic, Fission9, gecop, GiocoSound, guamorims, Guy_Personface, haratman, iainmccurdy, ihitokage, Ika.Komura, jackjames_tomknevitt, jackthemurray, janbezouska, JapanYoshiTheGamer, JarredGibb, JDax88, jerry.berumen, jriches1, Julibellule, kathol, KieranKeegan, Kodack, Krovi, kyles, LampEight, leonelmail, LloydEvans09, lolamadeus, magnuswaker, Manindhra_D, michorvath, Mickael_Leroi, monte32, mrh4hn, mudflea2, NeoSpica, nikkolaus, ninebilly, Nox_Sound, paulprit, quantumriver, qubodup, randbsoundbites, RangoAnimations, Reitanna, rhapsodize, RichieMcMullen, Rudmer_Rotteveel, RutgerMuller, SamsterBirdies, serøutōnin--deprivəd, Shark_Anthony, SuperPhat, swiftoid, Thanra, The_Isot_is_Back, ThunderQuads, TiesWijnen, TILIADESIGN, toddcircle, tommy_mooney, trettfilms, Vospi, Walking.With.Microphones, wlabarron.\n"
 "\n"
 "OBRIGADO\n"
 "A todos que gravam, modelam e dão o que fazem de presente para o mundo."
@@ -2611,3 +2617,39 @@ msgstr "Morte permanente"
 
 msgid "DIFICULDADE_PERMANENTE_DESC"
 msgstr "Como no difícil, e uma vida só: se morrer, a partida é apagada."
+
+msgid "MENU_MEDIR"
+msgstr "Medir desempenho"
+
+msgid "MEDIDOR_PARAR"
+msgstr "Parar"
+
+msgid "MEDIDOR_MEDINDO"
+msgstr "Medindo na qualidade %s…"
+
+msgid "MEDIDOR_LINHA"
+msgstr "%s: %.0f quadros por segundo, piores %.0f (%d desenhos, %d mil faces)"
+
+msgid "MEDIDOR_MEMORIA"
+msgstr "Memória de vídeo: %.0f MB"
+
+msgid "MEDIDOR_TITULO"
+msgstr "Desempenho neste aparelho"
+
+msgid "MEDIDOR_MELHOR"
+msgstr "Qualidade recomendada: %s"
+
+msgid "MEDIDOR_NENHUMA"
+msgstr "Aqui o jogo ficou lento até na qualidade baixa. Copie o resultado e mande para nós."
+
+msgid "MEDIDOR_USAR"
+msgstr "Usar a recomendada"
+
+msgid "MEDIDOR_COPIAR"
+msgstr "Copiar resultado"
+
+msgid "AVISO_MEDIR_AGORA_NAO"
+msgstr "Fique em pé e fora do veículo para medir."
+
+msgid "AVISO_MEDIR_PAROU"
+msgstr "Medição interrompida."

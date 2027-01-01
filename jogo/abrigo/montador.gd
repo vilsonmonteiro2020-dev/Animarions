@@ -112,7 +112,7 @@ func confirmar() -> void:
 		jogador.aviso.emit(motivo)
 		return
 	jogador.inventario.consumir_tudo(dados.custo)
-	Sons.tocar(&"conserto", -2.0)
+	Sons.martelar()
 	Barulho.fazer(jogador.global_position, BARULHO, jogador)
 	jogador.pegou.emit(_ensaio.global_position + Vector3.UP * 0.8)
 	Entrada.vibrar(60, 0.5)

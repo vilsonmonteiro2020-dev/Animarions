@@ -242,9 +242,12 @@ func _testar_cena() -> void:
 		await get_tree().physics_frame
 		comecou = comecou or cena.ativa
 		devagar = minf(devagar, Engine.time_scale)
-		subiu = maxf(subiu, zumbi.altura_do_voo())
-		rolou = maxf(rolou, absf(zumbi.rolagem()))
-		if comecou and not cena.ativa and not zumbi.sendo_jogado():
+		var solto: CorpoSolto = zumbi._corpo.solto()
+		if solto != null:
+			# Em pé, o quadril fica a uns 95 cm do chão.
+			subiu = maxf(subiu, solto.meio().y - de.y - 0.95)
+			rolou += solto._corpos["quadril"].angular_velocity.length() * get_physics_process_delta_time()
+		if comecou and not cena.ativa and zumbi._corpo.assentado():
 			break
 	_checar(comecou and devagar < 0.3, "o tempo fica lento (%.2f) e a vista vai para fora do carro" % devagar)
 	_checar(not cena.ativa and is_equal_approx(Engine.time_scale, 1.0) and _jogador.camera.peso_cena == 0.0, "depois tudo volta ao normal")

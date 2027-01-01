@@ -3,17 +3,19 @@ extends PanelContainer
 ## Tela de opções. As linhas são criadas a partir das listas abaixo.
 
 signal voltar
+## Pediu para medir o desempenho. Só dentro da partida.
+signal medir
 
 const BARRAS: Array[StringName] = [
-	&"brilho", &"volume", &"sensibilidade_toque", &"sensibilidade_mouse", &"sensibilidade_controle"]
+	&"brilho", &"volume", &"musica", &"sensibilidade_toque", &"sensibilidade_mouse", &"sensibilidade_controle"]
 const CHAVES: Array[StringName] = [
 	&"ajuste_automatico", &"texturas_pbr", &"luz_dinamica", &"sombras", &"neblina", &"neblina_volumetrica", &"poeira",
-	&"chuva_forte", &"relampagos", &"sangue", &"pos_processamento", &"borrao_movimento",
+	&"chuva_forte", &"relampagos", &"sangue", &"corpos_soltos", &"pos_processamento", &"borrao_movimento",
 	&"tremor_camera", &"cena_atropelo", &"campo_dinamico", &"balanco_camera", &"som_espacial",
 	&"inverter_vertical", &"vibracao", &"correr_ao_empurrar", &"assistencia_mira", &"mostrar_fps"]
 ## (mínimo, máximo) de cada barra.
 const FAIXAS: Dictionary[StringName, Vector2] = {
-	&"volume": Vector2(0.0, 1.0), &"brilho": Vector2(0.6, 1.8)}
+	&"volume": Vector2(0.0, 1.0), &"musica": Vector2(0.0, 1.0), &"brilho": Vector2(0.6, 1.8)}
 const FAIXA_COMUM: Vector2 = Vector2(0.2, 3.0)
 const QUALIDADES: Array[String] = ["OPCAO_BAIXA", "OPCAO_MEDIA", "OPCAO_ALTA"]
 const LIMITES_FPS: Array[int] = [30, 60, 0]
@@ -62,10 +64,12 @@ func _ready() -> void:
 	_criar_linha(&"limite_fps", _fps)
 	(%RestaurarOpcoes as Button).pressed.connect(_restaurar)
 	_voltar.pressed.connect(voltar.emit)
+	(%Medir as Button).pressed.connect(medir.emit)
 
 
 func abrir() -> void:
 	_ler_valores()
+	(%Medir as Button).visible = not medir.get_connections().is_empty()
 	_voltar.grab_focus()
 
 

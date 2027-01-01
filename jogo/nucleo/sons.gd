@@ -12,6 +12,8 @@ const VARIACOES: Dictionary[StringName, int] = {
 	&"tiro_pistola": 2, &"tiro_revolver": 2, &"tiro_escopeta": 2, &"tiro_rifle": 2, &"tiro_abafado": 2, &"arma_seca": 3,
 	&"janela_quebra": 2, &"batida_corpo": 2, &"corpo_cai": 2,
 	&"socorro_mulher": 3, &"socorro_homem": 3, &"dor_homem": 4, &"dor_mulher": 3, &"morte_homem": 2,
+	&"passo_azulejo": 6, &"passo_concreto": 6, &"passo_lama": 6, &"passo_mato": 6, &"passo_agua": 5, &"passo_madeira": 5,
+	&"vidro": 3, &"gemido": 5, &"zumbi_ataque": 4, &"zumbi_morre": 2, &"martelo": 4,
 	&"ferrolho_pistola": 2, &"bomba": 2, &"cartucho": 2, &"tambor": 2,
 }
 
@@ -84,6 +86,13 @@ func ambientar(fora: float, no_fundo: float) -> void:
 	eco.room_size = lerpf(lerpf(0.35, 0.72, no_fundo), 0.85, fora)
 	eco.damping = lerpf(0.55, 0.85, fora)
 	eco.wet = lerpf(lerpf(0.16, 0.24, no_fundo), 0.07, fora)
+
+
+## Três marteladas, como quem prega de verdade: a última é a mais firme.
+func martelar(volume_db: float = -4.0) -> void:
+	for vez: int in 3:
+		tocar(&"martelo", volume_db + vez * 1.5)
+		await get_tree().create_timer(0.34, true).timeout
 
 
 ## Todas as gravações do nome estão na pasta?

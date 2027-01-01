@@ -1004,6 +1004,7 @@ func _tombar(de_onde: Vector3) -> void:
 
 
 func _morrer(de_onde: Vector3) -> void:
+	_corpo.soltar(de_onde, velocity * 0.7)
 	if estado != Estado.CAIDO:
 		_tombar(de_onde)
 		_tempo = 0.0

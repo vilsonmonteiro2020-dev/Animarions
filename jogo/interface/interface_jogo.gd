@@ -9,6 +9,7 @@ signal acordou
 @export var jogador: Jogador
 
 var abrigo: Abrigo
+var medidor: Medidor = Medidor.new()
 var _em_cena: bool = false
 
 @onready var visao: EfeitosVisao = %EfeitosVisao
@@ -57,6 +58,7 @@ func _ready() -> void:
 	jogador.tiro.mudou.connect(_ao_mudar_arma)
 	_ao_mudar_arma.call_deferred()
 	menu.iniciar(controles, jogador)
+	_criar_medidor()
 	jogador.aviso.connect(hud.mostrar_aviso)
 	jogador.estado_mudou.connect(_ao_mudar_estado)
 	jogador.recipiente_aberto.connect(inventario.mostrar)
@@ -77,6 +79,38 @@ func _process(_delta: float) -> void:
 	elif Input.is_action_just_pressed(&"mapa") and tem_mapa() and not get_tree().paused and not jogador.bloqueado \
 			and TelaModal.quadro_fechamento != Engine.get_process_frames():
 		mapa.mostrar()
+
+
+func _criar_medidor() -> void:
+	medidor.jogador = jogador
+	medidor.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 24)
+	medidor.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	medidor.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	add_child(medidor)
+	menu.medir.connect(func() -> void:
+		if jogador.bloqueado or jogador.dirigindo != null:
+			hud.mostrar_aviso(&"AVISO_MEDIR_AGORA_NAO")
+			return
+		controles.oculto = true
+		medidor.comecar())
+	medidor.interrompida.connect(func() -> void:
+		controles.oculto = false
+		hud.mostrar_aviso(&"AVISO_MEDIR_PAROU"))
+	medidor.terminou.connect(_mostrar_medida)
+
+
+func _mostrar_medida(relatorio: String, melhor: int) -> void:
+	controles.oculto = false
+	var conselho: String = tr(&"MEDIDOR_NENHUMA") if melhor < 0 else tr(&"MEDIDOR_MELHOR") % tr(Medidor.NOMES[melhor])
+	mensagem.pode_voltar = true
+	mensagem.mostrar(&"MEDIDOR_TITULO", relatorio + "\n\n" + conselho, {
+		&"MEDIDOR_USAR": func() -> void:
+			Configuracoes.definir(&"qualidade", maxi(melhor, 0))
+			Configuracoes.salvar()
+			mensagem.fechar(),
+		&"MEDIDOR_COPIAR": func() -> void: DisplayServer.clipboard_set(relatorio),
+		&"MENU_VOLTAR": mensagem.fechar,
+	})
 
 
 ## Só a cidade tem mapa.

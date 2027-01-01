@@ -204,14 +204,20 @@ O carro que anda é o 4x4 laranja das fotos do usuário. Os outros modelos esper
 - [~] Zumbis não quebram móveis; Corvos não invadem o abrigo; moradores só mudam de conversa em poucos assuntos
 - [ ] Equilíbrio das dificuldades e do cerco: precisa de alguém jogando
 
-## Fase 9: visual, áudio, otimização e APK final
-- [ ] Modelos, texturas e animações definitivos; ragdoll
-- [ ] Luz assada, sujeira, sangue (com opção de desligar)
-- [ ] Áudio 3D completo e música que reage ao perigo
-- [ ] LOD, occlusion culling, MultiMesh, texturas comprimidas
+## Fase 9: visual, áudio, otimização e APK final (0.11.0, aguarda aprovação)
+- [x] Corpos que caem com física (ragdoll): onze partes presas por juntas, limite de 2, 4 ou 7 por vez conforme a qualidade; os demais usam a queda calculada. Opção para desligar
+- [x] Gravações reais no lugar dos sons sintéticos de zumbis, passos (agora também em madeira), vidro, martelo, gerador, portão e fôlego curto
+- [x] Música em três camadas que acompanha o perigo: silêncio, calma, tensão e perseguição; volume próprio
+- [x] Poças de sangue deixam de ficar rosadas ao sol
+- [x] Medidor em Pausa > Opções > **Medir desempenho**: 30 segundos, três qualidades, resultado para copiar e qualidade recomendada
+- [x] Menos desenhos por quadro: sombra de prédio numa peça só, miudezas de porta e móvel só de perto, prédios distantes trocam antes na baixa e na média. Nos dois pontos medidos, o pior caso da média caiu de 400 para 263
+- [~] Ainda passa dos 200 desenhos na média em ruas cheias, e dentro do hospital e na floresta
+- [~] Luz e sombra fixas ("assadas") **não foram feitas**: exigem placa de vídeo, e o dia que passa mudaria a luz. Ficam a sombra de contato e as luzes de verdade
+- [~] Animações seguem calculadas por código; bastão e pessoas não têm captura de movimento
+- [ ] Medição em aparelhos reais: depende de alguém rodar o medidor num celular e mandar o resultado
+- [~] Pacote da loja (AAB): a receita "Loja Android" está pronta, mas **o pacote ainda não foi montado**: falta aceitar a licença do Android SDK do Google
+- [~] iPhone: receita criada em `export_presets.cfg`, **nunca testada**. Exige um Mac com Xcode e uma conta paga de desenvolvedor da Apple
 - [x] Qualidade baixa, média e alta (feito no pacote visual)
-- [ ] Medição de FPS em aparelhos reais
-- [ ] APK/AAB assinado para publicação; preparação para iOS
 
 ## Pacote visual (0.2.3, pedido do usuário antes da Fase 3)
 - [x] Texturas próprias com cor, relevo e brilho; cantos chanfrados; carros, ambulância, camas, portas e pátio remodelados
@@ -272,7 +278,7 @@ O carro que anda é o 4x4 laranja das fotos do usuário. Os outros modelos esper
 - [x] Porta, gaveta, armário, geladeira, caixa e fechadura com gravações reais CC0: abrir e fechar separados, por material, com versões que se alternam
 - [x] A batida gravada cai no instante em que a porta ou a gaveta encosta; agachado, a porta fecha devagar e baixo
 - [ ] Ouvir no celular: a escolha foi pelo gráfico do som, sem escutar
-- [ ] Passos, zumbis, gerador e portão continuam sintéticos
+- [x] Passos, zumbis, gerador e portão: gravações reais na Fase 9
 
 ## Pendência urgente
 - [ ] Confirmar que o APK 0.2.2 ou 0.2.3 instala no celular do usuário (a 0.2.1 foi recusada; causa não confirmada)

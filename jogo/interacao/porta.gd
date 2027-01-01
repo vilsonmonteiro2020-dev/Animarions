@@ -65,7 +65,9 @@ func _ready() -> void:
 	malha.mesh = ferragem.commit()
 	malha.material_override = macaneta
 	_folha.add_child(malha)
+	PecaMalha.so_de_perto(malha, 24.0)
 	_acrescentar(Vector3(0.15, 0.57, 0.06), Vector3(largura - 0.24, 1.55, 0.0), VIDRO)
+	PecaMalha.so_de_perto(_folha.get_child(-1), 30.0)
 	# Liga os dois lados no mapa por onde os zumbis andam.
 	_passagem = NavigationLink3D.new()
 	_passagem.start_position = Vector3(largura * 0.5, 0.0, -0.75)

@@ -26,6 +26,8 @@ func _ready() -> void:
 	for entrada: ItemQuantidade in conteudo:
 		inventario.adicionar(PilhaItem.new(entrada.item, entrada.quantidade, entrada.idade_horas * 60.0))
 	_montar()
+	PecaMalha.so_de_perto(self, 24.0)
+	PecaMalha.so_de_perto(_frente, 14.0)
 
 
 func texto_acao(_jogador: Jogador) -> StringName:

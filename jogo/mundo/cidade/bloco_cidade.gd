@@ -6,7 +6,7 @@ extends Node3D
 ## interiores, carros e o caminho dos zumbis. Portas e armários são criados à parte, pelo Carregador.
 
 ## Distância em que o prédio completo dá lugar à versão simples (m).
-const TROCA: float = 74.0
+const TROCA: Array[float] = [50.0, 60.0, 74.0]
 ## Daqui em diante cada árvore vira um cartão da VistaCidade.
 const TROCA_ARVORE: Array[float] = [32.0, 44.0, 60.0]
 ## Só bem de perto a copa tem todos os ramos.
@@ -38,6 +38,8 @@ const TINTA_MOVEIS: Material = preload("res://mundo/cidade/modelos/moveis.tres")
 ## Madeira e cimento soam mais surdos. Os outros prédios têm piso frio.
 const SEM_ECO: Array[String] = ["moradia", "oficina", "hospital", "casa_a", "casa_b", "sobrado", "cabana", "celeiro", "galpao", "galinheiro", "capela",
 	"quartel", "torre_controle", "torre_vigia", "vagao", "trapiche", "castelo", "farol", "estacao"]
+## Assoalho: o passo range e bate oco.
+const DE_MADEIRA: Array[String] = ["cabana", "celeiro", "galinheiro", "capela", "trapiche", "vagao", "casa_a", "casa_b", "sobrado"]
 ## Aqui se pisa no próprio mato.
 const NO_MATO: Array[String] = ["acampamento", "barracas", "moinho", "caixa_dagua", "barraca_militar"]
 
@@ -47,6 +49,7 @@ const PARTES: int = 4
 const MOLES: Array[String] = ["papelao", "cadeira_plastica"]
 
 static var arvoredo: Arvoredo
+static var _sombras: Dictionary[String, Mesh] = {}
 static var _dados: Dictionary[String, DadosPredio] = {}
 ## A memória da partida, do Carregador: diz quais janelas já foram quebradas.
 static var memoria: Dictionary[String, Variant] = {}
@@ -85,6 +88,30 @@ static func malha_do_movel(nome: String) -> Mesh:
 	return _moveis[nome]
 
 
+## O prédio inteiro como uma malha só, sem os vidros.
+static func _sombra_de(nome: String) -> Mesh:
+	if not _sombras.has(nome):
+		var fora: Mesh = dados_de(nome).fora
+		var pontos: PackedVector3Array = []
+		for parte: int in fora.get_surface_count():
+			if fora.surface_get_material(parte) == VIDRO:
+				continue
+			var listas: Array = fora.surface_get_arrays(parte)
+			var de: PackedVector3Array = listas[Mesh.ARRAY_VERTEX]
+			if listas[Mesh.ARRAY_INDEX] == null:
+				pontos.append_array(de)
+				continue
+			for qual: int in listas[Mesh.ARRAY_INDEX] as PackedInt32Array:
+				pontos.append(de[qual])
+		var tudo: Array = []
+		tudo.resize(Mesh.ARRAY_MAX)
+		tudo[Mesh.ARRAY_VERTEX] = pontos
+		var malha: ArrayMesh = ArrayMesh.new()
+		malha.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, tudo)
+		_sombras[nome] = malha
+	return _sombras[nome]
+
+
 ## O tamanho sólido de um objeto de rua.
 static func corpo_do_movel(nome: String) -> Vector3:
 	return FINOS[nome] if FINOS.has(nome) else malha_do_movel(nome).get_aabb().size * Vector3(0.9, 0.96, 0.9)
@@ -95,6 +122,7 @@ static func esquecer() -> void:
 	arvoredo = null
 	memoria = {}
 	_dados.clear()
+	_sombras.clear()
 	_moveis.clear()
 	PlantaCidade.esquecer()
 
@@ -201,14 +229,17 @@ func _criar_predio(indice: int) -> void:
 	var no: Node3D = Node3D.new()
 	no.transform = planta.predios[indice][1]
 	_de_perto.add_child(no)
-	var paredes: MeshInstance3D = _mostrar(no, dados.fora, GeometryInstance3D.SHADOW_CASTING_SETTING_ON)
-	paredes.visibility_range_end = TROCA
+	var paredes: MeshInstance3D = _mostrar(no, dados.fora, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	paredes.visibility_range_end = TROCA[_qualidade()]
+	paredes.add_to_group(&"predio_perto")
+	# As paredes têm um desenho por material; a sombra, que não tem cor, sai numa peça só.
+	_mostrar(no, _sombra_de(nome), GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY)
 	if dados.dentro != null:
 		var recheio: MeshInstance3D = _mostrar(no, dados.dentro, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 		recheio.visibility_range_end = ALCANCE_DENTRO[_qualidade()] + dados.medida.length() * 0.5
 	var corpo: StaticBody3D = StaticBody3D.new()
 	corpo.collision_mask = 0
-	corpo.set_meta(&"piso", Passos.Piso.MATO if nome in NO_MATO else Passos.Piso.CONCRETO if nome in SEM_ECO else Passos.Piso.AZULEJO)
+	corpo.set_meta(&"piso", Passos.Piso.MATO if nome in NO_MATO else Passos.Piso.MADEIRA if nome in DE_MADEIRA else Passos.Piso.CONCRETO if nome in SEM_ECO else Passos.Piso.AZULEJO)
 	var formas: Array[BoxShape3D] = dados.formas()
 	for vez: int in formas.size():
 		var dono: int = corpo.create_shape_owner(corpo)
@@ -257,7 +288,7 @@ func _criar_letreiro(peca: Dictionary, qual: int) -> Label3D:
 	letras.alpha_cut = Label3D.ALPHA_CUT_DISCARD
 	letras.position = peca["onde"]
 	letras.rotation.y = peca["giro"]
-	letras.visibility_range_end = TROCA
+	letras.visibility_range_end = TROCA[_qualidade()]
 	return letras
 
 

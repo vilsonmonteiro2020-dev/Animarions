@@ -4,6 +4,7 @@ extends Control
 
 ## Abriu o menu: boa hora de salvar.
 signal pausou
+signal medir
 
 const INICIO: String = "res://interface/menu_inicial/menu_inicial.tscn"
 const CIDADE: String = "res://mundo/cidade/cidade.tscn"
@@ -44,6 +45,9 @@ func _ready() -> void:
 	(%RestaurarBotoes as Button).pressed.connect(_restaurar_botoes)
 	(%ConcluirBotoes as Button).pressed.connect(_abrir.bind(Tela.PAUSA))
 	_opcoes.voltar.connect(_abrir.bind(Tela.PAUSA))
+	_opcoes.medir.connect(func() -> void:
+		_abrir(Tela.FECHADO)
+		medir.emit())
 	_tamanho.min_value = ControlesToque.ESCALA_MINIMA
 	_tamanho.max_value = ControlesToque.ESCALA_MAXIMA
 	_tamanho.value_changed.connect(_ao_mudar_tamanho)

@@ -243,6 +243,8 @@ func _atordoar(de_onde: Vector3) -> void:
 
 
 func _morrer(de_onde: Vector3) -> void:
+	# Antes de virar o corpo para a queda calculada: a física parte da pose de agora.
+	_corpo.soltar(de_onde, velocity * 0.7)
 	if estado != Estado.CAIDO:
 		_cair(de_onde)
 		_tempo = 0.0
@@ -271,7 +273,7 @@ func _cair(de_onde: Vector3) -> void:
 	rotation.y = atan2(-rumo.x, -rumo.z)
 	# O jipe passa por cima; ninguém tropeça em quem está no chão.
 	_colisao.disabled = true
-	Sons.tocar_em(&"zumbi_ataque", global_position)
+	Sons.tocar_em(&"zumbi_morre", global_position)
 
 
 func atropelar(dano: float, de_onde: Vector3, impulso: Vector3) -> void:
@@ -773,6 +775,6 @@ func _gemer(delta: float) -> void:
 	_proximo_gemido -= delta
 	if _proximo_gemido <= 0.0 and estado != Estado.CAIDO:
 		_proximo_gemido = randf_range(3.0, 6.0) if cacando() else randf_range(6.0, 15.0)
-		_voz.stream = Sons.obter([&"gemido1", &"gemido2"].pick_random() as StringName)
+		_voz.stream = Sons.obter(&"gemido")
 		Sons.situar(_voz)
 		_voz.play()

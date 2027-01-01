@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Corta e prepara as gravações reais de porta, gaveta, armário e geladeira (todas CC0; autores em CREDITS.md).
 
-Uso: python3 ferramentas/cortar_sons.py PASTA   (precisa de numpy e ffmpeg)
+Uso: python3 ferramentas/cortar_sons.py PASTA [começo do nome...]   (precisa de numpy e ffmpeg)
+Com nomes, refaz só os sons que começam assim; "musica" refaz as três camadas da trilha.
 A pasta tem as gravações em ID.ogg: o número é o do Freesound (https://freesound.org/s/ID/);
 as que têm nome vêm do pacote RPG Audio, da Kenney.
 """
@@ -14,6 +15,7 @@ import numpy as np
 
 T = 44100
 ORIGEM = Path(sys.argv[1])
+SO = tuple(sys.argv[2:])
 SAIDA = Path(__file__).resolve().parent.parent / "sons"
 
 # nome: volume (média do trecho mais forte, em dB) e lista de (gravação, começo, fim[, velocidade])
@@ -62,11 +64,27 @@ SONS = {
     "dor_mulher": (-17, [("241573", 0.12, 0.8), ("241573", 0.12, 0.8, 0.93), ("241573", 0.12, 0.45, 1.06)]),
     "morte_homem": (-14, [("795690", 0.1, 0.9), ("178313", 0.95, 3.0)]),
     "morte_mulher": (-15, [("241573", 0.12, 1.0, 0.88)]),
+    "gemido": (-17, [("58626", 3.0, 5.75), ("58626", 6.55, 8.3), ("426628", 0.2, 3.7), ("426628", 0.2, 3.7, 0.84), ("323819", 0.0, 3.3, 0.9)]),
+    "zumbi_ataque": (-13, [("393749", 0.46, 1.2), ("393749", 2.0, 2.65), ("393749", 5.5, 6.2), ("393749", 7.35, 8.1)]),
+    "zumbi_morre": (-16, [("393749", 3.7, 4.65, 0.8), ("426637", 2.75, 3.4, 0.85)]),
+    "grito": (-10, [("179345", 0.1, 2.6)]),
+    "passo_concreto": (-16, [("521590", t, t + 0.4) for t in (0.08, 0.66, 1.24, 1.78, 2.37, 2.98)]),
+    "passo_azulejo": (-16, [("50725", t, t + 0.36) for t in (2.51, 4.03, 5.58, 6.86, 7.82, 9.13)]),
+    "passo_madeira": (-16, [("543685", t, t + 0.5) for t in (0.98, 1.86, 6.82, 7.82, 8.86)]),
+    "passo_mato": (-18, [("521587", t, t + 0.5) for t in (0.08, 0.78, 1.47, 2.26, 3.04, 3.78)]),
+    "passo_lama": (-18, [("353799", t, t + 0.5) for t in (0.3, 1.3, 2.26, 3.18, 4.16, 5.12)]),
+    "passo_agua": (-17, [("861369", t, t + 0.52) for t in (0.7, 1.23, 1.8, 2.36, 2.9)]),
+    "vidro": (-19, [("511784", 2.9, 3.3), ("511784", 3.95, 4.4), ("511784", 4.7, 5.05)]),
+    "martelo": (-13, [("540139", t, t + 0.42) for t in (0.96, 1.56, 2.12, 2.68)]),
+    "gerador_partida": (-13, [("431478", 1.6, 4.4)]),
+    "portao": (-15, [("545024", 1.1, 4.4)]),
 }
 # Tocam sem parar: o fim é misturado com o começo, para não se ouvir a emenda.
 CONTINUOS = {
     "motor_carro": (-15, "386792", 0.2, 7.9),
     "radio_carro": (-19, "110980", 0.2, 9.9),
+    "gerador": (-14, "876887", 2.0, 9.5),
+    "ofegante": (-20, "321669", 5.02, 9.95),
 }
 # Fechar: a batida fica sempre no mesmo instante, para casar com o movimento na tela.
 # nome: (volume, instante da batida no arquivo pronto, [(gravação, instante da batida nela, fim)])
@@ -113,14 +131,22 @@ def continuo(nome, x, alvo):
     print(f"{nome:26s} {len(x) / T:.2f}s  sem emenda")
 
 
+def quer(nome):
+    return not SO or nome.startswith(SO)
+
+
 def numerar(nome, lista):
     return [(nome + (str(i + 1) if len(lista) > 1 else ""), c) for i, c in enumerate(lista)]
 
 
 for nome, (alvo, lista) in SONS.items():
+    if not quer(nome):
+        continue
     for final, corte in numerar(nome, lista):
         salvar(final, ler(*corte), alvo)
 for nome, (alvo, pousa, lista) in BATIDAS.items():
+    if not quer(nome):
+        continue
     for final, (quem, batida, fim) in numerar(nome, lista):
         # O ponto mais forte perto do instante anotado é a batida.
         perto = ler(quem, batida - .06, batida + .06)
@@ -135,8 +161,12 @@ AMBIENTES = {"vento": (-24, "536776", 0, 7.9, 1.6), "grilos": (-26, "646057", 0.
              "mar": (-22, "829627", 6.0, 22.0, 2.0)}
 CIDADE = {"aviao": (-13, "507446", 0, 9.1), "tiroteio": (-15, "842326", 0, 7.6), "corvo": (-20, "708181", 0, 3.2), "coruja": (-20, "558214", 0, 5.0)}
 for nome, (alvo, *corte) in CIDADE.items():
+    if not quer(nome):
+        continue
     salvar(nome, ler(*corte), alvo)
 for nome, (alvo, quem, ini, fim, mistura) in AMBIENTES.items():
+    if not quer(nome):
+        continue
     x = ler(quem, ini, fim); n = int(mistura * T); p = np.linspace(0, 1, n)
     x = np.concatenate([x[-n:] * np.sqrt(1 - p) + x[:n] * np.sqrt(p), x[n:-n]])
     x *= 10 ** (alvo / 20) / np.sqrt((x ** 2).mean())
@@ -144,6 +174,55 @@ for nome, (alvo, quem, ini, fim, mistura) in AMBIENTES.items():
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(T)
         w.writeframes((np.clip(x, -.95, .95) * 32767).astype("<i2").tobytes())
 for nome, (alvo, quem, ini, fim) in CONTINUOS.items():
+    if not quer(nome):
+        continue
     x = ler(quem, ini, fim); n = int(.35 * T); s = np.linspace(0, 1, n)
     x[:n] = x[:n] * np.sqrt(s) + x[-n:] * np.sqrt(1 - s)
     continuo(nome, x[:-n], alvo)
+
+
+# Trilha: três camadas do mesmo tamanho, que tocam juntas e só mudam de volume (nucleo/trilha.gd).
+def sem_emenda(x, mistura):
+    n = int(mistura * T); p = np.linspace(0, 1, n)
+    return np.concatenate([x[-n:] * np.sqrt(1 - p) + x[:n] * np.sqrt(p), x[n:-n]])
+
+
+def tambor(faixa, som, quando, forca):
+    i = int(quando * T) % len(faixa); fim = min(len(som), len(faixa) - i)
+    faixa[i:i + fim] += som[:fim] * forca
+    faixa[:len(som) - fim] += som[fim:] * forca
+
+
+def trilha():
+    batida = 60 / 92; dura = 48 * batida  # 12 compassos de 4
+    n = int(dura * T)
+    calma = sem_emenda(ler("397091", 4, 4 + dura + 5), 5)[:n]
+    tensao = sem_emenda(ler("368146", 24, 24 + dura + 4), 4)[:n]
+    caca = sem_emenda(ler("371194", 3, 3 + dura + 4), 4)[:n]
+    seco = ler("486140", 0.0, 0.42); seco *= np.exp(-np.arange(len(seco)) / T * 7)
+    fundo = ler("255111", 0.0, 2.4) * np.linspace(1, 0, int(2.4 * T))
+    seco /= np.abs(seco).max(); fundo /= np.abs(fundo).max()
+    bate = np.zeros(n)
+    for compasso in range(12):
+        c = compasso * 4 * batida
+        tambor(bate, fundo, c, 0.9)
+        for tempo, forca in [(0, 1), (0.75, .45), (1.5, .7), (2, .85), (2.75, .5), (3, .6), (3.5, .75)] + ([(3.25, .5), (3.75, .6)] if compasso % 4 == 3 else []):
+            tambor(bate, seco, c + tempo * batida, forca * .8)
+    # Um pulso surdo a cada dois tempos dá pressa à tensão, sem virar perseguição.
+    pulso = np.zeros(n)
+    for vez in range(24):
+        tambor(pulso, fundo[:int(.6 * T)] * np.linspace(1, 0, int(.6 * T)), vez * 2 * batida, .8 if vez % 2 == 0 else .45)
+    rms = lambda x: np.sqrt((x ** 2).mean()) + 1e-9
+    camadas = {"calma": calma / rms(calma) * .07, "tensao": tensao / rms(tensao) * .07 + pulso * .22,
+               "caca": caca / rms(caca) * .075 + bate * .34}
+    for nome, x in camadas.items():
+        x = np.tanh(x * 1.1) * .9
+        destino = SAIDA / "musica" / f"{nome}.ogg"
+        destino.parent.mkdir(exist_ok=True)
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(T), "-ac", "1", "-i", "-", "-c:a", "libvorbis",
+                        "-q:a", "3", "-map_metadata", "-1", str(destino)], input=x.astype("<f4").tobytes(), check=True)
+        print(f"musica/{nome:10s} {len(x) / T:.2f}s  média {20 * np.log10(rms(x)):.1f} dB  pico {np.abs(x).max():.2f}")
+
+
+if quer("musica"):
+    trilha()

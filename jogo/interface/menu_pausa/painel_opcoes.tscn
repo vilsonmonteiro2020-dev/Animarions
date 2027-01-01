@@ -38,6 +38,13 @@ layout_mode = 2
 size_flags_horizontal = 3
 text = "MENU_RESTAURAR"
 
+[node name="Medir" type="Button" parent="Lista/Rodape"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "MENU_MEDIR"
+
 [node name="Voltar" type="Button" parent="Lista/Rodape"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 52)

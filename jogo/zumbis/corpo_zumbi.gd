@@ -39,6 +39,7 @@ func iniciar(zumbi: Zumbi, aparencia: StringName) -> void:
 
 ## Troca o que muda de um tipo para outro no mesmo corpo.
 func vestir(dados: DadosZumbi) -> void:
+	_recolher_solto()
 	if dados.veste_armadura and _armadura == null:
 		_armadura = Armadura.new(_ossos)
 	if _armadura != null:

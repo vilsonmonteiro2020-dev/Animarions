@@ -24,6 +24,7 @@ var _olhar_antes: Basis = Basis.IDENTITY
 var _rastro: Vector2 = Vector2.ZERO
 var _acabamento: ColorRect
 var _batida: float = 0.0
+var _folego: AudioStreamPlayer
 var _sangue: SangueNaTela = SangueNaTela.new()
 ## Negativo até a primeira leitura: chegar ferido a um lugar novo não é levar um golpe.
 var _vida: float = -1.0
@@ -43,6 +44,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_borrar(delta)
+	_ofegar(delta)
 	if corpo.vida < _vida - 3.0:
 		_sangue.bater(_vida - corpo.vida)
 	_vida = corpo.vida
@@ -99,3 +101,17 @@ func _criar(forma: Shader) -> ColorRect:
 	camada.material = material_novo
 	add_child(camada)
 	return camada
+
+
+## Sem fôlego, o peito do jogador se faz ouvir e vai se acalmando conforme ele descansa.
+func _ofegar(delta: float) -> void:
+	if _folego == null:
+		_folego = AudioStreamPlayer.new()
+		_folego.stream = Sons.obter(&"ofegante")
+		_folego.bus = &"Interface"
+		_folego.volume_db = -50.0
+		add_child(_folego)
+	var cansaco: float = 0.0 if corpo.morto() else smoothstep(0.45, 0.05, corpo.stamina / maxf(corpo.stamina_maxima(), 1.0))
+	_folego.volume_db = move_toward(_folego.volume_db, lerpf(-50.0, -9.0, sqrt(cansaco)), 26.0 * delta)
+	if _folego.playing != (_folego.volume_db > -46.0):
+		_folego.playing = not _folego.playing

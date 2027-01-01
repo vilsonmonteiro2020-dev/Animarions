@@ -4,6 +4,14 @@ extends RefCounted
 ## Funções comuns para gerar a malha das peças de cenário.
 
 
+## Peça miúda ou guardada dentro de casa: some de longe e não faz sombra. Cada uma a menos alivia o celular.
+static func so_de_perto(raiz: Node, alcance: float) -> void:
+	for no: Node in raiz.find_children("*", "GeometryInstance3D", true, false) + ([raiz] if raiz is GeometryInstance3D else []):
+		var malha: GeometryInstance3D = no
+		malha.visibility_range_end = alcance
+		malha.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
 ## Acrescenta um retângulo. O lado visível é o de direita × cima.
 static func face(construtor: SurfaceTool, centro: Vector3, direita: Vector3, cima: Vector3,
 		largura: float, altura: float, desloca: Vector3 = Vector3.ZERO) -> void:

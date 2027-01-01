@@ -38,6 +38,7 @@ func iniciar(humano: Humano, aparencia: StringName) -> void:
 
 ## Volta à pose de quem está de pé, sem feridas.
 func limpar() -> void:
+	_recolher_solto()
 	_feridas.limpar()
 	_empocou = false
 	_maos = 0.0

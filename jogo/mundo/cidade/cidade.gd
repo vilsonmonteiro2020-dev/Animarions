@@ -11,6 +11,7 @@ const ENTRE_SALVAMENTOS: float = 20.0
 const MAPA: String = "costa"
 
 var perto_do_fim: bool = false
+var trilha: Trilha
 
 var _lugar: StringName = &""
 var _ate_bicho: float = 12.0
@@ -90,6 +91,9 @@ func _ready() -> void:
 	clima.mudou.connect(func(tempo: DadosTempo) -> void:
 		interface.hud.mostrar_aviso(StringName("AVISO_" + String(tempo.nome))))
 	(%Graficos as Graficos).qualidade_reduzida.connect(interface.hud.mostrar_aviso.bind(&"AVISO_QUALIDADE"))
+	trilha = Trilha.new()
+	trilha.sentir = Trilha.pelo_perigo.bind(jogador, horda, gente)
+	add_child(trilha)
 	_vento = _criar_som(&"vento")
 	_mar = _criar_som(&"mar")
 	_grilos = _criar_som(&"grilos")

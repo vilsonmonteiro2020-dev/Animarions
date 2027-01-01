@@ -31,6 +31,7 @@ func _init(nova_largura: float = 1.0, novo_alto: float = 2.0) -> void:
 	alto = novo_alto
 	collision_mask = 0
 	_malha = MeshInstance3D.new()
+	PecaMalha.so_de_perto(_malha, 46.0)
 	add_child(_malha)
 	_forma = CollisionShape3D.new()
 	var caixa: BoxShape3D = BoxShape3D.new()

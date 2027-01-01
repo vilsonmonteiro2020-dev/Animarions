@@ -60,17 +60,9 @@ salvar("beber", juntar(1.0, (0, g(210)), (0.27, g(240)), (0.54, g(200)), (0.8, g
 salvar("bandagem", juntar(0.7, (0, ruido(0.3, 900, 6000) * np.linspace(0.2, 1, int(T * 0.3))), (0.35, ruido(0.3, 900, 6000) * cai(eixo(0.3), 10))), 0.45)
 salvar("interruptor", juntar(0.12, (0, b()), (0.045, b() * 0.6)), 0.6)
 v = lambda f: np.sin(2 * np.pi * f * eixo(0.25)) * cai(eixo(0.25), 25)
-salvar("vidro", juntar(0.6, *[(rng.uniform(0, 0.25), v(rng.uniform(2200, 6500))) for _ in range(14)]), 0.6)
 t = eixo(0.35); salvar("dor", (np.sin(2 * np.pi * (130 - 60 * t) * t) + 0.3 * ruido(0.35, 200, 900)) * cai(t, 9), 0.6)
 c = lambda: np.sin(2 * np.pi * 52 * eixo(0.16)) * cai(eixo(0.16), 22)
 salvar("coracao", juntar(1.0, (0, c()), (0.22, c() * 0.7)), 0.8)
-# Motor do gerador: a partida acelera, o laço tem períodos inteiros.
-t = eixo(2.6); f = 9 + 19 * np.clip(t / 2.2, 0, 1) ** 2; fase = np.cumsum(f) / T
-puxa = np.abs(np.sin(2 * np.pi * fase)) ** 3
-salvar("gerador_partida", puxa * (np.sin(2 * np.pi * 62 * t) + 0.7 * ruido(2.6, 60, 900)), 0.8)
-t = eixo(2.0)
-salvar("gerador", np.abs(np.sin(np.pi * 28 * t)) ** 3 * (np.sin(2 * np.pi * 56 * t) + 0.5 * ruido(2.0, 60, 700)) + 0.15 * np.sin(2 * np.pi * 112 * t), 0.7, True)
-t = eixo(3.2); salvar("portao", (np.sin(2 * np.pi * 95 * t) * 0.5 + ruido(3.2, 100, 1800)) * (0.6 + 0.4 * np.sin(2 * np.pi * 9 * t)), 0.6)
 # Laços: ruído filtrado em frequência já se repete sem emenda.
 t = eixo(1.0); salvar("zumbido", np.sin(2 * np.pi * 120 * t) + 0.5 * np.sin(2 * np.pi * 240 * t) + 0.25 * np.sin(2 * np.pi * 600 * t) + 0.1 * ruido(1.0, 1000, 5000), 0.3, True)
 t = eixo(2.0); salvar("fita", ruido(2.0, 900, 7000) * 0.5 + 0.15 * np.sin(2 * np.pi * 60 * t), 0.18, True)
@@ -88,24 +80,6 @@ estalo = juntar(5.0, (0.0, ruido(0.5, 200, 5000) * cai(eixo(0.5), 9)), (0.18, ru
 ronco = ruido(5.0, 25, 190) * cai(t, 0.75) * (0.65 + 0.35 * ruido(5.0, 0.5, 5))
 salvar("trovao", ronco * np.minimum(1, t * 14) + 0.5 * estalo, 0.9)
 
-
-def garganta(segundos, grave, agudo, aspero):
-    """Voz sem fala: pulsos graves e irregulares, filtrados como por uma boca aberta."""
-    t = eixo(segundos)
-    tom = grave + (agudo - grave) * np.sin(np.pi * t / segundos) ** 2 + 9 * ruido(segundos, 1, 9)
-    pulso = np.maximum(0, np.sin(2 * np.pi * np.cumsum(tom) / T)) ** 6 * (1 + 0.6 * ruido(segundos, 8, 45))
-    f = np.fft.rfftfreq(len(t), 1 / T)
-    boca = sum(p * np.exp(-((f - c) / l) ** 2) for c, l, p in ((420, 130, 1.0), (980, 190, 0.5), (2300, 380, 0.16)))
-    som = np.fft.irfft(np.fft.rfft(pulso - pulso.mean()) * boca, len(t))
-    ar = ruido(segundos, 350, 3200) * (0.5 + 0.5 * ruido(segundos, 6, 40))
-    return (som / np.abs(som).max() + aspero * ar) * np.sin(np.pi * t / segundos) ** 0.6
-
-
-# Zumbis.
-salvar("gemido1", garganta(2.4, 62, 84, 0.22), 0.6)
-salvar("gemido2", garganta(1.7, 74, 58, 0.35), 0.6)
-salvar("zumbi_ataque", garganta(0.95, 88, 132, 0.6), 0.75)
-
 # Golpes: ar cortado, pancada surda no corpo e corte.
 t = eixo(0.24); salvar("golpe_ar", ruido(0.24, 350, 2600) * np.sin(np.pi * t / 0.24) ** 3, 0.5)
 t = eixo(0.3)
@@ -113,24 +87,6 @@ pancada = np.sin(2 * np.pi * (95 - 130 * t) * t) * cai(t, 16) + 0.6 * ruido(0.3,
 salvar("golpe_corpo", pancada + 0.25 * ruido(0.3, 900, 4500) * cai(t, 60), 0.8)
 t = eixo(0.28); salvar("golpe_corte", 0.7 * ruido(0.28, 1200, 7000) * cai(t, 30) + ruido(0.28, 120, 900) * cai(t, 20) * 0.7, 0.7)
 
-# Passos conforme o piso: calcanhar surdo e raspada da sola.
-def passo(nome, baque, grave, agudo, raspa, dura=0.2):
-    t = eixo(dura)
-    som = np.sin(2 * np.pi * baque * t) * cai(t, 34) + raspa * ruido(dura, grave, agudo) * cai(t, 26)
-    salvar(nome, som + 0.4 * raspa * juntar(dura, (0.07, ruido(0.1, grave, agudo) * cai(eixo(0.1), 40))), 0.6)
-
-
-passo("passo_azulejo", 110, 900, 5200, 0.55, 0.17)
-passo("passo_concreto", 85, 350, 2600, 0.6, 0.18)
-passo("passo_lama", 62, 120, 1100, 1.1, 0.27)
-passo("passo_mato", 70, 1300, 7500, 1.0, 0.26)
-t = eixo(0.32); salvar("passo_agua", ruido(0.32, 500, 5200) * np.sin(np.pi * t / 0.32) ** 0.7 * cai(t, 7) + 0.6 * np.sin(2 * np.pi * (320 + 900 * t) * t) * cai(t, 22), 0.6)
-# Grito: a garganta sobe rasgada e segura o agudo.
-t = eixo(1.7)
-tom = 340 + 420 * suave_(t / 0.35) - 160 * suave_((t - 1.1) / 0.6) + 30 * ruido(1.7, 3, 22)
-fase = 2 * np.pi * np.cumsum(tom) / T
-grito = np.sin(fase) + 0.7 * np.sin(2 * fase + 1.5 * ruido(1.7, 20, 160)) + 0.45 * np.sin(3 * fase) + 0.55 * ruido(1.7, 900, 4800)
-salvar("grito", np.tanh(1.6 * grito * (0.7 + 0.5 * ruido(1.7, 25, 90))) * np.minimum(1, t * 16) * np.minimum(1, (1.7 - t) * 3), 0.85)
 # Alarme de carro: duas notas alternadas; o laço tem períodos inteiros.
 t = eixo(0.8)
 nota = np.where(t < 0.4, 2 * np.pi * 880 * t, 2 * np.pi * 660 * t)

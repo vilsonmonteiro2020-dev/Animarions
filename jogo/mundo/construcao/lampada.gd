@@ -47,8 +47,15 @@ func _ready() -> void:
 	else:
 		# Calha de chapa com dois tubos.
 		add_child(PecaMalha.nova_caixa(Vector3(0.34, 0.05, 1.3), Vector3(0.0, 0.035, 0.0), CARCACA))
+		var tubos: SurfaceTool = SurfaceTool.new()
+		tubos.begin(Mesh.PRIMITIVE_TRIANGLES)
 		for lado: float in [-0.085, 0.085]:
-			add_child(PecaMalha.nova_caixa(Vector3(0.045, 0.045, 1.2), Vector3(lado, -0.012, 0.0), _material, 0.02))
+			PecaMalha.caixa(tubos, Vector3(lado, -0.012, 0.0), Vector3(0.045, 0.045, 1.2), 0.02)
+		var par: MeshInstance3D = MeshInstance3D.new()
+		par.mesh = tubos.commit()
+		par.material_override = _material
+		add_child(par)
+	PecaMalha.so_de_perto(self, 40.0)
 	set_process(tipo == Tipo.FALHANDO)
 	RedeEletrica.de(self).mudou.connect(func(_ligada: bool) -> void: _atualizar())
 	_atualizar()

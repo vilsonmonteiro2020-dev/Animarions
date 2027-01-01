@@ -16,6 +16,8 @@ const TOUCEIRAS: Array[int] = [900, 2000, 3400]
 const PE: float = 34.0
 
 var _capim: Array[MultiMeshInstance3D] = []
+## Cada prédio visto de longe, com poucas faces.
+var _simples: Array[MeshInstance3D] = []
 
 
 func _init() -> void:
@@ -36,7 +38,8 @@ func _init() -> void:
 			simples.mesh = BlocoCidade.dados_de(predio[0]).longe
 			simples.transform = PlantaCidade.no_mundo(predio[1], casa)
 			simples.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			simples.visibility_range_begin = BlocoCidade.TROCA
+			simples.visibility_range_begin = BlocoCidade.TROCA[2]
+			_simples.append(simples)
 			add_child(simples)
 	_capim = [_touceiras(CAPIM, _cruz(Vector2(0.62, 0.5))), _touceiras(SAMAMBAIA, _roseta())]
 
@@ -49,6 +52,10 @@ func _ready() -> void:
 func _ajustar() -> void:
 	var qualidade: int = clampi(Configuracoes.obter_int(&"qualidade"), 0, 2)
 	TINTAS[&"arvores"].set_shader_parameter(&"perto", BlocoCidade.TROCA_ARVORE[qualidade])
+	for casa: MeshInstance3D in _simples:
+		casa.visibility_range_begin = BlocoCidade.TROCA[qualidade]
+	# O prédio de perto some na mesma distância em que o de longe aparece.
+	get_tree().set_group(&"predio_perto", &"visibility_range_end", BlocoCidade.TROCA[qualidade])
 	_capim[0].multimesh.visible_instance_count = TOUCEIRAS[qualidade]
 	# A samambaia é maior e tem mais folhas: poucas já enchem a mata.
 	_capim[1].multimesh.visible_instance_count = TOUCEIRAS[qualidade] / 7
